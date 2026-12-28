@@ -86,7 +86,7 @@ public final class YinAgent extends AgentModule<YinAgent.Replacement> {
         Player owner = use.payload().owner();
         return AgentOutcome.of(Message.addressedTo(
                 owner,
-                Msg.of("leader.l1z1xAgent.resolve").with("agent", use.agentNameFor(owner)),
+                Msg.of("leader.prompts.resolveAgent").with("agent", use.agentNameFor(owner)),
                 fightersOrInfantryButtons(use.game(), owner, use.payload().system())));
     }
 }

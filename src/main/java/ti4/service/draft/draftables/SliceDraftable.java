@@ -255,7 +255,8 @@ public class SliceDraftable extends SinglePickDraftable {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                "## Generating nucleus and slices!\nThis may take a couple moments\n-# if it fails, you can try again, maybe adjusting settings to be more lax, or ping a bothelper.");
+                Msg.of("setup.sliceDraftable.generating").with("what", "nucleus"),
+                game);
 
         return null;
     }
@@ -289,7 +290,8 @@ public class SliceDraftable extends SinglePickDraftable {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                "## Using preset nucleus and slices!\nPreset map and " + presetSlices.size() + " slices loaded.");
+                Msg.of("setup.sliceDraftable.presetNucleus").with("count", presetSlices.size()),
+                game);
 
         // Immediately allow draft to start since we're not waiting for generation
         game.getDraftManager().tryStartDraft();
@@ -320,7 +322,8 @@ public class SliceDraftable extends SinglePickDraftable {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                "## Generating slices!\nThis may take a couple moments\n-# if it fails, you can try again, maybe adjusting settings to be more lax, or ping a bothelper.");
+                Msg.of("setup.sliceDraftable.generating").with("what", "slices"),
+                game);
         return null;
     }
 

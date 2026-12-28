@@ -3,6 +3,7 @@ package ti4.helpers;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
+import ti4.i18n.SupportedLanguage;
 
 class ProphetsTearsTest {
 
@@ -25,22 +26,25 @@ class ProphetsTearsTest {
 
     @Test
     void firstClickOnTheTechPromptMatchesTheOldText() {
-        assertThat(ButtonHelperRelics.withProphetsTearsExhausted(TECH_PROMPT))
+        assertThat(ButtonHelperRelics.withProphetsTearsExhausted(TECH_PROMPT, SupportedLanguage.EN))
                 .isEqualTo(oldEdit(TECH_PROMPT, "<@1234>"));
     }
 
     @Test
     void clickAfterOtherEditsMatchesTheOldText() {
         String edited = TECH_PROMPT + ", " + " exhausted _The Prophet's Tears_.";
-        assertThat(ButtonHelperRelics.withProphetsTearsExhausted(edited)).isEqualTo(oldEdit(edited, "<@1234>"));
+        assertThat(ButtonHelperRelics.withProphetsTearsExhausted(edited, SupportedLanguage.EN))
+                .isEqualTo(oldEdit(edited, "<@1234>"));
 
         String spendTally = "<:sol:1> exhausted Jord <:resources_4:4>";
-        assertThat(ButtonHelperRelics.withProphetsTearsExhausted(spendTally)).isEqualTo(oldEdit(spendTally, "<@1234>"));
+        assertThat(ButtonHelperRelics.withProphetsTearsExhausted(spendTally, SupportedLanguage.EN))
+                .isEqualTo(oldEdit(spendTally, "<@1234>"));
     }
 
     @Test
     void splitContinuationMessagesMatchTheOldText() {
         // Button overflow lands on continuation messages with little or no text.
-        assertThat(ButtonHelperRelics.withProphetsTearsExhausted("")).isEqualTo(oldEdit("", "<@1234>"));
+        assertThat(ButtonHelperRelics.withProphetsTearsExhausted("", SupportedLanguage.EN))
+                .isEqualTo(oldEdit("", "<@1234>"));
     }
 }

@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.ToIntFunction;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -41,14 +42,22 @@ import org.junit.jupiter.api.Test;
  *
  * Text built in a variable first ({@code String message = player + ", please choose ..."; send(channel, message)}) is
  * counted apart, against src/test/resources/i18n-ratchet-variables.txt. An entry of i18n-ratchet.txt that is not listed
- * there has a floor of 0. The variable is followed only inside its own method, so text returned by a helper method is
- * not seen.
+ * there has a floor of 0. The variable is followed only inside its own method.
+ *
+ * Text a helper method returns ({@code return player + " is targeting"}, or a returned variable or StringBuilder that
+ * holds such text) and text passed to {@code addressedTo} or {@code noteToUser} is counted against
+ * src/test/resources/i18n-ratchet-returns.txt, with the same rule for missing entries.
  */
 class I18nRatchetTest {
 
     private static final Path MAIN_SOURCES = Path.of("src", "main", "java");
     private static final String BASELINE_RESOURCE = "/i18n-ratchet.txt";
     private static final String VARIABLE_BASELINE_RESOURCE = "/i18n-ratchet-variables.txt";
+    private static final String RETURN_BASELINE_RESOURCE = "/i18n-ratchet-returns.txt";
+    private static final Pattern RETURN = Pattern.compile("\\breturn\\s");
+    private static final Pattern STRING_METHOD =
+            Pattern.compile("(?m)^ +(?:(?:public|private|protected|static|final|synchronized)\\s+)*String \\w+\\(");
+    private static final Pattern AGENT_MESSAGE = Pattern.compile("\\b(?:addressedTo|noteToUser)\\s*\\(");
     private static final Pattern VARIABLE = Pattern.compile("\\s*(\\w+)(?:\\.toString\\(\\))?\\s*");
     private static final Pattern STRING_LITERAL = Pattern.compile("\"((?:\\\\.|[^\"\\\\])*)\"");
 
@@ -86,28 +95,81 @@ class I18nRatchetTest {
 
     @Test
     void migratedPackagesDoNotGainTextBuiltInVariables() throws IOException {
-        Map<String, Integer> variableFloors = readBaseline(VARIABLE_BASELINE_RESOURCE);
-        Map<String, Integer> counts = countVariableSends(MAIN_SOURCES);
-
-        List<String> failures = new ArrayList<>();
-        for (String entry : readBaseline().keySet()) {
-            int floor = variableFloors.getOrDefault(entry, 0);
-            int count = counts.getOrDefault(entry, 0);
-            if (count > floor) {
-                failures.add(entry + ": " + count + " sends of English text built in a variable, floor is " + floor
-                        + ". Build the variable with Msg.of(\"<area>.<key>\") instead of String literals.");
-            } else if (count < floor) {
-                System.out.println("I18nRatchetTest hint: " + entry + " is down to " + count + " (floor " + floor
-                        + "); lower its line in src/test/resources/i18n-ratchet-variables.txt to " + count + ".");
-            }
-        }
-        assertThat(failures).isEmpty();
+        assertThat(aboveFloor(
+                        countPerEntry(MAIN_SOURCES, I18nRatchetTest::countVariableSends),
+                        VARIABLE_BASELINE_RESOURCE,
+                        "sends of English text built in a variable"))
+                .isEmpty();
     }
 
     @Test
-    void variableFloorsBelongToListedEntries() throws IOException {
+    void migratedPackagesDoNotGainReturnedText() throws IOException {
+        assertThat(aboveFloor(
+                        countPerEntry(MAIN_SOURCES, I18nRatchetTest::countReturnedText),
+                        RETURN_BASELINE_RESOURCE,
+                        "places that return English text"))
+                .isEmpty();
+    }
+
+    @Test
+    void variableAndReturnFloorsBelongToListedEntries() throws IOException {
         assertThat(readBaseline().keySet())
-                .containsAll(readBaseline(VARIABLE_BASELINE_RESOURCE).keySet());
+                .containsAll(readBaseline(VARIABLE_BASELINE_RESOURCE).keySet())
+                .containsAll(readBaseline(RETURN_BASELINE_RESOURCE).keySet());
+    }
+
+    private static List<String> aboveFloor(Map<String, Integer> counts, String resource, String what)
+            throws IOException {
+        Map<String, Integer> floors = readBaseline(resource);
+        List<String> failures = new ArrayList<>();
+        for (String entry : readBaseline().keySet()) {
+            int floor = floors.getOrDefault(entry, 0);
+            int count = counts.getOrDefault(entry, 0);
+            if (count > floor) {
+                failures.add(entry + ": " + count + " " + what + ", floor is " + floor
+                        + ". Build the text with Msg.of(\"<area>.<key>\") instead of String literals.");
+            } else if (count < floor) {
+                System.out.println("I18nRatchetTest hint: " + entry + " is down to " + count + " (floor " + floor
+                        + "); lower its line in src/test/resources" + resource + " to " + count + ".");
+            }
+        }
+        return failures;
+    }
+
+    @Test
+    void returnCounterSelfTest() {
+        String sample = String.join(
+                "\n",
+                "class Sample {",
+                "    private static String direct(Player player) {",
+                "        return player.getRepresentation() + \" is targeting\";",
+                "    }",
+                "",
+                "    String built() {",
+                "        StringBuilder sb = new StringBuilder();",
+                "        sb.append(\"Starting Units: none\");",
+                "        return sb.toString();",
+                "    }",
+                "",
+                "    AgentOutcome agent() {",
+                "        return AgentOutcome.of(Message.addressedTo(user, \", please choose a unit.\"));",
+                "    }",
+                "",
+                "    String migrated() {",
+                "        BotLogger.error(\"not returned text\");",
+                "        return Msg.of(\"a.b\").with(\"some name\", x).build(game);",
+                "    }",
+                "",
+                "    boolean check(String text) {",
+                "        return text.contains(\"not returned text\");",
+                "    }",
+                "",
+                "    String id() {",
+                "        return \"button_id_\" + x;",
+                "    }",
+                "}");
+
+        assertThat(countReturnedText(sample)).isEqualTo(3);
     }
 
     @Test
@@ -248,11 +310,11 @@ class I18nRatchetTest {
     }
 
     /** Counts per package and per class in one map: the names never collide. */
-    private static Map<String, Integer> countVariableSends(Path root) throws IOException {
+    private static Map<String, Integer> countPerEntry(Path root, ToIntFunction<String> counter) throws IOException {
         Map<String, Integer> counts = new TreeMap<>();
         try (Stream<Path> files = Files.walk(root)) {
             for (Path file : files.filter(p -> p.toString().endsWith(".java")).toList()) {
-                int count = countVariableSends(Files.readString(file, StandardCharsets.UTF_8));
+                int count = counter.applyAsInt(Files.readString(file, StandardCharsets.UTF_8));
                 if (count > 0) {
                     String name = file.getFileName().toString();
                     String owner = packageOf(root, file);
@@ -283,16 +345,43 @@ class I18nRatchetTest {
         return count;
     }
 
+    static int countReturnedText(String source) {
+        String code = blankComments(source);
+        int count = 0;
+        Matcher returned = RETURN.matcher(code);
+        while (returned.find()) {
+            int methodStart = Math.max(0, code.lastIndexOf("\n    }\n", returned.start()));
+            String before = code.substring(methodStart, returned.start());
+            String value = code.substring(returned.end(), statementEnd(code, returned.end()));
+            Matcher variable = VARIABLE.matcher(value);
+            if (STRING_METHOD.matcher(before).find()
+                    && (isProse(value) || variable.matches() && holdsProse(before, variable.group(1)))) {
+                count++;
+            }
+        }
+        Matcher agentMessage = AGENT_MESSAGE.matcher(code);
+        while (agentMessage.find()) {
+            if (arguments(code, agentMessage.end()).stream().anyMatch(I18nRatchetTest::isProse)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private static boolean isProse(String value) {
+        return !value.contains("Msg.of(")
+                && STRING_LITERAL
+                        .matcher(value)
+                        .results()
+                        .anyMatch(literal -> PROSE.matcher(literal.group(1)).find());
+    }
+
     private static boolean holdsProse(String code, String variable) {
         Matcher write = Pattern.compile("(?<![\\w.])" + variable + "\\s*(?:\\+?=(?!=)|\\.append\\()")
                 .matcher(code);
         while (write.find()) {
             String value = code.substring(write.end(), statementEnd(code, write.end()));
-            if (!value.contains("Msg.of(")
-                    && STRING_LITERAL
-                            .matcher(value)
-                            .results()
-                            .anyMatch(literal -> PROSE.matcher(literal.group(1)).find())) {
+            if (isProse(value)) {
                 return true;
             }
         }

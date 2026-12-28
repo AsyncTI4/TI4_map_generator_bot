@@ -72,7 +72,7 @@ public final class SardakkAgent extends AgentModule<SardakkAgent.Choice> {
     private static AgentOutcome offerPlanets(AgentUse<Choice> use, Player target) {
         return AgentOutcome.of(Message.addressedTo(
                 target,
-                Msg.of("leader.l1z1xAgent.resolve").with("agent", use.agentNameFor(target)),
+                Msg.of("leader.prompts.resolveAgent").with("agent", use.agentNameFor(target)),
                 placementButtons(use.game(), target)));
     }
 

@@ -171,7 +171,7 @@ public class ResonanceGeneratorService {
         }
 
         String msg = Msg.of("faction.resonanceGenerator.placedActive")
-                .with("tile", tile.getDetailedDescription())
+                .with("tile", tile.getDetailedDescription(Lang.of(game)))
                 .with("exile", Arg.yesNo(exile))
                 .with("name", exile ? "" : resonanceRep())
                 .build(game);

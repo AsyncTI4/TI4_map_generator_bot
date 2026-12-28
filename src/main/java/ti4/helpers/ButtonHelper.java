@@ -233,6 +233,7 @@ import ti4.service.turn.TurnMessages;
 import ti4.service.unit.AddUnitService;
 import ti4.service.unit.CheckUnitContainmentService;
 import ti4.service.unit.RemoveUnitService;
+import ti4.service.unit.UnitMessages;
 import ti4.spring.api.image.GameImageService;
 import ti4.spring.context.SpringContext;
 import ti4.website.AsyncTi4WebsiteHelper;
@@ -7416,9 +7417,8 @@ public class ButtonHelper {
         for (UnitKey key : holder.getUnitKeysForPlayer(player)) {
             for (UnitState state : holder.getNonZeroUnitStates(key)) {
                 String id = ffcc + action + "_" + pos + "_" + key.unitTypeVal() + "_" + state.name();
-                String label = labelStart;
-                label += state == UnitState.none ? "" : (state.humanDescr() + " ");
-                label += key.humanReadableName();
+                String label = labelStart
+                        + UnitMessages.withState(state, key.unitType()).build(player);
                 buttons.add(Buttons.red(id, label, key.unitEmoji()));
             }
         }
@@ -8056,8 +8056,7 @@ public class ButtonHelper {
                 uh instanceof Planet p ? Helper.getPlanetRepresentationNoResInf(p.getName(), player.getGame()) : "";
         return label.with("dummy", Arg.yesNo(forDummy))
                 .with("count", amt)
-                .with("state", state != UnitState.none ? state.humanDescr() + " " : "")
-                .with("unit", key.unitType().humanReadableName())
+                .with("unit", UnitMessages.withState(state, key.unitType()))
                 .with("where", Arg.spaceOrPlanet(!(uh instanceof Planet)))
                 .with("planet", planet)
                 .with("whose", ally ? "ally" : "own")

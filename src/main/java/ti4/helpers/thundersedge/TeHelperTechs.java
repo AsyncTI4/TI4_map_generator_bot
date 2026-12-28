@@ -46,6 +46,7 @@ import ti4.service.emoji.UnitEmojis;
 import ti4.service.map.FractureService;
 import ti4.service.regex.RegexService;
 import ti4.service.unit.DestroyUnitService;
+import ti4.service.unit.UnitMessages;
 
 public final class TeHelperTechs {
     private static final String BLUE_REVERIE_EXECUTIVE_ORDER = "executiveOrderBr";
@@ -212,14 +213,16 @@ public final class TeHelperTechs {
             int count = uh.getUnitCountForState(unit, state);
             if (count > 0) {
                 String id = prefix + "_" + state.name();
-                String label = "space".equals(uh.getName())
-                        ? "Space " + tile.getPosition()
-                        : Helper.getPlanetRepresentation(uh.getName(), game);
-                label += " (" + count + ")";
-                if (state != UnitState.none) {
-                    label += " [" + state.humanDescr() + "]";
-                }
-                buttons.add(Buttons.red(id, label, state.stateEmoji()));
+                boolean inSpace = "space".equals(uh.getName());
+                Msg label = Msg.of("tech.neuralParasite.place.button")
+                        .with("where", Arg.spaceOrPlanet(inSpace))
+                        .with(
+                                "place",
+                                inSpace ? tile.getPosition() : Helper.getPlanetRepresentation(uh.getName(), game))
+                        .with("count", count)
+                        .with("hasState", Arg.yesNo(state != UnitState.none))
+                        .with("state", UnitMessages.state(state));
+                buttons.add(Buttons.red(id, label, Lang.of(game), state.stateEmoji()));
             }
         }
         return buttons;

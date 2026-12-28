@@ -90,9 +90,9 @@ public class IxthianArtifactService {
 
         int sec = drumrollSeconds();
         if (publish && !game.isFowMode()) {
-            DrumrollService.doDrumrollMirrored(chan, gameMsg, sec, onCompletion, partyChan, watchMsg);
+            DrumrollService.doDrumrollMirrored(chan, gameMsg, Lang.of(game), sec, onCompletion, partyChan, watchMsg);
         } else {
-            DrumrollService.doDrumroll(chan, gameMsg, sec, onCompletion);
+            DrumrollService.doDrumroll(chan, gameMsg, Lang.of(game), sec, onCompletion);
         }
     }
 

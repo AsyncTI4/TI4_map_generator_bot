@@ -10,6 +10,8 @@ import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.JdaService;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.MiscEmojis;
@@ -17,24 +19,30 @@ import ti4.service.emoji.MiscEmojis;
 @UtilityClass
 public class DrumrollService {
 
-    private static String drumrollString(String message, int iteration) {
+    private static final SupportedLanguage WATCH_PARTY_LANGUAGE = SupportedLanguage.EN;
+
+    private static String drumrollString(String message, int iteration, SupportedLanguage lang) {
         StringBuilder sb = new StringBuilder();
         if (message != null) sb.append(message).append('\n');
-        sb.append("# Drumroll please.... ").append(MiscEmojis.RollDice).append('\n');
+        sb.append(Msg.of("common.drumroll.title")
+                        .with("emoji", MiscEmojis.RollDice)
+                        .build(lang))
+                .append('\n');
         sb.append("# 🥁").repeat(" 🥁", iteration);
         return sb.toString();
     }
 
     private static Consumer<Message> drumrollFunction(
-            List<Message> bonusMessages, int seconds, String message, Runnable onCompletion) {
+            List<Message> bonusMessages, int seconds, String message, SupportedLanguage lang, Runnable onCompletion) {
         long endTime = System.currentTimeMillis() + seconds * 1000L;
-        return msg -> drumrollStep(msg, bonusMessages, message, onCompletion, 1, endTime);
+        return msg -> drumrollStep(msg, bonusMessages, message, lang, onCompletion, 1, endTime);
     }
 
     private static void drumrollStep(
             Message msg,
             List<Message> bonusMessages,
             String message,
+            SupportedLanguage lang,
             Runnable onCompletion,
             int iteration,
             long endTime) {
@@ -42,16 +50,17 @@ public class DrumrollService {
             finishDrumroll(msg, bonusMessages, onCompletion);
             return;
         }
-        String drumroll = drumrollString(message, iteration);
+        String drumroll = drumrollString(message, iteration, lang);
+        String bonusDrumroll = drumrollString(message, iteration, WATCH_PARTY_LANGUAGE);
         msg.editMessage(drumroll)
                 .queueAfter(
                         2,
                         TimeUnit.SECONDS,
                         success -> {
                             for (Message bonus : bonusMessages) {
-                                bonus.editMessage(drumroll).queue(Consumers.nop(), BotLogger::catchRestError);
+                                bonus.editMessage(bonusDrumroll).queue(Consumers.nop(), BotLogger::catchRestError);
                             }
-                            drumrollStep(msg, bonusMessages, message, onCompletion, iteration + 1, endTime);
+                            drumrollStep(msg, bonusMessages, message, lang, onCompletion, iteration + 1, endTime);
                         },
                         failure -> finishDrumroll(msg, bonusMessages, onCompletion));
     }
@@ -65,20 +74,27 @@ public class DrumrollService {
         onCompletion.run();
     }
 
-    public void doDrumroll(MessageChannel main, String msg, int sec, Runnable onCompletion) {
-        doDrumrollMultiChannel(main, msg, sec, onCompletion, null, null);
+    public void doDrumroll(MessageChannel main, String msg, SupportedLanguage lang, int sec, Runnable onCompletion) {
+        doDrumrollMultiChannel(main, msg, lang, sec, onCompletion, null, null);
     }
 
     public void doDrumrollMirrored(
-            MessageChannel main, String msg, int sec, Runnable onCompletion, MessageChannel channel2, String msg2) {
+            MessageChannel main,
+            String msg,
+            SupportedLanguage lang,
+            int sec,
+            Runnable onCompletion,
+            MessageChannel channel2,
+            String msg2) {
         List<MessageChannel> chans = channel2 == null ? Collections.emptyList() : List.of(channel2);
         List<String> msgs = msg2 == null ? Collections.emptyList() : List.of(msg2);
-        doDrumrollMultiChannel(main, msg, sec, onCompletion, chans, msgs);
+        doDrumrollMultiChannel(main, msg, lang, sec, onCompletion, chans, msgs);
     }
 
     private void doDrumrollMultiChannel(
             MessageChannel main,
             String msg,
+            SupportedLanguage lang,
             int sec,
             Runnable onCompletion,
             List<MessageChannel> bonusChannels,
@@ -91,13 +107,13 @@ public class DrumrollService {
 
             for (int i = 0; i < bonusChannels.size(); i++) {
                 MessageChannel mc = bonusChannels.get(i);
-                String initial = drumrollString(msgs.get(i), 0);
+                String initial = drumrollString(msgs.get(i), 0, WATCH_PARTY_LANGUAGE);
                 bonusMessages.add(mc.sendMessage(initial).complete());
             }
         }
 
-        String initialDrumroll = drumrollString(msg, 0);
-        Consumer<Message> function = drumrollFunction(bonusMessages, sec, msg, onCompletion);
+        String initialDrumroll = drumrollString(msg, 0, lang);
+        Consumer<Message> function = drumrollFunction(bonusMessages, sec, msg, lang, onCompletion);
         MessageHelper.splitAndSentWithAction(initialDrumroll, main, function);
     }
 }

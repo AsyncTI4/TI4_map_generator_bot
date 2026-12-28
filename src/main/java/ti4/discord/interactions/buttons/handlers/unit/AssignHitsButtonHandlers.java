@@ -1,7 +1,6 @@
 package ti4.discord.interactions.buttons.handlers.unit;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.function.Function;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
@@ -42,6 +41,7 @@ import ti4.service.unit.DestroyUnitService;
 import ti4.service.unit.ParseUnitService;
 import ti4.service.unit.ParsedUnit;
 import ti4.service.unit.RemoveUnitService;
+import ti4.service.unit.UnitMessages;
 
 @UtilityClass
 class AssignHitsButtonHandlers {
@@ -91,7 +91,7 @@ class AssignHitsButtonHandlers {
                         ThirtyKActionCardHooks.afterCombatHitsAssigned(game, tile, assignHitsType);
                     }
 
-                    String units = amt + " " + (prefersState ? state.humanDescr() + " " : "") + lowerUnits(type, amt);
+                    Msg units = UnitMessages.counted(amt, state, type);
                     Msg msg = remove
                             ? unitResult(
                                     Msg.of("combat.assignHits.removedOn"),
@@ -202,7 +202,7 @@ class AssignHitsButtonHandlers {
                         StonebornUnitHandler.syncMobileMountainDamage(game, player, key);
                     }
 
-                    String units = amt + (prefersState ? " " + state.humanDescr() : "") + type.humanReadableName();
+                    Msg units = UnitMessages.counted(amt, state, type);
                     Msg msg = unitResult(
                             Msg.of("combat.assignHits.repairedOn"),
                             Msg.of("combat.assignHits.repairedIn"),
@@ -261,7 +261,7 @@ class AssignHitsButtonHandlers {
                     }
                     CommanderUnlockCheckService.checkPlayer(player, "ponthous");
 
-                    String units = amt + " " + (prefersState ? state.humanDescr() : "") + lowerUnits(type, amt);
+                    Msg units = UnitMessages.counted(amt, state, type);
                     Msg sustained = unitResult(
                             Msg.of("combat.assignHits.sustainedOn"),
                             Msg.of("combat.assignHits.sustainedIn"),
@@ -345,7 +345,7 @@ class AssignHitsButtonHandlers {
             Msg onKey,
             Msg inKey,
             Player player,
-            String units,
+            Msg units,
             String planetName,
             UnitHolder holder,
             Tile tile,
@@ -354,12 +354,6 @@ class AssignHitsButtonHandlers {
                 ? noPing(onKey, player).with("holder", holder.getRepresentation(game))
                 : noPing(inKey, player).with("system", tile.getRepresentationForButtons(game, player));
         return msg.with("units", units);
-    }
-
-    private static String lowerUnits(UnitType type, int amount) {
-        String name = type.humanReadableName();
-        boolean plural = amount != 1 && !"infantry".equalsIgnoreCase(name);
-        return name.toLowerCase(Locale.ROOT) + (plural ? "s" : "");
     }
 
     private static Msg cancelsTwoHitsNote(Player player) {

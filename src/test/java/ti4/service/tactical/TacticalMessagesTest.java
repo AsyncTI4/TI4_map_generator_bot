@@ -2,11 +2,14 @@ package ti4.service.tactical;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ti4.game.Game;
+import ti4.helpers.Units.UnitState;
+import ti4.helpers.Units.UnitType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.testUtils.BaseTi4Test;
@@ -17,7 +20,7 @@ import ti4.testUtils.BaseTi4Test;
  */
 class TacticalMessagesTest extends BaseTi4Test {
 
-    private static final List<String> OWNERS = List.of("", " red ");
+    private static final List<String> ALLIES = Arrays.asList(null, "red");
     private static final List<String> STATES = List.of("", " Damaged", " <:sustained:1>");
 
     private Game game;
@@ -107,23 +110,28 @@ class TacticalMessagesTest extends BaseTi4Test {
     @Test
     void landingTextsMatch() {
         String planetRep = "Mecatol Rex";
-        String unit = "Infantry";
+        UnitType unit = UnitType.Infantry;
         for (int count : List.of(1, 3)) {
-            for (String owner : OWNERS) {
-                for (String state : STATES) {
-                    assertThat(en(TacticalMessages.landButton(count, owner, state, unit, planetRep)))
-                            .isEqualTo("Land " + count + owner + state + " " + unit + " on " + planetRep);
-                    assertThat(en(TacticalMessages.unlandButton(count, owner, state, unit, planetRep)))
-                            .isEqualTo("Un-land " + count + owner + state + " " + unit + " from " + planetRep);
+            for (String ally : ALLIES) {
+                String owner = ownerText(ally);
+                for (UnitState state : UnitState.values()) {
+                    String units = (state == UnitState.none ? "" : state.humanDescr() + " ") + "Infantry";
+                    assertThat(en(TacticalMessages.landButton(count, ally, state, unit, planetRep)))
+                            .isEqualTo("Land " + count + owner + " " + units + " on " + planetRep);
+                    assertThat(en(TacticalMessages.unlandButton(count, ally, state, unit, planetRep)))
+                            .isEqualTo("Un-land " + count + owner + " " + units + " from " + planetRep);
                 }
                 String emoji = "<:sol:1>";
-                assertThat(en(TacticalMessages.landed(emoji, count, owner, unit, planetRep)))
-                        .isEqualTo(emoji + " landed " + count + owner + " " + unit + " on " + planetRep + ".");
-                assertThat(en(TacticalMessages.undidLanding(emoji, count, owner, unit, planetRep)))
-                        .isEqualTo(
-                                emoji + " undid landing of " + count + owner + " " + unit + " on " + planetRep + ".");
+                assertThat(en(TacticalMessages.landed(emoji, count, ally, unit, planetRep)))
+                        .isEqualTo(emoji + " landed " + count + owner + " Infantry on " + planetRep + ".");
+                assertThat(en(TacticalMessages.undidLanding(emoji, count, ally, unit, planetRep)))
+                        .isEqualTo(emoji + " undid landing of " + count + owner + " Infantry on " + planetRep + ".");
             }
         }
+    }
+
+    private static String ownerText(String ally) {
+        return ally == null ? "" : " " + ally;
     }
 
     @Test
@@ -139,13 +147,13 @@ class TacticalMessagesTest extends BaseTi4Test {
             assertThat(en(TacticalMessages.distance(distance, true))).isEqualTo(" (" + distance + " away)");
         }
         String linePrefix = "> ";
-        for (String owner : OWNERS) {
+        for (String ally : ALLIES) {
             for (String state : STATES) {
-                assertThat(en(TacticalMessages.moved(2, owner, state, "<:dd:1>", null)))
-                        .isEqualTo(linePrefix + " moved " + 2 + owner + state + " " + "<:dd:1>");
+                assertThat(en(TacticalMessages.moved(2, ally, state, "<:dd:1>", null)))
+                        .isEqualTo(linePrefix + " moved " + 2 + ownerText(ally) + state + " " + "<:dd:1>");
             }
         }
-        assertThat(en(TacticalMessages.moved(2, "", "", "<:dd:1>", "Jord")))
+        assertThat(en(TacticalMessages.moved(2, null, "", "<:dd:1>", "Jord")))
                 .isEqualTo(linePrefix + " moved 2 <:dd:1>" + " from the planet " + "Jord");
         assertThat(en(TacticalMessages.fromElsewhere("<:dd:1>, <:fs:1>")))
                 .isEqualTo("-# Units from elsewhere: " + "<:dd:1>, <:fs:1>");

@@ -2,8 +2,11 @@ package ti4.service.tactical;
 
 import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
+import ti4.helpers.Units.UnitState;
+import ti4.helpers.Units.UnitType;
 import ti4.i18n.Arg;
 import ti4.i18n.Msg;
+import ti4.service.unit.UnitMessages;
 
 @UtilityClass
 public class TacticalMessages {
@@ -24,37 +27,43 @@ public class TacticalMessages {
         return Msg.of("tactical.move.build.button").with("value", productionValue);
     }
 
-    public static Msg landButton(int count, String owner, String state, String unit, String planet) {
-        return landingButton("tactical.landing.land.button", count, owner, state, unit, planet);
+    public static Msg landButton(int count, @Nullable String allyColor, UnitState state, UnitType unit, String planet) {
+        return landingButton("tactical.landing.land.button", count, allyColor, state, unit, planet);
     }
 
-    public static Msg unlandButton(int count, String owner, String state, String unit, String planet) {
-        return landingButton("tactical.landing.unland.button", count, owner, state, unit, planet);
+    public static Msg unlandButton(
+            int count, @Nullable String allyColor, UnitState state, UnitType unit, String planet) {
+        return landingButton("tactical.landing.unland.button", count, allyColor, state, unit, planet);
     }
 
-    private static Msg landingButton(String key, int count, String owner, String state, String unit, String planet) {
-        return Msg.of(key)
+    private static Msg landingButton(
+            String key, int count, @Nullable String allyColor, UnitState state, UnitType unit, String planet) {
+        return withOwner(Msg.of(key), allyColor)
                 .with("count", count)
-                .with("owner", owner)
-                .with("state", state)
-                .with("unit", unit)
+                .with("unit", UnitMessages.withState(state, unit))
                 .with("planet", planet);
     }
 
-    public static Msg landed(String playerEmoji, int count, String owner, String unit, String planet) {
-        return landing("tactical.landing.landed", playerEmoji, count, owner, unit, planet);
+    private static Msg withOwner(Msg msg, @Nullable String allyColor) {
+        return msg.with("whose", allyColor == null ? "own" : "ally")
+                .with("color", allyColor == null ? Msg.EMPTY : Arg.color(allyColor));
     }
 
-    public static Msg undidLanding(String playerEmoji, int count, String owner, String unit, String planet) {
-        return landing("tactical.landing.undid", playerEmoji, count, owner, unit, planet);
+    public static Msg landed(String playerEmoji, int count, @Nullable String allyColor, UnitType unit, String planet) {
+        return landing("tactical.landing.landed", playerEmoji, count, allyColor, unit, planet);
     }
 
-    private static Msg landing(String key, String playerEmoji, int count, String owner, String unit, String planet) {
-        return Msg.of(key)
+    public static Msg undidLanding(
+            String playerEmoji, int count, @Nullable String allyColor, UnitType unit, String planet) {
+        return landing("tactical.landing.undid", playerEmoji, count, allyColor, unit, planet);
+    }
+
+    private static Msg landing(
+            String key, String playerEmoji, int count, @Nullable String allyColor, UnitType unit, String planet) {
+        return withOwner(Msg.of(key), allyColor)
                 .with("player", playerEmoji)
                 .with("count", count)
-                .with("owner", owner)
-                .with("unit", unit)
+                .with("unit", UnitMessages.name(unit))
                 .with("planet", planet);
     }
 
@@ -74,10 +83,10 @@ public class TacticalMessages {
         return Msg.of("tactical.summary.distance").with("distance", distance);
     }
 
-    public static Msg moved(int count, String owner, String state, String unitEmoji, @Nullable String planet) {
-        return Msg.of("tactical.summary.moved")
+    public static Msg moved(
+            int count, @Nullable String allyColor, String state, String unitEmoji, @Nullable String planet) {
+        return withOwner(Msg.of("tactical.summary.moved"), allyColor)
                 .with("count", count)
-                .with("owner", owner)
                 .with("state", state)
                 .with("unit", unitEmoji)
                 .with("from", Arg.spaceOrPlanet(planet == null))

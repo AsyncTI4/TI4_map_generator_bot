@@ -3,6 +3,8 @@ package ti4.service.tactical;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
+import ti4.helpers.Units.UnitState;
+import ti4.helpers.Units.UnitType;
 import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -26,7 +28,7 @@ class TacticalRussianTextTest extends BaseTi4Test {
         assertThat(ru(Msg.of("tactical.summary.distance").with("distance", 5))).isEqualTo(" (расстояние: 5 систем)");
         assertThat(ru(Msg.of("tactical.summary.distance").with("distance", 11))).isEqualTo(" (расстояние: 11 систем)");
         assertThat(ru(Msg.of("tactical.summary.distance").with("distance", 21))).isEqualTo(" (расстояние: 21 система)");
-        assertThat(ru(TacticalMessages.moved(2, "", "", ":mech:", "Jord"))).endsWith("2 :mech: с планеты «Jord»");
+        assertThat(ru(TacticalMessages.moved(2, null, "", ":mech:", "Jord"))).endsWith("2 :mech: с планеты «Jord»");
     }
 
     @Test
@@ -56,9 +58,9 @@ class TacticalRussianTextTest extends BaseTi4Test {
     }
 
     @Test
-    void landingLabelKeepsTheEnglishUnitAndQuotesThePlanet() {
-        assertThat(ru(TacticalMessages.landButton(2, " red ", " Damaged", "Infantry", "Jord")))
-                .isEqualTo("Высадить 2 red  Damaged Infantry на «Jord»");
+    void landingLabelTranslatesTheUnitAndQuotesThePlanet() {
+        assertThat(ru(TacticalMessages.landButton(2, "red", UnitState.dmg, UnitType.Infantry, "Jord")))
+                .isEqualTo("Высадить 2 Пехота (повреждён) (Красный) на «Jord»");
         assertThat(ru(Msg.of("tactical.retreat.mech.button").with("count", 5).with("planet", Arg.raw("Jord"))))
                 .isEqualTo("Отвести 5 мехов с «Jord»");
     }

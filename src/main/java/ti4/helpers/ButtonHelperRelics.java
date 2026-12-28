@@ -68,14 +68,16 @@ public class ButtonHelperRelics {
             ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         } else {
             String exhaustedMessage =
-                    withProphetsTearsExhausted(event.getMessage().getContentRaw());
+                    withProphetsTearsExhausted(event.getMessage().getContentRaw(), Lang.of(player));
             event.getMessage().editMessage(exhaustedMessage).queue(Consumers.nop(), BotLogger::catchRestError);
             ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         }
     }
 
-    static String withProphetsTearsExhausted(String currentContent) {
-        return currentContent + ", " + " exhausted _The Prophet's Tears_.";
+    static String withProphetsTearsExhausted(String currentContent, SupportedLanguage lang) {
+        return Msg.of("explore.relic.prophetsTears.exhausted")
+                .with("prompt", currentContent)
+                .build(lang);
     }
 
     public static void offerNanoforgeButtons(Player player, Game game, GenericInteractionCreateEvent event) {

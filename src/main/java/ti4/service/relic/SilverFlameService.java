@@ -96,7 +96,8 @@ public class SilverFlameService {
                 .withPlayer(flamePlayer)
                 .with("relic", rep())
                 .build(flamePlayer);
-        DrumrollService.doDrumroll(flamePlayer.getCorrectChannel(), drumrollMessage, 5, onCompletion);
+        DrumrollService.doDrumroll(
+                flamePlayer.getCorrectChannel(), drumrollMessage, Lang.of(flamePlayer), 5, onCompletion);
     }
 
     private void resolveSilverFlameRoll(Game game, Player flamePlayer, int target) {

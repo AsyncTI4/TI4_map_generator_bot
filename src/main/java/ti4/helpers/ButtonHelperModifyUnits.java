@@ -116,6 +116,7 @@ import ti4.service.unit.MoveUnitService;
 import ti4.service.unit.ParsedUnit;
 import ti4.service.unit.RemoveUnitService;
 import ti4.service.unit.RemoveUnitService.RemovedUnit;
+import ti4.service.unit.UnitMessages;
 import ti4.spring.context.SpringContext;
 import ti4.spring.service.gameevent.GameEventDraft;
 
@@ -1923,18 +1924,17 @@ public final class ButtonHelperModifyUnits {
                 .build(player);
     }
 
-    private static Msg hitOpponentLabel(boolean sustain, UnitState state, String unit) {
+    private static Msg hitOpponentLabel(boolean sustain, UnitState state, UnitType unit) {
         Msg msg = sustain ? Msg.of("combat.hitOpponent.sustain.button") : Msg.of("combat.hitOpponent.destroy.button");
-        return msg.with("state", state.humanDescr()).with("unit", unit);
+        return msg.with("unit", UnitMessages.withState(state, unit));
     }
 
     private static Msg hitOpponentGroundLabel(boolean sustain, UnitState state, UnitKey unitKey) {
         Msg msg = sustain
                 ? Msg.of("combat.hitOpponentGround.sustain.button")
                 : Msg.of("combat.hitOpponentGround.destroy.button");
-        return msg.with("state", state.humanDescr())
-                .with("color", Arg.color(unitKey.getColor()))
-                .with("unit", unitKey.humanReadableName());
+        return msg.with("color", Arg.color(unitKey.getColor()))
+                .with("unit", UnitMessages.withState(state, unitKey.unitType()));
     }
 
     public static List<Button> getOpposingUnitsToHit(Player player, Game game, Tile tile, boolean exoHit) {
@@ -1963,7 +1963,6 @@ public final class ButtonHelperModifyUnits {
                 }
 
                 String unitName = unitKey.unitName();
-                String prettyName = unitKey.humanReadableName();
                 boolean canSustain = ButtonHelper.unitCanSustainDamage(game, p2, tile, unitModel);
                 for (UnitState state : UnitState.defaultRemoveOrder()) {
                     int amt = unitHolder.getUnitCountForState(unitKey, state);
@@ -1979,7 +1978,7 @@ public final class ButtonHelperModifyUnits {
 
                     buttons.add(Buttons.red(
                             buttonID,
-                            hitOpponentLabel(sustain, state, prettyName),
+                            hitOpponentLabel(sustain, state, unitKey.unitType()),
                             Lang.of(player),
                             unitKey.unitEmoji()));
                 }
@@ -2155,8 +2154,7 @@ public final class ButtonHelperModifyUnits {
         if (exo) {
             msg = Msg.of("combat.hitOpponent.lostToAbility")
                     .withPlayer(player)
-                    .with("state", state.humanDescr())
-                    .with("unit", unitModel.getBaseType())
+                    .with("unit", UnitMessages.withState(state, key.unitType()))
                     .build(player);
             var parsedUnit = new ParsedUnit(key, 1, Constants.SPACE);
             DestroyUnitService.destroyUnit(event, tile, game, parsedUnit, true, state);

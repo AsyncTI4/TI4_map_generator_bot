@@ -4,9 +4,11 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import ti4.game.Player;
+import ti4.i18n.Msg;
 import ti4.service.draft.DraftButtonService;
 import ti4.service.draft.DraftChoice;
 import ti4.service.draft.DraftManager;
+import ti4.service.draft.DraftMessages;
 import ti4.service.draft.Draftable;
 
 /**
@@ -27,8 +29,11 @@ public abstract class FixedNumberDraftable extends Draftable {
     public String isValidDraftChoice(DraftManager draftManager, String playerUserId, DraftChoice choice) {
         if (!CommonDraftableValidators.hasRemainingChoices(
                 draftManager, playerUserId, getType(), getNumPicksPerPlayer())) {
-            return DraftButtonService.USER_MISTAKE_PREFIX + "You already have picked " + getNumPicksPerPlayer() + " "
-                    + getDisplayName() + "!";
+            return DraftButtonService.USER_MISTAKE_PREFIX
+                    + Msg.of("setup.draft.pickLimit")
+                            .with("count", getNumPicksPerPlayer())
+                            .with("category", DraftMessages.category(draftManager.getGame(), this))
+                            .build(draftManager.getGame());
         }
 
         return super.isValidDraftChoice(draftManager, playerUserId, choice);
