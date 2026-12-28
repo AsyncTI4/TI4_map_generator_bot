@@ -926,8 +926,12 @@ public final class ButtonHelperTacticalAction {
         TwilightsFallMonumentsButtonHandler.sendBlueTfMonumentButton(game, player);
         boolean prefersDistanceBasedTacticalActions =
                 UserSettingsManager.get(player.getUserID()).isPrefersDistanceBasedTacticalActions();
-        if (!game.isFowMode() && game.getRingCount() < 5 && prefersDistanceBasedTacticalActions) {
-            alternateWayOfOfferingTiles(player, game);
+        Map<String, Integer> distances =
+                !game.isFowMode() && game.getRingCount() < 5 && prefersDistanceBasedTacticalActions
+                        ? CheckDistanceHelper.getTileDistancesRelativeToAllYourUnlockedTiles(game, player)
+                        : Map.of();
+        if (!distances.isEmpty()) {
+            alternateWayOfOfferingTiles(player, game, distances);
         } else {
             String message = Msg.of("tactical.start.chooseRing").build(player);
             if (!game.isFowMode()) {
@@ -941,9 +945,7 @@ public final class ButtonHelperTacticalAction {
         }
     }
 
-    private static void alternateWayOfOfferingTiles(Player player, Game game) {
-        Map<String, Integer> distances =
-                CheckDistanceHelper.getTileDistancesRelativeToAllYourUnlockedTiles(game, player);
+    private static void alternateWayOfOfferingTiles(Player player, Game game, Map<String, Integer> distances) {
         List<String> initialOffering =
                 new ArrayList<>(CheckDistanceHelper.getAllTilesACertainDistanceAway(game, player, distances, 0));
         int maxDistance = 0;
@@ -1009,7 +1011,8 @@ public final class ButtonHelperTacticalAction {
                 buttons.add(Buttons.gray(
                         "getTilesThisFarAway_" + nextDist, TacticalActionMessages.tilesAwayButton(nextDist), lang));
             }
-            if (desiredDistance >= 3 && allDistances.stream().anyMatch(i -> i.equals(100))) {
+            boolean onLastReachablePage = nextDist == 100;
+            if (onLastReachablePage || (desiredDistance >= 3 && allDistances.contains(100))) {
                 buttons.add(
                         Buttons.red("getTilesThisFarAway_" + 100, Msg.of("tactical.start.farAway.button"), lang, "⚠️"));
             }

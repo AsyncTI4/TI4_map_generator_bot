@@ -5628,24 +5628,49 @@ public final class ButtonHelperFactionSpecific {
         ReactionService.addReaction(event, game, player, message);
     }
 
+    private static boolean payForQuash(Player player) {
+        if (player.getStrategicCC() < 1 && player.hasRelicReady("emelpar")) {
+            player.addExhaustedRelic("emelpar");
+            return true;
+        }
+        player.setStrategicCC(player.getStrategicCC() - 1);
+        return false;
+    }
+
+    private static Msg quashedMessage(Player player, int tokensBefore, boolean usedScepter) {
+        Msg paid = usedScepter
+                ? Msg.of("faction.quash.paidWithScepter").with("relic", Arg.raw(RelicHelper.sillySpelling()))
+                : Msg.of("faction.agendaOtherHasBeenQuash")
+                        .with("before", tokensBefore)
+                        .with("after", (tokensBefore - 1));
+        return paid.with("joke", Arg.yesNo(RandomHelper.isOneInX(50)))
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .with("ability", Arg.model(ModelType.ABILITY, "quash"));
+    }
+
     @ButtonHandler("quash")
     public static void quash(ButtonInteractionEvent event, Player player, Game game) {
+        if (AgendaWhensAftersHelper.silencedByPoliticalSecret(player)) {
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Msg.of("faction.quash.silencedByPoliticalSecret")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .with("ability", Arg.model(ModelType.ABILITY, "quash"))
+                            .build(game));
+            return;
+        }
         int stratCC = player.getStrategicCC();
-        player.setStrategicCC(stratCC - 1);
+        boolean usedScepter = payForQuash(player);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("faction.agendaOtherHasBeenQuash")
-                        .with("joke", Arg.yesNo(RandomHelper.isOneInX(50)))
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("before", stratCC)
-                        .with("after", (stratCC - 1))
-                        .with("ability", Arg.model(ModelType.ABILITY, "quash"))
-                        .build(game));
-        ButtonHelperCommanders.resolveMuaatCommanderCheck(
-                player,
-                game,
-                event,
-                Msg.of("faction.muaat.reason.quashed").with("ability", Arg.model(ModelType.ABILITY, "quash")));
+                quashedMessage(player, stratCC, usedScepter).build(game));
+        if (!usedScepter) {
+            ButtonHelperCommanders.resolveMuaatCommanderCheck(
+                    player,
+                    game,
+                    event,
+                    Msg.of("faction.muaat.reason.quashed").with("ability", Arg.model(ModelType.ABILITY, "quash")));
+        }
         AgendaHistory.recordQuashed(game, defaultString(AgendaHelper.getCurrentAgendaId(game)));
         AgendaEvents.discarded(game, player, AgendaHelper.getCurrentAgendaId(game), AgendaEvents.QUASH);
         String agendaCount = game.getStoredValue("agendaCount");
