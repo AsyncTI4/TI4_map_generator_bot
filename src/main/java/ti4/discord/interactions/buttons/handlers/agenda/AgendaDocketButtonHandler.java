@@ -14,6 +14,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -91,7 +92,7 @@ class AgendaDocketButtonHandler {
                                 player2.getDisplayName()));
                     }
                     String msg = Msg.of("agenda.ballot.second")
-                            .with("speaker", game.getSpeaker())
+                            .with("speaker", Arg.player(game.getSpeaker(), PlayerForm.REPRESENTATION))
                             .build(game);
                     MessageHelper.sendMessageToChannelWithButtons(
                             game.getSpeaker().getCorrectChannel(), msg, buttons);
@@ -106,7 +107,7 @@ class AgendaDocketButtonHandler {
                             player2.getDisplayName()));
                 }
                 String msg = Msg.of("agenda.ballot.first")
-                        .with("speaker", game.getSpeaker())
+                        .with("speaker", Arg.player(game.getSpeaker(), PlayerForm.REPRESENTATION))
                         .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(game.getSpeaker().getCorrectChannel(), msg, buttons);
                 buttons = new ArrayList<>();
@@ -116,7 +117,7 @@ class AgendaDocketButtonHandler {
                             player2.getDisplayName()));
                 }
                 msg = Msg.of("agenda.ballot.second")
-                        .with("speaker", game.getSpeaker())
+                        .with("speaker", Arg.player(game.getSpeaker(), PlayerForm.REPRESENTATION))
                         .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(game.getSpeaker().getCorrectChannel(), msg, buttons);
             }

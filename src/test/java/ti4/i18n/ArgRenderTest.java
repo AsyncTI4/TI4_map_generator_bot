@@ -220,6 +220,21 @@ class ArgRenderTest extends BaseTi4Test {
                 .isEqualTo("Literal {braces} around plain");
     }
 
+    // Msg.with takes any Object, so a bare Player compiles. It must never print the PlayerProperties dump.
+    @Test
+    void barePlayerRendersTheRepresentation() {
+        Texts texts = texts();
+        for (boolean fog : new boolean[] {false, true}) {
+            Player player = player(game(fog));
+            Msg message = Msg.of("sample.braces").with("name", player);
+
+            assertThat(texts.build(message, SupportedLanguage.EN))
+                    .as("fog=%s", fog)
+                    .isEqualTo("Literal {braces} around " + player.getRepresentation())
+                    .doesNotContain("PlayerProperties");
+        }
+    }
+
     /** Renders a single value through a tiny pattern from the sample test bundle. */
     private static String resolve(Texts texts, Arg.Value value, Game game) {
         String rendered = texts.build(Msg.of("sample.braces").with("name", value), SupportedLanguage.EN);

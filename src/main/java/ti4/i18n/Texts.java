@@ -58,6 +58,7 @@ public class Texts {
             case Arg.Emoji emoji -> emoji.text();
             case Arg.Model model -> Mapper.getLocalizedText().name(model.type(), model.id(), lang);
             case Arg.PlayerName playerName -> playerText(playerName, lang);
+            case Player player -> player.getRepresentation();
             case Msg nested -> build(nested, lang);
             case String text -> text;
             case Number number -> number;
