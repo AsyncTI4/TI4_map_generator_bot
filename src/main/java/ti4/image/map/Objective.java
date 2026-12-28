@@ -5,18 +5,16 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 import ti4.game.Game;
 import ti4.i18n.Lang;
-import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.model.Mapper;
-import ti4.model.PlanetModel;
 import ti4.model.PublicObjectiveModel;
 import ti4.service.objectives.CustomObjective;
+import ti4.service.objectives.ObjectiveNames;
 
 record Objective(
         String key,
@@ -25,8 +23,6 @@ record Objective(
         Boolean revealed,
         List<String> scoredPlayerIDs,
         List<String> peekPlayerIDs) {
-
-    private static final String PLOTTED = "(Plotted) ";
 
     public enum Type {
         Stage1,
@@ -74,7 +70,7 @@ record Objective(
 
     String localizedName(SupportedLanguage language) {
         if (type == Type.Custom) {
-            return customName(language);
+            return ObjectiveNames.customName(key, language);
         }
         PublicObjectiveModel po = Mapper.getPublicObjective(key);
         if (po == null) {
@@ -82,70 +78,6 @@ record Objective(
             return "";
         }
         return po.localizedName(language);
-    }
-
-    private String customName(SupportedLanguage language) {
-        String english = CustomObjective.englishName(key);
-        if (language.isEnglish()) return english;
-        Optional<CustomObjective> custom = CustomObjective.fromKeyOrNumbered(key);
-        if (custom.isPresent()) {
-            String name = customLabel(custom.get()).build(language);
-            return CustomObjective.numberOf(key)
-                    .map(number -> name + " (" + number + ")")
-                    .orElse(name);
-        }
-        if (english.startsWith(PLOTTED)) {
-            return Msg.of("image.objective.plotted")
-                    .with("secret", secretName(english.substring(PLOTTED.length()), language))
-                    .build(language);
-        }
-        return sourceName(english, language);
-    }
-
-    private static String sourceName(String english, SupportedLanguage language) {
-        PlanetModel styx = Mapper.getPlanet("styx");
-        if (styx != null && english.equals(styx.getLegendaryAbilityName())) {
-            return styx.localizedLegendaryAbilityName(language);
-        }
-        return Mapper.getAgendas().entrySet().stream()
-                .filter(agenda -> english.equals(agenda.getValue().getName()))
-                .map(agenda -> agenda.getValue().localizedName(language))
-                .filter(name -> !name.equals(english))
-                .findFirst()
-                .orElseGet(() -> secretName(english, language));
-    }
-
-    static String secretName(String english, SupportedLanguage language) {
-        return Mapper.getSecretObjectivesJustNames().entrySet().stream()
-                .filter(secret -> secret.getValue().equals(english))
-                .map(secret -> Mapper.getLocalizedText()
-                        .field(ModelType.SECRET_OBJECTIVE, secret.getKey(), "name", english, language))
-                .filter(name -> !name.equals(english))
-                .findFirst()
-                .orElse(english);
-    }
-
-    private static Msg customLabel(CustomObjective objective) {
-        return switch (objective) {
-            case CUSTODIANS -> Msg.of("image.objective.custodians");
-            case IMPERIAL_RIDER -> Msg.of("image.objective.imperialRider");
-            case POLITICAL_CENSURE -> Msg.of("image.objective.politicalCensure");
-            case SEED_OF_AN_EMPIRE -> Msg.of("image.objective.seedOfAnEmpire");
-            case STYX_WIN -> Msg.of("image.objective.styxWin");
-            case IXTHIAN_REX_POINT -> Msg.of("image.objective.ixthianRex");
-            case SHARD_OF_THE_THRONE -> Msg.of("image.objective.shardOfTheThrone");
-            case CROWN_OF_EMPHIDIA -> Msg.of("image.objective.crownOfEmphidia");
-            case CONTROL_ORDINIAN -> Msg.of("image.objective.controlOrdinian");
-            case LIBERATE_ORDINIAN -> Msg.of("image.objective.liberateOrdinian");
-            case STELLAR_ATOMICS -> Msg.of("image.objective.stellarAtomics");
-            case ASCEND -> Msg.of("image.objective.ascend");
-            case ZEALOUS_ORTHODOXY -> Msg.of("image.objective.zealousOrthodoxy");
-            case COATL_CONTROL -> Msg.of("image.objective.coatlControl");
-            case COATL_HS -> Msg.of("image.objective.coatlHome");
-            case STARLIGHT_THRONE -> Msg.of("image.objective.starlightThrone");
-            case VOICE_OF_THE_COUNCIL -> Msg.of("image.objective.voiceOfTheCouncil");
-            case SOVEREIGN_CROWN -> Msg.of("image.objective.sovereignCrown");
-        };
     }
 
     public String getDisplayText(Game game) {

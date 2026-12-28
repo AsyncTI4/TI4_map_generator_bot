@@ -499,9 +499,10 @@ public class PlayerSetupService {
             player.addTech(tech);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " gained the "
-                            + Mapper.getTech(tech).getNameRepresentation()
-                            + " technology due to the _Age of Fighters_ galactic event.");
+                    Msg.of("setup.events.fightersTech")
+                            .withPlayer(player)
+                            .with("tech", Mapper.getTech(tech).getNameRepresentation(Lang.of(game)))
+                            .build(game));
         }
         if (game.isAdventOfTheWarsunMode()) {
             if ("muaat".equalsIgnoreCase(player.getFaction())) {
@@ -526,9 +527,10 @@ public class PlayerSetupService {
                 player.addTech(tech);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        player.getRepresentation() + " gained the "
-                                + Mapper.getTech(tech).getNameRepresentation()
-                                + " technology due to the _Advent of the Warsun_ galactic event.");
+                        Msg.of("setup.events.warSunTech")
+                                .withPlayer(player)
+                                .with("tech", Mapper.getTech(tech).getNameRepresentation(Lang.of(game)))
+                                .build(game));
             }
         }
         if (game.isStellarAtomicsMode()) {

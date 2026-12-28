@@ -1382,10 +1382,10 @@ public class ComponentActionHelper {
                 int remaining = ButtonHelperActionCards.getAllCommsInHS(p1, game);
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        p1.fogSafeEmoji()
-                                + " has used to the _Total War_ ability to spend 10 commodities from their home planets to score 1 victory point."
-                                + " They have " + remaining + " commodit" + (remaining == 1 ? "y" : "ies")
-                                + " remaining.");
+                        Msg.of("common.actionMenu.totalWar.scored")
+                                .with("player", p1.fogSafeEmoji())
+                                .with("remaining", remaining)
+                                .build(game));
                 String customPOName = game.customPONameFor(p1, "Total War VPs");
                 int vp = 1;
                 if (game.getCustomPublicVP().containsKey(customPOName)) {
@@ -1463,12 +1463,18 @@ public class ComponentActionHelper {
                 game.scorePublicObjective(p1.getUserID(), poIndex);
                 Helper.checkEndGame(game, p1);
                 MessageHelper.sendMessageToChannel(
-                        p1.getCorrectChannel(), p1.getRepresentationNoPing() + " gained a VP.");
+                        p1.getCorrectChannel(),
+                        Msg.of("common.actionMenu.bounty.gainedPoint")
+                                .withPlayer(p1, PlayerForm.REPRESENTATION_NO_PING)
+                                .build(game));
             }
             default -> {
                 p1.gainTG(6, true);
                 MessageHelper.sendMessageToChannel(
-                        p1.getCorrectChannel(), p1.getRepresentationNoPing() + " gained 6 tg.");
+                        p1.getCorrectChannel(),
+                        Msg.of("common.actionMenu.bounty.gainedTradeGoods")
+                                .withPlayer(p1, PlayerForm.REPRESENTATION_NO_PING)
+                                .build(game));
             }
         }
         ButtonHelper.deleteMessage(event);

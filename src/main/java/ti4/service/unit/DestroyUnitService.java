@@ -51,6 +51,7 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperActionCards;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.ButtonHelperFactionSpecific;
+import ti4.helpers.Constants;
 import ti4.helpers.DisasterWatchHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
@@ -400,8 +401,9 @@ public class DestroyUnitService {
                     XanUnitHandler.offerFlagshipReplace(event, game, player);
                 }
                 if (player != null && game.isMuaatManiaMode()) {
-                    String msg = player.getRepresentation()
-                            + " it appears you have been defeated. Instruct your killer (if any) to use the attached buttons to buyout any of your planets that they want (and claim the boon) before pressing the button to finish your elimination";
+                    String msg = Msg.of("common.destroyUnit.muaatMania.defeated")
+                            .withPlayer(player)
+                            .build(game);
                     List<Button> buttons = new ArrayList<>();
                     buttons.add(Buttons.green("claimMMBoon", Msg.of("common.claimBoon.button"), Lang.of(game)));
                     for (String planet : player.getPlanets()) {
@@ -411,7 +413,10 @@ public class DestroyUnitService {
                                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                                         .build(game)));
                     }
-                    buttons.add(Buttons.red("finishMMElimination_" + player.getFaction(), "Finish Elimination"));
+                    buttons.add(Buttons.red(
+                            "finishMMElimination_" + player.getFaction(),
+                            Msg.of("common.destroyUnit.muaatMania.finish.button"),
+                            Lang.of(game)));
                     MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
                 }
             }
@@ -501,9 +506,11 @@ public class DestroyUnitService {
                             "totalWarCommGain_" + winnings + "_" + p2.getFaction(), p2.getFactionNameOrColor()));
                 }
                 buttons.add(Buttons.red("deleteButtons", Msg.of("common.noOne.button"), Lang.of(game)));
-                String msg =
-                        player.getRepresentation() + ", please tell the bot who killed your " + unit.getTotalRemoved()
-                                + " " + unit.unitKey().unitType().getUnitTypeEmoji() + ".";
+                String msg = Msg.of("common.destroyUnit.totalWar.chooseKiller")
+                        .withPlayer(player)
+                        .with("count", unit.getTotalRemoved())
+                        .with("unit", unit.unitKey().unitType().getUnitTypeEmoji())
+                        .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
             } else {
 
@@ -539,11 +546,12 @@ public class DestroyUnitService {
                 player.setUnitCap(unitID, player.getUnitCap(unitID) - 1);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        player.getRepresentationNoPing() + " purged 1 "
-                                + unit.unitKey().unitType().getUnitTypeEmoji() + " due to _Age of Fighters_."
-                                + " You now have a total of " + player.getUnitCap(unitID)
-                                + " available to you  (on the game board or in your reinforcements)."
-                                + "\n-# If this was a mistake, readjust the limit with `/game set_unit_cap`.");
+                        Msg.of("common.destroyUnit.ageOfFighters.purged")
+                                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                                .with("unit", unit.unitKey().unitType().getUnitTypeEmoji())
+                                .with("remaining", player.getUnitCap(unitID))
+                                .with("command", Arg.command("/game " + Constants.SET_UNIT_CAP))
+                                .build(game));
             }
         }
         if (player != null) {

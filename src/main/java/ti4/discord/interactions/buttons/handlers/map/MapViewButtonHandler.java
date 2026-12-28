@@ -116,7 +116,11 @@ class MapViewButtonHandler {
         Player p2 = game.getPlayerFromColorOrFaction(rest.split("_")[2]);
         String groundOrSpace = rest.split("_")[3];
         try (FileUpload systemWithContext = SystemContextImage.upload(game, event, 0, pos)) {
-            MessageHelper.sendMessageWithFile(event.getMessageChannel(), systemWithContext, "Picture of system", false);
+            MessageHelper.sendMessageWithFile(
+                    event.getMessageChannel(),
+                    systemWithContext,
+                    Msg.of("combat.assign.pictureOfSystem").build(game),
+                    false);
             List<Button> buttons = StartCombatService.getGeneralCombatButtons(game, pos, p1, p2, groundOrSpace);
             MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), "", buttons);
         } catch (IOException e) {
