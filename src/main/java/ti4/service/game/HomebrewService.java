@@ -229,11 +229,8 @@ public class HomebrewService {
                 }
             }
             case HBACDECK2 -> {
-                String acd2 = "action_deck_2";
-                String suffix = game.isThundersEdge() && game.isProphecyOfKings()
-                        ? "_pok_te"
-                        : game.isThundersEdge() ? "_te" : game.isProphecyOfKings() ? "_pok" : "";
-                game.validateAndSetActionCardDeck(event, Mapper.getDeck(acd2 + suffix));
+                String acd2 = ActionCardDeckAliases.actionDeck2(game.isProphecyOfKings(), game.isThundersEdge());
+                game.validateAndSetActionCardDeck(event, Mapper.getDeck(acd2));
                 MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("setup.homebrew.result.ac"), game);
             }
             case HBDSFACTIONS -> {

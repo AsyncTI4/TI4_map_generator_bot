@@ -16,10 +16,10 @@ import ti4.helpers.settingsFramework.settings.SettingInterface;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
-import ti4.model.Mapper;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.SourceEmojis;
+import ti4.service.game.ActionCardDeckAliases;
 import tools.jackson.databind.JsonNode;
 
 // This is a sub-menu
@@ -238,6 +238,7 @@ public class SourceSettings extends SettingsMenu {
         switch (setting) {
             case "PoK" -> {
                 game.setBaseGameMode(!pok.isVal());
+                matchActionDeck2ToExpansions(decks);
                 event.getHook()
                         .sendMessage(
                                 "This setting doesn't fully change the decks, please resolve manually after starting the draft if you actually want to play base game mode. You can ping Bothelper for assistance.")
@@ -256,8 +257,17 @@ public class SourceSettings extends SettingsMenu {
                         .setEphemeral(true)
                         .queue(Consumers.nop(), BotLogger::catchRestError);
             case "ThundersEdge" -> {
-                game.setThundersEdge(true);
-                game.validateAndSetRelicDeck(Mapper.getDeck("relics_pok_te"));
+                game.setThundersEdge(teDemo.isVal());
+                matchActionDeck2ToExpansions(decks);
+            }
+            case "ActionCardDeck2" -> {
+                decks.getActionCards().setChosenKey(actionCardDeckAlias());
+                Msg notice = Msg.of("setup.draft.actionCardDeckOnly")
+                        .with("deck", decks.getActionCards().getValue().getName());
+                event.getHook()
+                        .sendMessage(notice.build(game))
+                        .setEphemeral(true)
+                        .queue(Consumers.nop(), BotLogger::catchRestError);
             }
             case "Ignis" -> {
                 boolean ignis = this.ignis.isVal();
@@ -285,7 +295,7 @@ public class SourceSettings extends SettingsMenu {
                         .setEphemeral(true)
                         .queue(Consumers.nop(), BotLogger::catchRestError);
             }
-            case "UnchartSpace", "Absol", "ActionCardDeck2" -> {
+            case "UnchartSpace", "Absol" -> {
                 boolean abs = absol.isVal();
                 boolean us = unchartedSpace.isVal();
                 boolean both = abs && us;
@@ -300,7 +310,7 @@ public class SourceSettings extends SettingsMenu {
 
                 // Decks for Uncharted Space
                 String explore = us ? "explores_DS" : "explores_pok";
-                String acs = acd2 ? getAcd2Version(pok, teDemo) : (us ? "action_cards_ds" : "action_cards_pok");
+                String acs = acd2 ? actionCardDeckAlias() : (us ? "action_cards_ds" : "action_cards_pok");
 
                 decks.getRelics().setChosenKey(relic);
                 decks.getTechs().setChosenKey(techs);
@@ -330,9 +340,13 @@ public class SourceSettings extends SettingsMenu {
         }
     }
 
-    private static String getAcd2Version(BooleanSetting pok, BooleanSetting teDemo) {
-        // when TE is fully implemented, this needs to check for _pok, _pok_te, or _te.
-        String suffix = pok.isVal() ? "_pok" : teDemo.isVal() ? "_te" : "";
-        return "action_deck_2" + suffix;
+    private void matchActionDeck2ToExpansions(DeckSettings decks) {
+        if (actionCardDeck2.isVal()) decks.getActionCards().setChosenKey(actionCardDeckAlias());
+    }
+
+    private String actionCardDeckAlias() {
+        if (actionCardDeck2.isVal()) return ActionCardDeckAliases.actionDeck2(pok.isVal(), teDemo.isVal());
+        if (unchartedSpace.isVal()) return "action_cards_ds";
+        return ActionCardDeckAliases.standard(pok.isVal(), teDemo.isVal());
     }
 }
