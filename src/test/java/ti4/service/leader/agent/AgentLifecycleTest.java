@@ -19,6 +19,7 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
+import ti4.i18n.SupportedLanguage;
 import ti4.service.leader.LeaderAgents;
 import ti4.service.leader.agent.AgentOutcome.Message;
 import ti4.testUtils.BaseTi4Test;
@@ -296,9 +297,11 @@ class AgentLifecycleTest extends BaseTi4Test {
         Player target = playerWithOwnChannels();
         when(target.getRepresentationNoPing()).thenReturn("Hacan");
 
-        assertThat(AgentLifecycle.sentButtonsConfirmation(target)).isEqualTo("Sent the buttons to Hacan.");
+        assertThat(AgentLifecycle.sentButtonsConfirmation(target).build(SupportedLanguage.EN))
+                .isEqualTo("Sent the buttons to Hacan.");
         game.setFowMode(true);
-        assertThat(AgentLifecycle.sentButtonsConfirmation(target)).isEqualTo("Sent the buttons to the chosen player.");
+        assertThat(AgentLifecycle.sentButtonsConfirmation(target).build(SupportedLanguage.EN))
+                .isEqualTo("Sent the buttons to the chosen player.");
     }
 
     @Test

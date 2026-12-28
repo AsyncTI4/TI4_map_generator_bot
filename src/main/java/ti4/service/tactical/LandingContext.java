@@ -2,7 +2,7 @@ package ti4.service.tactical;
 
 import java.util.ArrayList;
 import java.util.List;
-import software.amazon.awssdk.utils.StringUtils;
+import javax.annotation.Nullable;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -87,20 +87,15 @@ public final class LandingContext {
     }
 
     public Msg buildLandLabel(int count, Player owner, UnitState state, UnitType unitType) {
-        return TacticalMessages.landButton(
-                count, colorTextFor(owner), stateDescriptor(state), unitType.humanReadableName(), planetRep);
+        return TacticalMessages.landButton(count, allyColor(owner), state, unitType, planetRep);
     }
 
     public Msg buildUnlandLabel(int count, Player owner, UnitState state, UnitType unitType) {
-        return TacticalMessages.unlandButton(
-                count, colorTextFor(owner), stateDescriptor(state), unitType.humanReadableName(), planetRep);
+        return TacticalMessages.unlandButton(count, allyColor(owner), state, unitType, planetRep);
     }
 
-    public String colorTextFor(Player owner) {
-        return owner == mainPlayer ? "" : (" " + StringUtils.capitalize(owner.getColor()) + " ");
-    }
-
-    public static String stateDescriptor(UnitState state) {
-        return state != UnitState.none ? " " + state.humanDescr() : "";
+    @Nullable
+    private String allyColor(Player owner) {
+        return owner == mainPlayer ? null : owner.getColor();
     }
 }

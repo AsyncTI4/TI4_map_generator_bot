@@ -26,6 +26,7 @@ import ti4.game.Player;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
@@ -221,14 +222,15 @@ public final class AgendaWhensAftersHelper {
 
     public static List<String> getPossibleWhenNames(Player player) {
         List<String> names = new ArrayList<>();
+        SupportedLanguage lang = Lang.of(player);
         if (canQuash(player)) {
-            names.add("Quash");
+            names.add(Mapper.getAbility("quash").localizedName(lang));
         }
         for (String acId : player.getPlayableActionCards()) {
             ActionCardModel actionCard = Mapper.getActionCard(acId);
             String actionCardWindow = actionCard.getWindow();
             if (actionCardWindow.contains("When an agenda is revealed")) {
-                names.add(actionCard.getName());
+                names.add(actionCard.localizedName(lang));
             }
         }
         for (var hydromorphicCard : player.getHydromorphicCards().entrySet()) {
@@ -241,7 +243,7 @@ public final class AgendaWhensAftersHelper {
         for (String pnId : player.getPromissoryNotes().keySet()) {
             if (!player.ownsPromissoryNote(pnId)
                     && ((pnId.endsWith("_ps") && !pnId.contains("absol")) || "favor".equals(pnId))) {
-                names.add(whenPromissoryNoteLabel(pnId));
+                names.add(whenPromissoryNoteLabel(pnId, lang));
             }
         }
         if (player.hasRelic("culturalartifact")) {
@@ -253,17 +255,25 @@ public final class AgendaWhensAftersHelper {
         return names;
     }
 
-    private static String whenPromissoryNoteLabel(String pnId) {
+    private static String whenPromissoryNoteLabel(String pnId, SupportedLanguage lang) {
         PromissoryNoteModel promissoryNote = Mapper.getPromissoryNote(pnId);
-        String colorPrefix = promissoryNote
+        String name = promissoryNote.localizedName(lang);
+        return promissoryNote
                 .getColor()
-                .map(color -> StringUtils.capitalize(color) + " ")
-                .orElse("");
-        return colorPrefix + promissoryNote.getName();
+                .map(color -> Msg.of("agenda.whens.coloredNote")
+                        .with("color", capitalizedColorName(color, lang))
+                        .with("note", name)
+                        .build(lang))
+                .orElse(name);
+    }
+
+    private static String capitalizedColorName(String color, SupportedLanguage lang) {
+        return StringUtils.capitalize(Mapper.getLocalizedText().name(ModelType.COLOR, color, lang));
     }
 
     static List<Button> getPossibleWhenButtons(Player player) {
         List<Button> buttons = new ArrayList<>();
+        SupportedLanguage lang = Lang.of(player);
         if (canQuash(player)) {
             buttons.add(Buttons.red(
                     "queueWhen_ability_quash", Mapper.getAbility("quash").localizedName(Lang.of(player))));
@@ -287,7 +297,7 @@ public final class AgendaWhensAftersHelper {
         for (String pnId : player.getPromissoryNotes().keySet()) {
             if (!player.ownsPromissoryNote(pnId)
                     && ((pnId.endsWith("_ps") && !pnId.contains("absol")) || "favor".equals(pnId))) {
-                buttons.add(Buttons.red("queueWhen_pn_" + pnId, whenPromissoryNoteLabel(pnId)));
+                buttons.add(Buttons.red("queueWhen_pn_" + pnId, whenPromissoryNoteLabel(pnId, lang)));
             }
         }
         Button culturalArtifactButton = BlueReverieArtifactRelicHandler.getCulturalArtifactButton(player);
@@ -349,6 +359,7 @@ public final class AgendaWhensAftersHelper {
 
     public static List<String> getPossibleAfterNames(Player player) {
         List<String> names = new ArrayList<>();
+        SupportedLanguage lang = Lang.of(player);
         List<String> abilities =
                 new ArrayList<>(Arrays.asList("radiance", "galactic_threat", "conspirators", "radiance_br"));
         for (String ability : abilities) {
@@ -362,7 +373,7 @@ public final class AgendaWhensAftersHelper {
                                         .isEmpty())) {
                     continue;
                 }
-                names.add(Mapper.getAbility(ability).getName());
+                names.add(Mapper.getAbility(ability).localizedName(lang));
             }
         }
         for (String acId : player.getPlayableActionCards()) {
@@ -370,20 +381,20 @@ public final class AgendaWhensAftersHelper {
             String actionCardWindow = actionCard.getWindow();
             if (actionCardWindow.contains("After an agenda is revealed")
                     || actionCardWindow.contains("After the first agenda of this agenda phase is revealed")) {
-                names.add(actionCard.getName());
+                names.add(actionCard.localizedName(lang));
             }
         }
         for (String pnId : player.getPromissoryNotes().keySet()) {
             if (!player.ownsPromissoryNote(pnId)) {
                 if (pnId.contains("rider") || pnId.contains("dspnedyn") || pnId.contains("dspnkyro")) {
-                    names.add(Mapper.getPromissoryNote(pnId).getName());
+                    names.add(Mapper.getPromissoryNote(pnId).localizedName(lang));
                 }
             }
         }
         String planet = "tarrock";
         if (player.getPlanets().contains(planet)
                 && !player.getExhaustedPlanetsAbilities().contains(planet)) {
-            names.add("Tarrock Ability");
+            names.add(Msg.of("agenda.responses.tarrock.button").build(lang));
         }
         String sanctum = "innersanctum";
         if (player.hasTech("thveylorg")
@@ -393,13 +404,13 @@ public final class AgendaWhensAftersHelper {
         }
 
         if (player.hasLeaderUnlocked("keleresheroodlynn")) {
-            names.add("Keleres Hero");
+            names.add(Msg.of("agenda.responses.hero.button").build(lang));
         }
         if (player.getGame().playerHasLeaderUnlockedOrAlliance(player, "atokeracommander")) {
-            names.add("Atokera Commander Ability");
+            names.add(Msg.of("agenda.responses.atokera.button").build(lang));
         }
         if (player.hasTechReady("dsedyng")) {
-            names.add("Unity Algorithm");
+            names.add(Mapper.getTech("dsedyng").localizedName(lang));
         }
 
         if (player.hasTechReady("thveylory")) {

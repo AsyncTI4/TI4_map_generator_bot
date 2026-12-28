@@ -123,7 +123,7 @@ public class TkSpoilResolver implements EdictResolver {
             RemoveUnitService.removeUnit(event, tile, game, player, space, unitType, 1, state);
 
             UnitModel model = player.getUnitByType(unitType);
-            String unitName = model.getNameRepresentation(state);
+            String unitName = model.getNameRepresentation(state, Lang.of(game));
 
             int amt = Math.round(model.getCost());
             String msg = Msg.of("agenda.edict.removed")

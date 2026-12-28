@@ -3,10 +3,13 @@ package ti4.helpers;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
+import ti4.helpers.Units.UnitState;
+import ti4.helpers.Units.UnitType;
 import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.i18n.Texts;
+import ti4.service.unit.UnitMessages;
 import ti4.testUtils.BaseTi4Test;
 
 /**
@@ -21,7 +24,6 @@ class ModifyUnitsTextTest extends BaseTi4Test {
     private static final String OPP = "<@456>";
     private static final String UNIT = "<:dreadnought:2>";
     private static final String TILE = "Mecatol Rex (000)";
-    private static final String[] STATES = {"", "Damaged", "Galvanized", "Dmg+Galv"};
 
     private static String en(Msg msg) {
         return Texts.getBean().build(msg, SupportedLanguage.EN);
@@ -49,33 +51,24 @@ class ModifyUnitsTextTest extends BaseTi4Test {
 
     @Test
     void opposingUnitButtonsMatch() {
-        String prettyName = "Carrier";
         String color = "blue";
-        for (String state : STATES) {
-            assertThat(en(Msg.of("combat.hitOpponent.sustain.button")
-                            .with("state", Arg.raw(state))
-                            .with("unit", Arg.raw(prettyName))))
-                    .isEqualTo("Sustain 1 " + state + " " + prettyName);
-            assertThat(en(Msg.of("combat.hitOpponent.destroy.button")
-                            .with("state", Arg.raw(state))
-                            .with("unit", Arg.raw(prettyName))))
-                    .isEqualTo("Destroy 1 " + state + " " + prettyName);
-            String groundPrettyName = color + " " + "Mech";
+        for (UnitState state : UnitState.values()) {
+            String carrier = (state == UnitState.none ? "" : state.humanDescr() + " ") + "Carrier";
+            Msg unit = UnitMessages.withState(state, UnitType.Carrier);
+            assertThat(en(Msg.of("combat.hitOpponent.sustain.button").with("unit", unit)))
+                    .isEqualTo("Sustain 1 " + carrier);
+            assertThat(en(Msg.of("combat.hitOpponent.destroy.button").with("unit", unit)))
+                    .isEqualTo("Destroy 1 " + carrier);
             assertThat(en(Msg.of("combat.hitOpponentGround.sustain.button")
-                            .with("state", Arg.raw(state))
                             .with("color", Arg.raw(color))
-                            .with("unit", Arg.raw("Mech"))))
-                    .isEqualTo("Sustain 1 " + state + " " + groundPrettyName);
+                            .with("unit", unit)))
+                    .isEqualTo("Sustain 1 " + color + " " + carrier);
             assertThat(en(Msg.of("combat.hitOpponentGround.destroy.button")
-                            .with("state", Arg.raw(state))
                             .with("color", Arg.raw(color))
-                            .with("unit", Arg.raw("Mech"))))
-                    .isEqualTo("Destroy 1 " + state + " " + groundPrettyName);
-            // No space between state and unit: old output ("Damagedcarrier").
-            assertThat(en(withPlayer("combat.hitOpponent.lostToAbility")
-                            .with("state", Arg.raw(state))
-                            .with("unit", Arg.raw("carrier"))))
-                    .isEqualTo(P + " lost a " + state + "carrier" + " to your opponent's ability.");
+                            .with("unit", unit)))
+                    .isEqualTo("Destroy 1 " + color + " " + carrier);
+            assertThat(en(withPlayer("combat.hitOpponent.lostToAbility").with("unit", unit)))
+                    .isEqualTo(P + " lost a " + carrier + " to your opponent's ability.");
         }
     }
 

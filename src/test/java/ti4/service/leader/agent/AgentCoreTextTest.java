@@ -63,7 +63,7 @@ class AgentCoreTextTest extends BaseTi4Test {
                 .isEqualTo(P + ", please choose the faction to give " + AGENT + " to.");
         assertThat(named(Msg.of("leader.argent.place").with("agent", AGENT)))
                 .isEqualTo(P + ", use buttons to place ground forces via " + AGENT + ".");
-        assertThat(named(Msg.of("leader.l1z1xAgent.resolve").with("agent", AGENT)))
+        assertThat(named(Msg.of("leader.prompts.resolveAgent").with("agent", AGENT)))
                 .isEqualTo(P + ", use buttons to resolve " + AGENT + ".");
         assertThat(named(Msg.of("common.cabal.chooseUnit")))
                 .isEqualTo(P + ", please choose which unit you wish to capture.");

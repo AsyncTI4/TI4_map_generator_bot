@@ -9,6 +9,7 @@ import net.dv8tion.jda.api.utils.FileUpload;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.image.tile.SystemContextImage;
@@ -52,8 +53,13 @@ class PlayerAreaWarningButtonHandler {
             Game game, ButtonInteractionEvent event, AffectedSystems affected, int shown, int total) {
         Player clicker = game.getPlayer(event.getUser().getId());
         String ping = clicker == null ? event.getUser().getAsMention() : clicker.getRepresentationUnfogged();
-        String more = shown < total ? " (first " + shown + " of " + total + ")" : "";
-        return ping + ", here are the systems with " + affected.description() + more + ".";
+        return Msg.of("map.areaWarning.header")
+                .with("player", ping)
+                .with("what", affected.description())
+                .with("partial", Arg.yesNo(shown < total))
+                .with("shown", shown)
+                .with("total", total)
+                .build(game);
     }
 
     private static void sendSystem(Game game, ButtonInteractionEvent event, MessageChannel channel, String position) {

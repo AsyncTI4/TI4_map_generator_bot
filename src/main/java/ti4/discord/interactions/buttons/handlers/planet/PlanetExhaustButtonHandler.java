@@ -12,6 +12,9 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.EditedPrompts;
 import ti4.service.planet.PlanetService;
@@ -42,7 +45,8 @@ class PlanetExhaustButtonHandler {
                 prompt.getContentRaw(),
                 alreadyEdited,
                 player.getFactionEmojiOrColor(),
-                Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game));
+                Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game),
+                Lang.of(game));
         prompt.editMessage(readiedTally).queue(Consumers.nop(), BotLogger::catchRestError);
         if (!alreadyEdited) {
             EditedPrompts.markEdited(game, prompt);
@@ -51,10 +55,17 @@ class PlanetExhaustButtonHandler {
     }
 
     static String readiedTally(
-            String currentContent, boolean alreadyEdited, String readierEmojiOrColor, String planetRepresentation) {
+            String currentContent,
+            boolean alreadyEdited,
+            String readierEmojiOrColor,
+            String planetRepresentation,
+            SupportedLanguage lang) {
         if (alreadyEdited) {
             return currentContent + ", " + planetRepresentation;
         }
-        return readierEmojiOrColor + " Readied " + planetRepresentation;
+        return Msg.of("planet.readied.tally")
+                .with("player", readierEmojiOrColor)
+                .with("planet", planetRepresentation)
+                .build(lang);
     }
 }

@@ -106,6 +106,7 @@ import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.FracturePositions;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
@@ -971,7 +972,7 @@ public final class Helper {
             String label = game.getSCName(sc, language);
             label += strategyCardPickNotes(game, sc, language);
             if (game.isTwilightsFallMode() && game.getStoredValue("deflectedSC").equalsIgnoreCase(sc + "")) {
-                label += " [Has Tartarus On It]";
+                label += " [" + Msg.of("scs.pick.tartarus.button").build(language) + "]";
                 if (checkTart
                         && getRemainingSCButtons(game, playerPicker, false).size() > 1) {
                     continue;
@@ -981,7 +982,7 @@ public final class Helper {
                 label += " - Kyro Hero Cursed";
             }
             if (!game.getStoredValue("exhaustedSC" + sc).isEmpty()) {
-                label += " - Exhausted";
+                label += " - " + Msg.of("common.cardState.exhausted").build(language);
             }
             if (scEmoji != CardEmojis.SCBackBlank && !game.isHomebrewSCMode()) {
                 button = Buttons.gray("FFCC_" + playerPicker.getFaction() + "_scPick_" + sc, label, scEmoji);
@@ -999,7 +1000,9 @@ public final class Helper {
         List<String> notes = new ArrayList<>();
         int tradeGoods = game.getScTradeGoods().get(sc);
         if (tradeGoods > 0) {
-            notes.add(StringHelper.pluralize(tradeGoods, "Trade Good"));
+            notes.add(Msg.of("common.tradeGoods.amount.button")
+                    .with("count", tradeGoods)
+                    .build(language));
         }
         if (!game.isTwilightsFallMode() && game.getStoredValue("deflectedSC").equals(String.valueOf(sc))) {
             notes.add(Mapper.getActionCard("deflection").localizedName(language));
@@ -1598,7 +1601,13 @@ public final class Helper {
                     found = true;
                 }
                 case "sledfactories" -> {
-                    msg.append("> Used Sled Factories " + TechEmojis.CyberneticTech + "\n");
+                    appendPaymentLine(
+                            msg,
+                            Msg.of("common.payment.sledFactories")
+                                    .with("ability", Arg.model(ModelType.TECHNOLOGY, "tf-sledfactories"))
+                                    .with("emoji", TechEmojis.CyberneticTech),
+                            lang,
+                            game);
                     res += 2;
                     found = true;
                 }

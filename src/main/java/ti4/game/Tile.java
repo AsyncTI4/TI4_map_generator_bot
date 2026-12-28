@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import lombok.Getter;
 import lombok.Setter;
@@ -29,12 +30,13 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
-import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
 import ti4.i18n.FracturePositions;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.model.MapPositionMapper;
@@ -968,23 +970,19 @@ public class Tile {
      * present (using display names when available). Used for UI strings and logs.
      */
     @JsonIgnore
-    public String getDetailedDescription() {
+    public Msg getDetailedDescription(SupportedLanguage language) {
         var model = getTileModel();
-        var sb = new StringBuilder();
-        sb.append(getPosition());
-        sb.append(" (");
-        sb.append(model.getName());
-
-        if (model.getNumPlanets() == 0 && unitHolders.size() > 1) {
-            sb.append(" with ");
-            var planetDisplayNames = unitHolders.keySet().stream()
-                    .filter(key -> !"space".equals(key))
-                    .map(Helper::getPlanetName)
-                    .filter(Objects::nonNull)
-                    .toList();
-            sb.append(String.join(", ", planetDisplayNames));
-        }
-        sb.append(")");
-        return sb.toString();
+        boolean hasAddedPlanets = model.getNumPlanets() == 0 && unitHolders.size() > 1;
+        String planets = unitHolders.keySet().stream()
+                .filter(key -> !"space".equals(key))
+                .map(Mapper::getPlanet)
+                .filter(Objects::nonNull)
+                .map(planet -> planet.localizedNameNullSafe(language))
+                .collect(Collectors.joining(", "));
+        return Msg.of("map.tile.detailed")
+                .with("position", getPosition())
+                .with("name", model.localizedNameNullSafe(language))
+                .with("addedPlanets", Arg.yesNo(hasAddedPlanets))
+                .with("planets", planets);
     }
 }

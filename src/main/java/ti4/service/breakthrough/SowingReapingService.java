@@ -39,7 +39,7 @@ public class SowingReapingService {
         for (int i = 1; i <= Math.min(3, firmament.getTg()); i++) {
             buttons.add(Buttons.green(
                     firmament.factionButtonChecker() + "theSowingAddTg_" + i,
-                    Msg.of("faction.sowing.amount.button").with("count", i),
+                    Msg.of("common.tradeGoods.amount.button").with("count", i),
                     Lang.of(game),
                     MiscEmojis.getTGorNomadCoinEmoji(game)));
         }

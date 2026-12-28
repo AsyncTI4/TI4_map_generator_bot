@@ -17,6 +17,7 @@ import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.fow.GMService;
+import ti4.service.unit.UnitMessages;
 
 public final class PlayerAreaWarningService {
 
@@ -29,7 +30,7 @@ public final class PlayerAreaWarningService {
 
     private PlayerAreaWarningService() {}
 
-    public record AffectedSystems(String description, List<String> positions) {}
+    public record AffectedSystems(Msg description, List<String> positions) {}
 
     private record Warning(
             String message, String showSystemsId, @Nullable Supplier<List<Button>> extraButtons, boolean logToGm) {}
@@ -60,9 +61,11 @@ public final class PlayerAreaWarningService {
         }
         return switch (parts[1]) {
             case PLASTIC -> parts.length < 3 ? null : plasticSystems(game, player, parts[2]);
-            case BREACH -> new AffectedSystems("Breach tokens", PlayerAreaSupplies.breachPositions(game));
-            case SEVER -> new AffectedSystems("Sever tokens", PlayerAreaSupplies.severPositions(game));
-            case GALVANIZE -> new AffectedSystems("Galvanized units", PlayerAreaSupplies.galvanizedPositions(game));
+            case BREACH ->
+                new AffectedSystems(Msg.of("map.areaWarning.breach"), PlayerAreaSupplies.breachPositions(game));
+            case SEVER -> new AffectedSystems(Msg.of("map.areaWarning.sever"), PlayerAreaSupplies.severPositions(game));
+            case GALVANIZE ->
+                new AffectedSystems(Msg.of("map.areaWarning.galvanized"), PlayerAreaSupplies.galvanizedPositions(game));
             default -> null;
         };
     }
@@ -70,7 +73,8 @@ public final class PlayerAreaWarningService {
     private static AffectedSystems plasticSystems(Game game, Player player, String unitID) {
         UnitKey unitKey = Mapper.getUnitKey(unitID, player.getColor());
         return new AffectedSystems(
-                unitKey.unitType().humanReadableName() + " units", PlayerAreaSupplies.positionsWithUnit(game, unitKey));
+                Msg.of("map.areaWarning.units").with("unit", UnitMessages.name(unitKey.unitType())),
+                PlayerAreaSupplies.positionsWithUnit(game, unitKey));
     }
 
     private static Map<UnitKey, Integer> unitsOnBoardIfPlasticIsLimited(Game game) {

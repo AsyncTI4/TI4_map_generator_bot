@@ -31,6 +31,7 @@ import ti4.service.emoji.UnitEmojis;
 import ti4.service.regex.RegexService;
 import ti4.service.unit.DestroyUnitService;
 import ti4.service.unit.ParseUnitService;
+import ti4.service.unit.UnitMessages;
 
 public class TkEnfiladeResolver implements EdictResolver {
 
@@ -145,18 +146,15 @@ public class TkEnfiladeResolver implements EdictResolver {
 
                     for (UnitState state : UnitState.values()) {
                         if (uh.getUnitCountForState(key, state) == 0) continue;
-                        String stateDescr = state.humanDescr() + (state == UnitState.none ? "" : " ");
 
                         String id = partialID + key.unitType().getValue() + "_" + state.name();
                         String label = uh instanceof Space
                                 ? Msg.of("agenda.edict.space")
-                                        .with("state", stateDescr)
-                                        .with("unit", key.humanReadableName())
+                                        .with("unit", UnitMessages.withState(state, key.unitType()))
                                         .with("tile", t.getPosition())
                                         .build(game)
                                 : Msg.of("agenda.edict.planet")
-                                        .with("state", stateDescr)
-                                        .with("unit", key.humanReadableName())
+                                        .with("unit", UnitMessages.withState(state, key.unitType()))
                                         .with("planet", uh.getRepresentation(game))
                                         .build(game);
                         buttons.add(Buttons.red(id, label, key.unitEmoji()));

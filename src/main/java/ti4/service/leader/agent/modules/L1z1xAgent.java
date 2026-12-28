@@ -110,7 +110,7 @@ public final class L1z1xAgent extends AgentModule<L1z1xAgent.Choice> {
     private static AgentOutcome offerPlanets(AgentUse<Choice> use, Player target) {
         return AgentOutcome.of(Message.addressedTo(
                 target,
-                Msg.of("leader.l1z1xAgent.resolve").with("agent", use.agentNameFor(target)),
+                Msg.of("leader.prompts.resolveAgent").with("agent", use.agentNameFor(target)),
                 mechSwapButtons(use.game(), target)));
     }
 

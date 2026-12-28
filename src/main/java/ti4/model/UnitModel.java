@@ -32,6 +32,7 @@ import ti4.service.emoji.MiscEmojis;
 import ti4.service.emoji.PlanetEmojis;
 import ti4.service.emoji.TI4Emoji;
 import ti4.service.emoji.TechEmojis;
+import ti4.service.unit.UnitMessages;
 
 @Data
 public class UnitModel implements ModelInterface, EmbeddableModel {
@@ -315,8 +316,9 @@ public class UnitModel implements ModelInterface, EmbeddableModel {
 
     public String getNameRepresentation(UnitState state, SupportedLanguage language) {
         String name = this.name == null ? "" : localizedName(language);
-        String stateStr =
-                (state == null || state == UnitState.none) ? "" : (state.stateEmoji() + " " + state.humanDescr());
+        String stateStr = (state == null || state == UnitState.none)
+                ? ""
+                : (state.stateEmoji() + " " + UnitMessages.state(state).build(language));
         return stateStr + " " + getFactionEmoji() + " " + getUnitEmoji() + " _" + name + "_ " + getSourceEmoji();
     }
 

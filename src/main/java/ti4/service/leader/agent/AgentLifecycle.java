@@ -253,7 +253,8 @@ public class AgentLifecycle {
         }
         for (Player recipient : sentButtonsElsewhere) {
             MessageHelper.sendMessageToChannel(
-                    replyChannel(presser, pressedButton), sentButtonsConfirmation(recipient));
+                    replyChannel(presser, pressedButton),
+                    sentButtonsConfirmation(recipient).build(recipient));
         }
         if (outcome.pressedMessageEdit() != null && pressedButton instanceof ButtonInteractionEvent buttonEvent) {
             buttonEvent
@@ -280,9 +281,11 @@ public class AgentLifecycle {
                 && !sameChannel(deliveredTo, pressedButton.getMessageChannel());
     }
 
-    static String sentButtonsConfirmation(Player recipient) {
-        String who = recipient.getGame().isFowMode() ? "the chosen player" : recipient.getRepresentationNoPing();
-        return "Sent the buttons to " + who + ".";
+    static Msg sentButtonsConfirmation(Player recipient) {
+        boolean fog = recipient.getGame().isFowMode();
+        return Msg.of("leader.prompts.buttonsSent")
+                .with("fog", Arg.yesNo(fog))
+                .with("player", fog ? Msg.EMPTY : Arg.player(recipient, PlayerForm.REPRESENTATION_NO_PING));
     }
 
     static String addresseeName(
