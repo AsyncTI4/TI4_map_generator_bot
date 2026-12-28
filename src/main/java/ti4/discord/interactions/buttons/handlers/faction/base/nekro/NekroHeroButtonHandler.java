@@ -16,8 +16,6 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.Helper;
 import ti4.helpers.Units;
-import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -74,7 +72,7 @@ class NekroHeroButtonHandler {
         int count = unitHolder.getResources() + unitHolder.getInfluence();
         player.setTg(oldTg + count);
         message.append(Msg.of("leader.nekroHero.scoured")
-                .with("emoji", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                .withFaction(player)
                 .with("count", count)
                 .with("before", oldTg)
                 .with("after", player.getTg())

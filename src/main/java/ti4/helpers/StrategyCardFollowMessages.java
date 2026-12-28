@@ -118,7 +118,7 @@ class StrategyCardFollowMessages {
     }
 
     static Msg autoneticMemory(Player player) {
-        return Msg.of("scs.politics.autoneticMemory").with("emoji", Arg.player(player, PlayerForm.FACTION_EMOJI));
+        return Msg.of("scs.politics.autoneticMemory").withFaction(player);
     }
 
     static Button exhaustPlanets(SupportedLanguage lang) {

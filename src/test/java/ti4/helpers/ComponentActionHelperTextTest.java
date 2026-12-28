@@ -23,7 +23,7 @@ class ComponentActionHelperTextTest extends BaseTi4Test {
     void infernoKeepsItsTrailingSpaceAndNewline() {
         int cc = 3;
         String spent = msg("turn.componentAction.inferno.spent")
-                .with("emoji", "F")
+                .with("faction", "F")
                 .with("muaat", "M")
                 .with("flagship", "FS")
                 .with("before", String.valueOf(cc))
@@ -55,7 +55,7 @@ class ComponentActionHelperTextTest extends BaseTi4Test {
     void orbitalDropMatches() {
         int cc = 1000;
         assertThat(msg("turn.componentAction.orbitalDrop.spent")
-                        .with("emoji", "F")
+                        .with("faction", "F")
                         .with("sol", "SOL")
                         .with("before", String.valueOf(cc))
                         .with("after", String.valueOf(cc - 1))

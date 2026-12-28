@@ -35,7 +35,7 @@ class ButtonHelperAgentsTextTest extends BaseTi4Test {
             assertThat(Msg.of("leader.arborec.removed")
                             .with("damaged", damaged ? "yes" : "no")
                             .with("unit", "U")
-                            .with("emoji", "F")
+                            .with("faction", "F")
                             .build(SupportedLanguage.EN))
                     .isEqualTo((damaged ? "A damaged " : "") + "U" + " was removed by " + "F"
                             + ". A ship costing up to 2 more than it may now be placed.");
@@ -88,7 +88,7 @@ class ButtonHelperAgentsTextTest extends BaseTi4Test {
     void jolNarRemovedMatchesWithAndWithoutYssaril() {
         for (boolean yssaril : new boolean[] {false, true}) {
             assertThat(Msg.of("leader.jolnar.removed")
-                            .with("emoji", "F")
+                            .with("faction", "F")
                             .with("holder", "H")
                             .with("yssaril", yssaril ? "yes" : "no")
                             .build(SupportedLanguage.EN))

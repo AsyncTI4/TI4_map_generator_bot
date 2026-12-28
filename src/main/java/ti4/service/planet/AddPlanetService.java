@@ -593,7 +593,7 @@ public class AddPlanetService {
                 List<Button> buttons = ButtonHelper.getPlanetExplorationButtons(game, unitHolder, player);
                 if (buttons != null && !buttons.isEmpty()) {
                     String message = Msg.of("planet.addPlanet.explore.naaz")
-                            .with("emoji", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                            .withFaction(player)
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game);
                     MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
@@ -617,11 +617,10 @@ public class AddPlanetService {
                 && player.hasAbility("scavenge")
                 && !doubleCheck
                 && !setup) {
-            String fac = player.fogSafeEmoji();
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("planet.addPlanet.scavenge")
-                            .with("emoji", fac)
+                            .withFaction(player)
                             .with("before", player.getTg())
                             .with("after", player.getTg() + 1)
                             .build(game));
@@ -800,11 +799,10 @@ public class AddPlanetService {
         }
         if (!unitHolder.isSpaceStation(game)
                 && IsPlayerElectedService.isPlayerElected(game, player, "minister_exploration")) {
-            String fac = player.fogSafeEmoji();
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("planet.addPlanet.ministerExploration")
-                            .with("emoji", fac)
+                            .withFaction(player)
                             .with("before", player.getTg())
                             .with("after", player.getTg() + 1)
                             .build(game));
@@ -822,7 +820,7 @@ public class AddPlanetService {
             List<Button> buttons = ButtonHelper.getPlanetExplorationButtons(game, unitHolder, player);
             if (buttons != null && !buttons.isEmpty()) {
                 String message = Msg.of("planet.addPlanet.explore.prompt")
-                        .with("emoji", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                        .withFaction(player)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);

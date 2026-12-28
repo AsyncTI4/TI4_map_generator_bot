@@ -918,7 +918,7 @@ public class ComponentActionHelper {
                     MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
                 } else if ("orbitalDrop".equalsIgnoreCase(buttonID)) {
                     String successMessage = Msg.of("turn.componentAction.orbitalDrop.spent")
-                            .with("emoji", Arg.player(p1, PlayerForm.FACTION_EMOJI))
+                            .withFaction(p1)
                             .with("sol", FactionEmojis.Sol)
                             .with("before", p1.getStrategicCC())
                             .with("after", p1.getStrategicCC() - 1)
@@ -935,7 +935,7 @@ public class ComponentActionHelper {
                     } else {
                         p1.addExhaustedRelic("emelpar");
                         successMessage = Msg.of("turn.componentAction.orbitalDrop.scepter")
-                                .with("emoji", Arg.player(p1, PlayerForm.FACTION_EMOJI))
+                                .withFaction(p1)
                                 .with("relic", RelicHelper.sillySpelling())
                                 .build(game);
                     }
@@ -1278,7 +1278,7 @@ public class ComponentActionHelper {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Msg.of("turn.componentAction.atomics.removed")
-                                .with("emoji", Arg.player(p1, PlayerForm.FACTION_EMOJI))
+                                .withFaction(p1)
                                 .build(game));
                 List<Button> buttons = new ArrayList<>();
                 if (game.isFowMode()) {
@@ -1804,7 +1804,7 @@ public class ComponentActionHelper {
 
     private static String infernoSpent(Game game, Player player) {
         return Msg.of("turn.componentAction.inferno.spent")
-                .with("emoji", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                .withFaction(player)
                 .with("muaat", FactionEmojis.Muaat)
                 .with("flagship", UnitEmojis.flagship)
                 .with("before", player.getStrategicCC())

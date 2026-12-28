@@ -161,7 +161,7 @@ public final class ButtonHelperAgents {
         String msg = Msg.of("leader.arborec.removed")
                 .with("damaged", Arg.yesNo(damaged))
                 .with("unit", unitKey.unitEmoji())
-                .with("emoji", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                .withFaction(player)
                 .build(game);
 
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -763,7 +763,7 @@ public final class ButtonHelperAgents {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("leader.jolnar.removed")
-                        .with("emoji", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                        .withFaction(player)
                         .with("holder", ButtonHelper.getUnitHolderRep(unitHolder, tile, game))
                         .with("yssaril", Arg.yesNo(player.hasUnexhaustedLeader("yssarilagent")))
                         .build(game));
