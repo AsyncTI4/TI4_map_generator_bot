@@ -115,15 +115,16 @@ class SlashCommandListener extends ListenerAdapter implements CommandListener {
         if (member == null) return;
 
         var command = SlashCommandManager.getCommand(event.getInteraction().getName());
-        String susPrefix = command.isSuspicious(event) ? "sus" : "notSus";
-        String commandText =
-                "```" + susPrefix + "\n" + member.getEffectiveName() + " used " + event.getCommandString() + "\n```";
+        String userName = member.getEffectiveName();
+        boolean suspicious = command.isSuspicious(event);
+        String commandText = SlashCommandEcho.inGameLanguage(event, userName, suspicious);
+        String logText = SlashCommandEcho.inEnglish(event, userName, suspicious);
         if (isEchoedInChannel(event)) {
             event.getChannel()
                     .sendMessage(commandText)
                     .queue(
                             m -> {
-                                BotLogger.logSlashCommand(event, m);
+                                BotLogger.logSlashCommand(event, m, logText);
                                 SusSlashCommandService.checkIfShouldReportSusSlashCommand(event, m.getJumpUrl());
                             },
                             BotLogger::catchRestError);

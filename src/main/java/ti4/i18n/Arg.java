@@ -1,5 +1,6 @@
 package ti4.i18n;
 
+import java.util.List;
 import java.util.Objects;
 import javax.annotation.Nullable;
 import ti4.game.Player;
@@ -52,11 +53,14 @@ public final class Arg {
 
     public record Emoji(String text) implements Value {}
 
-    public record SlashCommand(String text) implements Value {
+    public record SlashCommand(String text, List<CommandOption> options) implements Value {
         public SlashCommand {
             Objects.requireNonNull(text, "text");
+            options = List.copyOf(options);
         }
     }
+
+    public record CommandOption(String name, String value) {}
 
     public record Raw(String text) implements Value {
         public Raw {
@@ -104,7 +108,11 @@ public final class Arg {
     }
 
     public static Value command(String text) {
-        return new SlashCommand(text);
+        return new SlashCommand(text, List.of());
+    }
+
+    public static Value command(String text, List<CommandOption> options) {
+        return new SlashCommand(text, options);
     }
 
     public static Value raw(String preEscaped) {
