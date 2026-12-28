@@ -15,14 +15,25 @@ import ti4.i18n.SupportedLanguage;
 import ti4.service.emoji.ColorEmojis;
 import ti4.testUtils.BaseTi4Test;
 
-class RussianInboxReplyTest extends BaseTi4Test {
+class InboxReplyTargetTest extends BaseTi4Test {
 
     // Inbox messages posted before colors were translated still carry the English name.
     @Test
-    void repliesFindTheSenderByEitherColorName() {
+    void repliesInRussianGamesFindTheSenderByEitherColorName() {
+        assertReplyFindsRed("ru", SupportedLanguage.RU);
+        assertReplyFindsRed("ru", SupportedLanguage.EN);
+    }
+
+    // The game's language and the English fallback are the same here, which once crashed the lookup.
+    @Test
+    void repliesInEnglishGamesFindTheSender() {
+        assertReplyFindsRed("en", SupportedLanguage.EN);
+    }
+
+    private static void assertReplyFindsRed(String gameLanguage, SupportedLanguage messageLanguage) {
         Game game = new Game();
         game.setName("inbox-test");
-        game.setLanguage("ru");
+        game.setLanguage(gameLanguage);
         game.setFowMode(true);
         Player black = game.addPlayer("1", "Alice");
         black.setFaction("arborec");
@@ -31,11 +42,9 @@ class RussianInboxReplyTest extends BaseTi4Test {
         red.setFaction("sol");
         red.setColor("red");
 
-        for (SupportedLanguage language : List.of(SupportedLanguage.RU, SupportedLanguage.EN)) {
-            assertThat(AnonymousCommsService.replyTarget(
-                            game, inboxMessage("📨 " + ColorEmojis.getColorEmojiWithName("red", language) + ": hi")))
-                    .isEqualTo(red);
-        }
+        Message message = inboxMessage("📨 " + ColorEmojis.getColorEmojiWithName("red", messageLanguage) + ": hi");
+
+        assertThat(AnonymousCommsService.replyTarget(game, message)).isEqualTo(red);
     }
 
     private static Message inboxMessage(String content) {
