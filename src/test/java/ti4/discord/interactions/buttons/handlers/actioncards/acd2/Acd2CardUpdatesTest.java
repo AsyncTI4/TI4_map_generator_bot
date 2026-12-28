@@ -208,6 +208,67 @@ class Acd2CardUpdatesTest extends BaseTi4Test {
     }
 
     @Test
+    void fracturedRealityOffersOnlyShipsInReinforcements() {
+        assertThat(FracturedRealityAcd2ButtonHandler.getReplacementShips(player, tile, 10))
+                .extracting(UnitModel::getUnitType)
+                .contains(UnitType.Flagship, UnitType.Dreadnought);
+
+        tile.addUnit("space", Units.getUnitKey(UnitType.Flagship, player.getColorID()), 1);
+        tile.addUnit("space", Units.getUnitKey(UnitType.Dreadnought, player.getColorID()), 5);
+        tile.addUnit("space", Units.getUnitKey(UnitType.Fighter, player.getColorID()), 20);
+        assertThat(FracturedRealityAcd2ButtonHandler.getReplacementShips(player, tile, 10))
+                .extracting(UnitModel::getUnitType)
+                .contains(UnitType.Fighter, UnitType.Carrier)
+                .doesNotContain(UnitType.Flagship, UnitType.Dreadnought);
+    }
+
+    @Test
+    void fracturedRealityIgnoresLeftoverShipButtonsUntilItIsPlayedAgain() {
+        tile.addUnit("space", Units.getUnitKey(UnitType.Cruiser, player.getColorID()), 2);
+        try (var messages = mockStatic(MessageHelper.class);
+                var buttons = mockStatic(ButtonHelper.class);
+                var units = mockStatic(AddUnitService.class)) {
+            FracturedRealityAcd2ButtonHandler.resolveFracturedReality(player, game, event);
+            FracturedRealityAcd2ButtonHandler.resolveFracturedRealityShip(
+                    player, game, event, "fracturedRealityShip_101_Cruiser");
+            FracturedRealityAcd2ButtonHandler.resolveFracturedRealityPlace(
+                    player, game, event, "fracturedRealityPlace_ff");
+            FracturedRealityAcd2ButtonHandler.resolveFracturedRealityShip(
+                    player, game, event, "fracturedRealityShip_101_Cruiser");
+            assertThat(tile.getSpaceUnitHolder().getUnitCount(UnitType.Cruiser, player))
+                    .isEqualTo(1);
+
+            FracturedRealityAcd2ButtonHandler.resolveFracturedReality(player, game, event);
+            FracturedRealityAcd2ButtonHandler.resolveFracturedRealityShip(
+                    player, game, event, "fracturedRealityShip_101_Cruiser");
+            assertThat(tile.getSpaceUnitHolder().getUnitCount(UnitType.Cruiser, player))
+                    .isZero();
+        }
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void fracturedRealityOffersEverySystemActiveFirstAndClearsAnUnfinishedReplacement() {
+        Tile otherTile = new Tile("19", "102");
+        game.setTile(otherTile);
+        game.setActiveSystem("102");
+        tile.addUnit("space", Units.getUnitKey(UnitType.Cruiser, player.getColorID()), 1);
+        otherTile.addUnit("space", Units.getUnitKey(UnitType.Carrier, player.getColorID()), 1);
+        game.setStoredValue("fracturedRealityPending_actor", "101_5");
+        try (var messages = mockStatic(MessageHelper.class);
+                var buttons = mockStatic(ButtonHelper.class)) {
+            FracturedRealityAcd2ButtonHandler.resolveFracturedReality(player, game, event);
+            ArgumentCaptor<List<Button>> captor = ArgumentCaptor.forClass(List.class);
+            messages.verify(() -> MessageHelper.sendMessageToChannelWithButtons(
+                    eq(player.getCorrectChannel()), contains("Fractured Reality"), captor.capture()));
+            assertThat(captor.getValue()).hasSize(2);
+            assertThat(captor.getValue().getFirst().getCustomId()).endsWith("fracturedRealityShip_102_Carrier");
+            assertThat(captor.getValue().getLast().getCustomId()).endsWith("fracturedRealityShip_101_Cruiser");
+        }
+        assertThat(game.getStoredValue("fracturedRealityPending_actor")).isEmpty();
+    }
+
+    @Test
     void fracturedRealityRejectsAReplacementMoreExpensiveThanTheRoll() {
         game.setStoredValue("fracturedRealityPending_actor", "101_1");
         try (var units = mockStatic(AddUnitService.class)) {
