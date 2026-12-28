@@ -160,7 +160,7 @@ class TacticalActionMessages {
             case "pds" -> "tactical.retreat.pds.button";
             default -> "tactical.retreat.spacedock.button";
         };
-        Object amount = "infantry".equals(unitType) ? String.valueOf(count) : Arg.count(count);
+        Arg.Value amount = "infantry".equals(unitType) ? Arg.raw(String.valueOf(count)) : Arg.count(count);
         return Msg.of(key).with("count", amount).with("planet", Arg.raw(planet));
     }
 

@@ -371,7 +371,9 @@ public class ArcanumPrimordialTechHandler {
                         .with("placed", (placed + 1))
                         .with(
                                 "detail",
-                                (placed == 3 ? Msg.of("homebrew.choice.pressDonePlacingInfantryWhenFinished") : ""))
+                                (placed == 3
+                                        ? Msg.of("homebrew.choice.pressDonePlacingInfantryWhenFinished")
+                                        : Msg.EMPTY))
                         .build(game));
     }
 

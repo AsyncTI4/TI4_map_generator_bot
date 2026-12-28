@@ -278,7 +278,7 @@ public class FrankenButtonHandler {
                 MessageHelper.sendMessageToEventChannel(
                         event,
                         Msg.of("setup.bag.add")
-                                .with("category", item.getItemCategory())
+                                .with("category", item.getItemCategory().toString())
                                 .build(player.getGame()));
         }
     }
@@ -307,7 +307,7 @@ public class FrankenButtonHandler {
                 MessageHelper.sendMessageToEventChannel(
                         event,
                         Msg.of("setup.bag.remove")
-                                .with("category", item.getItemCategory())
+                                .with("category", item.getItemCategory().toString())
                                 .build(player.getGame()));
         }
     }

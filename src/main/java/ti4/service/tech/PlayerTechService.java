@@ -1341,7 +1341,7 @@ public class PlayerTechService {
             if ("pbd1000".equalsIgnoreCase(game.getName()) || "pbd100two".equalsIgnoreCase(game.getName())) {
                 buttonText += " "
                         + Msg.of("tech.strategyCardInitiativeNumber")
-                                .with("number", player.getSCs().toArray()[0])
+                                .with("number", player.getSCs().iterator().next())
                                 .build(game);
             }
             List<Button> buttons = StartTurnService.getStartOfTurnButtons(player, game, true, event);

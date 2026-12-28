@@ -126,7 +126,7 @@ public class BRTradeStrategyCardService {
                 player.getCorrectChannel(),
                 Msg.of("homebrew.brTradeStrategyCard.placedTradeStationIn")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("station", station.charAt(station.length() - 1))
+                        .with("station", station.substring(station.length() - 1))
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
         ButtonHelper.deleteMessage(event);

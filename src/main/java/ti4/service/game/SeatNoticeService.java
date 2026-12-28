@@ -76,7 +76,9 @@ public class SeatNoticeService {
         send(
                 seat,
                 notice("cardsinfo.seatSwap.done", event, seat)
-                        .with("other", game.isFowMode() ? Msg.of(Arg.FOG_ANOTHER_PLAYER) : otherSeat.getUserName()));
+                        .with(
+                                "other",
+                                game.isFowMode() ? Msg.of(Arg.FOG_ANOTHER_PLAYER) : Arg.raw(otherSeat.getUserName())));
     }
 
     private static boolean isActingForOwnSeat(SlashCommandInteractionEvent event, Player owner) {
@@ -103,8 +105,10 @@ public class SeatNoticeService {
                 .with("command", Arg.command("/" + event.getFullCommandName()));
     }
 
-    private static Object actor(SlashCommandInteractionEvent event, Game game) {
-        return game.isFowMode() ? Msg.of(Arg.FOG_SOMEONE) : event.getUser().getName();
+    private static Arg.Value actor(SlashCommandInteractionEvent event, Game game) {
+        return game.isFowMode()
+                ? Msg.of(Arg.FOG_SOMEONE)
+                : Arg.raw(event.getUser().getName());
     }
 
     private static void send(Player owner, Msg message) {

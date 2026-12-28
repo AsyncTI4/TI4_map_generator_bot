@@ -1605,7 +1605,8 @@ public class CombatRollService {
                                                     "player2",
                                                     (game.isFowMode()
                                                             ? Msg.of("fow.anotherPlayer")
-                                                            : player.getRepresentationNoPing()))
+                                                            : Arg.player(
+                                                                    player, Arg.PlayerForm.REPRESENTATION_NO_PING)))
                                             .build(game));
                             continue;
                         }
@@ -1619,7 +1620,7 @@ public class CombatRollService {
                                                 "player2",
                                                 (game.isFowMode()
                                                         ? Msg.of("fow.anotherPlayer")
-                                                        : player.getRepresentationNoPing()))
+                                                        : Arg.player(player, Arg.PlayerForm.REPRESENTATION_NO_PING)))
                                         .build(game));
                         break;
                     }

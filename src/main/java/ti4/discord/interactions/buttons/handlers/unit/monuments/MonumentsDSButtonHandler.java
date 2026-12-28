@@ -962,7 +962,7 @@ public class MonumentsDSButtonHandler {
                                                                         "name",
                                                                         unitKey.unitType()
                                                                                 .humanReadableName())
-                                                        : unit.localizedName(Lang.of(game)))
+                                                        : Arg.raw(unit.localizedName(Lang.of(game))))
                                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                         .build(game),
                                 unitKey.unitEmoji()));

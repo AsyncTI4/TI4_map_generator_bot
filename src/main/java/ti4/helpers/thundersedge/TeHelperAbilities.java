@@ -499,7 +499,7 @@ public final class TeHelperAbilities {
                 .with("planet", space ? "" : Helper.getPlanetRepresentation(unitHolderName, game));
     }
 
-    private static Msg landingLabel(Game game, int count, boolean damaged, Object unit, Planet planet) {
+    private static Msg landingLabel(Game game, int count, boolean damaged, Msg unit, Planet planet) {
         return Msg.of("faction.teAbilities.miniLanding.button")
                 .with("count", count)
                 .with("damaged", Arg.yesNo(damaged))

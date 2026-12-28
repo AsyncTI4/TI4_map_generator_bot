@@ -47,14 +47,14 @@ public class MahactTokenService {
     }
 
     public void removeFleetCC(Game game, Player player, String reason) {
-        removeFleetCommandToken(game, player, reason);
+        removeFleetCommandToken(game, player, Arg.raw(reason));
     }
 
     public void removeFleetCC(Game game, Player player, Msg reason) {
         removeFleetCommandToken(game, player, reason);
     }
 
-    private void removeFleetCommandToken(Game game, Player player, Object reason) {
+    private void removeFleetCommandToken(Game game, Player player, Arg.Value reason) {
         if (!(player.hasAbility("primacy"))
                 && (player.hasAbility("edict") || player.hasAbility("imperia"))
                 && !player.getMahactCC().isEmpty()) {

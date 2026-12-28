@@ -4922,7 +4922,7 @@ public final class ButtonHelperFactionSpecific {
                                             "holder",
                                             uH == tile.getSpaceUnitHolder()
                                                     ? Msg.of("faction.nivyn.space")
-                                                    : Helper.getPlanetRepresentation(uH.getName(), game))
+                                                    : Arg.raw(Helper.getPlanetRepresentation(uH.getName(), game)))
                                     .build(game));
                 }
             }

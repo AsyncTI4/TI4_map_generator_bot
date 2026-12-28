@@ -767,19 +767,19 @@ public class ButtonHelperCommanders {
                 Msg.of("leader.muaat.reason.followed").with("strategyCard", strategyCardArg(game, strategyCardName)));
     }
 
-    private static Object strategyCardArg(Game game, String strategyCardName) {
+    private static Arg.Value strategyCardArg(Game game, String strategyCardName) {
         StrategyCardSetModel set = game.getStrategyCardSet();
         if (set == null) {
-            return strategyCardName;
+            return Arg.raw(strategyCardName);
         }
         return set.getStrategyCardModelByName(strategyCardName)
-                .<Object>map(card -> Arg.model(ModelType.STRATEGY_CARD, card.getAlias()))
-                .orElse(strategyCardName);
+                .map(card -> Arg.model(ModelType.STRATEGY_CARD, card.getAlias()))
+                .orElseGet(() -> Arg.raw(strategyCardName));
     }
 
     public static void resolveMuaatCommanderCheck(
             Player player, Game game, GenericInteractionCreateEvent event, String reason) {
-        muaatCommanderCheck(player, game, event, reason);
+        muaatCommanderCheck(player, game, event, Arg.raw(reason));
     }
 
     public static void resolveMuaatCommanderCheck(
@@ -804,7 +804,7 @@ public class ButtonHelperCommanders {
     }
 
     private static void muaatCommanderCheck(
-            Player player, Game game, GenericInteractionCreateEvent event, Object reason) {
+            Player player, Game game, GenericInteractionCreateEvent event, Arg.Value reason) {
         if (game.playerHasLeaderUnlockedOrAlliance(player, "muaatcommander") || player.hasTech("tf-stellargenesis")) {
             switch (ButtonHelperAbilities.resolveOptionalTgGainMode(player, game)) {
                 case FOW_OPT_IN -> {
@@ -889,7 +889,7 @@ public class ButtonHelperCommanders {
         }
     }
 
-    private static Msg muaatMayGain(Player player, Object reason, boolean pillageRange) {
+    private static Msg muaatMayGain(Player player, Arg.Value reason, boolean pillageRange) {
         return Msg.of("leader.muaat.mayGain")
                 .with("player", unfoggedArg(player))
                 .with("reason", reason)

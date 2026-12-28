@@ -1819,7 +1819,7 @@ public final class Helper {
                                     .with(
                                             "player",
                                             ownDiscount || hidden
-                                                    ? ""
+                                                    ? Msg.EMPTY
                                                     : Arg.player(
                                                             game.getPlayerFromColorOrFaction(faction),
                                                             Arg.PlayerForm.REPRESENTATION_NO_PING))

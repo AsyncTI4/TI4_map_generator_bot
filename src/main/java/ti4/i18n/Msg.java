@@ -7,8 +7,9 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.service.emoji.TI4Emoji;
 
-public record Msg(String key, Map<String, Object> args) {
+public record Msg(String key, Map<String, Object> args) implements Arg.Value {
 
     public static final Msg EMPTY = new Msg("", Map.of());
 
@@ -21,7 +22,23 @@ public record Msg(String key, Map<String, Object> args) {
         return new Msg(key, Map.of());
     }
 
-    public Msg with(String name, Object value) {
+    public Msg with(String name, String value) {
+        return withArgument(name, value);
+    }
+
+    public Msg with(String name, Number value) {
+        return withArgument(name, value);
+    }
+
+    public Msg with(String name, Arg.Value value) {
+        return withArgument(name, value);
+    }
+
+    public Msg with(String name, TI4Emoji emoji) {
+        return withArgument(name, Arg.emoji(Objects.requireNonNull(emoji, "emoji")));
+    }
+
+    private Msg withArgument(String name, Object value) {
         Objects.requireNonNull(name, "name");
         Objects.requireNonNull(value, "value");
         Map<String, Object> copy = new LinkedHashMap<>(args);

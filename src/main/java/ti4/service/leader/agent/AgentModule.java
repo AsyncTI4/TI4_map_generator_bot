@@ -145,11 +145,11 @@ public abstract class AgentModule<P> {
         Game game = owner.getGame();
         SupportedLanguage lang = Lang.of(game);
         Optional<String> cardName = gameCardName(game, agentId);
-        Object agent = cardName.isPresent() || lang.isEnglish()
+        Arg.Value agent = cardName.isPresent() || lang.isEnglish()
                 ? Arg.raw(cardName.orElse(agentLabel))
                 : Arg.model(ModelType.LEADER, agentId);
-        Object target = planet == null
-                ? "none"
+        Arg.Value target = planet == null
+                ? Arg.raw("none")
                 : lang.isEnglish()
                         ? Arg.raw(Helper.getPlanetRepresentation(planet, game))
                         : Arg.model(ModelType.PLANET, planet);

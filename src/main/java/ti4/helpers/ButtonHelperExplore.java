@@ -30,6 +30,7 @@ import ti4.model.DeckModel;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
 import ti4.service.emoji.ExploreEmojis;
+import ti4.service.emoji.TI4Emoji;
 import ti4.service.leader.CommanderUnlockCheckService;
 
 @UtilityClass
@@ -400,7 +401,7 @@ public class ButtonHelperExplore {
         }
     }
 
-    static String fragmentName(Game game, String fragId, Object emoji, String trait) {
+    static String fragmentName(Game game, String fragId, TI4Emoji emoji, String trait) {
         return Msg.of("explore.purged.one")
                 .with("supermassive", Arg.yesNo(fragId.contains("supermassive")))
                 .with("emoji", emoji)

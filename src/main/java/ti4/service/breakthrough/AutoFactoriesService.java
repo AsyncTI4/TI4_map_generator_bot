@@ -18,7 +18,7 @@ import ti4.model.UnitModel;
 @UtilityClass
 public class AutoFactoriesService {
 
-    private Object autoFactories(Game game) {
+    private Arg.Value autoFactories(Game game) {
         if (Lang.of(game).isEnglish()) {
             return Arg.raw(Mapper.getBreakthrough("hacanbt").getNameRepresentation());
         }

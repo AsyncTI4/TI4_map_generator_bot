@@ -1148,7 +1148,7 @@ public class ButtonHelperHeroes {
         String planetRep = Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game);
         String msg = Msg.of("leader.destroyedAllUnitsOnThePlanet")
                 .with("faction", player.getFactionEmoji())
-                .with("destroyedUnits", destroyedUnits)
+                .with("destroyedUnits", destroyedUnits.toString())
                 .with("planetRep", planetRep)
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
