@@ -16,6 +16,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.DisasterWatchHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.StringHelper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -66,7 +67,7 @@ public class ZelianHeroService {
             Leader playerLeader = player.getLeader("zelianhero").orElse(null);
             StringBuilder message = new StringBuilder(player.getRepresentation())
                     .append(" played ")
-                    .append(Helper.getLeaderFullRepresentation(playerLeader));
+                    .append(Helper.getLeaderFullRepresentation(playerLeader, Lang.of(game)));
             boolean purged = player.removeLeader(playerLeader);
             if (purged) {
                 MessageHelper.sendMessageToChannel(

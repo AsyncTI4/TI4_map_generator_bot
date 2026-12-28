@@ -100,7 +100,7 @@ class FieldTestAcd2ButtonHandler {
                     player.getCorrectChannel(),
                     Msg.of("ac.effect.owned")
                             .withPlayer(player, PlayerForm.UNFOGGED)
-                            .with("tech", tech.getName())
+                            .with("tech", tech.localizedName(Lang.of(game)))
                             .build(game));
             return;
         }
@@ -111,7 +111,7 @@ class FieldTestAcd2ButtonHandler {
                 player.getCorrectChannel(),
                 Msg.of("ac.effect.gained")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("tech", tech.getName())
+                        .with("tech", tech.localizedName(Lang.of(game)))
                         .build(game));
     }
 }

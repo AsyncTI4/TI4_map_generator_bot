@@ -252,7 +252,7 @@ public final class NewStuffHelper {
             ActionCardModel acModel = Mapper.getActionCard(acNum);
             game.getDiscardACStatus().put(acNum, ACStatus.garbozia);
 
-            String msg = player.getRepresentation() + " picked up " + acModel.getName()
+            String msg = player.getRepresentation() + " picked up " + acModel.localizedName(Lang.of(game))
                     + " from the discard and placed it on _Doc 'N Pic's Salvage Yard_.";
             msg +=
                     " You can check the cards on _Doc 'N Pic's Salvage Yard_ at any time by looking at the action card discard pile in the bot map thread.";
@@ -274,7 +274,7 @@ public final class NewStuffHelper {
         game.getDiscardActionCards().keySet().stream()
                 .filter(integer -> allowedStatus.contains(status.getOrDefault(integer, null)))
                 .filter(integer -> ActionCardHelper.isDiscardVisible(game, hideUnplayed, integer))
-                .map(integer -> Map.entry(integer, Mapper.getActionCard(integer).getName()))
+                .map(integer -> Map.entry(integer, Mapper.getActionCard(integer).localizedName(Lang.of(game))))
                 .map(e -> Buttons.green(pre + e.getKey(), e.getValue(), CardEmojis.getACEmoji(game)))
                 .forEach(allButtons::add);
         return allButtons;

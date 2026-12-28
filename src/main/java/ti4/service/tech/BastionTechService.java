@@ -41,8 +41,8 @@ import ti4.service.regex.RegexService;
 @UtilityClass
 public class BastionTechService {
 
-    public String proxima() {
-        return Mapper.getTech("proxima").getNameRepresentation();
+    public String proxima(Game game) {
+        return Mapper.getTech("proxima").getNameRepresentation(Lang.of(game));
     }
 
     public String helios() {
@@ -126,7 +126,7 @@ public class BastionTechService {
                 MessageHelper.sendMessageToEventChannel(
                         event,
                         Msg.of("tech.bastionTech.cannotUseBecauseThereNo")
-                                .with("proxima", String.valueOf(proxima()))
+                                .with("proxima", String.valueOf(proxima(game)))
                                 .with("planet", planet.getRepresentation(game))
                                 .build(game));
                 return;

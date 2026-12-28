@@ -84,7 +84,7 @@ public final class AgendaWhensAftersHelper {
     private static Msg keleresHeroPurged(Player player, Leader leader) {
         return Msg.of("agenda.afters.keleresHeroPurged")
                 .withPlayer(player)
-                .with("leader", Helper.getLeaderFullRepresentation(leader));
+                .with("leader", Helper.getLeaderFullRepresentation(leader, Lang.of(player)));
     }
 
     private static void sendDeclinedWhen(Player player) {

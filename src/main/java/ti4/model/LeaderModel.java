@@ -361,9 +361,30 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
     }
 
     public String getNameRepresentation() {
+        return getNameRepresentation(SupportedLanguage.EN);
+    }
+
+    public String getNameRepresentation(SupportedLanguage language) {
         return FactionEmojis.getFactionIcon(faction) + " " + LeaderEmojis.getLeaderTypeEmoji(type)
-                + getLeaderEmoji() + " " + name + " " + " (" + title + ") "
+                + getLeaderEmoji() + " " + localizedName(language) + " " + " (" + localizedTitle(language) + ") "
                 + source.emoji();
+    }
+
+    public String localizedTitle(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.LEADER, id, "title", title, language);
+    }
+
+    public Optional<String> translatedAbilityText(SupportedLanguage language) {
+        return Optional.ofNullable(Mapper.getLocalizedText().field(ModelType.LEADER, id, "text", null, language));
+    }
+
+    public String localizedAbilityName(SupportedLanguage language) {
+        return Mapper.getLocalizedText()
+                .field(ModelType.LEADER, id, "abilityName", getAbilityName().orElse(""), language);
+    }
+
+    public String localizedUnlockCondition(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.LEADER, id, "unlock", unlockCondition, language);
     }
 
     public boolean search(String searchString) {

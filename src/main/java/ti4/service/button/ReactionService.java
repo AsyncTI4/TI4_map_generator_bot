@@ -20,6 +20,7 @@ import ti4.helpers.AgendaHelper;
 import ti4.helpers.Helper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.GameMessage;
 import ti4.message.GameMessageManager;
@@ -252,7 +253,7 @@ public class ReactionService {
     }
 
     private static void handleAllPlayersReactingNoSabotage(Message message, Game game, GameMessage gameMessage) {
-        String card = sabotageWindowCardName(gameMessage, message.getContentRaw());
+        String card = sabotageWindowCardName(gameMessage, message.getContentRaw(), Lang.of(game));
         String msg2 = noSabotageMessage(card, null).build(Lang.of(game));
         if (gameMessage != null) {
             String factionToPing = gameMessage.factionsThatReacted().getFirst();
@@ -273,9 +274,10 @@ public class ReactionService {
         GameMessageManager.remove(game.getName(), message.getId());
     }
 
-    static String sabotageWindowCardName(@Nullable GameMessage gameMessage, String legacyContent) {
+    static String sabotageWindowCardName(
+            @Nullable GameMessage gameMessage, String legacyContent, SupportedLanguage language) {
         if (gameMessage != null && ActionCardButtonRefs.isCardId(gameMessage.key())) {
-            return ActionCardButtonRefs.cardName(gameMessage.key());
+            return ActionCardButtonRefs.cardName(gameMessage.key(), language);
         }
         Matcher legacyCard = LEGACY_CARD_PATTERN.matcher(legacyContent == null ? "" : legacyContent);
         return legacyCard.find() ? legacyCard.group(1) : null;

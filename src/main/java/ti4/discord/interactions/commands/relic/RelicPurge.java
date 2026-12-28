@@ -56,7 +56,7 @@ class RelicPurge extends GameStateSubcommand {
                     Msg.of("explore.relic.command.purged")
                             .withPlayer(player)
                             .with("discarded", Arg.yesNo(discardedArtifact || discardedSalvage))
-                            .with("relic", relicData.getName())
+                            .with("relic", relicData.localizedName(Lang.of(getGame())))
                             .with("text", relicData.getText()),
                     Lang.of(player));
             RelicInfoService.sendRelicInfo(getGame(), player, event);

@@ -17,6 +17,7 @@ import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.thirtyk.ThirtyKCards;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -65,7 +66,7 @@ public class ThirtyKPlayAreaExploreHandler {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("explore.thirtyKPlayAreaExplore.findCratedCataloguedAndKept")
-                        .with("relic", String.valueOf(Mapper.getRelic(baseId).getName()))
+                        .with("relic", String.valueOf(Mapper.getRelic(baseId).localizedName(Lang.of(game))))
                         .build(game));
     }
 

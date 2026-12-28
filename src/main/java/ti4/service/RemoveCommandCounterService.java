@@ -56,7 +56,11 @@ public class RemoveCommandCounterService {
         if (game.isFowMode()) {
             String colorMention = ColorEmojis.getColorEmojiWithName(color, Lang.of(game));
             FoWHelper.pingSystem(
-                    game, tile.getPosition(), colorMention + " command token has been removed from the system.");
+                    game,
+                    tile.getPosition(),
+                    Msg.of("fow.commandToken.removed")
+                            .with("color", colorMention)
+                            .build(game));
         }
         tile.removeCC(ccID);
     }

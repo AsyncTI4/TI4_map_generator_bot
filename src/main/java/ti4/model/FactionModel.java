@@ -327,6 +327,13 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
             AbilityModel model = Mapper.getAbility(id);
             sb.append(Mapper.getLocalizedText().field(ModelType.ABILITY, id, "name", model.getName(), language))
                     .append(":");
+            String translatedAbility = Mapper.getLocalizedText().field(ModelType.ABILITY, id, "text", null, language);
+            if (translatedAbility != null) {
+                sb.append("\n> ")
+                        .append(translatedAbility.replace("\n", "\n> "))
+                        .append('\n');
+                continue;
+            }
             if (model.getPermanentEffect().isPresent()) {
                 String effect = model.getPermanentEffect().get().replace("\n", "");
                 sb.append("\n> - ").append(effect);
@@ -350,7 +357,7 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
                     .append(' ')
                     .append(Mapper.getLocalizedText()
                             .field(ModelType.TECHNOLOGY, id, "name", model.getName(), language));
-            sb.append("\n> ").append(model.getText()).append('\n');
+            sb.append("\n> ").append(model.localizedText(language)).append('\n');
         }
         if (!sb.isEmpty()) {
             fields.add(new FancyEmbedField(Msg.of("common.embed.tech").build(language), sb.toString(), false));
@@ -365,7 +372,14 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
                     .append(' ')
                     .append(Mapper.getLocalizedText().field(ModelType.UNIT, id, "name", model.getName(), language));
             if (model.getAbility().isPresent())
-                sb.append("\n> ").append(model.getAbility().get());
+                sb.append("\n> ")
+                        .append(Mapper.getLocalizedText()
+                                .field(
+                                        ModelType.UNIT,
+                                        id,
+                                        "ability",
+                                        model.getAbility().get(),
+                                        language));
             sb.append('\n');
         }
         if (!sb.isEmpty()) {
@@ -383,7 +397,7 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
                                     Mapper.getLocalizedText()
                                             .field(ModelType.PROMISSORY_NOTE, id, "name", model.getName(), language))
                             .build(language),
-                    "> " + model.getText().replace("\n", "\n> "),
+                    "> " + model.localizedText(language).replace("\n", "\n> "),
                     false));
         }
 
@@ -391,17 +405,21 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
         for (String id : getLeaders()) {
             LeaderModel model = Mapper.getLeader(id);
             if (model == null) continue;
-            sb = new StringBuilder();
-            if (!StringUtils.isBlank(model.getAbilityWindow())) {
-                sb.append("> **").append(model.getAbilityWindow()).append("**\n");
+            StringBuilder leaderText = new StringBuilder();
+            Optional<String> translatedAbility = model.translatedAbilityText(language);
+            translatedAbility.ifPresent(text ->
+                    leaderText.append("> ").append(text.replace("\n", "\n> ")).append('\n'));
+            if (translatedAbility.isEmpty() && !StringUtils.isBlank(model.getAbilityWindow())) {
+                leaderText.append("> **").append(model.getAbilityWindow()).append("**\n");
             }
-            if (!StringUtils.isBlank(model.getAbilityText())) {
-                sb.append("> ")
+            if (translatedAbility.isEmpty() && !StringUtils.isBlank(model.getAbilityText())) {
+                leaderText
+                        .append("> ")
                         .append(model.getAbilityText().replace("\n", "\n> "))
                         .append('\n');
             }
-            if (sb.isEmpty()) {
-                sb.append(Msg.of("common.embed.noAbility").build(language));
+            if (leaderText.isEmpty()) {
+                leaderText.append(Msg.of("common.embed.noAbility").build(language));
             }
             fields.add(new FancyEmbedField(
                     Msg.of("common.embed.leader")
@@ -416,7 +434,7 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
                                             .shortName(ModelType.FACTION, alias, getShortName(), language))
                             .with("role", model.getType())
                             .build(language),
-                    sb.toString(),
+                    leaderText.toString(),
                     false));
         }
 

@@ -141,7 +141,9 @@ public final class ButtonHelperActionCards {
                 }
 
                 UnitModel unitModel = player.getUnitFromUnitKey(unitKey);
-                String prettyName = unitModel == null ? unitKey.unitType().humanReadableName() : unitModel.getName();
+                String prettyName = unitModel == null
+                        ? unitKey.unitType().humanReadableName()
+                        : unitModel.localizedName(Lang.of(player));
                 String unitName = unitKey.unitName();
                 int totalUnits = unitEntry.getValue();
                 int damagedUnits = 0;
@@ -201,7 +203,9 @@ public final class ButtonHelperActionCards {
                 }
 
                 UnitModel unitModel = p2.getUnitFromUnitKey(unitKey);
-                String prettyName = unitModel == null ? unitKey.unitType().humanReadableName() : unitModel.getName();
+                String prettyName = unitModel == null
+                        ? unitKey.unitType().humanReadableName()
+                        : unitModel.localizedName(Lang.of(game));
                 String unitName = unitKey.unitName();
                 int totalUnits = unitEntry.getValue();
                 int damagedUnits = 0;
@@ -717,7 +721,7 @@ public final class ButtonHelperActionCards {
                 player.getCorrectChannel(),
                 Msg.of("ac.resolve.divertFunding.removedTech")
                         .withPlayer(player, PlayerForm.FACTION_EMOJI)
-                        .with("tech", techM1.getName())
+                        .with("tech", techM1.localizedName(Lang.of(game)))
                         .build(player));
         resolveResearch(game, player, event);
         ButtonHelper.deleteMessage(event);
@@ -930,7 +934,7 @@ public final class ButtonHelperActionCards {
                 String buttonID = factionChecker + "courageousFire_" + ownedUnit.getBaseType() + "_"
                         + ownedUnit.getCombatHitsOn() + "_" + type;
                 String buttonText = Msg.of("ac.resolve.courageous.choose.button")
-                        .with("unit", ownedUnit.getName())
+                        .with("unit", ownedUnit.localizedName(Lang.of(game)))
                         .with("hitsOn", ownedUnit.getCombatHitsOn())
                         .build(player);
                 buttons.add(Buttons.gray(buttonID, buttonText, ownedUnit.getUnitEmoji()));

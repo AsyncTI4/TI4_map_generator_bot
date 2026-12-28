@@ -188,7 +188,7 @@ public class VoiceOfArvidHandler {
                 game.getMainGameChannel(),
                 Msg.of("agenda.arvid.result")
                         .with("player", actor(game, player))
-                        .with("agenda", agenda.getName())
+                        .with("agenda", agenda.localizedName(Lang.of(game)))
                         .with("relic", RELIC_NAME)
                         .with("outcome", outcomeName)
                         .build(game),
@@ -365,7 +365,7 @@ public class VoiceOfArvidHandler {
                 Msg.of("agenda.arvid.manual")
                         .with("gm", gmPing(game))
                         .with("player", actor(game, player))
-                        .with("agenda", agenda.getName())
+                        .with("agenda", agenda.localizedName(Lang.of(game)))
                         .with("relic", RELIC_NAME)
                         .build(game),
                 agenda.getRepresentationEmbed(Lang.of(game)));

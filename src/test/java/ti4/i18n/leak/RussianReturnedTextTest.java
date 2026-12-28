@@ -4,9 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import net.dv8tion.jda.api.components.buttons.Button;
 import org.junit.jupiter.api.Test;
 import ti4.game.Game;
+import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.AgendaWhensAftersHelper;
@@ -18,7 +20,11 @@ import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.model.FactionModel;
+import ti4.model.LeaderModel;
 import ti4.model.Mapper;
+import ti4.model.PromissoryNoteModel;
+import ti4.model.RelicModel;
+import ti4.model.UnitModel;
 import ti4.service.player.PlayerStatsService;
 import ti4.service.tactical.TacticalMessages;
 import ti4.service.unit.UnitMessages;
@@ -195,5 +201,56 @@ class RussianReturnedTextTest extends BaseTi4Test {
         player.setFaction(game, faction);
         player.setColor(List.of("blue", "red").get(Integer.parseInt(id) - 1));
         return player;
+    }
+
+    /** Cards named, or shown whole, inside a translated message. */
+    @Test
+    void cardsAreNamedInRussianAndUnchangedInEnglish() {
+        LeaderModel leader = Mapper.getLeader("solhero");
+        assertThat(leader.getNameRepresentation(EN)).isEqualTo(leader.getNameRepresentation());
+        assertThat(leader.getNameRepresentation(RU)).containsPattern("[А-Яа-я]");
+
+        RelicModel relic = Mapper.getRelic("shard");
+        assertThat(relic.getSimpleRepresentation(true, EN)).isEqualTo(relic.getSimpleRepresentation());
+        assertThat(withoutEmoji(relic.getSimpleRepresentation(true, RU))).doesNotContainPattern("[A-Za-z]");
+
+        PromissoryNoteModel alliance = Mapper.getPromissoryNote("blue_an");
+        assertThat(alliance.getNameRepresentation(EN)).isEqualTo(alliance.getNameRepresentation());
+        assertThat(withoutEmoji(alliance.getNameRepresentation(RU))).doesNotContainPattern("[A-Za-z]");
+    }
+
+    @Test
+    void wholeLeaderTextIsRussian() {
+        Leader leader = new Leader("solhero");
+
+        assertThat(Helper.getLeaderFullRepresentation(leader, EN))
+                .isEqualTo(Helper.getLeaderFullRepresentation(leader));
+        assertThat(withoutEmoji(Helper.getLeaderLockedRepresentation(leader, RU)))
+                .contains("Условие разблокировки")
+                .doesNotContainPattern("[A-Za-z]{3,}");
+    }
+
+    @Test
+    void unitRulesTextIsRussian() {
+        UnitModel mech = Mapper.getUnit("sol_mech");
+
+        assertThat(mech.getRulesText(EN)).isEqualTo(mech.getRulesText());
+        assertThat(withoutEmoji(mech.getRulesText(RU))).doesNotContainPattern("[A-Za-z]{3,}");
+    }
+
+    @Test
+    void factionSummaryIsRussian() {
+        FactionModel sol = Mapper.getFaction("sol");
+
+        String summary = sol.fancyEmbeds(RU).stream()
+                .flatMap(embed -> embed.getFields().stream())
+                .map(field -> field.getName() + "\n" + field.getValue())
+                .collect(Collectors.joining("\n"));
+
+        assertThat(withoutEmoji(summary)).doesNotContainPattern("[A-Za-z]{3,} [A-Za-z]{2,}");
+    }
+
+    private static String withoutEmoji(String text) {
+        return text.replaceAll("<\\w+>", "");
     }
 }

@@ -29,8 +29,8 @@ import ti4.service.regex.RegexService;
 @UtilityClass
 public class ThundersParadoxService {
 
-    private String paradoxRep() {
-        return Mapper.getBreakthrough("nomadbt").getNameRepresentation();
+    private String paradoxRep(Game game) {
+        return Mapper.getBreakthrough("nomadbt").getNameRepresentation(Lang.of(game));
     }
 
     static Msg agentLabel(String action, String name) {
@@ -72,7 +72,7 @@ public class ThundersParadoxService {
                     player.getBreakthroughModel("nomadbt").getRepresentationEmbed(false, Lang.of(player)));
             String message = Msg.of("faction.thundersParadox.using")
                     .withPlayer(player)
-                    .with("name", paradoxRep())
+                    .with("name", paradoxRep(game))
                     .build(game);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
             ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
@@ -83,7 +83,7 @@ public class ThundersParadoxService {
                 String msg = Msg.of("faction.thundersParadox.request")
                         .with("nomad", Arg.player(nomad, PlayerForm.REPRESENTATION))
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("name", paradoxRep())
+                        .with("name", paradoxRep(game))
                         .build(nomad);
                 MessageHelper.sendMessageToChannel(nomad.getCorrectChannel(), msg);
             }
@@ -101,10 +101,11 @@ public class ThundersParadoxService {
                 Optional<Leader> leader = player.getLeaderByID(leaderID);
                 Optional<LeaderModel> model = leader.flatMap(Leader::getLeaderModel);
                 leader.ifPresent(l -> l.setExhausted(true));
-                agent = model.map(LeaderModel::getNameRepresentation).orElse("");
+                agent = model.map(agentModel -> agentModel.getNameRepresentation(Lang.of(game)))
+                        .orElse("");
             } else if (player.hasRelicReady(leaderID)) {
                 player.addExhaustedRelic(leaderID);
-                agent = ExploreEmojis.Relic + " " + Mapper.getRelic(leaderID).getName();
+                agent = ExploreEmojis.Relic + " " + Mapper.getRelic(leaderID).localizedName(Lang.of(game));
             }
             String message = Msg.of("faction.thundersParadox.exhausted")
                     .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
@@ -195,17 +196,18 @@ public class ThundersParadoxService {
                     Optional<Leader> leader = p2.getLeaderByID(leaderID);
                     Optional<LeaderModel> model = leader.flatMap(Leader::getLeaderModel);
                     leader.ifPresent(l -> RefreshLeaderService.refreshLeader(p2, l, game));
-                    agent = model.map(LeaderModel::getNameRepresentation).orElse("");
+                    agent = model.map(agentModel -> agentModel.getNameRepresentation(Lang.of(game)))
+                            .orElse("");
 
                 } else if (p2.hasRelic(leaderID) && p2.getExhaustedRelics().contains(leaderID)) {
                     p2.removeExhaustedRelic(leaderID);
                     agent = ExploreEmojis.Relic + " "
-                            + Mapper.getRelic(leaderID).getName();
+                            + Mapper.getRelic(leaderID).localizedName(Lang.of(game));
                 }
                 String message = Msg.of("faction.thundersParadox.readied")
                         .withPlayer(p2)
                         .with("agent", agent)
-                        .with("name", paradoxRep())
+                        .with("name", paradoxRep(game))
                         .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
                 ButtonHelper.deleteMessage(event);

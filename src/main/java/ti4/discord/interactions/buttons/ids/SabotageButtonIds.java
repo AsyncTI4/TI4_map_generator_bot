@@ -1,6 +1,7 @@
 package ti4.discord.interactions.buttons.ids;
 
 import org.apache.commons.lang3.StringUtils;
+import ti4.i18n.SupportedLanguage;
 
 public final class SabotageButtonIds {
 
@@ -33,7 +34,11 @@ public final class SabotageButtonIds {
     public record Parsed(String method, String actionCardId, String legacyTitle, String targetFaction) {
 
         public String cardName() {
-            return actionCardId == null ? legacyTitle : ActionCardButtonRefs.cardName(actionCardId);
+            return cardName(SupportedLanguage.EN);
+        }
+
+        public String cardName(SupportedLanguage language) {
+            return actionCardId == null ? legacyTitle : ActionCardButtonRefs.cardName(actionCardId, language);
         }
     }
 }

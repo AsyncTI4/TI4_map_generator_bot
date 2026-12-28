@@ -192,9 +192,11 @@ public class ExploreService {
             String indefiniteArticleI = englishArticle(articleKind(cardIDI, exploreNameI));
 
             String reportMessage = player.fogSafeEmoji() + " explored " + MiscEmojis.LegendaryPlanet
-                    + "Bozgarbia ability and found " + indefiniteArticleC + "_" + exploreNameC + "_, "
-                    + indefiniteArticleH + "_" + exploreNameH + "_ and " + indefiniteArticleI + "_" + exploreNameI
-                    + "_.";
+                    + "Bozgarbia ability and found " + indefiniteArticleC + "_"
+                    + exploreModelC.localizedName(Lang.of(player)) + "_, "
+                    + indefiniteArticleH + "_" + exploreModelH.localizedName(Lang.of(player)) + "_ and "
+                    + indefiniteArticleI + "_"
+                    + exploreModelI.localizedName(Lang.of(player)) + "_.";
             MessageHelper.sendMessageToChannel(FoWHelper.actionsChannelOrLocal(game, event), reportMessage);
 
             Button resolveExploreC = Buttons.green(
@@ -294,9 +296,9 @@ public class ExploreService {
                 reportMessage = Msg.of("explore.usedAGolemStonebornMechAnd")
                         .withFaction(player)
                         .with("englishArticle", englishArticle(article1))
-                        .with("exploreName", exploreName1)
+                        .with("exploreName", Arg.model(ModelType.EXPLORE, cardID1))
                         .with("englishArticle2", englishArticle(article2))
-                        .with("exploreName2", exploreName2)
+                        .with("exploreName2", Arg.model(ModelType.EXPLORE, cardID2))
                         .with("planetRepresentation", planetRepresentation)
                         .build(game);
                 if (sameCard) {
@@ -1454,7 +1456,7 @@ public class ExploreService {
                                             "resolveSeedySpaceMech_" + leader.getId() + "_" + planetID,
                                             StringUtils.abbreviate(
                                                     Msg.of("explore.choices.readyMech.button")
-                                                            .with("leader", leaderM.getName())
+                                                            .with("leader", leaderM.localizedName(Lang.of(game)))
                                                             .with("planet", planetName)
                                                             .build(game),
                                                     80))
@@ -1465,7 +1467,7 @@ public class ExploreService {
                                             "resolveSeedySpaceInf_" + leader.getId() + "_" + planetID,
                                             StringUtils.abbreviate(
                                                     Msg.of("explore.choices.readyInf.button")
-                                                            .with("leader", leaderM.getName())
+                                                            .with("leader", leaderM.localizedName(Lang.of(game)))
                                                             .with("planet", planetName)
                                                             .build(game),
                                                     80))

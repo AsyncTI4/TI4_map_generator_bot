@@ -449,7 +449,7 @@ public class StartTurnService {
                 if (!VisionariaSelectService.hasRespondedToVisionaria(game, player)) {
                     GameMessage gm = GameMessageManager.getOne(game.getName(), GameMessageType.VISIONARIA)
                             .orElse(null);
-                    String msgPart = "> " + VisionariaSelectService.visionariaRep();
+                    String msgPart = "> " + VisionariaSelectService.visionariaRep(game);
                     if (gm != null) {
                         Long id = Long.parseLong(gm.messageId());
                         String jumplink = gm.asJumpLink(game.getMainGameChannel());
@@ -941,7 +941,7 @@ public class StartTurnService {
                 if (player.hasBreakthrough("deepwroughtbt") && player.isBreakthroughExhausted("deepwroughtbt")) {
                     SupportedLanguage pingLang = Lang.of(p2);
                     StringBuilder sb = new StringBuilder(
-                            StartTurnMessages.visionariaPing(p2, VisionariaSelectService.visionariaRep())
+                            StartTurnMessages.visionariaPing(p2, VisionariaSelectService.visionariaRep(game))
                                     .build(pingLang));
                     GameMessageManager.getOne(game.getName(), GameMessageType.VISIONARIA)
                             .ifPresent(gm -> appendMessageLink(sb, game, gm, pingLang));

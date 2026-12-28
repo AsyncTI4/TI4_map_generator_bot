@@ -240,7 +240,7 @@ public class FractureService {
                     String tileID = redTilesToPullFrom.getFirst();
                     ids.add(tileID);
                     TileModel tile = TileHelper.getTileById(tileID);
-                    tileEmbeds.add(tile.getRepresentationEmbed(false));
+                    tileEmbeds.add(tile.getRepresentationEmbed(false, Lang.of(game)));
 
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),

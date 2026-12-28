@@ -22,7 +22,8 @@ class ReactionServiceMarkersTest extends BaseTi4Test {
     void sabotageWindowCardComesFromTheStoredActionCardId() {
         GameMessage window = new GameMessage("1", GameMessageType.ACTION_CARD, 0L, "sabo1");
 
-        assertThat(ReactionService.sabotageWindowCardName(window, "")).isEqualTo("Sabotage");
+        assertThat(ReactionService.sabotageWindowCardName(window, "", SupportedLanguage.EN))
+                .isEqualTo("Sabotage");
     }
 
     @Test
@@ -31,7 +32,7 @@ class ReactionServiceMarkersTest extends BaseTi4Test {
         // A Russian window message has no English "card _X_" phrase for the legacy pattern to find.
         String russianContent = "Игрок разыграл карту действия «Sabotage».";
 
-        assertThat(ReactionService.sabotageWindowCardName(window, russianContent))
+        assertThat(ReactionService.sabotageWindowCardName(window, russianContent, SupportedLanguage.EN))
                 .isEqualTo("Sabotage");
     }
 
@@ -40,14 +41,15 @@ class ReactionServiceMarkersTest extends BaseTi4Test {
         GameMessage legacyWindow = new GameMessage("1", GameMessageType.ACTION_CARD, 0L);
         String content = "@game, Bob played the action card _Sabotage_.";
 
-        assertThat(ReactionService.sabotageWindowCardName(legacyWindow, content))
+        assertThat(ReactionService.sabotageWindowCardName(legacyWindow, content, SupportedLanguage.EN))
                 .isEqualTo("Sabotage");
-        assertThat(ReactionService.sabotageWindowCardName(null, content)).isEqualTo("Sabotage");
+        assertThat(ReactionService.sabotageWindowCardName(null, content, SupportedLanguage.EN))
+                .isEqualTo("Sabotage");
     }
 
     @Test
     void windowWithoutAnyCardGivesNoCardName() {
-        assertThat(ReactionService.sabotageWindowCardName(null, "No card here."))
+        assertThat(ReactionService.sabotageWindowCardName(null, "No card here.", SupportedLanguage.EN))
                 .isNull();
     }
 

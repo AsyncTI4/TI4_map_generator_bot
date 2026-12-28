@@ -1856,7 +1856,9 @@ public final class ButtonHelperModifyUnits {
                     continue;
                 }
                 UnitModel unitModel = player.getUnitFromUnitKey(unitKey);
-                String prettyName = unitModel == null ? unitKey.unitType().humanReadableName() : unitModel.getName();
+                String prettyName = unitModel == null
+                        ? unitKey.unitType().humanReadableName()
+                        : unitModel.localizedName(Lang.of(game));
                 String unitName = unitKey.unitName();
                 Button validTile2 = Buttons.red(
                         factionChecker + "resolveDevote_" + tile.getPosition() + "_" + unitName + "_" + devoteOrNo,

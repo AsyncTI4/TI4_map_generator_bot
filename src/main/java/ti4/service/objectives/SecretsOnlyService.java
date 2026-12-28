@@ -219,7 +219,7 @@ public class SecretsOnlyService {
         for (String soID : offered) {
             message.append(SecretObjectiveInfoService.getSecretObjectiveRepresentation(soID));
             SecretObjectiveModel model = Mapper.getSecretObjective(soID);
-            String name = model == null ? soID : model.getName();
+            String name = model == null ? soID : model.localizedName(lang);
             buttons.add(Buttons.green(
                     KEEP_BUTTON_PREFIX + tag + "_" + soID,
                     Msg.of("common.keep.button").with("name", name),

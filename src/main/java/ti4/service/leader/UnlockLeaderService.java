@@ -12,6 +12,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.LeaderModel;
@@ -38,7 +39,7 @@ public class UnlockLeaderService {
         } else {
             message = Msg.of("leader.unlockLeader.unlocked")
                     .withPlayer(player)
-                    .with("leader", Helper.getLeaderFullRepresentation(playerLeader))
+                    .with("leader", Helper.getLeaderFullRepresentation(playerLeader, Lang.of(game)))
                     .build(game);
         }
         unlockLeader(leaderID, game, player, message);
@@ -77,7 +78,7 @@ public class UnlockLeaderService {
                     player.getCorrectChannel(),
                     player.getRepresentation()
                             + ", **Commanding Presence** allows you to gain 1 command token after unlocking "
-                            + Helper.getLeaderFullRepresentation(playerLeader) + ".",
+                            + Helper.getLeaderFullRepresentation(playerLeader, Lang.of(game)) + ".",
                     ButtonHelper.getGainCCButtons(player));
         }
 

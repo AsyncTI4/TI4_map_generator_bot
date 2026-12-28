@@ -138,7 +138,7 @@ public final class TeHelperTechs {
                         .forEach(uh -> uh.removeAllUnitDamage(player.getColorID()));
                 String message = Msg.of("common.errorTech.repaired")
                         .withPlayer(player)
-                        .with("tech", nano.getRepresentation(false))
+                        .with("tech", nano.getRepresentation(false, Lang.of(game)))
                         .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
             }
@@ -201,7 +201,7 @@ public final class TeHelperTechs {
         TechnologyModel biorganic = getNeuralParasiteModel();
         String message = Msg.of("tech.teTechs.parasite.choosePlayer")
                 .withPlayer(player)
-                .with("tech", biorganic.getNameRepresentation())
+                .with("tech", biorganic.getNameRepresentation(Lang.of(game)))
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
     }

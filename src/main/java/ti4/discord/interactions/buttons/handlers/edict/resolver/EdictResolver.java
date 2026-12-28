@@ -3,6 +3,7 @@ package ti4.discord.interactions.buttons.handlers.edict.resolver;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.model.AgendaModel;
 import ti4.model.Mapper;
@@ -36,7 +37,7 @@ public interface EdictResolver {
     private String prompt(Game game, String actor) {
         return Msg.of("agenda.edict.prompt")
                 .with("actor", actor)
-                .with("edict", edictModel().getName())
+                .with("edict", edictModel().localizedName(Lang.of(game)))
                 .build(game);
     }
 

@@ -494,7 +494,7 @@ public final class DSHelperBreakthroughs {
             MessageHelper.sendMessageToChannel(
                     p1.getCardsInfoThread(),
                     Msg.of("homebrew.shown")
-                            .with("so", String.valueOf(so.getName()))
+                            .with("so", String.valueOf(so.localizedName(Lang.of(game))))
                             .with("target", p2.getFactionNameOrColor())
                             .build(game));
             MessageHelper.sendMessageToChannelWithEmbed(

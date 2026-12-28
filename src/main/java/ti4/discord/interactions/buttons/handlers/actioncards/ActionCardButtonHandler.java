@@ -76,7 +76,7 @@ class ActionCardButtonHandler {
     public static void sabotage(ButtonInteractionEvent event, Player player, String buttonID, Game game) {
         SabotageButtonIds.Parsed sabotageId = SabotageButtonIds.parse(buttonID);
         String type = sabotageId.method();
-        String acName = sabotageId.cardName();
+        String acName = sabotageId.cardName(Lang.of(game));
         String target = "somebody";
         Player targetPlayer = null;
         if (sabotageId.targetFaction() != null) {

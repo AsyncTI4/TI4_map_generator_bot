@@ -9,6 +9,7 @@ import ti4.draft.DraftCategory;
 import ti4.draft.DraftItem;
 import ti4.game.Game;
 import ti4.helpers.PatternHelper;
+import ti4.i18n.Lang;
 import ti4.model.DeckModel;
 import ti4.model.DraftErrataModel;
 import ti4.model.FactionModel;
@@ -31,7 +32,7 @@ public class AgentDraftItem extends DraftItem {
     @Override
     public String getTitle(Game game) {
         if (game != null && game.isTwilightsFallMode()) return getLeader().getTFNameRepresentation();
-        return getLeader().getNameRepresentation();
+        return getLeader().getNameRepresentation(Lang.of(game));
     }
 
     @JsonIgnore

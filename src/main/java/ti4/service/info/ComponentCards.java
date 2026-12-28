@@ -282,7 +282,7 @@ public class ComponentCards {
             case PN ->
                 Optional.ofNullable(Mapper.getPromissoryNote(id))
                         .map(model -> model.getRepresentationEmbed(false, true, true, language));
-            case PLOT -> Optional.ofNullable(Mapper.getPlot(id)).map(model -> model.getRepresentationEmbed());
+            case PLOT -> Optional.ofNullable(Mapper.getPlot(id)).map(model -> model.getRepresentationEmbed(language));
             default -> Optional.empty();
         };
     }

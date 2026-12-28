@@ -90,7 +90,7 @@ public class EdictResolveButtonHandler {
         String resolverRep = FoWHelper.actorOrAnon(game, player, fogPhrase);
         String message = Msg.of("agenda.edict.resolving")
                 .with("player", resolverRep)
-                .with("edict", model.getName())
+                .with("edict", model.localizedName(Lang.of(game)))
                 .build(game);
         MessageHelper.sendMessageToChannelWithEmbed(
                 game.getMainGameChannel(), message, model.getRepresentationEmbed(Lang.of(game)));

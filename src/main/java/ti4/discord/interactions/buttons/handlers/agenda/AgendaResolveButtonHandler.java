@@ -261,12 +261,12 @@ public class AgendaResolveButtonHandler {
             String id2 = game.revealAgenda(false);
             Map<String, Integer> discardAgendas = game.getDiscardAgendas();
             AgendaModel agendaDetails = Mapper.getAgenda(id2);
-            String agendaName = agendaDetails.getName();
+            String agendaName = agendaDetails.localizedName(Lang.of(game));
             AgendaTexts.toGame(game, Msg.of("agenda.resolve.hiddenAgenda").with("agenda", agendaName));
             MessageHelper.sendMessageToChannelWithEmbed(
                     game.getMainGameChannel(),
                     Msg.of("agenda.resolve.hiddenAgenda.title").build(game),
-                    agendaDetails.getRepresentationEmbed());
+                    agendaDetails.getRepresentationEmbed(Lang.of(game)));
             return discardAgendas.get(id2);
         } else {
             return Integer.parseInt(agendaid);

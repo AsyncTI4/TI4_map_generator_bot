@@ -144,7 +144,7 @@ public final class CombatMessageHelper {
         String upgradedUnitName = "";
         if (unitModel.getUpgradesFromUnitId().isPresent()
                 || unitModel.getFaction().isPresent()) {
-            upgradedUnitName = unitModel.getName();
+            upgradedUnitName = unitModel.localizedName(lang);
         }
 
         String holderLabelSep = StringUtils.isNotBlank(holderLabel) && StringUtils.isBlank(unitRollsTextInfo)

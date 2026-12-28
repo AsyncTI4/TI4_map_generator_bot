@@ -182,7 +182,7 @@ public class ShowActionCardsService {
         Collections.reverse(aclist);
         Map<String, List<Map.Entry<String, Integer>>> cardsByName = new LinkedHashMap<>();
         aclist.forEach(ac -> {
-            String name = Mapper.getActionCard(ac.getKey()).getName();
+            String name = Mapper.getActionCard(ac.getKey()).localizedName(Lang.of(game));
             if (!cardsByName.containsKey(name)) cardsByName.put(name, new ArrayList<>());
             cardsByName.get(name).addFirst(ac);
         });
@@ -220,7 +220,7 @@ public class ShowActionCardsService {
         Collections.reverse(aclist);
         Map<String, List<Map.Entry<String, Integer>>> cardsByName = new LinkedHashMap<>();
         aclist.forEach(ac -> {
-            String name = Mapper.getActionCard(ac.getKey()).getName();
+            String name = Mapper.getActionCard(ac.getKey()).localizedName(Lang.of(game));
             if (!cardsByName.containsKey(name)) cardsByName.put(name, new ArrayList<>());
             cardsByName.get(name).addFirst(ac);
         });
@@ -246,7 +246,7 @@ public class ShowActionCardsService {
     private static String unplayedActionCardsText(
             List<String> unplayedACs, String title, boolean showFullText, Game game) {
         if (showFullText) return unplayedActionCardsFullText(unplayedACs, title, game);
-        return ActionCardHelper.actionCardListCondensedNoIds(unplayedACs, title);
+        return ActionCardHelper.actionCardListCondensedNoIds(unplayedACs, title, Lang.of(game));
     }
 
     private static String unplayedActionCardsFullText(List<String> unplayedACs, String title, Game game) {

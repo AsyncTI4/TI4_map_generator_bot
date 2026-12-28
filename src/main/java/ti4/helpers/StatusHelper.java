@@ -322,7 +322,7 @@ public final class StatusHelper {
                 ActionCardHelper.playAC(event, game, player, "bounty_contracts", game.getMainGameChannel());
             }
             for (String obbie : getQualifiedUnscoredPublicObjectives(game, player)) {
-                scorables.add(Mapper.getPublicObjective(obbie).getRepresentation(false));
+                scorables.add(Mapper.getPublicObjective(obbie).getRepresentation(false, Lang.of(player)));
                 scorableInts.add(game.getRevealedPublicObjectives().get(obbie));
             }
 
@@ -368,7 +368,7 @@ public final class StatusHelper {
                         && !"dp".equalsIgnoreCase(soID)) {
                     message3a
                             .append('\n')
-                            .append(Mapper.getSecretObjective(soID).getRepresentation(false));
+                            .append(Mapper.getSecretObjective(soID).getRepresentation(false, Lang.of(player)));
                     count++;
                     sos.add(entry.getValue());
                 }
@@ -600,7 +600,7 @@ public final class StatusHelper {
                     MessageHelper.sendMessageToCorrectChannel(
                             player,
                             Msg.of("common.returned")
-                                    .with("note", pnModel.getName())
+                                    .with("note", pnModel.localizedName(Lang.of(game)))
                                     .with("owner", Arg.player(pnOwner, PlayerForm.REPRESENTATION_NO_PING)));
                 }
             }
@@ -737,7 +737,7 @@ public final class StatusHelper {
                             player,
                             Msg.of("status.middle.neuralParasite")
                                     .withPlayer(player, PlayerForm.UNFOGGED)
-                                    .with("tech", parasiteModel.getNameRepresentation()),
+                                    .with("tech", parasiteModel.getNameRepresentation(Lang.of(game))),
                             buttons);
                 }
             }
@@ -786,7 +786,8 @@ public final class StatusHelper {
 
                     int remaining = game.changeCommsOnPlanet(1, planet.getName());
 
-                    String msg = "A commodity was placed upon the Monument to the Ages at " + planet.getName() + ".";
+                    String msg = "A commodity was placed upon the Monument to the Ages at "
+                            + Mapper.getPlanet(planet.getName()).localizedName(Lang.of(game)) + ".";
                     // TODO FOG LEAK: unconditionally reveals this planet's identity/location to
                     // game.getMainGameChannel()
                     // even in FoW games, regardless of what any player has actually explored. Should route through a

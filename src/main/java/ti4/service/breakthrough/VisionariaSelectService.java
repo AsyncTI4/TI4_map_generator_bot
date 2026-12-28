@@ -35,8 +35,8 @@ import ti4.service.turn.StartTurnService;
 @UtilityClass
 public class VisionariaSelectService {
 
-    public String visionariaRep() {
-        return Mapper.getBreakthrough("deepwroughtbt").getNameRepresentation();
+    public String visionariaRep(Game game) {
+        return Mapper.getBreakthrough("deepwroughtbt").getNameRepresentation(Lang.of(game));
     }
 
     private String visionariaName(Game game) {
@@ -101,7 +101,7 @@ public class VisionariaSelectService {
             ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         String msg = Msg.of("faction.visionariaSelect.moveAlong")
                 .with("ping", game.getPing())
-                .with("name", visionariaRep())
+                .with("name", visionariaRep(game))
                 .build(game);
         MessageHelper.sendMessageToChannel(game.getMainGameChannel(), msg);
         game.setTemporaryPingDisable(true);
@@ -230,7 +230,7 @@ public class VisionariaSelectService {
                 ButtonHelperCommanders.resolveNekroCommanderCheck(deepwrought, techID, game);
                 String dwsMsg = Msg.of("faction.visionariaSelect.copied")
                         .withPlayer(deepwrought, PlayerForm.UNFOGGED)
-                        .with("tech", techM.getRepresentation(false))
+                        .with("tech", techM.getRepresentation(false, Lang.of(game)))
                         .with("name", visionariaName(game))
                         .build(deepwrought);
                 MessageHelper.sendMessageToChannel(deepwrought.getCorrectChannel(), dwsMsg);

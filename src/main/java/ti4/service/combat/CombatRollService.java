@@ -716,7 +716,7 @@ public class CombatRollService {
                             .append("> _Power Word: Wish_: ")
                             .append(Msg.of("combat.rollNote.wish")
                                     .with("count", boostedCount)
-                                    .with("unit", unit.getName())
+                                    .with("unit", unit.localizedName(Lang.of(game)))
                                     .build(game));
                     if (entry.getValue() > boostedCount) {
                         adjustedUnits.put(entry.getKey(), entry.getValue() - boostedCount);
@@ -1280,7 +1280,7 @@ public class CombatRollService {
                         if (opponent.hasRelic("metalivoidshielding")) {
                             RelicModel relicModel = Mapper.getRelic("metalivoidshielding");
                             msg2 += Msg.of("combat.rollNote.relic")
-                                    .with("name", relicModel.getName())
+                                    .with("name", relicModel.localizedName(Lang.of(game)))
                                     .build(game);
                         }
                         int hitsToAssign = h;
@@ -2539,7 +2539,7 @@ public class CombatRollService {
                         extra.append(Msg.of("combat.notes.thalnosDestroyed")
                                 .withPlayer(player, PlayerForm.FACTION_EMOJI)
                                 .with("count", misses)
-                                .with("unit", unitModel.getName())
+                                .with("unit", unitModel.localizedName(Lang.of(game)))
                                 .build(lang));
                         delayedAfterTotalNotes.add(new CombatRollPayload.CombatRollNote(
                                 CombatRollNoteType.UNIT_DESTROYED_FROM_ROLL,
@@ -2547,7 +2547,11 @@ public class CombatRollService {
                                 "thalnos",
                                 unitModel.getId(),
                                 misses,
-                                Map.of("actorEmoji", player.getFactionEmoji(), "unitName", unitModel.getName())));
+                                Map.of(
+                                        "actorEmoji",
+                                        player.getFactionEmoji(),
+                                        "unitName",
+                                        unitModel.localizedName(Lang.of(game)))));
                         thalnosUnits(event, game, player, misses, unitModel.getUnitType());
                     } else {
                         if (misses > 0) {
@@ -2556,7 +2560,7 @@ public class CombatRollService {
                                     Msg.of("combat.notes.thalnosMissesKept")
                                             .withPlayer(player, PlayerForm.FACTION_EMOJI)
                                             .with("count", misses)
-                                            .with("unit", unitModel.getName())
+                                            .with("unit", unitModel.localizedName(Lang.of(game)))
                                             .build(lang));
                         }
                     }
@@ -3134,7 +3138,7 @@ public class CombatRollService {
                     + Msg.of("combat.notes.x89Hits")
                             .withPlayer(player, PlayerForm.FACTION_EMOJI)
                             .with("count", totalHits / 2)
-                            .with("tech", Mapper.getTech("x89c4").getNameRepresentation())
+                            .with("tech", Mapper.getTech("x89c4").getNameRepresentation(lang))
                             .build(lang);
         }
 
@@ -3675,7 +3679,7 @@ public class CombatRollService {
         } else {
             proximaFakeUnit.setBombardHitsOn(8);
         }
-        proximaFakeUnit.setName(Mapper.getTech("proxima").getName());
+        proximaFakeUnit.setName(Mapper.getTech("proxima").localizedName(Lang.of(player)));
         proximaFakeUnit.setAsyncId("ProximaBombard");
         proximaFakeUnit.setId("ProximaBombard");
         proximaFakeUnit.setBaseType("dn");

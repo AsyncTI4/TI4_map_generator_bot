@@ -174,7 +174,7 @@ class GalacticEventButtonHandler {
                             player.getCorrectChannel(),
                             Msg.of("setup.events.fightersTech")
                                     .withPlayer(player)
-                                    .with("tech", Mapper.getTech(tech).getNameRepresentation()),
+                                    .with("tech", Mapper.getTech(tech).getNameRepresentation(Lang.of(game))),
                             game);
                 }
             }

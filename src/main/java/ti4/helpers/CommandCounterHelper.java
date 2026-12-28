@@ -93,9 +93,12 @@ public final class CommandCounterHelper {
             return;
         }
         if (player.getGame().isFowMode() && ping) {
-            String colorMention = player.getColorEmojiWithName();
             FoWHelper.pingSystem(
-                    player.getGame(), tile.getPosition(), colorMention + " has placed a command token in the system.");
+                    player.getGame(),
+                    tile.getPosition(),
+                    Msg.of("fow.commandToken.placed")
+                            .with("color", player.getColorEmojiWithName())
+                            .build(player.getGame()));
         }
         tile.addCC(ccID);
         Game game = player.getGame();

@@ -49,6 +49,7 @@ import ti4.helpers.thirtyk.ThirtyKTransactions;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.image.card.TransactionGenerator;
@@ -148,6 +149,10 @@ public class TransactionHelper {
 
     private static String entanglementKey(Player player) {
         return "entanglement_" + player.getFaction();
+    }
+
+    private static String leaderName(Leader leader, SupportedLanguage lang) {
+        return leader.getLeaderModel().map(model -> model.localizedName(lang)).orElseGet(leader::getName);
     }
 
     private static List<Leader> getEntanglementLeaders(Player player) {
@@ -799,9 +804,9 @@ public class TransactionHelper {
                         .build(lang));
             }
             case "shipOrders" ->
-                trans.append(Mapper.getRelic(furtherDetail).getName()).append(FactionEmojis.axis);
+                trans.append(Mapper.getRelic(furtherDetail).localizedName(lang)).append(FactionEmojis.axis);
             case "starCharts" ->
-                trans.append(Mapper.getRelic(furtherDetail).getName()).append(SourceEmojis.DiscordantStars);
+                trans.append(Mapper.getRelic(furtherDetail).localizedName(lang)).append(SourceEmojis.DiscordantStars);
             case "ACs" -> {
                 switch (furtherDetail) {
                     case "generic" ->
@@ -832,7 +837,7 @@ public class TransactionHelper {
                         trans.append(CardEmojis.getACEmoji(game));
                         if (!hidePrivateCardText) {
                             trans.append(" _")
-                                    .append(Mapper.getActionCard(acID).getName())
+                                    .append(Mapper.getActionCard(acID).localizedName(lang))
                                     .append("_");
                         }
                     }
@@ -883,11 +888,13 @@ public class TransactionHelper {
                         if (!hidePrivateCardText) {
                             if (Mapper.getPromissoryNote(id) != null) {
                                 trans.append(' ')
-                                        .append(StringUtils.capitalize(Mapper.getPromissoryNote(id)
+                                        .append(Mapper.getPromissoryNote(id)
                                                 .getColor()
-                                                .orElse("")))
+                                                .map(color -> StringUtils.capitalize(Mapper.getLocalizedText()
+                                                        .name(ModelType.COLOR, color, lang)))
+                                                .orElse(""))
                                         .append(" _")
-                                        .append(Mapper.getPromissoryNote(id).getName())
+                                        .append(Mapper.getPromissoryNote(id).localizedName(lang))
                                         .append("_");
                             } else {
                                 trans.append(' ')
@@ -910,7 +917,7 @@ public class TransactionHelper {
                         trans.append(CardEmojis.SecretObjective);
                         if (!hidePrivateCardText)
                             trans.append(" _")
-                                    .append(Mapper.getSecretObjective(soID).getName())
+                                    .append(Mapper.getSecretObjective(soID).localizedName(lang))
                                     .append("_");
                     }
                 }
@@ -920,17 +927,17 @@ public class TransactionHelper {
                     var fragment = Mapper.getExplore(furtherDetail);
                     trans.append(ExploreEmojis.getFragEmoji(fragment.getType()));
                     if (!hidePrivateCardText) {
-                        trans.append(" _").append(fragment.getName()).append("_");
+                        trans.append(" _").append(fragment.localizedName(lang)).append("_");
                     }
                 } else {
                     trans.repeat(ExploreEmojis.getFragEmoji(furtherDetail).toString(), amountToTransact);
                 }
             }
-            case "Technology" -> trans.append(Mapper.getTech(furtherDetail).getRepresentation(false));
+            case "Technology" -> trans.append(Mapper.getTech(furtherDetail).getRepresentation(false, lang));
             case "EntanglementAgent", "EntanglementCommander" ->
-                trans.append(Mapper.getLeader(furtherDetail).getName());
+                trans.append(Mapper.getLeader(furtherDetail).localizedName(lang));
             case "EntanglementTechnology" ->
-                trans.append(Mapper.getTech(furtherDetail).getRepresentation(false));
+                trans.append(Mapper.getTech(furtherDetail).getRepresentation(false, lang));
             case "MonumentUnits" -> {
                 String[] unitDetails = furtherDetail.split("\\|", 4);
                 Tile tile = unitDetails.length == 4 ? game.getTileByPosition(unitDetails[0]) : null;
@@ -953,7 +960,7 @@ public class TransactionHelper {
             case "Planets", "AlliancePlanets", "dmz" ->
                 trans.append(Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(furtherDetail, game));
             case "Relics" ->
-                trans.append(Mapper.getRelic(furtherDetail).getName()).append(ExploreEmojis.Relic);
+                trans.append(Mapper.getRelic(furtherDetail).localizedName(lang)).append(ExploreEmojis.Relic);
             case "action" ->
                 trans.append(Msg.of("transaction.item.action")
                         .with("action", furtherDetail)
@@ -1427,7 +1434,7 @@ public class TransactionHelper {
                     stuffToTransButtons.add(Buttons.gray(
                             "offerToTransact_" + thingToTrans + "_" + p1.getColor() + "_" + p2.getColor() + "_"
                                     + leader.getId(),
-                            leader.getName()));
+                            leaderName(leader, lang)));
                 }
             }
             case "EntanglementTechnology" -> {
@@ -2393,7 +2400,7 @@ public class TransactionHelper {
 
                 String prefix = factionChecker + "send_SOs_" + FoWHelper.factionOrColorForButtonId(p2) + "_";
                 for (Map.Entry<String, Integer> secret : p1.getSecretsUnscored().entrySet()) {
-                    String name = Mapper.getSecretObjective(secret.getKey()).getName();
+                    String name = Mapper.getSecretObjective(secret.getKey()).localizedName(lang);
                     stuffToTransButtons.add(
                             Buttons.green(prefix + secret.getValue(), name, CardEmojis.SecretObjective));
                 }
@@ -2421,7 +2428,7 @@ public class TransactionHelper {
                     stuffToTransButtons.add(Buttons.gray(
                             factionChecker + "send_" + thingToTrans + "_" + FoWHelper.factionOrColorForButtonId(p2)
                                     + "_" + leader.getId(),
-                            leader.getName()));
+                            leaderName(leader, lang)));
                 }
                 MessageHelper.sendMessageToChannelWithButtons(p1.getCardsInfoThread(), message, stuffToTransButtons);
             }
@@ -2601,7 +2608,7 @@ public class TransactionHelper {
             case "shipOrders", "starCharts" -> {
                 message2 = lines(
                         List.of(sentLine(Msg.of("transaction.extra.sent"), p1, p2)
-                                .with("item", Mapper.getRelic(amountToTrans).getName())),
+                                .with("item", Mapper.getRelic(amountToTrans).localizedName(Lang.of(game)))),
                         game);
                 if (!p1.hasRelic(amountToTrans)) {
                     if (amountToTrans.contains("duplicate") && p1.hasRelic(amountToTrans.replace("duplicate", ""))) {
@@ -2783,7 +2790,7 @@ public class TransactionHelper {
                                     "emoji",
                                     ExploreEmojis.getFragEmoji(
                                             Mapper.getExplore(amountToTrans).getType()))
-                            .with("fragment", Mapper.getExplore(amountToTrans).getName());
+                            .with("fragment", Mapper.getExplore(amountToTrans).localizedName(Lang.of(game)));
                     message2 = lines(List.of(fragmentSent), game);
                 } else {
                     String fragType = amountToTrans.substring(0, 3).toUpperCase();
@@ -2814,14 +2821,14 @@ public class TransactionHelper {
                 if (!transferEntanglementLeader(p1, p2, amountToTrans, game)) return;
                 message2 = lines(
                         List.of(sentLine(Msg.of("transaction.extra.sent"), p1, p2)
-                                .with("item", Mapper.getLeader(amountToTrans).getName())),
+                                .with("item", Mapper.getLeader(amountToTrans).localizedName(Lang.of(game)))),
                         game);
             }
             case "EntanglementTechnology" -> {
                 if (!transferEntanglementTechnology(p1, p2, amountToTrans, game)) return;
                 message2 = lines(
                         List.of(sentLine(Msg.of("transaction.extra.sent"), p1, p2)
-                                .with("item", Mapper.getTech(amountToTrans).getName())),
+                                .with("item", Mapper.getTech(amountToTrans).localizedName(Lang.of(game)))),
                         game);
             }
             case "Relics" ->
@@ -3322,7 +3329,7 @@ public class TransactionHelper {
             PromissoryNoteHelper.sendPromissoryNoteInfo(game, p2, false);
             Msg message2 = Msg.of("transaction.returnNote.returned")
                     .withPlayer(p1)
-                    .with("note", Mapper.getPromissoryNote(id).getName())
+                    .with("note", Mapper.getPromissoryNote(id).localizedName(Lang.of(game)))
                     .with("owner", Arg.player(p2, PlayerForm.REPRESENTATION));
             MessageHelper.sendMessageToCorrectChannel(p2, message2);
             if (game.isFowMode()) {

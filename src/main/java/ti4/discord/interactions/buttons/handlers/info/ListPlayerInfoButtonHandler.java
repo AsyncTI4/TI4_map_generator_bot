@@ -130,7 +130,7 @@ class ListPlayerInfoButtonHandler {
                     messageEmbeds.addAll(ComponentCards.leaders(p2.getLeadersIncludingPurged(), view));
                     messageEmbeds.addAll(ComponentCards.unitIds(frankenUnits(p2), view));
                     for (String relic : p2.getRelics()) {
-                        messageEmbeds.add(Mapper.getRelic(relic).getRepresentationEmbed());
+                        messageEmbeds.add(Mapper.getRelic(relic).getRepresentationEmbed(Lang.of(game)));
                     }
                     for (String planet : p2.getPlanets()) {
                         sb.append(Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game))
@@ -144,7 +144,7 @@ class ListPlayerInfoButtonHandler {
                 case "stats" -> sb.append(PlayerStatsService.getPlayersCurrentStatsText(p2, game));
                 case "relic" -> {
                     for (String relic : p2.getRelics()) {
-                        messageEmbeds.add(Mapper.getRelic(relic).getRepresentationEmbed());
+                        messageEmbeds.add(Mapper.getRelic(relic).getRepresentationEmbed(Lang.of(game)));
                     }
                 }
                 case "ftech" -> messageEmbeds.addAll(ComponentCards.techs(p2.getFactionTechs(), view));
