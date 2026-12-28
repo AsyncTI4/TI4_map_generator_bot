@@ -777,19 +777,18 @@ public class CombatRollService {
         }
 
         if (playerUnitsByQuantity.isEmpty()) {
-            String fightingOnUnitHolderName = unitHolderName;
-            if (!Constants.SPACE.equalsIgnoreCase(unitHolderName)) {
-                fightingOnUnitHolderName = Helper.getPlanetRepresentation(unitHolderName, game);
-            }
+            boolean inSpace = Constants.SPACE.equalsIgnoreCase(unitHolderName);
+            String planetName = inSpace ? "" : Helper.getPlanetRepresentation(unitHolderName, game);
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     notice(
                             Msg.of("combat.notes.noUnits")
-                                    .with("holder", Arg.raw(fightingOnUnitHolderName))
+                                    .with("place", Arg.spaceOrPlanet(inSpace))
+                                    .with("planet", Arg.raw(planetName))
                                     .with("tile", Arg.raw(tile.getPosition()))
                                     .with("color", Arg.color(player.getColor()))
                                     .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI))
-                                    .with("type", Arg.raw(rollType.toString())),
+                                    .with("type", CombatMessageHelper.rollTypeName(rollType)),
                             player));
             return 0;
         }

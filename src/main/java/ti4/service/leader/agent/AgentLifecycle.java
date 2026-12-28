@@ -21,10 +21,13 @@ import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.LeaderModel;
+import ti4.model.Mapper;
 import ti4.service.leader.ExhaustLeaderService;
 import ti4.service.leader.LeaderAgents;
 import ti4.service.leader.agent.AgentOutcome.Message;
@@ -132,6 +135,11 @@ public class AgentLifecycle {
 
     public static String agentName(Game game, String leaderId, boolean viaYssaril) {
         AgentModule<?> module = LeaderAgents.find(game, leaderId);
+        SupportedLanguage language = Lang.of(game);
+        LeaderModel leader = Mapper.getLeader(leaderId);
+        if (!language.isEnglish() && leader != null) {
+            return module.localizedReference(leader, viaYssaril, language);
+        }
         return module.reference(module.displayName(leaderId), viaYssaril);
     }
 
