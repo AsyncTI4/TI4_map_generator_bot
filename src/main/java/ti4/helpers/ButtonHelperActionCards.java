@@ -45,6 +45,7 @@ import ti4.model.TechnologyModel;
 import ti4.model.UnitModel;
 import ti4.service.RemoveCommandCounterService;
 import ti4.service.agenda.IsPlayerElectedService;
+import ti4.service.combat.CombatDiceLuckService;
 import ti4.service.combat.CombatRollType;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.ExploreEmojis;
@@ -797,6 +798,7 @@ public final class ButtonHelperActionCards {
 
             int numRolls = (numOfUnit * numRollsPerUnit) + extraRollsForUnit;
             List<Die> resultRolls = DiceHelper.rollDice(toHit - modifierToHit, numRolls);
+            CombatDiceLuckService.recordRollForDestroyedUnit(game, player, unit, resultRolls);
             player.setExpectedHitsTimes10(player.getExpectedHitsTimes10() + (numRolls * (11 - toHit + modifierToHit)));
             int hitRolls = DiceHelper.countSuccesses(resultRolls);
             totalHits += hitRolls;
@@ -848,6 +850,7 @@ public final class ButtonHelperActionCards {
                             .append("\n");
                     int numRolls = (numOfUnit * numRollsPerUnit) + extraRollsForUnit;
                     List<Die> resultRolls = DiceHelper.rollDice(toHit - modifierToHit, numRolls);
+                    CombatDiceLuckService.recordRollForDestroyedUnit(game, player, unit, resultRolls);
                     player.setExpectedHitsTimes10(
                             player.getExpectedHitsTimes10() + (numRolls * (11 - toHit + modifierToHit)));
                     int hitRolls = DiceHelper.countSuccesses(resultRolls);

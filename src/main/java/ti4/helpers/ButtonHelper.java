@@ -171,6 +171,7 @@ import ti4.service.breakthrough.GhotiBreakthroughService;
 import ti4.service.breakthrough.ParticleSynthesisService;
 import ti4.service.breakthrough.ValefarZService;
 import ti4.service.button.ReactionService;
+import ti4.service.combat.CombatDiceLuckService;
 import ti4.service.combat.CombatRollService;
 import ti4.service.combat.CombatRollType;
 import ti4.service.combat.CombatStatsService;
@@ -8354,6 +8355,7 @@ public class ButtonHelper {
             int hitOn = Integer.parseInt(part.split("_")[1]);
             String unit = part.split("_")[2];
             List<Die> resultRolls = DiceHelper.rollDice(hitOn, numDice);
+            CombatDiceLuckService.recordRerollOfLastCombatRound(game, player, resultRolls);
             int hitRolls = DiceHelper.countSuccesses(resultRolls);
             UnitModel unitModel = player.getUnitByBaseType(unit);
             int dieCount = Math.max(1, unitModel.getCombatDieCount());
@@ -8391,6 +8393,7 @@ public class ButtonHelper {
             int hitOn = Integer.parseInt(part.split("_")[1]);
             String unit = part.split("_")[2];
             List<Die> resultRolls = DiceHelper.rollDice(hitOn, numDice);
+            CombatDiceLuckService.recordRerollOfLastCombatRound(game, player, resultRolls);
             int hitRolls = DiceHelper.countSuccesses(resultRolls);
             UnitModel unitModel = player.getUnitByBaseType(unit);
             int dieCount = Math.max(1, unitModel.getCombatDieCount());

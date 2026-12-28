@@ -1074,6 +1074,7 @@ public final class ButtonHelperTacticalAction {
         }
         NatauAgent.clearAgentAdjacency(game, player);
         game.setActiveSystem(pos);
+        if (player == game.getActivePlayer()) game.setActivationCount(game.getActivationCount() + 1);
         CheiranTechHandler.offerBroodPod(game, player, tile);
         SpaceCannonOffenceWindow.open(game);
         ArdentiaTechHandler.offerOverlordMatrixButton(game, tile);

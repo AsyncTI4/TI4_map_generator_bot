@@ -84,6 +84,7 @@ import ti4.service.abilities.MahactTokenService;
 import ti4.service.actioncard.LieInWaitService;
 import ti4.service.breakthrough.DihmohnBreakthroughService;
 import ti4.service.button.ReactionService;
+import ti4.service.combat.CombatDiceLuckService;
 import ti4.service.combat.CombatRollService;
 import ti4.service.combat.CombatRollType;
 import ti4.service.combat.StartCombatService;
@@ -2346,6 +2347,7 @@ public final class ButtonHelperFactionSpecific {
                 int numRollsPerUnit = 1;
                 int numRolls = (numOfUnit * numRollsPerUnit) + extraRollsForUnit;
                 List<Die> resultRolls = DiceHelper.rollDice(toHit - modifierToHit, numRolls);
+                CombatDiceLuckService.recordSpaceDice(game, player, tile.getPosition(), resultRolls);
                 player.setExpectedHitsTimes10(
                         player.getExpectedHitsTimes10() + (numRolls * (11 - toHit + modifierToHit)));
                 int hitRolls = DiceHelper.countSuccesses(resultRolls);

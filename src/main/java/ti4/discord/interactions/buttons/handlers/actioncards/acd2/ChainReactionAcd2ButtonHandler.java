@@ -16,6 +16,7 @@ import ti4.helpers.RandomHelper;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
+import ti4.service.combat.CombatDiceLuckService;
 
 @UtilityClass
 class ChainReactionAcd2ButtonHandler {
@@ -68,6 +69,7 @@ class ChainReactionAcd2ButtonHandler {
             }
         }
 
+        CombatDiceLuckService.recordSpaceDice(game, player, game.getActiveSystem(), rolls);
         StringBuilder message = new StringBuilder(player.getRepresentation())
                 .append(" rolled for _Chain Reaction_ (combat value ")
                 .append(combatValue)

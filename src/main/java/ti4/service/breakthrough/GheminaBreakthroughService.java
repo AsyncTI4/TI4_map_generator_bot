@@ -104,7 +104,7 @@ public final class GheminaBreakthroughService {
         return player.hasUnlockedBreakthrough("gheminabt") ? parts[2] : "";
     }
 
-    public record DoubleRoll(String message, int selectedSigmaHits) {}
+    public record DoubleRoll(String message, int selectedSigmaHits, List<Die> discardedDice) {}
 
     public static DoubleRoll rollSelectedUnit(
             Game game,
@@ -121,7 +121,7 @@ public final class GheminaBreakthroughService {
         for (int i = 0; i < dicePerUnit && i < rolls.size(); i++) indices.add(i);
         int extrasStart = unitCount * dicePerUnit;
         for (int i = 0; i < extraDice && extrasStart + i < rolls.size(); i++) indices.add(extrasStart + i);
-        if (indices.isEmpty()) return new DoubleRoll("", 0);
+        if (indices.isEmpty()) return new DoubleRoll("", 0, List.of());
         List<Die> first = new ArrayList<>();
         List<Die> second = new ArrayList<>();
         for (int index : indices) {
@@ -138,13 +138,14 @@ public final class GheminaBreakthroughService {
         int firstHits = hits(game, player, tile, combatHolder, unit, first);
         int secondHits = hits(game, player, tile, combatHolder, unit, second);
         List<Die> chosen = secondHits > firstHits ? second : first;
+        List<Die> discarded = secondHits > firstHits ? first : second;
         for (int i = 0; i < indices.size(); i++) rolls.set(indices.get(i), chosen.get(i));
         if (chosen.size() > indices.size()) rolls.addAll(chosen.subList(indices.size(), chosen.size()));
         String message = "__Raiding Parties — " + unit.getName() + ":__\n"
                 + "> First set: " + dice(first) + " — " + firstHits + " hits\n"
                 + "> Second set: " + dice(second) + " — " + secondHits + " hits\n"
                 + "-# The " + (secondHits > firstHits ? "second" : "first") + " set is included below.\n";
-        return new DoubleRoll(message, sigma ? DiceHelper.countSuccesses(chosen) : 0);
+        return new DoubleRoll(message, sigma ? DiceHelper.countSuccesses(chosen) : 0, discarded);
     }
 
     private static void addSigmaRolls(List<Die> dice, int threshold) {

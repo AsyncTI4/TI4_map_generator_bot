@@ -147,6 +147,7 @@ import ti4.service.breakthrough.KyroBreakthroughService;
 import ti4.service.breakthrough.MortheusBreakthroughService;
 import ti4.service.breakthrough.TnelisBreakthroughService;
 import ti4.service.emoji.CardEmojis;
+import ti4.service.emoji.DiceEmojis;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.TechEmojis;
 import ti4.service.emoji.UnitEmojis;
@@ -299,6 +300,7 @@ public class StartCombatService {
         IronSalvageRelicHandler.clearCombatState(game);
         IronUnitHandler.clearDominionState(game);
         XinCommanderHandler.beginCombat(game, tile, Constants.SPACE);
+        CombatDiceLuckService.onCombatStart(game, tile);
         if (CombatContestSettings.isEnabledStatic()) {
             SpringContext.getBean(CombatReplayService.class).onSpaceCombatStarted(game, player, player2, tile);
         }
@@ -358,6 +360,7 @@ public class StartCombatService {
         IronSalvageRelicHandler.clearCombatState(game);
         IronUnitHandler.clearDominionState(game);
         XinCommanderHandler.beginCombat(game, tile, unitHolder.getName());
+        CombatDiceLuckService.onCombatStart(game, tile);
         ThirtyKActionCardHooks.onGroundCombatStart(game, unitHolder);
         ThirtyKSecretHooks.onGroundCombatStart(game, unitHolder);
         String threadName = combatThreadName(game, player, player2, tile, null);
@@ -2423,6 +2426,13 @@ public class StartCombatService {
                 "refreshViewOfSystem_" + pos + "_" + p1.getFaction() + "_" + p2.getFaction() + "_" + groundOrSpace,
                 Msg.of("combat.buttons.refreshPicture.button"),
                 lang));
+        if (isSpaceCombat || isGroundCombat) {
+            buttons.add(Buttons.gray(
+                    CombatDiceLuckService.buttonId(game, pos),
+                    Msg.of("combat.diceLuck.button"),
+                    lang,
+                    DiceEmojis.d10green_0));
+        }
 
         if (p1.hasReadyBreakthrough("ponthousbt")) {
             buttons.add(PonthousBreakthroughHandler.getSelfDestructButton(p1, tile, groundOrSpace));

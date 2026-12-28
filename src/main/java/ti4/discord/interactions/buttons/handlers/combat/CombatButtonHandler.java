@@ -32,6 +32,7 @@ import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.TemporaryCombatModifierModel;
+import ti4.service.combat.CombatDiceLuckService;
 import ti4.service.combat.CombatHitButtons;
 import ti4.service.combat.SpaceCannonOffenceWindow;
 import ti4.service.fow.FOWCombatThreadMirroring;
@@ -39,6 +40,11 @@ import ti4.spring.context.SpringContext;
 
 @UtilityClass
 public class CombatButtonHandler {
+
+    @ButtonHandler(value = CombatDiceLuckService.BUTTON_PREFIX, save = false)
+    public static void showDiceLuck(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
+        MessageHelper.sendMessageToEventChannel(event, CombatDiceLuckService.summarize(game, player, buttonID));
+    }
 
     @ButtonHandler("automateGroundCombat_")
     public static void automateGroundCombat(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
