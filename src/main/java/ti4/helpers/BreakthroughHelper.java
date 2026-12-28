@@ -29,7 +29,7 @@ public final class BreakthroughHelper {
                 Msg.of("common.yinAscendant.gained")
                         .withPlayer(player)
                         .with("breakthrough", Arg.model(ModelType.BREAKTHROUGH, "yinbt"))
-                        .with("leader", Arg.raw(Mapper.getLeader(leaderID).localizedName(Lang.of(game))))
+                        .with("leader", Mapper.getLeader(leaderID).localizedName(Lang.of(game)))
                         .build(game));
     }
 }

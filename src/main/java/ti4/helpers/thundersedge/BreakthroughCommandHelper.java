@@ -325,8 +325,8 @@ public final class BreakthroughCommandHelper {
                         game.isCosmicConvergenceMode()
                                 ? "faction.fracture.roll.cosmicConvergence"
                                 : "faction.fracture.roll.prompt")
-                .with("one", DiceEmojis.d10blue_1.toString())
-                .with("zero", DiceEmojis.d10blue_0.toString());
+                .with("one", DiceEmojis.d10blue_1)
+                .with("zero", DiceEmojis.d10blue_0);
         return message.build(game);
     }
 

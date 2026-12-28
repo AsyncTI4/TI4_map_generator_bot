@@ -160,13 +160,13 @@ public class ListTechService {
             } else if (player.hasTech(tech)) {
                 error = Msg.of("tech.entropicScar.alreadyOwned")
                         .withPlayer(player)
-                        .with("tech", Arg.raw(model.localizedName(Lang.of(game))))
+                        .with("tech", model.localizedName(Lang.of(game)))
                         .build(game);
             } else {
                 int tokensBefore = player.getStrategicCC();
                 String msg = Msg.of("tech.entropicScar.gained")
                         .withPlayer(player)
-                        .with("tech", Arg.raw(model.getNameRepresentation(Lang.of(game))))
+                        .with("tech", model.getNameRepresentation(Lang.of(game)))
                         .with("scepter", Arg.yesNo(scepter))
                         .with("relic", scepter ? RelicHelper.sillySpelling() : "")
                         .with("before", tokensBefore)

@@ -264,7 +264,7 @@ public class StartCombatService {
             String planetName = Helper.getPlanetRepresentation(unitHolder.getName(), game);
             SupportedLanguage lang = Lang.of(player);
             String msg = representation("combat.start.coexistOrFight", player)
-                    .with("planet", Arg.raw(planetName))
+                    .with("planet", planetName)
                     .build(lang);
             List<Button> buttons = new ArrayList<>();
             buttons.add(
@@ -437,7 +437,7 @@ public class StartCombatService {
     public static void offerStructureRemoval(Game game, Player invader, Player defender, Tile tile, Planet planet) {
         SupportedLanguage lang = Lang.of(defender);
         String message = representation("combat.start.removeStructures", defender)
-                .with("planet", Arg.raw(planet.getName()))
+                .with("planet", planet.getName())
                 .build(lang);
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.red(
@@ -565,7 +565,7 @@ public class StartCombatService {
             MessageHelper.sendMessageToChannel(
                     channel,
                     Msg.of("combat.thread.failed")
-                            .with("system", Arg.raw(tile.getRepresentationForButtons(game, player1)))
+                            .with("system", tile.getRepresentationForButtons(game, player1))
                             .build(Lang.of(player1)));
         }
         CommanderUnlockCheckService.checkPlayer(player1, "redcreuss");
@@ -606,7 +606,7 @@ public class StartCombatService {
 
         StringBuilder message = new StringBuilder();
         message.append(Msg.of("combat.thread.resolveHere")
-                        .with("players", Arg.raw(players))
+                        .with("players", players)
                         .build(lang))
                 .append('\n');
         if (isSpaceCombat)
@@ -957,7 +957,7 @@ public class StartCombatService {
                             "automateGroundCombat_" + p1.getFaction() + "_" + p2.getFaction() + "_" + unitHolderName
                                     + "_unconfirmed",
                             Msg.of("combat.automate.button")
-                                    .with("planet", Arg.raw(Helper.getPlanetRepresentation(unitHolderName, game))),
+                                    .with("planet", Helper.getPlanetRepresentation(unitHolderName, game)),
                             lang);
                     autoButtons.add(automate);
                 }
@@ -1108,8 +1108,8 @@ public class StartCombatService {
                 || game.playerHasLeaderUnlockedOrAlliance(player, "crimsoncommander")) {
             String message = Msg.of("combat.rebellionCommander")
                     .with("player", Arg.player(player, PlayerForm.UNFOGGED))
-                    .with("system", Arg.raw(tile.getRepresentationForButtons(Lang.of(game))))
-                    .with("commodities", Arg.raw(player.getCommoditiesRepresentation()))
+                    .with("system", tile.getRepresentationForButtons(Lang.of(game)))
+                    .with("commodities", player.getCommoditiesRepresentation())
                     .build(Lang.of(player));
             List<Button> buttons = ButtonHelperFactionSpecific.gainOrConvertCommButtons(
                     player, true, AhkSieverIncome.buttonIdSuffix(tile));
@@ -1273,7 +1273,7 @@ public class StartCombatService {
                     player.getCorrectChannel(),
                     Msg.of("combat.start.dacxiveReminder")
                             .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                            .with("planet", Arg.raw(Helper.getPlanetRepresentation(planet, game))),
+                            .with("planet", Helper.getPlanetRepresentation(planet, game)),
                     Lang.of(player),
                     ButtonHelper.getDacxiveButtons(planet, player));
         }
@@ -3347,14 +3347,14 @@ public class StartCombatService {
                             && game.playerHasLeaderUnlockedOrAlliance(p, "solcommander")
                             && isGroundCombat) {
                         String id = p.factionButtonChecker() + "utilizeSolCommander_" + unitH.getName();
-                        Msg label = Msg.of("combat.buttons.solCommander.button").with("planet", Arg.raw(nameOfHolder));
+                        Msg label = Msg.of("combat.buttons.solCommander.button").with("planet", nameOfHolder);
                         buttons.add(Buttons.gray(id, label, lang, FactionEmojis.Sol));
                     }
                     if (p.hasUnit("tk-genesiscorps")
                             && isGroundCombat
                             && unitH.getUnitCount(UnitType.Infantry, p) > 0) {
                         String id = p.factionButtonChecker() + "utilizeSolCommander_" + unitH.getName();
-                        Msg label = Msg.of("combat.extra.genesis.button").with("planet", Arg.raw(nameOfHolder));
+                        Msg label = Msg.of("combat.extra.genesis.button").with("planet", nameOfHolder);
                         buttons.add(Buttons.gray(id, label, lang, FactionEmojis.Sol));
                     }
                     if (p != game.getActivePlayer()
@@ -3362,7 +3362,7 @@ public class StartCombatService {
                             && p.getNombox().getUnitCount(UnitType.Infantry, p) > 0
                             && isGroundCombat) {
                         String id = p.factionButtonChecker() + "utilizeMykoBT_" + unitH.getName();
-                        Msg label = Msg.of("combat.extra.roll.button").with("planet", Arg.raw(nameOfHolder));
+                        Msg label = Msg.of("combat.extra.roll.button").with("planet", nameOfHolder);
                         buttons.add(Buttons.gray(id, label, lang, FactionEmojis.mykomentori));
                     }
                     if (p.hasUnit("blacktf_mech")
@@ -3372,7 +3372,7 @@ public class StartCombatService {
                         buttons.add(Buttons.gray(
                                 p.factionButtonChecker() + "blackTFMechReroll_" + tile.getPosition() + "_"
                                         + unitH.getName(),
-                                Msg.of("combat.extra.reroll.button").with("planet", Arg.raw(nameOfHolder)),
+                                Msg.of("combat.extra.reroll.button").with("planet", nameOfHolder),
                                 lang,
                                 FactionEmojis.blacktf));
                     }
@@ -3385,7 +3385,7 @@ public class StartCombatService {
                             && unitH.getUnitCount(UnitType.Mech, p) > 0) {
                         buttons.add(Buttons.gray(
                                 p.factionButtonChecker() + "ralnelPull_" + tile.getPosition() + "_" + unitH.getName(),
-                                Msg.of("combat.buttons.ralnelMech.button").with("planet", Arg.raw(nameOfHolder)),
+                                Msg.of("combat.buttons.ralnelMech.button").with("planet", nameOfHolder),
                                 lang,
                                 FactionEmojis.Ralnel));
                     }
@@ -3405,7 +3405,7 @@ public class StartCombatService {
                             && p.getReadiedPlanets().contains(unitH.getName())
                             && unitH.getUnitCount(UnitType.Mech, p) > 0) {
                         String id = p.factionButtonChecker() + "utilizeAtokeraMech_" + unitH.getName();
-                        Msg label = Msg.of("combat.extra.atokera.button").with("planet", Arg.raw(nameOfHolder));
+                        Msg label = Msg.of("combat.extra.atokera.button").with("planet", nameOfHolder);
                         buttons.add(Buttons.gray(id, label, lang, FactionEmojis.atokera));
                     }
                     if (p != game.getActivePlayer()
@@ -3414,7 +3414,7 @@ public class StartCombatService {
                             && (unitH.getUnitCount(UnitType.Pds, p) > 0
                                     || unitH.getUnitCount(UnitType.Spacedock, p) > 0)) {
                         String id = p.factionButtonChecker() + "utilizePharadnHero_" + unitH.getName();
-                        Msg label = Msg.of("combat.extra.pharadn.button").with("planet", Arg.raw(nameOfHolder));
+                        Msg label = Msg.of("combat.extra.pharadn.button").with("planet", nameOfHolder);
                         buttons.add(Buttons.gray(id, label, lang, FactionEmojis.pharadn));
                     }
                     if (p != game.getActivePlayer()
@@ -3422,7 +3422,7 @@ public class StartCombatService {
                             && isGroundCombat
                             && unitH.getUnitCount(Units.UnitType.Infantry, otherP.getColor()) > 0) {
                         String id = p.factionButtonChecker() + "utilizePharadnCommander_" + unitH.getName();
-                        Msg label = Msg.of("combat.extra.commander.button").with("planet", Arg.raw(nameOfHolder));
+                        Msg label = Msg.of("combat.extra.commander.button").with("planet", nameOfHolder);
                         buttons.add(Buttons.gray(id, label, lang, FactionEmojis.pharadn));
                     }
                     // Yin Indoctrinate
@@ -3430,7 +3430,7 @@ public class StartCombatService {
                             && isGroundCombat
                             && unitH.getUnitCount(Units.UnitType.Infantry, otherP.getColor()) > 0) {
                         String id = p.factionButtonChecker() + "initialIndoctrination_" + unitH.getName();
-                        Msg label = Msg.of("combat.buttons.indoctrinate.button").with("planet", Arg.raw(nameOfHolder));
+                        Msg label = Msg.of("combat.buttons.indoctrinate.button").with("planet", nameOfHolder);
                         buttons.add(Buttons.gray(id, label, lang, FactionEmojis.Yin));
                     }
 
@@ -3441,25 +3441,25 @@ public class StartCombatService {
                                     || unitH.getUnitCount(Units.UnitType.Pds, p.getColor()) > 0)) {
                         String id = p.factionButtonChecker() + "magenHit_" + unitH.getName();
                         Msg label =
-                                Msg.of("combat.buttons.magenDefenseGrid.button").with("planet", Arg.raw(nameOfHolder));
+                                Msg.of("combat.buttons.magenDefenseGrid.button").with("planet", nameOfHolder);
                         buttons.add(Buttons.gray(id, label, lang, TechEmojis.WarfareTech));
                     }
                     if (p.hasTech("tf-stealthcorps") && game.getActivePlayer() == p && isGroundCombat) {
                         String id = p.factionButtonChecker() + "stealthcorpsHit_" + unitH.getName();
-                        Msg label = Msg.of("combat.buttons.stealthCorps.button").with("planet", Arg.raw(nameOfHolder));
+                        Msg label = Msg.of("combat.buttons.stealthCorps.button").with("planet", nameOfHolder);
                         buttons.add(Buttons.gray(id, label, lang, FactionEmojis.tnelis));
                     }
                     if (p.hasUnit("tk-blacktrenchbulwark")
                             && unitH.getUnitCount(Units.UnitType.Pds, p.getColor()) > 0) {
                         String id = p.factionButtonChecker() + "magenHit_" + unitH.getName();
-                        Msg label = Msg.of("combat.extra.trench.button").with("planet", Arg.raw(nameOfHolder));
+                        Msg label = Msg.of("combat.extra.trench.button").with("planet", nameOfHolder);
                         buttons.add(Buttons.gray(id, label, lang, UnitEmojis.pds));
                     }
                     if (p.hasAbility("ruthless")
                             && isGroundCombat
                             && otherP.getExhaustedPlanets().contains(unitH.getName())) {
                         String id = p.factionButtonChecker() + "ruthlessHit_" + unitH.getName();
-                        Msg label = Msg.of("combat.extra.ruthless.button").with("planet", Arg.raw(nameOfHolder));
+                        Msg label = Msg.of("combat.extra.ruthless.button").with("planet", nameOfHolder);
                         buttons.add(Buttons.gray(id, label, lang, FactionEmojis.kortali));
                     }
                     // Letnev Mech
@@ -3470,7 +3470,7 @@ public class StartCombatService {
                             && ButtonHelper.getNumberOfUnitsOnTheBoard(game, p, "mech") < 4) {
                         String id = p.factionButtonChecker() + "letnevMechRes_" + unitH.getName() + "_mech";
                         Msg label =
-                                Msg.of("combat.buttons.dunlainReaper.button").with("planet", Arg.raw(nameOfHolder));
+                                Msg.of("combat.buttons.dunlainReaper.button").with("planet", nameOfHolder);
                         buttons.add(Buttons.gray(id, label, lang, FactionEmojis.Letnev));
                     }
                     if (isGroundCombat) {
@@ -3486,7 +3486,7 @@ public class StartCombatService {
                         && (unitH.getUnitCount(Units.UnitType.Spacedock, p2.getColor()) > 0
                                 || unitH.getUnitCount(Units.UnitType.Pds, p2.getColor()) > 0)) {
                     String id = p1.factionButtonChecker() + "assimilate_" + unitH.getName();
-                    Msg label = Msg.of("combat.buttons.assimilate.button").with("planet", Arg.raw(nameOfHolder));
+                    Msg label = Msg.of("combat.buttons.assimilate.button").with("planet", nameOfHolder);
                     buttons.add(Buttons.gray(id, label, lang, FactionEmojis.L1Z1X));
                 }
                 // vaden mechs are asymmetricish
@@ -3495,7 +3495,7 @@ public class StartCombatService {
                         && isGroundCombat
                         && p1.getDebtTokenCount(p2.getColor(), Constants.VADEN_DEBT_POOL) > 0) {
                     String id = p1.factionButtonChecker() + "resolveVadenMech_" + unitH.getName() + "_" + p2.getColor();
-                    Msg label = Msg.of("combat.extra.vaden.button").with("planet", Arg.raw(nameOfHolder));
+                    Msg label = Msg.of("combat.extra.vaden.button").with("planet", nameOfHolder);
                     buttons.add(Buttons.gray(id, label, lang, FactionEmojis.vaden));
                 }
                 if (p2.hasUnit("vaden_mech")
@@ -3503,7 +3503,7 @@ public class StartCombatService {
                         && isGroundCombat
                         && p2.getDebtTokenCount(p1.getColor(), Constants.VADEN_DEBT_POOL) > 0) {
                     String id = p2.factionButtonChecker() + "resolveVadenMech_" + unitH.getName() + "_" + p1.getColor();
-                    Msg label = Msg.of("combat.extra.vaden.button").with("planet", Arg.raw(nameOfHolder));
+                    Msg label = Msg.of("combat.extra.vaden.button").with("planet", nameOfHolder);
                     buttons.add(Buttons.gray(id, label, lang, FactionEmojis.vaden));
                 }
             }
@@ -3530,7 +3530,7 @@ public class StartCombatService {
                 if (!isSpaceCombat && !"space".equalsIgnoreCase(nameOfHolder)) {
                     buttons.add(Buttons.gray(
                             "combatRoll_" + pos + "_" + unitH.getName(),
-                            Msg.of("combat.buttons.rollGroundCombat.button").with("planet", Arg.raw(nameOfHolder)),
+                            Msg.of("combat.buttons.rollGroundCombat.button").with("planet", nameOfHolder),
                             lang));
                     Player nonActive = p1;
                     if (p1 == game.getActivePlayer()) {
@@ -3540,7 +3540,7 @@ public class StartCombatService {
                         buttons.add(Buttons.gray(
                                         p1.dummyPlayerSpoof() + "combatRoll_" + pos + "_" + unitH.getName(),
                                         Msg.of("combat.buttons.rollGroundCombatForDummy.button")
-                                                .with("planet", Arg.raw(nameOfHolder)),
+                                                .with("planet", nameOfHolder),
                                         lang)
                                 .withEmoji(Emoji.fromFormatted(p1.getFactionEmoji())));
                     }
@@ -3548,7 +3548,7 @@ public class StartCombatService {
                         buttons.add(Buttons.gray(
                                         p2.dummyPlayerSpoof() + "combatRoll_" + pos + "_" + unitH.getName(),
                                         Msg.of("combat.buttons.rollGroundCombatForDummy.button")
-                                                .with("planet", Arg.raw(nameOfHolder)),
+                                                .with("planet", nameOfHolder),
                                         lang)
                                 .withEmoji(Emoji.fromFormatted(p2.getFactionEmoji())));
                     }
@@ -3562,7 +3562,7 @@ public class StartCombatService {
                                         : Buttons.gray(
                                                 rollId,
                                                 Msg.of("combat.buttons.spaceCannonDefence.button")
-                                                        .with("planet", Arg.raw(nameOfHolder)),
+                                                        .with("planet", nameOfHolder),
                                                 lang));
                     }
                 }
@@ -3623,7 +3623,7 @@ public class StartCombatService {
         return Buttons.gray(
                         dummy.dummyPlayerSpoof() + rollButtonId,
                         Msg.of("combat.buttons.spaceCannonDefenceForDummy.button")
-                                .with("planet", Arg.raw(planet))
+                                .with("planet", planet)
                                 .with("neutral", Arg.yesNo(dummy.isNeutral())),
                         lang)
                 .withEmoji(Emoji.fromFormatted(dummy.fogSafeEmoji()));
@@ -3632,7 +3632,7 @@ public class StartCombatService {
     private static Msg useAgentLabel(Player holder, String agent) {
         return Msg.of("combat.buttons.useAgent.button")
                 .with("cleverClever", Arg.yesNo(holder.hasUnexhaustedLeader("yssarilagent")))
-                .with("agent", Arg.raw(agent));
+                .with("agent", agent);
     }
 
     private static Msg representation(String key, Player player) {
@@ -3641,15 +3641,14 @@ public class StartCombatService {
 
     private static String groundDefenseReminder(Player player, String tech, SupportedLanguage lang, Game game) {
         return representation("combat.automate.groundDefense", player)
-                .with("tech", Arg.raw(tech))
+                .with("tech", tech)
                 .build(lang);
     }
 
     private static Button copyTechnologyButton(Player player, Player otherPlayer, SupportedLanguage lang) {
         return Buttons.gray(
                 player.factionButtonChecker() + "nekroStealTech_" + otherPlayer.getFaction(),
-                Msg.of("combat.reminder.copyTechnology.button")
-                        .with("color", Arg.raw(otherPlayer.getColorDisplayName())),
+                Msg.of("combat.reminder.copyTechnology.button").with("color", otherPlayer.getColorDisplayName()),
                 lang,
                 FactionEmojis.Nekro);
     }

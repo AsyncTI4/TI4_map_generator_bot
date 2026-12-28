@@ -59,9 +59,9 @@ public class DisarmamentAgendaResolver implements AgendaResolver {
                 }
                 Msg destroyed = Msg.of("agenda.resolve.disarmament.destroyed")
                         .withPlayer(player)
-                        .with("units", Arg.raw(units.toString()))
-                        .with("planet", Arg.raw(winner))
-                        .with("count", Arg.count(count))
+                        .with("units", units.toString())
+                        .with("planet", winner)
+                        .with("count", count)
                         .with("fow", Arg.yesNo(game.isFowMode()));
                 if (game.isFowMode()) {
                     MessageHelper.sendMessageToChannel(player.getPrivateChannel(), destroyed, Lang.of(player));

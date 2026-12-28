@@ -21,7 +21,7 @@ class StrategyCardPlayMessages {
         Msg msg = fogOfWar
                 ? Msg.of("scs.play.header.fog")
                 : Msg.of("scs.play.header").with("player", Arg.player(player, PlayerForm.REPRESENTATION));
-        return msg.with("cardEmojiWord", Arg.raw(cardEmojiWord)).with("kind", kind.selector());
+        return msg.with("cardEmojiWord", cardEmojiWord).with("kind", kind.selector());
     }
 
     static Msg chooseWithButtons() {
@@ -29,7 +29,7 @@ class StrategyCardPlayMessages {
     }
 
     static Msg chooseWithButtons(String pings) {
-        return Msg.of("scs.play.chooseWithButtons.ping").with("pings", Arg.raw(pings));
+        return Msg.of("scs.play.chooseWithButtons.ping").with("pings", pings);
     }
 
     static Msg groupOverview(String card, Player player) {
@@ -43,7 +43,7 @@ class StrategyCardPlayMessages {
     }
 
     static Msg fogPlayed(String reactionEmoji) {
-        return Msg.of("scs.play.fogPlayed").with("reaction", Arg.raw(reactionEmoji));
+        return Msg.of("scs.play.fogPlayed").with("reaction", reactionEmoji);
     }
 
     static Msg secondaryOrderHeader() {
@@ -121,13 +121,13 @@ class StrategyCardPlayMessages {
     }
 
     static Msg followSummaryPlayedTheCard(String representation) {
-        return Msg.of("scs.followSummary.playedTheCard").with("player", Arg.raw(representation));
+        return Msg.of("scs.followSummary.playedTheCard").with("player", representation);
     }
 
     static Msg politicsChooseSpeaker(Player player, TI4Emoji speakerEmoji) {
         return Msg.of("scs.politics.chooseSpeaker")
                 .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                .with("speakerEmoji", Arg.emoji(speakerEmoji));
+                .with("speakerEmoji", speakerEmoji);
     }
 
     static Msg executiveSanctionsReminder() {
@@ -180,11 +180,11 @@ class StrategyCardPlayMessages {
     }
 
     static Msg tradeSpaceStation(String factionEmojis) {
-        return Msg.of("scs.trade.spaceStation").with("factions", Arg.raw(factionEmojis));
+        return Msg.of("scs.trade.spaceStation").with("factions", factionEmojis);
     }
 
     static Msg twilightsFallWarfareNote(String gamePing) {
-        return Msg.of("scs.twilightsFall.warfareNote").with("gamePing", Arg.raw(gamePing));
+        return Msg.of("scs.twilightsFall.warfareNote").with("gamePing", gamePing);
     }
 
     static Button followButton(int sc, SupportedLanguage lang) {

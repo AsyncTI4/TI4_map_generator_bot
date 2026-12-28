@@ -30,7 +30,7 @@ public class HubrisAllianceRule {
     public static String refusal(Player sender, Player receiver) {
         Msg refusal = Msg.of("transaction.pn.hubrisRefusal")
                 .with("player", Arg.player(sender, PlayerForm.REPRESENTATION))
-                .with("receiver", Arg.raw(receiver.getColorIfCanSeeStats(sender)));
+                .with("receiver", receiver.getColorIfCanSeeStats(sender));
         return refusal.build(sender);
     }
 }

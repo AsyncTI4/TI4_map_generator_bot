@@ -11,7 +11,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.RelicHelper;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -115,16 +114,14 @@ public class NeuraloopService {
                         .withPlayer(player)
                         .with("gamePing", gamePing)
                         .with("purged", itself ? "itself" : "other")
-                        .with(
-                                "relic",
-                                Arg.raw(itself ? "" : Mapper.getRelic(relic).getName()))
+                        .with("relic", itself ? "" : Mapper.getRelic(relic).getName())
                         .with("deck", type));
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
                     Msg.of("explore.relic.neuraloop.replacedFog")
                             .with("gamePing", gamePing)
-                            .with("objective", Arg.raw(poID)),
+                            .with("objective", poID),
                     game);
         }
         if ("stage1".equalsIgnoreCase(type)) {

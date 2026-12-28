@@ -226,7 +226,7 @@ public class AddPlanetService {
                                 .build(game));
                 String message2 = Msg.of("planet.addPlanet.custodians.spend")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("influence", Arg.emoji(MiscEmojis.Influence_6))
+                        .with("influence", MiscEmojis.Influence_6)
                         .build(game);
                 List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
                 Button doneExhausting = Buttons.doneExhaustingPlanets(Lang.of(game));

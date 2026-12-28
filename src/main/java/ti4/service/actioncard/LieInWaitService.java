@@ -30,12 +30,11 @@ public class LieInWaitService {
                             .with("player", Arg.player(p3, PlayerForm.REPRESENTATION))
                             .with(
                                     "first",
-                                    Arg.raw(FoWHelper.identityOrColorIfCanSeeStats(
-                                            game, p1, p3, p1.getRepresentationNoPing())))
+                                    FoWHelper.identityOrColorIfCanSeeStats(game, p1, p3, p1.getRepresentationNoPing()))
                             .with(
                                     "second",
-                                    Arg.raw(FoWHelper.identityOrColorIfCanSeeStats(
-                                            game, p2, p3, p2.getRepresentationNoPing()))));
+                                    FoWHelper.identityOrColorIfCanSeeStats(
+                                            game, p2, p3, p2.getRepresentationNoPing())));
         }
     }
 }

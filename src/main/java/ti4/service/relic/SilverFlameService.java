@@ -210,7 +210,7 @@ public class SilverFlameService {
         String localMessage = Msg.of("explore.relic.silverFlame.purged")
                 .with("relic", rep())
                 .with("emoji", Arg.player(player, PlayerForm.FACTION_EMOJI))
-                .with("game", Arg.raw(game.getName()))
+                .with("game", game.getName())
                 .with("units", Arg.yesNo(!allUnitsCount.isEmpty()))
                 .build(player);
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), localMessage + purgedUnitLines);

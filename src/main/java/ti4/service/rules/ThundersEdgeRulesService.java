@@ -8,7 +8,6 @@ import java.util.Objects;
 import java.util.Set;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import ti4.game.Game;
-import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -57,7 +56,7 @@ public final class ThundersEdgeRulesService {
 
     public static void alertTabletalkWithRulesAtStartOfDraft(Game game) {
         String msg = Msg.of("setup.thundersEdge.draftRules")
-                .with("ping", Arg.raw(game.getPing()))
+                .with("ping", game.getPing())
                 .build(game);
         if (game.getTableTalkChannel() != null) {
             List<MessageEmbed> embeds = startOfDraftRules(game);
@@ -67,7 +66,7 @@ public final class ThundersEdgeRulesService {
 
     public static void alertTabletalkWithFractureRules(Game game) {
         String msg = Msg.of("setup.thundersEdge.fractureRules")
-                .with("ping", Arg.raw(game.getPing()))
+                .with("ping", game.getPing())
                 .build(game);
         if (game.getTableTalkChannel() != null) {
             List<MessageEmbed> fractureEmbeds = fractureSpawnedRuleEmbeds(game);

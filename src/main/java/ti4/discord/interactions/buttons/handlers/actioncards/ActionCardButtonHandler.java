@@ -51,8 +51,8 @@ class ActionCardButtonHandler {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("ac.manipulateInvestments.added")
-                        .with("strategyCard", Arg.raw(Helper.getSCName(scNum, game)))
-                        .with("count", Arg.count(newTradeGoodCount)),
+                        .with("strategyCard", Helper.getSCName(scNum, game))
+                        .with("count", newTradeGoodCount),
                 game);
     }
 
@@ -90,7 +90,7 @@ class ActionCardButtonHandler {
         if (player.equals(targetPlayer)) {
             MessageHelper.sendMessageToPlayerCardsInfoThread(
                     player,
-                    Msg.of("ac.sabotage.cannotCancelOwn").withPlayer(player).with("card", Arg.raw(acName)));
+                    Msg.of("ac.sabotage.cannotCancelOwn").withPlayer(player).with("card", acName));
             return;
         }
         if (SabotageService.isShameixBaneCancellationBlocked(player, targetPlayer)) {
@@ -105,7 +105,7 @@ class ActionCardButtonHandler {
                 && SabotageService.wasWindowCanceled(game, event.getMessageId())) {
             MessageHelper.sendMessageToPlayerCardsInfoThread(
                     player,
-                    Msg.of("ac.sabotage.alreadyCanceled").withPlayer(player).with("card", Arg.raw(acName)));
+                    Msg.of("ac.sabotage.alreadyCanceled").withPlayer(player).with("card", acName));
             return;
         }
 
@@ -113,10 +113,10 @@ class ActionCardButtonHandler {
         String message = gamePing + ", the action card _" + acName + "_ played by " + target + " has been canceled by "
                 + player.getRepresentationUnfogged() + " with ";
         Msg canceled = Msg.of("ac.sabotage.canceled")
-                .with("gamePing", Arg.raw(gamePing))
-                .with("card", Arg.raw(acName))
+                .with("gamePing", gamePing)
+                .with("card", acName)
                 .with("targetKnown", Arg.yesNo(targetPlayer != null))
-                .with("target", Arg.raw(target))
+                .with("target", target)
                 .with("player", Arg.player(player, PlayerForm.UNFOGGED))
                 .with("exhaust", "none")
                 .with("method", "none");
@@ -225,8 +225,8 @@ class ActionCardButtonHandler {
                 MessageHelper.sendMessageToChannel(
                         game.getActionsChannel(),
                         Msg.of("ac.sabotage.canceledFog")
-                                .with("gamePing", Arg.raw(gamePing))
-                                .with("card", Arg.raw(acName)),
+                                .with("gamePing", gamePing)
+                                .with("card", acName),
                         game);
             } else if (canceled == null) {
                 MessageHelper.sendMessageToChannel(game.getActionsChannel(), message);

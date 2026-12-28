@@ -85,17 +85,17 @@ public final class ActionCardResolvePrompts {
     }
 
     public String resolveLabel() {
-        return text(Msg.of("common.resolve.button").with("card", Arg.raw(cardName)));
+        return text(Msg.of("common.resolve.button").with("card", cardName));
     }
 
     public String resolveByAnyoneLabel() {
-        return text(Msg.of("ac.resolve.anyone.button").with("card", Arg.raw(cardName)));
+        return text(Msg.of("ac.resolve.anyone.button").with("card", cardName));
     }
 
     public String strategyCardLabel(int sc, String name) {
         return text(Msg.of("ac.resolve.strategyCard.button")
                 .with("sc", String.valueOf(sc))
-                .with("name", Arg.raw(name)));
+                .with("name", name));
     }
 
     public String withPlayerText(Msg msg) {
@@ -111,7 +111,7 @@ public final class ActionCardResolvePrompts {
     }
 
     private Msg introMsg(Msg msg) {
-        return msg.with("sabo", Arg.yesNo(cancelable)).with("card", Arg.raw(cardName));
+        return msg.with("sabo", Arg.yesNo(cancelable)).with("card", cardName);
     }
 
     private Msg withPlayer(Msg msg) {

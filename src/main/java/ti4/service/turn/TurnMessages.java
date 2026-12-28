@@ -22,7 +22,7 @@ public class TurnMessages {
     public static Msg turnStartHeader(Player player, int turn, int round) {
         return Msg.of("turn.start.header")
                 .with("player", Arg.player(player, PlayerForm.UNFOGGED))
-                .with("turn", Arg.count(turn))
+                .with("turn", turn)
                 .with("turnNum", String.valueOf(turn))
                 .with("round", String.valueOf(round));
     }
@@ -40,7 +40,7 @@ public class TurnMessages {
             msg = Msg.of("turn.start.nextPlayer.noOthersUnpassed");
         } else {
             msg = Msg.of("turn.start.nextPlayer.othersUnpassed")
-                    .with("count", Arg.count(numUnpassed))
+                    .with("count", numUnpassed)
                     .with("countNum", String.valueOf(numUnpassed));
         }
         return msg.with("next", Arg.player(next, form));
@@ -65,7 +65,7 @@ public class TurnMessages {
         return Msg.of("turn.end.fogSummary")
                 .with("turn", String.valueOf(turn))
                 .with("round", String.valueOf(round))
-                .with("summary", Arg.raw(summary));
+                .with("summary", summary);
     }
 
     public static Msg endOfTurnMapCaption(Player player, int turn, int round) {
@@ -90,7 +90,7 @@ public class TurnMessages {
         return Msg.of("turn.end.summaryLine")
                 .with("turn", String.valueOf(turn))
                 .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI))
-                .with("summary", Arg.raw(summary));
+                .with("summary", summary);
     }
 
     public static Msg sandbagPrompt(Player player) {
@@ -132,7 +132,7 @@ public class TurnMessages {
     public static Msg endTurnButton(int abilities) {
         if (abilities > 0) {
             return Msg.of("turn.end.endTurnWithAbilities.button")
-                    .with("count", Arg.count(abilities))
+                    .with("count", abilities)
                     .with("countNum", String.valueOf(abilities));
         }
         return Msg.of("turn.end.endTurn.button");
@@ -185,7 +185,7 @@ public class TurnMessages {
     public static Msg passButton(int abilities) {
         if (abilities > 0) {
             return Msg.of("turn.pass.passWithAbilities.button")
-                    .with("count", Arg.count(abilities))
+                    .with("count", abilities)
                     .with("countNum", String.valueOf(abilities));
         }
         return Msg.of("turn.pass.pass.button");
@@ -202,7 +202,7 @@ public class TurnMessages {
     }
 
     public static Msg petraButton(String legendaryAbilityName) {
-        return Msg.of("common.useAbility.button").with("ability", Arg.raw(legendaryAbilityName));
+        return Msg.of("common.useAbility.button").with("ability", legendaryAbilityName);
     }
 
     public static Msg aiDevelopmentAlgorithmOffer(Player player) {
@@ -219,7 +219,7 @@ public class TurnMessages {
         return Msg.of("turn.pass.aida.propagation")
                 .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
                 .with("ability", Arg.model(ModelType.ABILITY, "propagation"))
-                .with("tokens", Arg.raw(commandTokens));
+                .with("tokens", commandTokens);
     }
 
     public static Msg deliberateActionOffer(Player player) {
@@ -231,7 +231,7 @@ public class TurnMessages {
     public static Msg deliberateActionTokens(Player player, String commandTokens) {
         return Msg.of("turn.pass.deliberateAction.tokens")
                 .with("player", Arg.player(player, PlayerForm.UNFOGGED))
-                .with("tokens", Arg.raw(commandTokens));
+                .with("tokens", commandTokens);
     }
 
     public static Msg lazaxGateFoldingPlaced(Player player) {

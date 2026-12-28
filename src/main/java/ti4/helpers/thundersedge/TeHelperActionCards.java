@@ -128,12 +128,11 @@ public class TeHelperActionCards {
     }
 
     private static String systemText(Msg msg, Tile tile, Player player) {
-        return playerText(
-                msg.with("system", Arg.raw(tile.getRepresentationForButtons(player.getGame(), player))), player);
+        return playerText(msg.with("system", tile.getRepresentationForButtons(player.getGame(), player)), player);
     }
 
     private static String planetText(Msg msg, String planet, Player player) {
-        return msg.with("planet", Arg.raw(Helper.getPlanetRepresentation(planet, player.getGame())))
+        return msg.with("planet", Helper.getPlanetRepresentation(planet, player.getGame()))
                 .build(player);
     }
 
@@ -245,12 +244,12 @@ public class TeHelperActionCards {
     }
 
     private static String pleaseResolve(String cardName, Player player) {
-        return playerText(Msg.of("ac.resolve.te.pleaseResolve").with("card", Arg.raw(cardName)), player);
+        return playerText(Msg.of("ac.resolve.te.pleaseResolve").with("card", cardName), player);
     }
 
     private static String deleteIfSabodLabel(String cardName, Player player) {
         return Msg.of("ac.resolve.te.deleteIfSabod.button")
-                .with("card", Arg.raw(cardName))
+                .with("card", cardName)
                 .build(player);
     }
 
@@ -349,9 +348,9 @@ public class TeHelperActionCards {
         }
         String message = playerText(
                 Msg.of("ac.resolve.te.extremeDuress.conceded")
-                        .with("acs", Arg.count(acCount))
-                        .with("tgs", Arg.count(tgCount))
-                        .with("secrets", Arg.count(soCount))
+                        .with("acs", acCount)
+                        .with("tgs", tgCount)
+                        .with("secrets", soCount)
                         .with("target", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING)),
                 player);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
@@ -719,8 +718,8 @@ public class TeHelperActionCards {
         Tile tile2 = game.getTileByPosition(pos2);
         Msg message = Msg.of("ac.resolve.te.rescue.chooseShip")
                 .withPlayer(player, PlayerForm.UNFOGGED)
-                .with("from", Arg.raw(tile.getRepresentation(Lang.of(game))))
-                .with("to", Arg.raw(tile2.getRepresentation(Lang.of(game))));
+                .with("from", tile.getRepresentation(Lang.of(game)))
+                .with("to", tile2.getRepresentation(Lang.of(game)));
         List<Button> buttons = ButtonHelperHeroes.getArgentHeroStep3Buttons(game, player, "spoof_" + pos2 + "_" + pos);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message.build(player), buttons);
         ButtonHelper.deleteMessage(event);
@@ -742,9 +741,9 @@ public class TeHelperActionCards {
         Msg chooseSystem = Msg.of("ac.resolve.te.pirates.chooseSystem")
                 .withPlayer(player)
                 .with("note", "none")
-                .with("cost", Arg.count(cost))
-                .with("old", Arg.raw(String.valueOf(player.getTg())))
-                .with("new", Arg.raw(String.valueOf(player.getTg() - cost)));
+                .with("cost", cost)
+                .with("old", player.getTg())
+                .with("new", player.getTg() - cost);
         if (allowRes) {
             List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
             Button DoneExhausting = Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game));
@@ -874,7 +873,7 @@ public class TeHelperActionCards {
                                     .build(player)));
                 } else {
                     String label = Msg.of("ac.resolve.te.brilliance.unlockNamed.button")
-                            .with("name", Arg.raw(p.getBreakthroughModel().getName()))
+                            .with("name", p.getBreakthroughModel().getName())
                             .build(player);
                     buttons.add(Buttons.gray(id, label, p.getFactionEmoji()));
                 }
@@ -882,8 +881,8 @@ public class TeHelperActionCards {
                 String owner =
                         game.isFowMode() ? p.getColor() : p.getFactionModel().getShortName();
                 String label = Msg.of("ac.resolve.te.brilliance.unlockMany.button")
-                        .with("count", Arg.count(lockedCount))
-                        .with("name", Arg.raw(owner))
+                        .with("count", lockedCount)
+                        .with("name", owner)
                         .build(player);
                 if (game.isFowMode()) {
                     buttons.add(Buttons.gray(id, label));

@@ -128,9 +128,9 @@ public class CardsInfoService {
         }
         if (event instanceof ButtonInteractionEvent button) {
             return header.with("kind", "button")
-                    .with("command", Arg.raw(button.getButton().getCustomId()));
+                    .with("command", button.getButton().getCustomId());
         }
-        return header.with("kind", "other").with("command", Arg.raw(""));
+        return header.with("kind", "other").with("command", "");
     }
 
     public static void sendVariousAdditionalButtons(Game game, Player player) {
@@ -857,10 +857,10 @@ public class CardsInfoService {
     }
 
     private static Msg agentOnSomeoneElse(String faction) {
-        return Msg.of("cardsinfo.agentOnSomeoneElse.button").with("faction", Arg.raw(faction));
+        return Msg.of("cardsinfo.agentOnSomeoneElse.button").with("faction", faction);
     }
 
     private static Msg useAgent(String faction) {
-        return Msg.of("cardsinfo.useAgent.button").with("faction", Arg.raw(faction));
+        return Msg.of("cardsinfo.useAgent.button").with("faction", faction);
     }
 }

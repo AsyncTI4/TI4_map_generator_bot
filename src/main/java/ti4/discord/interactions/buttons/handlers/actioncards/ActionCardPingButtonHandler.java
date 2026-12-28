@@ -22,7 +22,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperActionCards;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -68,10 +67,10 @@ public class ActionCardPingButtonHandler {
                 Buttons.red("deleteButtons", Msg.of("ac.ping.noTarget.button"), lang)));
         Msg prompt = Msg.of("ac.ping.prompt")
                 .withPlayer(player, PlayerForm.UNFOGGED)
-                .with("card", Arg.raw(actionCardTitle))
-                .with("planetEmoji", Arg.raw(PLANET_EMOJI))
-                .with("systemEmoji", Arg.raw(SYSTEM_EMOJI))
-                .with("playerEmoji", Arg.raw(PLAYER_EMOJI))
+                .with("card", actionCardTitle)
+                .with("planetEmoji", PLANET_EMOJI)
+                .with("systemEmoji", SYSTEM_EMOJI)
+                .with("playerEmoji", PLAYER_EMOJI)
                 .with("scope", planetScope(player.getGame(), titleForButtonId));
         sendPrivately(player, prompt.build(player), buttons);
     }

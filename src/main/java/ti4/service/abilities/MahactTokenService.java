@@ -81,7 +81,7 @@ public class MahactTokenService {
             Msg message = Msg.of("faction.mahactTokens.fleetPool.removed")
                     .with("player", Arg.player(player, Arg.PlayerForm.REPRESENTATION))
                     .with("reason", reason)
-                    .with("change", Arg.raw(player.gainFleetCC(-1)));
+                    .with("change", player.gainFleetCC(-1));
             MessageHelper.sendMessageToCorrectChannel(player, message);
             ButtonHelper.checkFleetInEveryTile(player, game);
         }
@@ -116,7 +116,7 @@ public class MahactTokenService {
 
             buttons.add(Buttons.red(
                     prefix + color + suffix,
-                    Msg.of("faction.mahactTokens.loseOther.button").with("owner", Arg.raw(owner)),
+                    Msg.of("faction.mahactTokens.loseOther.button").with("owner", owner),
                     lang,
                     emoji));
         }
@@ -142,7 +142,7 @@ public class MahactTokenService {
         } else if (color.equals(player.getColor())) {
             msg = Msg.of("faction.mahactTokens.removedOwn")
                     .with("player", remover)
-                    .with("change", Arg.raw(player.gainFleetCC(-1)));
+                    .with("change", player.gainFleetCC(-1));
             if (player.getFleetCC() == 0) delOne = true;
 
         } else {

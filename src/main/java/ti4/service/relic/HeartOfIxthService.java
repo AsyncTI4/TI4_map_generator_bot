@@ -166,7 +166,7 @@ public class HeartOfIxthService {
 
     private String withHeartSuffix(String label, SupportedLanguage lang, Game game) {
         return Msg.of("explore.relic.heartOfIxth.exhaustSuffix.button")
-                .with("label", Arg.raw(label))
+                .with("label", label)
                 .build(lang);
     }
 }

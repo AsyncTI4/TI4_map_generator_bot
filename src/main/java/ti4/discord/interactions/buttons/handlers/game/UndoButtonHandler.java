@@ -18,7 +18,6 @@ import ti4.game.persistence.GameManager;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Storage;
-import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -45,7 +44,7 @@ class UndoButtonHandler {
                 // if the last button was pressed by a non-faction player, allow anyone to undo
                 // it
                 String msg = Msg.of("game.undo.other")
-                        .with("command", Arg.raw(SavedCommandText.display(game.getLatestCommand(), Lang.of(game))))
+                        .with("command", SavedCommandText.display(game.getLatestCommand(), Lang.of(game)))
                         .build(game);
                 MessageHelper.sendMessageToChannel(event.getChannel(), msg);
                 return;

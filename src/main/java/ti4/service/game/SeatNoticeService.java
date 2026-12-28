@@ -61,7 +61,7 @@ public class SeatNoticeService {
         send(
                 owner,
                 Msg.of("cardsinfo.teammates.added")
-                        .with("owner", Arg.raw("<@" + owner.getUserID() + ">"))
+                        .with("owner", "<@" + owner.getUserID() + ">")
                         .with("actor", actor(event, owner.getGame()))
                         .with("teammates", names));
     }

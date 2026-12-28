@@ -47,7 +47,7 @@ class CronMessages {
     }
 
     static Msg replacementReminder(String gamePing) {
-        return Msg.of("cron.autoping.replacement").with("gamePing", Arg.raw(gamePing));
+        return Msg.of("cron.autoping.replacement").with("gamePing", gamePing);
     }
 
     static Msg scorePublicReminder(Player player) {
@@ -59,19 +59,19 @@ class CronMessages {
     }
 
     static Msg scorePublicGroupReminder(String playerPings) {
-        return Msg.of("cron.autoping.scoring.publicGroup").with("players", Arg.raw(playerPings));
+        return Msg.of("cron.autoping.scoring.publicGroup").with("players", playerPings);
     }
 
     static Msg scoreSecretGroupReminder(String playerPings) {
-        return Msg.of("cron.autoping.scoring.secretGroup").with("players", Arg.raw(playerPings));
+        return Msg.of("cron.autoping.scoring.secretGroup").with("players", playerPings);
     }
 
     static Msg allocateTokensGroupReminder(String playerPings) {
-        return Msg.of("cron.autoping.homework.group").with("players", Arg.raw(playerPings));
+        return Msg.of("cron.autoping.homework.group").with("players", playerPings);
     }
 
     static Msg homeworkWaitingOn(String playerNames) {
-        return Msg.of("cron.autoping.homework.gmWaitingOn").with("players", Arg.raw(playerNames));
+        return Msg.of("cron.autoping.homework.gmWaitingOn").with("players", playerNames);
     }
 
     static Msg readyForNextPhaseReminder(Player player, boolean agendaNext) {
@@ -106,17 +106,17 @@ class CronMessages {
     static Msg strategyCardHalfTime(Player player, String strategyCardName) {
         return Msg.of("cron.fastScFollow.halfTime")
                 .with("player", unfogged(player))
-                .with("strategyCard", Arg.raw(strategyCardName));
+                .with("strategyCard", strategyCardName);
     }
 
     static Msg strategyCardMessageLink(String jumpLink) {
-        return Msg.of("cron.fastScFollow.messageLink").with("link", Arg.raw(jumpLink));
+        return Msg.of("cron.fastScFollow.messageLink").with("link", jumpLink);
     }
 
     static Msg markedNotFollowing(Player player, String strategyCardName) {
         return Msg.of("cron.fastScFollow.markedNotFollowing")
                 .with("player", unfogged(player))
-                .with("strategyCard", Arg.raw(strategyCardName));
+                .with("strategyCard", strategyCardName);
     }
 
     static Msg techSummaryHeader(int round) {

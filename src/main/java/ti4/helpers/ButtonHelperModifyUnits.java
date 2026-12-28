@@ -89,6 +89,7 @@ import ti4.service.breakthrough.ParticleSynthesisService;
 import ti4.service.combat.CombatRollService;
 import ti4.service.combat.CombatRollType;
 import ti4.service.combat.StartCombatService;
+import ti4.service.emoji.TI4Emoji;
 import ti4.service.emoji.UnitEmojis;
 import ti4.service.fow.FOWCombatThreadMirroring;
 import ti4.service.fow.LoreService;
@@ -122,15 +123,19 @@ public final class ButtonHelperModifyUnits {
 
     private static final String DEFAULT_STUFF_NOT_TO_SUSTAIN = "warsunflagship";
 
-    private static String hitLine(String key, int amount, Object unit, Player player, Game game) {
-        Msg msg = Msg.of(key).with("count", Arg.count(amount)).with("unit", Arg.raw(String.valueOf(unit)));
+    private static String hitLine(String key, int amount, TI4Emoji unit, Player player, Game game) {
+        return hitLine(key, amount, unit.toString(), player, game);
+    }
+
+    private static String hitLine(String key, int amount, String unit, Player player, Game game) {
+        Msg msg = Msg.of(key).with("count", amount).with("unit", unit);
         return "> " + msg.build(player) + "\n";
     }
 
     private static String assignmentHeader(Player player, Game game, int hits) {
         Msg msg = Msg.of("combat.assign.header")
                 .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI))
-                .with("count", Arg.count(hits));
+                .with("count", hits);
         return msg.build(player) + "\n";
     }
 
@@ -159,9 +164,7 @@ public final class ButtonHelperModifyUnits {
 
     private static Button crimsonHeroCaptureButton(Player player, String buttonID, String unit) {
         return Buttons.green(
-                buttonID,
-                Msg.of("combat.crimsonHero.capture.button").with("unit", Arg.raw(String.valueOf(unit))),
-                Lang.of(player));
+                buttonID, Msg.of("combat.crimsonHero.capture.button").with("unit", unit), Lang.of(player));
     }
 
     private static int getNumberOfSustainableUnits(
@@ -487,7 +490,7 @@ public final class ButtonHelperModifyUnits {
                             && !ButtonHelper.isLawInPlay(game, "articles_war")) {
                         msg.append("> ")
                                 .append(Msg.of("combat.assign.valkyrieExoskeleton")
-                                        .with("count", Arg.count(min))
+                                        .with("count", min)
                                         .build(player))
                                 .append(" \n");
                         sardakkMechHits = min;
@@ -538,7 +541,7 @@ public final class ButtonHelperModifyUnits {
                 if ("mech".equalsIgnoreCase(unitName) && min > 0) {
                     msg.append("> ")
                             .append(Msg.of("combat.assign.destroyedMechs")
-                                    .with("count", Arg.count(min))
+                                    .with("count", min)
                                     .build(player))
                             .append('\n');
                     hits -= min;
@@ -607,7 +610,7 @@ public final class ButtonHelperModifyUnits {
                 if (opponent.hasTech("dxa")) {
                     String msg3 = Msg.of("common.opportunityDacxiveAnimatorsClickConfirmCombat")
                             .with("player", Arg.player(opponent, PlayerForm.REPRESENTATION))
-                            .with("planet", Arg.raw(Helper.getPlanetRepresentation(planet, game)))
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(opponent);
                     MessageHelper.sendMessageToChannelWithButtons(
                             opponent.getCorrectChannel(), msg3, ButtonHelper.getDacxiveButtons(planet, opponent));
@@ -623,7 +626,7 @@ public final class ButtonHelperModifyUnits {
                     if (otherOpponent != null) {
                         String msg4 = Msg.of("combat.assign.claimOrFightCoexisters")
                                 .with("player", Arg.player(opponent, PlayerForm.REPRESENTATION))
-                                .with("planet", Arg.raw(Helper.getPlanetRepresentation(planet, game)))
+                                .with("planet", Helper.getPlanetRepresentation(planet, game))
                                 .build(opponent);
                         List<Button> buttons = new ArrayList<>();
                         buttons.add(Buttons.green(
@@ -784,9 +787,8 @@ public final class ButtonHelperModifyUnits {
         boolean sustainedFlagbearer = false;
         StringBuilder msg = new StringBuilder(assignmentHeader(player, game, hits));
         if (justSummarizing) {
-            msg = new StringBuilder(Msg.of("combat.assign.summaryHeader")
-                            .with("count", Arg.count(hits))
-                            .build(player) + "\n");
+            msg = new StringBuilder(
+                    Msg.of("combat.assign.summaryHeader").with("count", hits).build(player) + "\n");
         } else if (hits == 0) {
             msg = new StringBuilder(noHitsHeader(player, game));
         }
@@ -1860,7 +1862,7 @@ public final class ButtonHelperModifyUnits {
                 String unitName = unitKey.unitName();
                 Button validTile2 = Buttons.red(
                         factionChecker + "resolveDevote_" + tile.getPosition() + "_" + unitName + "_" + devoteOrNo,
-                        Msg.of("combat.devotion.destroyUnit.button").with("unit", Arg.raw(prettyName)),
+                        Msg.of("combat.devotion.destroyUnit.button").with("unit", prettyName),
                         Lang.of(player),
                         unitKey.unitEmoji());
                 buttons.add(validTile2);
@@ -1908,8 +1910,8 @@ public final class ButtonHelperModifyUnits {
         DestroyUnitService.destroyUnit(event, tile, game, parsedUnit, true);
         String msg2 = Msg.of("combat.devotion.destroyedOwnUnit")
                 .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                .with("unit", Arg.raw(String.valueOf(unitKey.unitEmoji())))
-                .with("tile", Arg.raw(tile.getRepresentation(Lang.of(game))))
+                .with("unit", unitKey.unitEmoji())
+                .with("tile", tile.getRepresentation(Lang.of(game)))
                 .build(player);
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg2);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
@@ -1928,16 +1930,16 @@ public final class ButtonHelperModifyUnits {
 
     private static Msg hitOpponentLabel(boolean sustain, UnitState state, String unit) {
         Msg msg = sustain ? Msg.of("combat.hitOpponent.sustain.button") : Msg.of("combat.hitOpponent.destroy.button");
-        return msg.with("state", Arg.raw(state.humanDescr())).with("unit", Arg.raw(unit));
+        return msg.with("state", state.humanDescr()).with("unit", unit);
     }
 
     private static Msg hitOpponentGroundLabel(boolean sustain, UnitState state, UnitKey unitKey) {
         Msg msg = sustain
                 ? Msg.of("combat.hitOpponentGround.sustain.button")
                 : Msg.of("combat.hitOpponentGround.destroy.button");
-        return msg.with("state", Arg.raw(state.humanDescr()))
+        return msg.with("state", state.humanDescr())
                 .with("color", Arg.color(unitKey.getColor()))
-                .with("unit", Arg.raw(unitKey.humanReadableName()));
+                .with("unit", unitKey.humanReadableName());
     }
 
     public static List<Button> getOpposingUnitsToHit(Player player, Game game, Tile tile, boolean exoHit) {
@@ -2124,7 +2126,7 @@ public final class ButtonHelperModifyUnits {
                 ? Msg.of("combat.hitOpponentGround.assignedMagen")
                 : Msg.of("combat.hitOpponentGround.assigned");
         return msg.with("player", Arg.player(player, PlayerForm.UNFOGGED))
-                .with("unit", Arg.raw(unit))
+                .with("unit", unit)
                 .build(player);
     }
 
@@ -2164,8 +2166,8 @@ public final class ButtonHelperModifyUnits {
         if (exo) {
             msg = Msg.of("combat.hitOpponent.lostToAbility")
                     .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                    .with("state", Arg.raw(state.humanDescr()))
-                    .with("unit", Arg.raw(unitModel.getBaseType()))
+                    .with("state", state.humanDescr())
+                    .with("unit", unitModel.getBaseType())
                     .build(player);
             var parsedUnit = new ParsedUnit(key, 1, Constants.SPACE);
             DestroyUnitService.destroyUnit(event, tile, game, parsedUnit, true, state);
@@ -2644,7 +2646,7 @@ public final class ButtonHelperModifyUnits {
                         && !IsPlayerElectedService.isPlayerElected(game, player, "absol_minsindus")) {
                     tile = TileHelper.getTile(event, planetName, game);
                     String msg = TacticalActionMessages.noPing("common.placed1CommandTokenReinforcementsSystem", player)
-                            .with("planet", Arg.raw(Helper.getPlanetRepresentation(planetName, game)))
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
                             .build(player);
                     if (!game.playerHasLeaderUnlockedOrAlliance(player, "rohdhnacommander")) {
                         CommandCounterHelper.addCC(event, player, tile);
@@ -2745,8 +2747,8 @@ public final class ButtonHelperModifyUnits {
                     player.getCorrectChannel(),
                     Msg.of("combat.crimsonHero.captured")
                             .with("player", Arg.player(player, PlayerForm.UNFOGGED_NO_PING))
-                            .with("unit", Arg.raw(String.valueOf(UnitEmojis.getUnitEmoji(name))))
-                            .with("system", Arg.raw(tile.getRepresentationForButtons(game, player)))
+                            .with("unit", String.valueOf(UnitEmojis.getUnitEmoji(name)))
+                            .with("system", tile.getRepresentationForButtons(game, player))
                             .build(player));
         }
         AddUnitService.addUnits(event, player.getNomboxTile(), game, player.getColor(), unitID);
@@ -2784,21 +2786,21 @@ public final class ButtonHelperModifyUnits {
             Msg base, boolean placed, String count, String unit, String planetName, Game game) {
         return base.with("placed", Arg.yesNo(placed))
                 .with("count", count)
-                .with("unit", Arg.raw(unit))
-                .with("planet", Arg.raw(Helper.getPlanetRepresentation(planetName, game)));
+                .with("unit", unit)
+                .with("planet", Helper.getPlanetRepresentation(planetName, game));
     }
 
     private static Msg unitsInSystem(Msg base, boolean placed, String count, String unit, String system) {
         return base.with("placed", Arg.yesNo(placed))
                 .with("count", count)
-                .with("unit", Arg.raw(unit))
-                .with("system", Arg.raw(system));
+                .with("unit", unit)
+                .with("system", system);
     }
 
     private static Msg structureInPlanetSystem(Msg base, String unit, String planetName, Game game) {
         return base.with("count", "1")
-                .with("unit", Arg.raw(unit))
-                .with("planet", Arg.raw(Helper.getPlanetRepresentation(planetName, game)));
+                .with("unit", unit)
+                .with("planet", Helper.getPlanetRepresentation(planetName, game));
     }
 
     private static void offerBellumGloriosum(
@@ -3170,7 +3172,7 @@ public final class ButtonHelperModifyUnits {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
                         TacticalActionMessages.representation("tactical.production.planetaryDefenseNexus", player)
-                                .with("planet", Arg.raw(Helper.getPlanetRepresentation(planetName, game)))
+                                .with("planet", Helper.getPlanetRepresentation(planetName, game))
                                 .build(player));
                 PlanetService.refreshPlanet(player, planetName);
             }
@@ -3226,7 +3228,7 @@ public final class ButtonHelperModifyUnits {
         }
         String msg = Msg.of("combat.gravleash.chooseShip")
                 .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                .with("system", Arg.raw(tile.getRepresentationForButtons(game, player)))
+                .with("system", tile.getRepresentationForButtons(game, player))
                 .build(player);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg, buttons);
     }
@@ -3239,7 +3241,7 @@ public final class ButtonHelperModifyUnits {
                 event.getMessageChannel(),
                 Msg.of("combat.gravleash.chosen")
                         .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                        .with("unit", Arg.raw(player.getUnitFromAsyncID(unitID).getName()))
+                        .with("unit", player.getUnitFromAsyncID(unitID).getName())
                         .build(player));
         ButtonHelper.deleteMessage(event);
     }

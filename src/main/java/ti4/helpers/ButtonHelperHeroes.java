@@ -758,14 +758,14 @@ public class ButtonHelperHeroes {
                 player.getCorrectChannel(),
                 Msg.of("leader.readiedPlanet.byYou")
                         .with("player", unfoggedArg(player))
-                        .with("planet", Arg.raw(planetRep))
+                        .with("planet", planetRep)
                         .build(game));
         if (p2 != player) {
             MessageHelper.sendMessageToChannel(
                     p2.getCorrectChannel(),
                     Msg.of("leader.readiedPlanet.yours")
                             .with("player", unfoggedArg(p2))
-                            .with("planet", Arg.raw(planetRep))
+                            .with("planet", planetRep)
                             .build(game));
             if (player.hasLeader("xxchaagent") || step.viaYssaril()) {
                 UnitHolder uH = ButtonHelper.getUnitHolderFromPlanetName(planet, game);
@@ -1336,7 +1336,7 @@ public class ButtonHelperHeroes {
         }
         String message = Msg.of("leader.played")
                 .with("player", nameArg(player))
-                .with("leader", Arg.raw(Helper.getLeaderFullRepresentation(playerLeader)))
+                .with("leader", Helper.getLeaderFullRepresentation(playerLeader))
                 .build(Lang.of(game));
         boolean purged = PlayHeroService.removeLeader(game, player, playerLeader);
         if (purged) {
@@ -1403,7 +1403,7 @@ public class ButtonHelperHeroes {
     @ButtonHandler("dwsHeroPurge_")
     public static void dwsHeroPurge(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         String techID = buttonID.replace("dwsHeroPurge_", "");
-        Arg.Value tech = Arg.raw(Mapper.getTech(techID).getName());
+        String tech = Mapper.getTech(techID).getName();
         sendToCorrectChannel(
                 player,
                 Msg.of("leader.deepwrought.purged")
@@ -1554,7 +1554,7 @@ public class ButtonHelperHeroes {
         return Msg.of("leader.naalu.sent")
                 .withPlayer(sender, PlayerForm.REPRESENTATION_NO_PING)
                 .with("sent", sent)
-                .with("receiver", Arg.raw(receiver))
+                .with("receiver", receiver)
                 .with("period", Arg.yesNo(period));
     }
 

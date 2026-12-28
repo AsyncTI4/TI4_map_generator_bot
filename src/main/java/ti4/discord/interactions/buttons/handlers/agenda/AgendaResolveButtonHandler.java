@@ -347,9 +347,8 @@ public class AgendaResolveButtonHandler {
                 .withPlayer(playerWithSO, PlayerForm.UNFOGGED)
                 .with(
                         "objective",
-                        Arg.raw(String.valueOf(
-                                Mapper.getSecretObjectivesJustNames().get(winner))))
-                .with("index", Arg.raw(String.valueOf(poIndex)))
+                        String.valueOf(Mapper.getSecretObjectivesJustNames().get(winner)))
+                .with("index", String.valueOf(poIndex))
                 .with("fow", Arg.yesNo(game.isFowMode()));
         AgendaTexts.toChannel(event.getChannel(), game, madePublic);
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, playerWithSO, event);

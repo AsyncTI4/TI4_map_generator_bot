@@ -146,10 +146,10 @@ class SendPN extends GameStateSubcommand {
 
         String conditionalPNName = placeDirectlyInPlayArea ? "_" + pnModel.getName() + "_" : "a promissory note";
         Msg message = (placeDirectlyInPlayArea
-                        ? Msg.of("transaction.command.sentToPlayArea").with("pn", Arg.raw(pnModel.getName()))
+                        ? Msg.of("transaction.command.sentToPlayArea").with("pn", pnModel.getName())
                         : Msg.of("transaction.command.sentToHand"))
                 .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
-                .with("pnEmoji", Arg.emoji(CardEmojis.PN))
+                .with("pnEmoji", CardEmojis.PN)
                 .with("target", Arg.player(targetPlayer, PlayerForm.REPRESENTATION_NO_PING));
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(targetPlayer.getPrivateChannel(), message, Lang.of(targetPlayer));
@@ -166,8 +166,8 @@ class SendPN extends GameStateSubcommand {
                     player,
                     targetPlayer,
                     Msg.of("transaction.fow.object.promissoryNote")
-                            .with("emoji", Arg.raw(String.valueOf(CardEmojis.PN)))
-                            .with("name", Arg.raw(conditionalPNName)),
+                            .with("emoji", CardEmojis.PN)
+                            .with("name", conditionalPNName),
                     extra);
         }
     }

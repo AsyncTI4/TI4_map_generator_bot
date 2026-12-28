@@ -919,7 +919,7 @@ public class ComponentActionHelper {
                 } else if ("orbitalDrop".equalsIgnoreCase(buttonID)) {
                     String successMessage = Msg.of("turn.componentAction.orbitalDrop.spent")
                             .with("emoji", p1.getFactionEmoji())
-                            .with("sol", Arg.emoji(FactionEmojis.Sol))
+                            .with("sol", FactionEmojis.Sol)
                             .with("before", String.valueOf(p1.getStrategicCC()))
                             .with("after", String.valueOf(p1.getStrategicCC() - 1))
                             .build(game);
@@ -930,7 +930,7 @@ public class ComponentActionHelper {
                                 game,
                                 event,
                                 Msg.of("turn.muaat.reason.orbitalDrop")
-                                        .with("faction", Arg.emoji(FactionEmojis.Sol))
+                                        .with("faction", FactionEmojis.Sol)
                                         .with("ability", Arg.model(ModelType.ABILITY, "orbital_drop")));
                     } else {
                         p1.addExhaustedRelic("emelpar");
@@ -975,8 +975,8 @@ public class ComponentActionHelper {
                             game,
                             event,
                             Msg.of("turn.muaat.reason.inferno")
-                                    .with("faction", Arg.emoji(FactionEmojis.Muaat))
-                                    .with("unitEmoji", Arg.emoji(UnitEmojis.flagship))
+                                    .with("faction", FactionEmojis.Muaat)
+                                    .with("unitEmoji", UnitEmojis.flagship)
                                     .with("unit", Arg.model(ModelType.UNIT, "muaat_flagship")));
                     List<Tile> tiles =
                             CheckUnitContainmentService.getTilesContainingPlayersUnits(game, p1, UnitType.Flagship);
@@ -984,7 +984,7 @@ public class ComponentActionHelper {
                     List<Button> buttons = StartTurnService.getStartOfTurnButtons(p1, game, true, event);
                     AddUnitService.addUnits(event, tile, game, p1.getColor(), "cruiser");
                     successMessage += Msg.of("turn.componentAction.inferno.produced")
-                            .with("cruiser", Arg.emoji(UnitEmojis.cruiser))
+                            .with("cruiser", UnitEmojis.cruiser)
                             .with("system", tile.getRepresentationForButtons(game, p1))
                             .build(game);
                     MessageHelper.sendMessageToChannel(event.getChannel(), successMessage);
@@ -1805,8 +1805,8 @@ public class ComponentActionHelper {
     private static String infernoSpent(Game game, Player player) {
         return Msg.of("turn.componentAction.inferno.spent")
                 .with("emoji", player.getFactionEmoji())
-                .with("muaat", Arg.emoji(FactionEmojis.Muaat))
-                .with("flagship", Arg.emoji(UnitEmojis.flagship))
+                .with("muaat", FactionEmojis.Muaat)
+                .with("flagship", UnitEmojis.flagship)
                 .with("before", String.valueOf(player.getStrategicCC()))
                 .with("after", String.valueOf(player.getStrategicCC() - 1))
                 .build(game);

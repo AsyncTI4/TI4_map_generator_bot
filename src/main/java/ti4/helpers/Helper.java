@@ -1280,7 +1280,7 @@ public final class Helper {
         Set<String> set = new HashSet<>(spentThings);
         SupportedLanguage lang = Lang.of(game);
         StringBuilder msg = new StringBuilder(Msg.of("agenda.spentVotes.header")
-                        .with("player", Arg.raw(player.getFactionEmoji()))
+                        .with("player", player.getFactionEmoji())
                         .build(lang))
                 .append('\n');
         int votes = 0;
@@ -1344,7 +1344,7 @@ public final class Helper {
                             game);
                 case "planet" -> {
                     msg.append(Msg.of("agenda.spentVotes.planet")
-                            .with("planet", Arg.raw(getPlanetRepresentation(secondHalf, game)))
+                            .with("planet", getPlanetRepresentation(secondHalf, game))
                             .with("count", count)
                             .build(lang));
                     int extra = TheodisiMonumentsHandler.cathedralExtraVotes(game, player, secondHalf, count);
@@ -1442,7 +1442,7 @@ public final class Helper {
         msg.append(Msg.of("agenda.spentVotes.total")
                 .with("count", votes)
                 .with("style", outcomeStyle)
-                .with("outcome", Arg.raw(formattedOutcome))
+                .with("outcome", formattedOutcome)
                 .build(lang));
 
         return msg.toString();
@@ -1586,7 +1586,7 @@ public final class Helper {
                 case "sarween" -> {
                     appendPaymentLine(
                             msg,
-                            Msg.of("common.payment.sarweenTools").with("emoji", Arg.emoji(TechEmojis.CyberneticTech)),
+                            Msg.of("common.payment.sarweenTools").with("emoji", TechEmojis.CyberneticTech),
                             lang,
                             game);
                     res += 1;
@@ -1823,23 +1823,20 @@ public final class Helper {
                                                     : Arg.player(
                                                             game.getPlayerFromColorOrFaction(faction),
                                                             Arg.PlayerForm.REPRESENTATION_NO_PING))
-                                    .with("emoji", Arg.emoji(MiscEmojis.Resources_1)),
+                                    .with("emoji", MiscEmojis.Resources_1),
                             lang,
                             game);
                     res += 1;
                 }
                 if ("boon".equals(thing)) {
                     appendPaymentLine(
-                            msg,
-                            Msg.of("common.payment.boon").with("emoji", Arg.emoji(ExploreEmojis.Relic)),
-                            lang,
-                            game);
+                            msg, Msg.of("common.payment.boon").with("emoji", ExploreEmojis.Relic), lang, game);
                     res += 1;
                 }
                 if (thing.contains("warmachine")) {
                     appendPaymentLine(
                             msg,
-                            Msg.of("common.payment.warMachine").with("emoji", Arg.emoji(CardEmojis.getACEmoji(game))),
+                            Msg.of("common.payment.warMachine").with("emoji", CardEmojis.getACEmoji(game)),
                             lang,
                             game);
                     res += 1;
@@ -1863,7 +1860,7 @@ public final class Helper {
                 if (thing.contains("manifest")) {
                     appendPaymentLine(
                             msg,
-                            Msg.of("common.payment.manifest").with("emoji", Arg.emoji(CardEmojis.getACEmoji(game))),
+                            Msg.of("common.payment.manifest").with("emoji", CardEmojis.getACEmoji(game)),
                             lang,
                             game);
                     res += 3;
@@ -1880,7 +1877,7 @@ public final class Helper {
                             msg,
                             Msg.of("common.payment.particleSynthesis")
                                     .with("count", wormholes)
-                                    .with("emoji", Arg.emoji(FactionEmojis.Ghost)),
+                                    .with("emoji", FactionEmojis.Ghost),
                             lang,
                             game);
                 }
@@ -1892,8 +1889,7 @@ public final class Helper {
                     appendPaymentLine(msg, Msg.of("common.payment.liquidation").with("count", reduce * 2), lang, game);
                 }
                 if (thing.contains("aida")) {
-                    Msg aida = Msg.of("common.payment.aiDevelopmentAlgorithm")
-                            .with("emoji", Arg.emoji(TechEmojis.WarfareTech));
+                    Msg aida = Msg.of("common.payment.aiDevelopmentAlgorithm").with("emoji", TechEmojis.WarfareTech);
                     if (thing.contains("_")) {
                         int upgrades = ButtonHelper.getNumberOfUnitUpgrades(player);
                         res += upgrades;
@@ -1943,7 +1939,7 @@ public final class Helper {
                     msg,
                     Msg.of("common.payment.tradeGoods")
                             .with("count", regularTradeGoods)
-                            .with("emoji", Arg.raw(MiscEmojis.getTGorNomadCoinEmoji(game)))
+                            .with("emoji", MiscEmojis.getTGorNomadCoinEmoji(game))
                             .with("before", player.getTg() + regularTradeGoods)
                             .with("after", player.getTg()),
                     lang,
@@ -1981,7 +1977,7 @@ public final class Helper {
                         msg,
                         Msg.of("common.payment.tombResonance")
                                 .with("count", tombResonanceDiscount)
-                                .with("emoji", Arg.emoji(TechEmojis.CyberneticTech)),
+                                .with("emoji", TechEmojis.CyberneticTech),
                         lang,
                         game);
             }
@@ -2102,7 +2098,7 @@ public final class Helper {
         int productionCount = unitCount - (desperadosExemption ? 1 : 0);
         if (unitCount <= 1) {
             msg.append(Msg.of("tactical.production.summary.cost")
-                    .with("cost", Arg.count(cost))
+                    .with("cost", cost)
                     .build(lang));
         } else {
             int solBtLimit = 0;
@@ -2173,7 +2169,7 @@ public final class Helper {
         if (desperadosExemption) {
             msg.append('\n')
                     .append(Msg.of("tactical.production.summary.desperados")
-                            .with("count", Arg.count(productionCount))
+                            .with("count", productionCount)
                             .build(lang));
         }
         if (ArcanumBreakthroughHandler.hasPowerWordWishProductionDiscount(game, player)) {
@@ -2229,15 +2225,15 @@ public final class Helper {
         }
         Msg header = Msg.of(key)
                 .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
-                .with("system", Arg.raw(system));
+                .with("system", system);
         if (inSpace) {
             return header;
         }
-        return header.with("planet", Arg.raw(getPlanetRepresentation(planetOrSpace, game)));
+        return header.with("planet", getPlanetRepresentation(planetOrSpace, game));
     }
 
     private static Msg productionTotal(String key, int unitCount, int cost) {
-        return Msg.of(key).with("count", Arg.count(unitCount)).with("cost", Arg.count(cost));
+        return Msg.of(key).with("count", unitCount).with("cost", cost);
     }
 
     public static void resetProducedUnits(Player player, Game game, GenericInteractionCreateEvent event) {
@@ -3673,7 +3669,7 @@ public final class Helper {
     }
 
     private static Msg planetButtonLabel(Msg label, String planet, Game game) {
-        return label.with("planet", Arg.raw(getPlanetRepresentation(planet, game)));
+        return label.with("planet", getPlanetRepresentation(planet, game));
     }
 
     private static Button yinSpinnerButton(SupportedLanguage lang) {
@@ -4294,9 +4290,7 @@ public final class Helper {
         }
 
         StringBuilder msg = new StringBuilder(
-                Msg.of("common.speakerOrder.set")
-                                .with("ping", Arg.raw(game.getPing()))
-                                .build(Lang.of(game)) + "\n");
+                Msg.of("common.speakerOrder.set").with("ping", game.getPing()).build(Lang.of(game)) + "\n");
         if (!different || template != null) {
             List<Player> sortedPlayers = new ArrayList<>();
             for (Integer location : hsLocations) {
@@ -4463,7 +4457,7 @@ public final class Helper {
 
     private static Msg victoryMessage(Game game, Player player) {
         return Msg.of("common.appearsThoughWonGamePress")
-                .with("ping", Arg.raw(game.getPing()))
+                .with("ping", game.getPing())
                 .with("winner", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING));
     }
 

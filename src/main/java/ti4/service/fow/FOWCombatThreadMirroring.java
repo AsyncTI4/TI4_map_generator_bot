@@ -72,17 +72,16 @@ public class FOWCombatThreadMirroring {
     private static Msg spokenLine(String key, Player player, String messageText) {
         return Msg.of(key)
                 .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
-                .with("text", Arg.raw(messageText));
+                .with("text", messageText);
     }
 
     public static String combatRollResult(Player player, String rollSubject, int hits, SupportedLanguage lang) {
         Msg msg = Msg.of("combat.mirror.rolledFor")
                 .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
-                .with("subject", Arg.raw(rollSubject))
+                .with("subject", rollSubject)
                 .with(
                         "hitResults",
-                        Arg.raw(CombatMessageHelper.displayHitResults(hits, lang)
-                                .replace("\n", "")));
+                        CombatMessageHelper.displayHitResults(hits, lang).replace("\n", ""));
         return msg.build(lang);
     }
 

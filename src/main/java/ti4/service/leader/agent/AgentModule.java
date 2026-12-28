@@ -74,7 +74,7 @@ public abstract class AgentModule<P> {
     final String localizedReference(LeaderModel leader, boolean viaYssaril, SupportedLanguage language) {
         return Msg.of("leader.agentReference")
                 .with("clever", Arg.yesNo(viaYssaril))
-                .with("agent", Arg.raw(localizedCardName(leader, language)))
+                .with("agent", localizedCardName(leader, language))
                 .build(language);
     }
 

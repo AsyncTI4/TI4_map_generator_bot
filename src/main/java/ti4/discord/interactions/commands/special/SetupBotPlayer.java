@@ -95,7 +95,7 @@ class SetupBotPlayer extends GameStateSubcommand {
                     event,
                     Msg.of("command.setup.colorNotValidOptions")
                             .with("color", String.valueOf(color))
-                            .with("colors", String.valueOf(Mapper.getColors()))
+                            .with("colors", String.join(", ", Mapper.getColorNames()))
                             .build(game));
             return;
         }

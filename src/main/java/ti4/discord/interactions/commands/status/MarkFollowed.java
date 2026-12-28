@@ -34,7 +34,7 @@ class MarkFollowed extends GameStateSubcommand {
                 event,
                 Msg.of("status.command.markedFollowed")
                         .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                        .with("card", Arg.raw(Helper.getSCName(sc, getGame()))),
+                        .with("card", Helper.getSCName(sc, getGame())),
                 getGame());
         StrategyCardCompletionService.completeIfEveryoneFollowed(getGame(), sc);
     }

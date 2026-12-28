@@ -82,7 +82,7 @@ public final class SardakkAgent extends AgentModule<SardakkAgent.Choice> {
                 user,
                 Msg.of("leader.sardakk.placed")
                         .with("player", user.getFactionEmoji())
-                        .with("infantry", UnitEmojis.infantry.toString())
+                        .with("infantry", UnitEmojis.infantry)
                         .with("planet", Helper.getPlanetRepresentation(place.planet(), use.game()))
                         .build(user)));
     }

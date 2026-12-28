@@ -56,9 +56,9 @@ public class AutoFactoriesService {
         }
 
         String message = Msg.of("faction.autoFactories.gained")
-                .with("player", Arg.raw(player.getPing()))
+                .with("player", player.getPing())
                 .with("breakthrough", autoFactories(game))
-                .with("change", Arg.raw(player.gainFleetCC(1)))
+                .with("change", player.gainFleetCC(1))
                 .build(game);
 
         ButtonHelper.sendMessageToRightStratThread(player, game, message, buttonID);

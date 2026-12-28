@@ -138,7 +138,7 @@ public class DeorbitBarrageService {
                 }
             }
             String msg = Msg.of("faction.deorbitBarrage.rolled")
-                    .with("emoji", FactionEmojis.Saar.toString())
+                    .with("emoji", FactionEmojis.Saar)
                     .with("dice", String.join(", ", results))
                     .with("hits", hits)
                     .build(game);

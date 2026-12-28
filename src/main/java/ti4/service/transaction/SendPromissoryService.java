@@ -111,21 +111,20 @@ public class SendPromissoryService {
     private static void reportSentProm(
             Game game, Player sender, Player receiver, PromissoryNoteModel model, boolean reportLost) {
         Msg report = model.isPlayedDirectlyToPlayArea() && !sender.isPlayerMemberOfAlliance(receiver)
-                ? Msg.of("transaction.pn.send.toPlayArea").with("pn", Arg.raw(model.getNameRepresentation()))
+                ? Msg.of("transaction.pn.send.toPlayArea").with("pn", model.getNameRepresentation())
                 : Msg.of("transaction.pn.send.toHand");
         report = report.with("sender", Arg.player(sender, PlayerForm.REPRESENTATION));
         MessageHelper.sendMessageToCorrectChannel(
                 receiver, report.with("receiver", Arg.player(receiver, PlayerForm.REPRESENTATION)));
         if (game.isFowMode()) {
             MessageHelper.sendMessageToCorrectChannel(
-                    sender, report.with("receiver", Arg.raw(receiver.getColorIfCanSeeStats(sender))));
+                    sender, report.with("receiver", receiver.getColorIfCanSeeStats(sender)));
             Msg extra = model.getAlias().endsWith("_sftt") ? Msg.of("transaction.fow.scoresChanged") : null;
             Msg whatSent = model.isPlayedDirectlyToPlayArea()
                     ? Msg.of("transaction.fow.object.promissoryNoteName")
-                            .with("emoji", Arg.raw(String.valueOf(CardEmojis.PN)))
-                            .with("name", Arg.raw(model.getName()))
-                    : Msg.of("transaction.fow.object.faceDownPromissoryNote")
-                            .with("emoji", Arg.raw(String.valueOf(CardEmojis.PN)));
+                            .with("emoji", CardEmojis.PN)
+                            .with("name", model.getName())
+                    : Msg.of("transaction.fow.object.faceDownPromissoryNote").with("emoji", CardEmojis.PN);
             FoWHelper.pingPlayersTransaction(game, sender, receiver, whatSent, extra);
         }
         if (reportLost) {
@@ -162,7 +161,7 @@ public class SendPromissoryService {
     private static void reportReturnedProm(Game game, Player sender, Player receiver, PromissoryNoteModel model) {
         Msg reportMsg = Msg.of("transaction.pn.send.returned")
                 .with("sender", Arg.player(sender, PlayerForm.REPRESENTATION))
-                .with("pn", Arg.raw(model.getNameRepresentation()))
+                .with("pn", model.getNameRepresentation())
                 .with("receiver", Arg.player(receiver, PlayerForm.REPRESENTATION));
         MessageHelper.sendMessageToCorrectChannel(receiver, reportMsg);
         if (game.isFowMode()) {
@@ -173,8 +172,8 @@ public class SendPromissoryService {
                     sender,
                     receiver,
                     Msg.of("transaction.fow.object.promissoryNoteName")
-                            .with("emoji", Arg.raw(String.valueOf(CardEmojis.PN)))
-                            .with("name", Arg.raw(model.getName())),
+                            .with("emoji", CardEmojis.PN)
+                            .with("name", model.getName()),
                     extra);
         }
     }

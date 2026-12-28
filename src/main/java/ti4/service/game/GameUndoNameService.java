@@ -19,7 +19,6 @@ import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.DateTimeHelper;
 import ti4.helpers.Storage;
-import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -77,9 +76,9 @@ public class GameUndoNameService {
         }
 
         return Msg.of("game.undo.entry")
-                .with("file", Arg.raw(file.getName()))
-                .with("time", Arg.raw(lastModifiedDateString))
-                .with("command", Arg.raw(latestCommand))
+                .with("file", file.getName())
+                .with("time", lastModifiedDateString)
+                .with("command", latestCommand)
                 .build(language);
     }
 

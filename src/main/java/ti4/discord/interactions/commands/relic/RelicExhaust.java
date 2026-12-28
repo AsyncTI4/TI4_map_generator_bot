@@ -35,7 +35,7 @@ class RelicExhaust extends GameStateSubcommand {
                     event,
                     Msg.of("explore.relic.command.exhausted")
                             .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
-                            .with("relic", Arg.raw(relicName)),
+                            .with("relic", relicName),
                     getGame());
         } else {
             MessageHelper.sendMessageToEventChannel(event, Msg.of("explore.relic.command.notOwned"), getGame());

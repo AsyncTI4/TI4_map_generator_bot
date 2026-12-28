@@ -19,7 +19,6 @@ import ti4.game.persistence.ManagedPlayer;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.GameLaunchThreadHelper;
 import ti4.helpers.Helper;
-import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -41,7 +40,7 @@ public class RoleService {
         }
         for (ManagedGame managedGame : mapsJoined) {
             Game game = managedGame.getGame();
-            Msg joined = Msg.of("common.support.joined").with("player", Arg.raw(user.getAsMention()));
+            Msg joined = Msg.of("common.support.joined").with("player", user.getAsMention());
             MessageHelper.sendMessageToChannel(game.getTableTalkChannel(), joined, game);
             GameLaunchThreadHelper.checkIfCanCloseGameLaunchThread(game, true);
         }

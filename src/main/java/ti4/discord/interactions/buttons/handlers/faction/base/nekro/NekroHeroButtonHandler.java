@@ -57,8 +57,8 @@ class NekroHeroButtonHandler {
             if (!emoji.isEmpty()) {
                 message.append(Msg.of("leader.nekroHero.casualties")
                         .with("player", Arg.player(p2, PlayerForm.REPRESENTATION))
-                        .with("units", Arg.raw(emoji.toString()))
-                        .with("planet", Arg.raw(planetRep))
+                        .with("units", emoji.toString())
+                        .with("planet", planetRep)
                         .build(game));
             }
             if (game.isFowMode()) {
@@ -74,11 +74,11 @@ class NekroHeroButtonHandler {
         int count = unitHolder.getResources() + unitHolder.getInfluence();
         player.setTg(oldTg + count);
         message.append(Msg.of("leader.nekroHero.scoured")
-                .with("emoji", Arg.raw(player.getFactionEmoji()))
+                .with("emoji", player.getFactionEmoji())
                 .with("count", count)
                 .with("before", String.valueOf(oldTg))
                 .with("after", String.valueOf(player.getTg()))
-                .with("planet", Arg.raw(planetRep))
+                .with("planet", planetRep)
                 .build(game));
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message.toString());
         ButtonHelperAbilities.pillageCheck(player, game);

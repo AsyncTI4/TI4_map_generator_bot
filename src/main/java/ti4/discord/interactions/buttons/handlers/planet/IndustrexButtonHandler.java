@@ -12,7 +12,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.planet.IndustrexService;
@@ -28,7 +27,7 @@ class IndustrexButtonHandler {
             UnitType type = Units.findUnitType(matcher.group("unittype"));
 
             String msg = Msg.of("planet.industrex.chooseTile")
-                    .with("unit", Arg.emoji(type.getUnitTypeEmoji()))
+                    .with("unit", type.getUnitTypeEmoji())
                     .build(game);
             List<Button> buttons = IndustrexService.getIndustrexButtonsPart2(game, player, type);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);

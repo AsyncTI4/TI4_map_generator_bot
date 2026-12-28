@@ -105,16 +105,16 @@ public class IxthianArtifactService {
         String icons = result.isSuccess() ^ heartUsed ? techs : booms;
         Msg msg = Msg.of("agenda.ixthian.result")
                 .with("heart", Arg.yesNo(heartUsed))
-                .with("die", Arg.raw(result.getGreenDieIfSuccessOrRedDieIfFailure()))
+                .with("die", result.getGreenDieIfSuccessOrRedDieIfFailure())
                 .with("legacy", Arg.yesNo(game.isTwilightsFallMode()))
-                .with("icons", Arg.raw(icons));
+                .with("icons", icons);
         return msg.build(lang);
     }
 
     private String watchPartyMessage(Game game, Die result, boolean heartUsed) {
         Msg msg = Msg.of("agenda.ixthian.watchParty")
-                .with("game", Arg.raw(game.getName()))
-                .with("result", Arg.raw(resultMessage(game, result, heartUsed, SupportedLanguage.EN)));
+                .with("game", game.getName())
+                .with("result", resultMessage(game, result, heartUsed, SupportedLanguage.EN));
         return msg.build(SupportedLanguage.EN);
     }
 
@@ -147,7 +147,7 @@ public class IxthianArtifactService {
                     .matcher(resultMessage(game, result, false, lang))
                     .replaceFirst("");
             Msg msg = Msg.of("agenda.ixthian.heartOffer")
-                    .with("result", Arg.raw(rolled))
+                    .with("result", rolled)
                     .with("player", Arg.player(heartPlayer, PlayerForm.REPRESENTATION));
             MessageHelper.sendMessageToCorrectChannelWithButtons(heartPlayer, msg, buttons);
 
@@ -156,7 +156,7 @@ public class IxthianArtifactService {
             } else if (publish && partyChan != null) {
                 MessageHelper.sendMessageToChannel(
                         partyChan,
-                        Msg.of("agenda.ixthian.decidingWatchParty").with("game", Arg.raw(game.getName())),
+                        Msg.of("agenda.ixthian.decidingWatchParty").with("game", game.getName()),
                         SupportedLanguage.EN);
             }
         }
@@ -209,7 +209,7 @@ public class IxthianArtifactService {
                 player,
                 Msg.of("agenda.ixthian.propagation")
                         .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                        .with("tokens", Arg.raw(player.getCCRepresentation())),
+                        .with("tokens", player.getCCRepresentation()),
                 buttons);
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
     }

@@ -61,8 +61,7 @@ class SecretObjectiveButtonHandler {
                     }
                 }
                 if (amountLeftToDiscard > -1) {
-                    discarded =
-                            Msg.of("status.secret.discarded.remaining").with("count", Arg.count(amountLeftToDiscard));
+                    discarded = Msg.of("status.secret.discarded.remaining").with("count", amountLeftToDiscard);
                 }
             }
             MessageHelper.sendMessageToCorrectChannel(
@@ -105,7 +104,7 @@ class SecretObjectiveButtonHandler {
             BotLogger.error(new LogOrigin(event, player), "Could not parse SO ID: " + soID, e);
             event.getChannel()
                     .sendMessage(Msg.of("status.secret.discard.parseFailed")
-                            .with("id", Arg.raw(soID))
+                            .with("id", soID)
                             .build(Lang.of(event, game)))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
             return;
@@ -124,7 +123,7 @@ class SecretObjectiveButtonHandler {
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
                 Msg.of("status.secret.retrieve.notice")
-                        .with("ping", Arg.raw(game.getPing()))
+                        .with("ping", game.getPing())
                         .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR),
                 game);
         ButtonHelper.deleteMessage(event);

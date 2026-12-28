@@ -22,7 +22,6 @@ import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKExploreHooks;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -64,7 +63,7 @@ class RetreatButtonHandler {
                         event.getChannel(),
                         Msg.of("combat.retreat.foresight")
                                 .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
-                                .with("emoji", Arg.raw(FactionEmojis.Naalu.toString()))
+                                .with("emoji", FactionEmojis.Naalu)
                                 .build(player));
                 player.setStrategicCC(player.getStrategicCC() - 1);
             }
@@ -143,7 +142,7 @@ class RetreatButtonHandler {
                 event.getMessageChannel(),
                 Msg.of("combat.retreat.retreatedSpaceTo")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("system", Arg.raw(game.getTileByPosition(pos2).getRepresentationForButtons(game, player)))
+                        .with("system", game.getTileByPosition(pos2).getRepresentationForButtons(game, player))
                         .build(player));
         SpringContext.getBean(CombatReplayService.class)
                 .mirrorRetreatResolved(
@@ -182,7 +181,7 @@ class RetreatButtonHandler {
             breakthroughButtons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             String breakthroughMessage = Msg.of("combat.retreat.moveAvernus")
                     .withPlayer(player, PlayerForm.UNFOGGED)
-                    .with("system", Arg.raw(game.getTileByPosition(pos2).getRepresentationForButtons(game, player)))
+                    .with("system", game.getTileByPosition(pos2).getRepresentationForButtons(game, player))
                     .build(player);
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(), breakthroughMessage, breakthroughButtons);
@@ -195,7 +194,7 @@ class RetreatButtonHandler {
             List<Button> flagButtons = new ArrayList<>();
             flagButtons.add(Buttons.blue(
                     player.factionButtonChecker() + "anarchy7Build_" + pos1,
-                    Msg.of("combat.retreat.buildIn.button").with("tile", Arg.raw(pos1)),
+                    Msg.of("combat.retreat.buildIn.button").with("tile", pos1),
                     Lang.of(player),
                     FactionEmojis.Muaat));
             flagButtons.add(Buttons.declineDeleteButtons(Lang.of(game)));

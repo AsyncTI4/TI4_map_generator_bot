@@ -48,15 +48,15 @@ public class RevealPublicObjectiveService {
                     player,
                     Msg.of("status.reveal.fogProgress")
                             .with("objective", Arg.model(ModelType.PUBLIC_OBJECTIVE, objectiveId))
-                            .with("progress", Arg.raw(String.valueOf(progress)))
-                            .with("threshold", Arg.raw(String.valueOf(threshold))));
+                            .with("progress", progress)
+                            .with("threshold", threshold));
         }
     }
 
     private static final int WHITE_COLOR = 0xFFFFFF;
 
     private static Msg pinged(String key, Game game) {
-        return Msg.of(key).with("ping", Arg.raw(game.getPing()));
+        return Msg.of(key).with("ping", game.getPing());
     }
 
     private static void recordRevealed(Game game, Map.Entry<String, Integer> objective, int stage) {

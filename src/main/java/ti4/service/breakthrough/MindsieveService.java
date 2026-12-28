@@ -71,8 +71,8 @@ public class MindsieveService {
         StringBuilder msg = new StringBuilder(Msg.of("faction.mindsieve.offer")
                 .withPlayer(naalu)
                 .with("mindsieve", mindsieve(lang))
-                .with("target", Arg.raw(primary.getColorIfCanSeeStats(naalu)))
-                .with("strategyCard", Arg.raw(scModel.localizedName(lang)))
+                .with("target", primary.getColorIfCanSeeStats(naalu))
+                .with("strategyCard", scModel.localizedName(lang))
                 .build(lang));
 
         List<Button> buttons = new ArrayList<>();
@@ -83,14 +83,14 @@ public class MindsieveService {
                 msg.append(Msg.of("faction.mindsieve.hubris")
                         .with("franken", Arg.yesNo(game.isFrankenGame()))
                         .with("ability", Arg.model(ModelType.ABILITY, "hubris"))
-                        .with("note", Arg.raw(model.localizedName(lang)))
+                        .with("note", model.localizedName(lang))
                         .build(lang));
                 continue;
             }
             Player owner = game.getPNOwner(pn);
             buttons.add(Buttons.green(
                     "mindsieveFollow_" + sc + "_" + pn,
-                    Msg.of("faction.mindsieve.send.button").with("note", Arg.raw(model.localizedName(lang))),
+                    Msg.of("faction.mindsieve.send.button").with("note", model.localizedName(lang)),
                     lang,
                     PromissoryNoteHelper.ownerEmoji(game, owner, pn)));
         }
@@ -149,9 +149,9 @@ public class MindsieveService {
                             resultChannel,
                             Msg.of("faction.mindsieve.sent")
                                     .withPlayer(naalu, PlayerForm.UNFOGGED)
-                                    .with("target", Arg.raw(target))
+                                    .with("target", target)
                                     .with("mindsieve", mindsieve(lang))
-                                    .with("strategyCard", Arg.raw(scModel.localizedName(lang)))
+                                    .with("strategyCard", scModel.localizedName(lang))
                                     .build(lang));
                     ButtonHelper.deleteMessage(event);
                 },

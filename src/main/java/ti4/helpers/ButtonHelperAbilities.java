@@ -1338,7 +1338,7 @@ public final class ButtonHelperAbilities {
                 Msg.of("faction.orbitalDrop.mechDropped")
                         .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
                         .with("planet", planetArg(planet, game))
-                        .with("cost", Arg.emoji(MiscEmojis.Resources_3)));
+                        .with("cost", MiscEmojis.Resources_3));
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
         buttons.add(Buttons.doneExhaustingPlanetsFinishComponentAction(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
@@ -2515,11 +2515,11 @@ public final class ButtonHelperAbilities {
         if ("mech".equalsIgnoreCase(unit)) {
             AddUnitService.addUnits(event, tile, game, player.getColor(), "mech " + planetName + ", inf " + planetName);
             message = Msg.of("faction.sleeper.replacedWithMech")
-                    .with("mech", Arg.emoji(UnitEmojis.mech))
-                    .with("infantry", Arg.emoji(UnitEmojis.infantry));
+                    .with("mech", UnitEmojis.mech)
+                    .with("infantry", UnitEmojis.infantry);
         } else {
             AddUnitService.addUnits(event, tile, game, player.getColor(), "pds " + planetName);
-            message = Msg.of("faction.sleeper.replacedWithPds").with("pds", Arg.emoji(UnitEmojis.pds));
+            message = Msg.of("faction.sleeper.replacedWithPds").with("pds", UnitEmojis.pds);
             CommanderUnlockCheckService.checkPlayer(player, "titans");
         }
         MessageHelper.sendMessageToChannel(
@@ -2585,8 +2585,8 @@ public final class ButtonHelperAbilities {
             ButtonHelperStats.gainTGs(event, game, player, 1, true);
             Msg triggered = Msg.of("faction.councilPatronage.triggered")
                     .with("player", unfoggedArg(player))
-                    .with("commodity", Arg.emoji(MiscEmojis.comm))
-                    .with("tradeGood", Arg.raw(MiscEmojis.getTGorNomadCoinEmoji(game)))
+                    .with("commodity", MiscEmojis.comm)
+                    .with("tradeGood", MiscEmojis.getTGorNomadCoinEmoji(game))
                     .with("before", player.getTg() - 1)
                     .with("after", player.getTg());
             ButtonHelperStats.replenishComms(event, game, player, true);
@@ -2634,11 +2634,11 @@ public final class ButtonHelperAbilities {
         Msg produced;
         if ("destroyer".equals(unit)) {
             AddUnitService.addUnits(event, tile, game, player.getColor(), "1 destroyer");
-            produced = Msg.of("faction.starForge.destroyerProduced").with("destroyer", Arg.emoji(UnitEmojis.destroyer));
+            produced = Msg.of("faction.starForge.destroyerProduced").with("destroyer", UnitEmojis.destroyer);
 
         } else {
             AddUnitService.addUnits(event, tile, game, player.getColor(), "2 ff");
-            produced = Msg.of("faction.starForge.fightersProduced").with("fighter", Arg.emoji(UnitEmojis.fighter));
+            produced = Msg.of("faction.starForge.fightersProduced").with("fighter", UnitEmojis.fighter);
         }
         String successMessage =
                 produced.with("system", systemArg(tile, game, player)).build(Lang.of(game));
@@ -2660,7 +2660,7 @@ public final class ButtonHelperAbilities {
             player.addExhaustedRelic("emelpar");
             return Msg.of("faction.starForge.relicExhausted")
                     .with("player", unfoggedArg(player))
-                    .with("relic", Arg.raw(RelicHelper.sillySpelling()));
+                    .with("relic", RelicHelper.sillySpelling());
         }
         Msg spent = Msg.of("faction.starForge.tokenSpent")
                 .with("player", unfoggedArg(player))
@@ -2672,7 +2672,7 @@ public final class ButtonHelperAbilities {
                 game,
                 event,
                 Msg.of("faction.muaat.reason.starForge")
-                        .with("faction", Arg.emoji(FactionEmojis.Muaat))
+                        .with("faction", FactionEmojis.Muaat)
                         .with("ability", Arg.model(ModelType.ABILITY, "star_forge")));
         return spent;
     }
@@ -2693,7 +2693,7 @@ public final class ButtonHelperAbilities {
                 player,
                 replaced.with("player", emojiOrColorArg(player))
                         .with("source", reason)
-                        .with("sourceName", Arg.raw(capitalize(reason))));
+                        .with("sourceName", capitalize(reason)));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -2802,7 +2802,7 @@ public final class ButtonHelperAbilities {
         }
         Msg spent = Msg.of("faction.munitions.spent")
                 .with("player", emojiArg(player))
-                .with("tradeGoods", Arg.raw(player.gainTG(-2)));
+                .with("tradeGoods", player.gainTG(-2));
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(), renderLines(game, spent, Msg.of("faction.munitions.rerolls")));
         game.setStoredValue("munitionsReserves", player.getFaction());
@@ -2840,8 +2840,8 @@ public final class ButtonHelperAbilities {
                 player,
                 Msg.of("faction.peaceAccords.claimed")
                         .with("player", emojiOrColorArg(player))
-                        .with("planet", Arg.raw(planetRep))
-                        .with("xxcha", Arg.emoji(FactionEmojis.Xxcha)));
+                        .with("planet", planetRep)
+                        .with("xxcha", FactionEmojis.Xxcha));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -2919,7 +2919,7 @@ public final class ButtonHelperAbilities {
         return Msg.of("faction.indoctrination.replaced")
                 .with("player", game.isFowMode() ? emojiArg(player) : Arg.raw(player.getRepresentationNoPing()))
                 .with("opponent", nameOpponent ? "named" : "unnamed")
-                .with("opponentName", Arg.raw(nameOpponent ? opponent.getRepresentationNoPing() : ""))
+                .with("opponentName", nameOpponent ? opponent.getRepresentationNoPing() : "")
                 .with("unit", unit)
                 .with("planet", planetArg(planet, game));
     }
@@ -2929,10 +2929,10 @@ public final class ButtonHelperAbilities {
                 game,
                 Msg.of("faction.indoctrination.poem.flowers").with("flowers", randomPoemFlowers()),
                 Msg.of("faction.indoctrination.poem.before")
-                        .with("color", Arg.raw(ColorEmojis.getColorEmojiWithName(oldColor, Lang.of(game)))),
-                Msg.of("faction.indoctrination.poem.wololo").with("wololo", Arg.emoji(MiscEmojis.Wololo)),
+                        .with("color", ColorEmojis.getColorEmojiWithName(oldColor, Lang.of(game))),
+                Msg.of("faction.indoctrination.poem.wololo").with("wololo", MiscEmojis.Wololo),
                 Msg.of("faction.indoctrination.poem.after")
-                        .with("color", Arg.raw(ColorEmojis.getColorEmojiWithName(newColor, Lang.of(game)))),
+                        .with("color", ColorEmojis.getColorEmojiWithName(newColor, Lang.of(game))),
                 Msg.of("faction.indoctrination.poem.excuse")
                         .with("count", Mapper.getColors().size()));
     }

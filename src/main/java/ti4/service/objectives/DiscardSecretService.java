@@ -12,7 +12,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
-import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -41,7 +40,7 @@ public class DiscardSecretService {
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
         if (!soIDString.isEmpty()) {
             SupportedLanguage lang = Lang.of(player);
-            Arg.Value objective = Arg.raw(Mapper.getSecretObjective(soIDString).getName());
+            String objective = Mapper.getSecretObjective(soIDString).getName();
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.gray(
                     "drawSpecificSO_" + soIDString,

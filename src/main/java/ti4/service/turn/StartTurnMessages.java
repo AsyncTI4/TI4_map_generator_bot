@@ -12,11 +12,11 @@ import ti4.i18n.Msg;
 public class StartTurnMessages {
 
     public static Msg tacticalActionButton(int tacticalTokens) {
-        return Msg.of("turn.startButtons.tacticalAction.button").with("tokens", Arg.count(tacticalTokens));
+        return Msg.of("turn.startButtons.tacticalAction.button").with("tokens", tacticalTokens);
     }
 
     public static Msg componentActionButton(int componentActions) {
-        return Msg.of("turn.startButtons.componentAction.button").with("count", Arg.count(componentActions));
+        return Msg.of("turn.startButtons.componentAction.button").with("count", componentActions);
     }
 
     public static Msg playStrategyCardButton(String strategyCardName) {
@@ -26,7 +26,7 @@ public class StartTurnMessages {
     public static Msg playNumberedStrategyCardButton(String strategyCardName, int initiative) {
         return Msg.of("turn.startButtons.playStrategyCardNumbered.button")
                 .with("strategyCard", strategyCardName)
-                .with("initiative", Arg.count(initiative));
+                .with("initiative", initiative);
     }
 
     public static Msg useLeaderAsNaaluAgentButton(String leaderId) {
@@ -138,17 +138,17 @@ public class StartTurnMessages {
     public static Msg visionariaPing(Player pinged, String visionaria) {
         return Msg.of("turn.start.visionariaPing")
                 .with("player", Arg.player(pinged, PlayerForm.UNFOGGED))
-                .with("visionaria", Arg.raw(visionaria));
+                .with("visionaria", visionaria);
     }
 
     public static Msg visionariaPingTradeGoods(int tradeGoods) {
         return Msg.of("turn.start.visionariaPing.tradeGoods")
-                .with("count", Arg.count(tradeGoods))
+                .with("count", tradeGoods)
                 .with("countNum", String.valueOf(tradeGoods));
     }
 
     public static Msg messageLink(String jumpLink) {
-        return Msg.of("turn.start.messageLink").with("link", Arg.raw(jumpLink));
+        return Msg.of("turn.start.messageLink").with("link", jumpLink);
     }
 
     public static Msg followReminder(Player pinged, String strategyCardName) {
@@ -159,7 +159,7 @@ public class StartTurnMessages {
 
     public static Msg strategyPoolReminder(int strategyTokens) {
         return Msg.of("turn.start.strategyPool")
-                .with("count", Arg.count(strategyTokens))
+                .with("count", strategyTokens)
                 .with("countNum", String.valueOf(strategyTokens));
     }
 
@@ -186,7 +186,7 @@ public class StartTurnMessages {
 
     public static Msg reviveInfantryPrompt(int stasisInfantry) {
         return Msg.of("turn.start.reviveInfantry.prompt")
-                .with("count", Arg.count(stasisInfantry))
+                .with("count", stasisInfantry)
                 .with("countNum", String.valueOf(stasisInfantry));
     }
 
@@ -212,7 +212,7 @@ public class StartTurnMessages {
     public static Msg pathPointsTowards(Player player, String path) {
         return Msg.of("turn.start.path.pointsTowards")
                 .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                .with("path", Arg.raw(pathName(player, path)));
+                .with("path", pathName(player, path));
     }
 
     public static Msg pathPrompt(Player player) {
@@ -244,7 +244,7 @@ public class StartTurnMessages {
     public static Msg futureMessageToSelf(Player player, String storedMessage) {
         return Msg.of("turn.start.futureMessage.self")
                 .with("player", Arg.player(player, PlayerForm.UNFOGGED))
-                .with("message", Arg.raw(storedMessage));
+                .with("message", storedMessage);
     }
 
     public static Msg futureMessageDelivered(Player sender) {
@@ -252,6 +252,6 @@ public class StartTurnMessages {
     }
 
     public static Msg futureMessageFromThePast(String storedMessage) {
-        return Msg.of("turn.start.futureMessage.fromThePast").with("message", Arg.raw(storedMessage));
+        return Msg.of("turn.start.futureMessage.fromThePast").with("message", storedMessage);
     }
 }

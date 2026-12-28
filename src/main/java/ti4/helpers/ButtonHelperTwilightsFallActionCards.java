@@ -108,7 +108,7 @@ public final class ButtonHelperTwilightsFallActionCards {
                 Msg.of("tf.actionCards.locust.hit")
                         .withPlayer(player)
                         .with("color", Arg.color(color))
-                        .with("infantry", Arg.emoji(UnitEmojis.infantry))
+                        .with("infantry", UnitEmojis.infantry)
                         .with("tile", tileP)
                         .with("holder", uHName)
                         .with("roll", d1.getResult())

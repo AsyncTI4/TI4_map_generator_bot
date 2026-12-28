@@ -104,7 +104,7 @@ public class CombatButtonHandler {
 
     private static Msg declinedSpaceCannon(Msg key, Player player, Tile tile) {
         Msg msg = key.withPlayer(player, PlayerForm.REPRESENTATION_NO_PING);
-        return tile == null ? msg : msg.with("system", Arg.raw(tile.getRepresentation(Lang.of(player))));
+        return tile == null ? msg : msg.with("system", tile.getRepresentation(Lang.of(player)));
     }
 
     @ButtonHandler("applytempcombatmod__" + Constants.AC + "__")
@@ -145,7 +145,7 @@ public class CombatButtonHandler {
                 event.getChannel(),
                 Msg.of("combat.retreat.paidToAnnounce")
                         .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
-                        .with("tradeGoods", Arg.raw(player.gainTG(-1)))
+                        .with("tradeGoods", player.gainTG(-1))
                         .build(player));
         ButtonHelper.deleteMessage(event);
     }
@@ -179,9 +179,7 @@ public class CombatButtonHandler {
     }
 
     private static String unknownPlayer(String color, Player player, Game game) {
-        return Msg.of("combat.readyForDice.unknownPlayer")
-                .with("color", Arg.raw(color))
-                .build(player);
+        return Msg.of("combat.readyForDice.unknownPlayer").with("color", color).build(player);
     }
 
     @ButtonHandler("announceARetreat")
@@ -263,7 +261,7 @@ public class CombatButtonHandler {
         VanguardAbilitiesHandler.addInterlockingShieldsButton(buttons, game, player, tile, "cancelAFBHits", h);
         TwilightsFallMonumentsButtonHandler.addYellowTfMonumentCancelHitButton(buttons, game, player, tile, "afb", h);
         String msg2 = Msg.of("combat.hits.mayAutomaticallyAssignAfbCount")
-                .with("count", Arg.count(h))
+                .with("count", h)
                 .build(player);
         event.getMessage()
                 .editMessage(msg2)
@@ -360,7 +358,7 @@ public class CombatButtonHandler {
                 buttons, game, player, tile, "ground", h);
         String msg2 = Msg.of("combat.hits.mayAutoassign")
                 .withPlayer(player)
-                .with("count", Arg.count(h))
+                .with("count", h)
                 .build(player);
         event.getMessage()
                 .editMessage(msg2)
@@ -482,7 +480,7 @@ public class CombatButtonHandler {
     private static String mayAutomaticallyAssign(Player player, int hits, Game game) {
         return Msg.of("combat.hits.mayAutomaticallyAssign")
                 .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                .with("count", Arg.count(hits))
+                .with("count", hits)
                 .build(player);
     }
 }

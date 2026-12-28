@@ -44,7 +44,7 @@ public class CounterfeitAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
                     withRelic(Msg.of("explore.relic.counterfeit.window"), relicId)
-                            .with("ping", Arg.raw(game.getPing()))
+                            .with("ping", game.getPing())
                             .withPlayer(drawer, PlayerForm.REPRESENTATION_NO_PING),
                     game);
         }
@@ -195,7 +195,7 @@ public class CounterfeitAcd2ButtonHandler {
     }
 
     private static Msg withRelic(Msg message, String relicId) {
-        return message.with("relic", Arg.raw(relicName(relicId)));
+        return message.with("relic", relicName(relicId));
     }
 
     private static String relicName(String relicId) {

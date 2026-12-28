@@ -114,12 +114,12 @@ public class PlayerAreaText {
                 .with("reserve", header.tokensInReinforcements())
                 .with("tg", MiscEmojis.getTGorNomadCoinEmoji(game).toString())
                 .with("goods", header.tradeGoods())
-                .with("comm", MiscEmojis.comm.toString())
+                .with("comm", MiscEmojis.comm)
                 .with("commodities", header.commodities())
                 .with("limit", header.commodityLimit())
                 .build(game);
         StringBuilder hand = new StringBuilder(Msg.of("fow.summary.hand")
-                .with("secret", CardEmojis.SecretObjective.toString())
+                .with("secret", CardEmojis.SecretObjective)
                 .with("secrets", header.secrets())
                 .with("ac", CardEmojis.getACEmoji(game).toString())
                 .with("actions", header.actionCards())
@@ -127,7 +127,7 @@ public class PlayerAreaText {
         if (header.promissories() != Header.NOT_SHOWN)
             hand.append(SEPARATOR)
                     .append(Msg.of("fow.summary.notes")
-                            .with("pn", CardEmojis.PN.toString())
+                            .with("pn", CardEmojis.PN)
                             .with("count", header.promissories())
                             .build(game));
         if (header.hydromorphicCards() != Header.NOT_SHOWN)

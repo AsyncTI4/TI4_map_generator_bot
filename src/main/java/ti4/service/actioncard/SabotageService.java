@@ -149,7 +149,7 @@ public class SabotageService {
         if (game.playerHasLeaderUnlockedOrAlliance(player, "bastioncommander")) {
             LeaderModel nipAndTuck = Mapper.getLeader("bastioncommander");
             return withPlayerOrFog(Msg.of("ac.sabotage.noSabo.nipAndTuck"), game, player)
-                    .with("commander", Arg.raw(nipAndTuck.getNameRepresentation()))
+                    .with("commander", nipAndTuck.getNameRepresentation())
                     .build(lang);
         }
         if (player.hasTech("tf-biosyntheticsynergy")) {
@@ -164,7 +164,7 @@ public class SabotageService {
                 if (!p2.isPassed()) return null;
             }
             return withPlayerOrFog(Msg.of("ac.sabotage.noSabo.transparasteel"), game, player)
-                    .with("emoji", Arg.raw(String.valueOf(FactionEmojis.Yssaril)))
+                    .with("emoji", FactionEmojis.Yssaril)
                     .build(lang);
         }
         if (player.hasTech("tf-crafty")
@@ -175,7 +175,7 @@ public class SabotageService {
                 if (!p2.isPassed()) return null;
             }
             return withPlayerOrFog(Msg.of("ac.sabotage.noSabo.crafty"), game, player)
-                    .with("emoji", Arg.raw(String.valueOf(FactionEmojis.Yssaril)))
+                    .with("emoji", FactionEmojis.Yssaril)
                     .build(lang);
         }
         if (player.hasTech("baarvag")) {

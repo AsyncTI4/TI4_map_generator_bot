@@ -79,8 +79,8 @@ class RelicPurgeFragments extends GameStateSubcommand {
                 MessageHelper.sendMessageToEventChannel(
                         event,
                         Msg.of("explore.relic.fragments.notEnoughToPurge")
-                                .with("trait", Arg.raw(color))
-                                .with("count", Arg.raw(String.valueOf(count))),
+                                .with("trait", color)
+                                .with("count", count),
                         game);
                 return;
             }
@@ -96,8 +96,8 @@ class RelicPurgeFragments extends GameStateSubcommand {
                     .with("player", Arg.player(activePlayer, PlayerForm.REPRESENTATION))
                     .with("trait", trait == null ? "other" : trait)
                     .with("supermassive", Arg.yesNo(fragid.contains("supermassive")))
-                    .with("emoji", Arg.raw(trait == null ? "" : String.valueOf(fragmentEmoji(trait))))
-                    .with("id", Arg.raw(fragid));
+                    .with("emoji", trait == null ? "" : String.valueOf(fragmentEmoji(trait)))
+                    .with("id", fragid);
         } else {
             StringBuilder fragments = new StringBuilder();
             for (String fragid : fragmentsToPurge) {
@@ -112,7 +112,7 @@ class RelicPurgeFragments extends GameStateSubcommand {
             }
             message = Msg.of("explore.relic.fragments.purgedMany")
                     .with("player", Arg.player(activePlayer, PlayerForm.REPRESENTATION))
-                    .with("fragments", Arg.raw(fragments.toString()));
+                    .with("fragments", fragments.toString());
         }
         CommanderUnlockCheckService.checkAllPlayersInGame(game, "lanefir");
         BeansRelicHandler.offerOuroborosFragments(game, activePlayer, fragmentsToPurge);

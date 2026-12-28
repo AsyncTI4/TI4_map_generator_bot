@@ -492,7 +492,7 @@ public final class ButtonHelperFactionSpecific {
                         player,
                         Msg.of("common.errorTech.repaired")
                                 .with("player", nameArg(player))
-                                .with("tech", Arg.raw(red.getRepresentation(false))));
+                                .with("tech", red.getRepresentation(false)));
             }
             default -> {
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "error");
@@ -1377,9 +1377,7 @@ public final class ButtonHelperFactionSpecific {
                 player,
                 Msg.of("faction.bellumGloriosum.resolving")
                         .with("player", nameArg(player))
-                        .with(
-                                "system",
-                                Arg.raw(game.getTileByPosition(pos).getRepresentationForButtons(Lang.of(game)))));
+                        .with("system", game.getTileByPosition(pos).getRepresentationForButtons(Lang.of(game))));
         sendToCorrectChannel(
                 player, Msg.of("faction.bellumGloriosum.produce").with("player", nameArg(player)), buttons);
         ButtonHelper.deleteMessage(event);
@@ -1668,7 +1666,7 @@ public final class ButtonHelperFactionSpecific {
                 String buttonID = "cavStep2_" + unitName + "damaged";
                 Button validTile2 = Buttons.red(
                         buttonID,
-                        Msg.of("faction.cavalry.damaged.button").with("unit", Arg.raw(unitKey.unitName())),
+                        Msg.of("faction.cavalry.damaged.button").with("unit", unitKey.unitName()),
                         player,
                         unitKey.unitEmoji());
                 buttons.add(validTile2);
@@ -1734,7 +1732,7 @@ public final class ButtonHelperFactionSpecific {
                 event,
                 Msg.of("faction.empyreanFlagship.repaired")
                         .with("player", nameArg(player))
-                        .with("unit", Arg.raw(Mapper.getUnitBaseTypeFromAsyncID(unit)))
+                        .with("unit", Mapper.getUnitBaseTypeFromAsyncID(unit))
                         .with("owner", p2 == player ? "self" : "other")
                         .with("ownerName", nameArg(p2)),
                 game);
@@ -1761,7 +1759,7 @@ public final class ButtonHelperFactionSpecific {
         }
         Msg msg = Msg.of("faction.cavalry.chosen")
                 .with("player", emojiArg(player))
-                .with("unit", Arg.raw(unit));
+                .with("unit", unit);
         game.setStoredValue("nomadPNShip", unit);
         String cav = "cavalry1";
         if (game.getPNOwner("cavalry").hasTech("m2")) {
@@ -2082,7 +2080,7 @@ public final class ButtonHelperFactionSpecific {
         Tile tile = game.getTileByPosition(buttonID.split("_")[1]);
         String msg = Msg.of("faction.agencySupplyNetwork.resolving")
                 .with("player", emojiArg(player))
-                .with("system", Arg.raw(tile.getRepresentation(Lang.of(game))))
+                .with("system", tile.getRepresentation(Lang.of(game)))
                 .build(Lang.of(game));
         game.setStoredValue("ASN" + player.getFaction(), "used");
         String warfareOrTactical = buttonID.split("_")[2];
@@ -2137,7 +2135,7 @@ public final class ButtonHelperFactionSpecific {
         String planet = buttonID.split("_")[1];
         Msg msg = Msg.of("faction.saarMech.placed")
                 .with("player", emojiArg(player))
-                .with("tradeGoods", Arg.raw(player.gainTG(-1)))
+                .with("tradeGoods", player.gainTG(-1))
                 .with("planet", planetArg(planet, game));
         delete(event);
         AddUnitService.addUnits(event, game.getTileFromPlanet(planet), game, player.getColor(), "mech " + planet);
@@ -2172,7 +2170,7 @@ public final class ButtonHelperFactionSpecific {
     }
 
     private static Msg startingTechPrompt(String key, Player player, String order) {
-        return Msg.of(key).with("player", unfoggedArg(player)).with("order", Arg.raw(order));
+        return Msg.of(key).with("player", unfoggedArg(player)).with("order", order);
     }
 
     public static void offerArgentStartingTech(Player player) {
@@ -2266,7 +2264,7 @@ public final class ButtonHelperFactionSpecific {
                 event,
                 Msg.of("faction.putAllFightersTileBack")
                         .with("player", emojiArg(player))
-                        .with("position", Arg.raw(pos)),
+                        .with("position", pos),
                 game);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -2595,7 +2593,7 @@ public final class ButtonHelperFactionSpecific {
         player.setTg(oldTg + 2);
         String message = Msg.of("faction.productionBiomes.receiverGained")
                 .with("player", nameArg(player))
-                .with("emoji", Arg.emoji(FactionEmojis.Hacan))
+                .with("emoji", FactionEmojis.Hacan)
                 .with("before", oldTg)
                 .with("after", player.getTg())
                 .build(Lang.of(game));
@@ -2654,7 +2652,7 @@ public final class ButtonHelperFactionSpecific {
                 hacan,
                 Msg.of("faction.quantumDatahub.spent")
                         .with("player", emojiArg(hacan))
-                        .with("tradeGoods", Arg.raw(hacan.gainTG(-3))));
+                        .with("tradeGoods", hacan.gainTG(-3)));
 
         List<Button> buttons = getSwapSCButtons(game, "qdn", hacan);
         sendToCorrectChannel(
@@ -2699,8 +2697,8 @@ public final class ButtonHelperFactionSpecific {
                 buttons.add(Buttons.gray(
                         "swapSCs_" + p2.getFaction() + "_" + type + "_" + sc + "_" + sc2,
                         Msg.of("faction.swapStrategyCards.swap.button")
-                                .with("mine", Arg.raw(Helper.getSCName(sc2, game)))
-                                .with("theirs", Arg.raw(Helper.getSCName(sc, game))),
+                                .with("mine", Helper.getSCName(sc2, game))
+                                .with("theirs", Helper.getSCName(sc, game)),
                         player));
             }
         }
@@ -2725,7 +2723,7 @@ public final class ButtonHelperFactionSpecific {
                     player2,
                     Msg.of("faction.quantumDatahub.consolation")
                             .with("player", emojiArg(player2))
-                            .with("tradeGoods", Arg.raw(player2.gainTG(3, true))));
+                            .with("tradeGoods", player2.gainTG(3, true)));
         }
 
         int player1SC = Integer.parseInt(buttonID.split("_")[4]);
@@ -2856,7 +2854,7 @@ public final class ButtonHelperFactionSpecific {
                 "transactWith_" + p2.getColor(), Msg.of("common.sendSomethingElsePlayer.button"), Lang.of(game));
         Button done = Buttons.gray(
                 "finishTransaction_" + p2.getColor(), Msg.of("common.doneTransaction.button"), Lang.of(game));
-        Arg.Value ident = Arg.raw(hacan.getFactionEmojiOrColor());
+        String ident = hacan.getFactionEmojiOrColor();
         Msg message2 = Msg.of("faction.hacanMech.traded")
                 .with("player", ident)
                 .with("planet", planetArg(origPlanet, game))
@@ -2965,7 +2963,7 @@ public final class ButtonHelperFactionSpecific {
     }
 
     private static Msg prisonText(String key, Player player, String unit) {
-        return Msg.of(key).with("player", unfoggedArg(player)).with("unit", Arg.raw(unit));
+        return Msg.of(key).with("player", unfoggedArg(player)).with("unit", unit);
     }
 
     @ButtonHandler("kolleccRelease_")
@@ -3153,7 +3151,7 @@ public final class ButtonHelperFactionSpecific {
                                 player.factionButtonChecker() + "vortexRevive_" + tile.getPosition() + "_fighter_"
                                         + uH.getName(),
                                 Msg.of("faction.vortexer.fighter.button")
-                                        .with("system", Arg.raw(tile.getRepresentationForButtons(Lang.of(game)))),
+                                        .with("system", tile.getRepresentationForButtons(Lang.of(game))),
                                 Lang.of(game),
                                 UnitEmojis.fighter));
                     }
@@ -3162,7 +3160,7 @@ public final class ButtonHelperFactionSpecific {
                                 player.factionButtonChecker() + "vortexRevive_" + tile.getPosition() + "_infantry_"
                                         + uH.getName(),
                                 Msg.of("faction.vortexer.infantryInSpace.button")
-                                        .with("system", Arg.raw(tile.getRepresentationForButtons(Lang.of(game)))),
+                                        .with("system", tile.getRepresentationForButtons(Lang.of(game))),
                                 Lang.of(game),
                                 UnitEmojis.infantry));
                     }
@@ -3196,8 +3194,8 @@ public final class ButtonHelperFactionSpecific {
                     event,
                     Msg.of("faction.vortexer.placedInSpace")
                             .with("player", unfoggedArg(player))
-                            .with("unit", Arg.raw(unit))
-                            .with("position", Arg.raw(pos))
+                            .with("unit", unit)
+                            .with("position", pos)
                             .with("count", amount),
                     game);
             AddUnitService.addUnits(event, tile, game, player.getColor(), "1 " + unit);
@@ -3206,7 +3204,7 @@ public final class ButtonHelperFactionSpecific {
                     event,
                     Msg.of("faction.vortexer.placedOnPlanet")
                             .with("player", unfoggedArg(player))
-                            .with("unit", Arg.raw(unit))
+                            .with("unit", unit)
                             .with("planet", planetArg(uHName, game))
                             .with("count", amount),
                     game);
@@ -3631,14 +3629,14 @@ public final class ButtonHelperFactionSpecific {
                     String id = "ralnelMechPull_infantry_" + planetId + "_" + planetId2;
                     Msg label = Msg.of("faction.ralNelMech.unit.button")
                             .with("unit", "infantry")
-                            .with("planet", Arg.raw(planetName2));
+                            .with("planet", planetName2);
                     buttons.add(Buttons.green(id, label, Lang.of(game), UnitEmojis.infantry));
                 }
                 if (numMechs > 0 && !planetId.equalsIgnoreCase(planetId2)) {
                     String id = "ralnelMechPull_mech_" + planetId + "_" + planetId2;
                     Msg label = Msg.of("faction.ralNelMech.unit.button")
                             .with("unit", "mech")
-                            .with("planet", Arg.raw(planetName2));
+                            .with("planet", planetName2);
                     buttons.add(Buttons.blue(id, label, Lang.of(game), UnitEmojis.mech));
                 }
             }
@@ -3734,8 +3732,8 @@ public final class ButtonHelperFactionSpecific {
 
     private static String creussWashText(
             Game game, Player player, Player other, int washed, int remaining, int tradeGoodsGained) {
-        Arg.Value tradeGoods = Arg.raw(player.gainTG(tradeGoodsGained));
-        Arg.Value otherName = Arg.raw(other.getFactionEmojiOrColor());
+        String tradeGoods = player.gainTG(tradeGoodsGained);
+        String otherName = other.getFactionEmojiOrColor();
         Msg text = remaining <= 0
                 ? Msg.of("faction.creussWash.all").with("count", washed)
                 : Msg.of("faction.creussWash.some")
@@ -3870,7 +3868,7 @@ public final class ButtonHelperFactionSpecific {
                 Msg message = Msg.of("faction.custodiaVigilia.gain").with("player", unfoggedArg(p2));
                 Msg message2 = Msg.of("common.currentCommandTokensGainCommandTokens")
                         .with("player", unfoggedArg(p2))
-                        .with("tokens", Arg.raw(p2.getCCRepresentation()));
+                        .with("tokens", p2.getCCRepresentation());
                 game.setStoredValue("originalCCsFor" + p2.getFaction(), p2.getCCRepresentation());
                 sendToCorrectChannel(p2, message);
                 sendToCorrectChannel(p2, message2, buttons);
@@ -3919,7 +3917,7 @@ public final class ButtonHelperFactionSpecific {
             Msg msg = Msg.of("faction.researchAgreement.offer")
                     .with("player", unfoggedArg(p2))
                     .with("owner", ownerIsJolNar ? "jolnar" : "other")
-                    .with("tech", Arg.raw(researched.getRepresentation(false)));
+                    .with("tech", researched.getRepresentation(false));
             Button transact = Buttons.green(
                     "resolvePNPlay_ra_" + AliasHandler.resolveTech(tech),
                     Msg.of("faction.researchAgreement.acquire.button")
@@ -3994,9 +3992,7 @@ public final class ButtonHelperFactionSpecific {
     }
 
     private static Msg exploreDeckText(String key, String deckType) {
-        return Msg.of(key)
-                .with("emoji", Arg.emoji(ExploreEmojis.getTraitEmoji(deckType)))
-                .with("trait", Arg.raw(deckType));
+        return Msg.of(key).with("emoji", ExploreEmojis.getTraitEmoji(deckType)).with("trait", deckType);
     }
 
     public static void resolveExpDiscard(Player player, Game game, ButtonInteractionEvent event, String deckType) {
@@ -4007,7 +4003,7 @@ public final class ButtonHelperFactionSpecific {
                 player,
                 Msg.of("faction.exploreLook.discarded")
                         .with("player", nameArg(player))
-                        .with("trait", Arg.raw(deckType))
+                        .with("trait", deckType)
                         .with("card", Arg.model(ModelType.EXPLORE, topCard)));
         game.discardExplore(topCard);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
@@ -4254,7 +4250,7 @@ public final class ButtonHelperFactionSpecific {
                 Msg.of("faction.mentakHero.placed")
                         .with("player", unfoggedArg(mentak))
                         .with("count", amount)
-                        .with("unit", Arg.raw(unit))
+                        .with("unit", unit)
                         .with("owner", nameArg(player)),
                 game);
         AddUnitService.addUnits(event, tile, game, mentak.getColor(), amount + " " + unit);
@@ -4271,7 +4267,7 @@ public final class ButtonHelperFactionSpecific {
         Msg msg = Msg.of("faction.devour.blockaded")
                 .with("player", unfoggedArg(cabal))
                 .with("count", amount)
-                .with("unit", Arg.raw(unit))
+                .with("unit", unit)
                 .with("owner", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING));
         String unitP = AliasHandler.resolveUnit(unit);
         unit = Units.findUnitType(unitP).humanReadableName().toLowerCase();
@@ -4284,7 +4280,7 @@ public final class ButtonHelperFactionSpecific {
             msg = Msg.of("faction.devour.eaten")
                     .with("player", emojiArg(cabal))
                     .with("count", amount)
-                    .with("unit", Arg.raw(unit))
+                    .with("unit", unit)
                     .with("owner", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING));
             String color = player.getColor();
 
@@ -4336,7 +4332,7 @@ public final class ButtonHelperFactionSpecific {
                 event,
                 Msg.of("faction.letnevMech.replaced")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("unit", Arg.raw(unit))
+                        .with("unit", unit)
                         .with("planet", planetArg(planet, game)),
                 game);
         options.add(Buttons.doneExhaustingPlanets(Lang.of(game)));
@@ -4450,7 +4446,7 @@ public final class ButtonHelperFactionSpecific {
         String buttonID = "cabalVortextCapture_" + unitKey.unitName() + "_" + faction;
         Msg buttonText = Msg.of("faction.vortex.capture.button")
                 .with("color", Arg.color(unitKey.getColor()))
-                .with("unit", Arg.raw(unitKey.unitType().humanReadableName()));
+                .with("unit", unitKey.unitType().humanReadableName());
         return Buttons.red(buttonID, buttonText, Lang.of(game), unitKey.unitEmoji());
     }
 
@@ -4463,7 +4459,7 @@ public final class ButtonHelperFactionSpecific {
                 p2,
                 Msg.of("faction.vortex.consumed")
                         .with("player", unfoggedArg(p2))
-                        .with("unit", Arg.raw(unit)));
+                        .with("unit", unit));
         cabalEatsUnit(p2, game, player, 1, unit, event);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -4687,12 +4683,12 @@ public final class ButtonHelperFactionSpecific {
                 player,
                 Msg.of("faction.takeActionCard.acquired")
                         .with("player", unfoggedArg(player))
-                        .with("card", Arg.raw(acID)));
+                        .with("card", acID));
         MessageHelper.sendMessageToPlayerCardsInfoThread(
                 player2,
                 Msg.of("faction.takeActionCard.lost")
                         .with("player", unfoggedArg(player2))
-                        .with("card", Arg.raw(acID)));
+                        .with("card", acID));
         ActionCardHelper.sendActionCardInfo(game, player2);
         ActionCardHelper.sendActionCardInfo(game, player);
         ButtonHelper.checkACLimit(game, player);
@@ -4832,8 +4828,8 @@ public final class ButtonHelperFactionSpecific {
         Tile origin = removeCreussWormholeFromOtherTile(game, tile, tokenName);
         return withOrigin(Msg.of("faction.creussWormhole.moved"), origin, game, player)
                 .with("player", nameArg(player))
-                .with("token", Arg.raw(MiscEmojis.getCreussWormhole(tokenName).toString()))
-                .with("type", Arg.raw(type))
+                .with("token", MiscEmojis.getCreussWormhole(tokenName).toString())
+                .with("type", type)
                 .with("system", systemArg(tile, game, player));
     }
 
@@ -4868,8 +4864,8 @@ public final class ButtonHelperFactionSpecific {
                 msg += "\n"
                         + Msg.of("faction.creussWormhole.mechRemoved")
                                 .with("player", emojiArg(player))
-                                .with("system", Arg.raw(tile.getRepresentation(Lang.of(game))))
-                                .with("holder", Arg.raw(uH.getName()))
+                                .with("system", tile.getRepresentation(Lang.of(game)))
+                                .with("holder", uH.getName())
                                 .build(Lang.of(player));
                 break;
             }
@@ -4982,7 +4978,7 @@ public final class ButtonHelperFactionSpecific {
                 player,
                 Msg.of("faction.creussWormhole.chooseType")
                         .with("player", unfoggedArg(player))
-                        .with("position", Arg.raw(tilePos)),
+                        .with("position", tilePos),
                 buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -4995,7 +4991,7 @@ public final class ButtonHelperFactionSpecific {
                 player,
                 Msg.of("faction.creussWormhole.chooseType")
                         .with("player", unfoggedArg(player))
-                        .with("position", Arg.raw(tilePos)),
+                        .with("position", tilePos),
                 buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -5051,7 +5047,7 @@ public final class ButtonHelperFactionSpecific {
                 player,
                 Msg.of("faction.acquiescence.marked")
                         .with("player", unfoggedArg(player))
-                        .with("strategyCard", Arg.raw(Helper.getSCName(sc, game))));
+                        .with("strategyCard", Helper.getSCName(sc, game)));
     }
 
     public static List<Button> getGreyfireButtons(Game game) {
@@ -5085,7 +5081,7 @@ public final class ButtonHelperFactionSpecific {
                 Msg.of("faction.greyfireMutagen.replaced")
                         .with("player", game.isFowMode() ? emojiArg(player) : Arg.raw(player.getRepresentationNoPing()))
                         .with("opponent", hideOpponent ? "unnamed" : "named")
-                        .with("opponentName", Arg.raw(hideOpponent ? "" : opponent))
+                        .with("opponentName", hideOpponent ? "" : opponent)
                         .with("planet", planetArg(planet, game)),
                 game);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
@@ -5100,7 +5096,7 @@ public final class ButtonHelperFactionSpecific {
                 player,
                 Msg.of("faction.creussIff.chooseSystem")
                         .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
-                        .with("type", Arg.raw(type)),
+                        .with("type", type),
                 buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -5113,7 +5109,7 @@ public final class ButtonHelperFactionSpecific {
         Tile tile = game.getTileByPosition(pos);
         Msg msg;
         if (game.isFowMode() && !isTileCreussIFFSuitable(game, player, tile)) {
-            msg = Msg.of("faction.creussIff.unsuitable").with("position", Arg.raw(pos));
+            msg = Msg.of("faction.creussIff.unsuitable").with("position", pos);
         } else {
             boolean scar = tile.isScar(game);
             if (!scar) {
@@ -5121,9 +5117,7 @@ public final class ButtonHelperFactionSpecific {
             }
             Msg moved = Msg.of(scar ? "faction.creussIff.scar" : "faction.creussIff.moved")
                     .with("player", nameArg(player))
-                    .with(
-                            "token",
-                            Arg.raw(MiscEmojis.getCreussWormhole(tokenName).toString()))
+                    .with("token", MiscEmojis.getCreussWormhole(tokenName).toString())
                     .with("system", systemArg(tile, game, player));
             msg = withOrigin(moved, removeCreussWormholeFromOtherTile(game, tile, tokenName), game, player);
         }
@@ -5192,8 +5186,7 @@ public final class ButtonHelperFactionSpecific {
                         DiscordLimits.modalTitle(Msg.of("faction.creussIff.position.modalTitle"), Lang.of(game)))
                 .addComponents(Label.of(
                         DiscordLimits.modalLabel(
-                                Msg.of("faction.creussIff.position.modalLabel").with("type", Arg.raw(type)),
-                                Lang.of(game)),
+                                Msg.of("faction.creussIff.position.modalLabel").with("type", type), Lang.of(game)),
                         position))
                 .build();
         event.replyModal(blindSelectionModal).queue(Consumers.nop(), BotLogger::catchRestError);
@@ -5228,7 +5221,7 @@ public final class ButtonHelperFactionSpecific {
                 event.getMessageChannel(),
                 Msg.of("faction.creussIff.chooseSystemBlind")
                         .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
-                        .with("type", Arg.raw(type)),
+                        .with("type", type),
                 game,
                 chooseTileButtons);
         event.getMessageChannel().deleteMessageById(origMessageId).queue(Consumers.nop(), BotLogger::catchRestError);
@@ -5331,7 +5324,7 @@ public final class ButtonHelperFactionSpecific {
                 player,
                 announcement
                         .with("player", emojiArg(player))
-                        .with("agent", Arg.raw(agent))
+                        .with("agent", agent)
                         .with("owner", Arg.color(agentOwner.getColor())));
         if (agentOwner == player) {
             return;
@@ -5341,7 +5334,7 @@ public final class ButtonHelperFactionSpecific {
                 ownerNotice
                         .with("player", unfoggedArg(agentOwner))
                         .with("user", Arg.color(player.getColor()))
-                        .with("agent", Arg.raw(agent)));
+                        .with("agent", agent));
     }
 
     @ButtonHandler("useTCS_")
@@ -5369,7 +5362,7 @@ public final class ButtonHelperFactionSpecific {
                 player,
                 Msg.of("faction.temporalCommandSuite.loseToken")
                         .with("player", unfoggedArg(player))
-                        .with("tokens", Arg.raw(player.getCCRepresentation())),
+                        .with("tokens", player.getCCRepresentation()),
                 buttons);
         Leader playerLeader = p2.getLeader(agent).orElse(null);
         String agentName = agent;

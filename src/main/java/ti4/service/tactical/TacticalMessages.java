@@ -9,11 +9,11 @@ import ti4.i18n.Msg;
 public class TacticalMessages {
 
     public static Msg reversedAll(String playerEmoji) {
-        return Msg.of("tactical.move.reversedAll").with("player", Arg.raw(playerEmoji));
+        return Msg.of("tactical.move.reversedAll").with("player", playerEmoji);
     }
 
     public static Msg reverseIncomplete(String playerEmoji) {
-        return Msg.of("tactical.move.reverseIncomplete").with("player", Arg.raw(playerEmoji));
+        return Msg.of("tactical.move.reverseIncomplete").with("player", playerEmoji);
     }
 
     public static Msg movementFinished(boolean movedAllUnits) {
@@ -35,10 +35,10 @@ public class TacticalMessages {
     private static Msg landingButton(String key, int count, String owner, String state, String unit, String planet) {
         return Msg.of(key)
                 .with("count", String.valueOf(count))
-                .with("owner", Arg.raw(owner))
-                .with("state", Arg.raw(state))
-                .with("unit", Arg.raw(unit))
-                .with("planet", Arg.raw(planet));
+                .with("owner", owner)
+                .with("state", state)
+                .with("unit", unit)
+                .with("planet", planet);
     }
 
     public static Msg landed(String playerEmoji, int count, String owner, String unit, String planet) {
@@ -51,41 +51,41 @@ public class TacticalMessages {
 
     private static Msg landing(String key, String playerEmoji, int count, String owner, String unit, String planet) {
         return Msg.of(key)
-                .with("player", Arg.raw(playerEmoji))
+                .with("player", playerEmoji)
                 .with("count", String.valueOf(count))
-                .with("owner", Arg.raw(owner))
-                .with("unit", Arg.raw(unit))
-                .with("planet", Arg.raw(planet));
+                .with("owner", owner)
+                .with("unit", unit)
+                .with("planet", planet);
     }
 
     public static Msg summaryHeader(String system) {
-        return Msg.of("tactical.summary.header").with("system", Arg.raw(system));
+        return Msg.of("tactical.summary.header").with("system", system);
     }
 
     public static Msg fromSystem(String system, boolean condensed) {
         return Msg.of(condensed ? "tactical.summary.fromSystemCondensed" : "tactical.summary.fromSystem")
-                .with("system", Arg.raw(system));
+                .with("system", system);
     }
 
     public static Msg distance(int distance, boolean condensed) {
         if (condensed) {
             return Msg.of("tactical.summary.distanceCondensed").with("distance", String.valueOf(distance));
         }
-        return Msg.of("tactical.summary.distance").with("distance", Arg.count(distance));
+        return Msg.of("tactical.summary.distance").with("distance", distance);
     }
 
     public static Msg moved(int count, String owner, String state, String unitEmoji, @Nullable String planet) {
         return Msg.of("tactical.summary.moved")
                 .with("count", String.valueOf(count))
-                .with("owner", Arg.raw(owner))
-                .with("state", Arg.raw(state))
-                .with("unit", Arg.raw(unitEmoji))
+                .with("owner", owner)
+                .with("state", state)
+                .with("unit", unitEmoji)
                 .with("from", Arg.spaceOrPlanet(planet == null))
-                .with("planet", Arg.raw(planet == null ? "" : planet));
+                .with("planet", planet == null ? "" : planet);
     }
 
     public static Msg fromElsewhere(String units) {
-        return Msg.of("tactical.summary.fromElsewhere").with("units", Arg.raw(units));
+        return Msg.of("tactical.summary.fromElsewhere").with("units", units);
     }
 
     public static Msg exceedsMove(int distance, int moveValue, String bonus) {
@@ -100,6 +100,6 @@ public class TacticalMessages {
     }
 
     public static Msg deployMechButton(String planet) {
-        return Msg.of("tactical.ability.deployMech.button").with("planet", Arg.raw(planet));
+        return Msg.of("tactical.ability.deployMech.button").with("planet", planet);
     }
 }

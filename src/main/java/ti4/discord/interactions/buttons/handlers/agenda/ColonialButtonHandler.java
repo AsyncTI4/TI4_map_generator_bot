@@ -38,7 +38,7 @@ class ColonialButtonHandler {
                     game,
                     Msg.of("agenda.colonial.added")
                             .with("color", Arg.color(p2.getColor()))
-                            .with("planet", Arg.raw(planet)));
+                            .with("planet", planet));
         }
         ButtonHelper.deleteMessage(event);
     }

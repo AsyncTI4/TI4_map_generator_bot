@@ -74,8 +74,8 @@ public final class BookOfLatviniaService {
                         .withPlayer(player)
                         .with("group", MegagameGroupService.label(group))
                         .with("from", Arg.yesNo(prevSpeaker != null))
-                        .with("previous", Arg.raw(prevSpeaker == null ? "" : prevSpeaker.getRepresentation()))
-                        .with("emoji", Arg.raw(String.valueOf(MiscEmojis.SpeakerToken))));
+                        .with("previous", prevSpeaker == null ? "" : prevSpeaker.getRepresentation())
+                        .with("emoji", MiscEmojis.SpeakerToken));
     }
 
     private static void scoreBookOfLatviniaPoint(ButtonInteractionEvent event, Game game, Player player) {

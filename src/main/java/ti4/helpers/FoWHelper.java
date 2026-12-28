@@ -1165,7 +1165,7 @@ public final class FoWHelper {
             SupportedLanguage lang = Lang.of(player_);
             String message = Msg.of("transaction.fow.sent")
                     .with("sender", transactionSide(sendingPlayer, senderVisible, Arg.FOG_SOMEONE_CAPITAL, lang, game))
-                    .with("object", Arg.raw(transactedObject.apply(lang)))
+                    .with("object", transactedObject.apply(lang))
                     .with("receiver", transactionSide(receivingPlayer, receiverVisible, Arg.FOG_SOMEONE, lang, game))
                     .build(lang);
             if (!senderVisible && !receiverVisible) {
