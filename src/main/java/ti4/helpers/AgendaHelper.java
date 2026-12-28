@@ -3642,7 +3642,6 @@ public final class AgendaHelper {
 
     public static void doSwords(Player player, GenericInteractionCreateEvent event, Game game) {
         List<String> planets = player.getPlanets();
-        String ident = player.fogSafeEmoji();
         StringBuilder message = new StringBuilder();
         int oldTg = player.getTg();
         for (Tile tile : game.getTileMap().values()) {
@@ -3656,7 +3655,7 @@ public final class AgendaHelper {
                         int fTG = cTG + numTG;
                         player.setTg(fTG);
                         message.append(Msg.of("agenda.plowshares.converted")
-                                        .with("player", ident)
+                                        .withPlayer(player, PlayerForm.FACTION_EMOJI)
                                         .with("count", numTG)
                                         .with("planet", Helper.getPlanetRepresentation(unitHolder.getName(), game))
                                         .with("before", cTG)

@@ -62,7 +62,7 @@ public class ScorePublicObjectiveService {
                 MessageHelper.sendMessageToCorrectChannel(
                         player,
                         Msg.of("status.score.requirementsNotMet")
-                                .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                                .withFaction(player)
                                 .with("objective", poName)
                                 .with("progress", playerProgress)
                                 .with("threshold", threshold)
@@ -77,8 +77,7 @@ public class ScorePublicObjectiveService {
         }
         if (!scored) {
             MessageHelper.sendMessageToCorrectChannel(
-                    player,
-                    Msg.of("status.score.notFound").with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI)));
+                    player, Msg.of("status.score.notFound").withFaction(player));
         } else {
             StatusHelper.recordObjectiveScored(game, player, id, "PUBLIC");
             int tgBefore = player.getTg();

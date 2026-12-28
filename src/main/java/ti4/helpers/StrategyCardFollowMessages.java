@@ -243,9 +243,7 @@ class StrategyCardFollowMessages {
     }
 
     static Msg constructionBuilding(Player player, String system) {
-        return Msg.of("scs.construction.building")
-                .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
-                .with("system", system);
+        return Msg.of("scs.construction.building").withFaction(player).with("system", system);
     }
 
     static Msg constructionChoosePlanet(Player player, String unitName) {

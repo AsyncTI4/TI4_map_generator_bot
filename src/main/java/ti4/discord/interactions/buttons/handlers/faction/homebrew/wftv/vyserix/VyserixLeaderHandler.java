@@ -149,7 +149,7 @@ public class VyserixLeaderHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("homebrew.vyserixLeader.placed1PdsOnDueTo")
-                            .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                            .withFaction(player)
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game));
             AddUnitService.addUnits(event, tile, game, player.getColor(), "pds " + planet);

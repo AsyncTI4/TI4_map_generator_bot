@@ -13,8 +13,6 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
-import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -49,7 +47,7 @@ class BrutalOccupationAcd2ButtonHandler {
                 game, ButtonHelper.getUnitHolderFromPlanetName(planet, game), player);
         if (!buttons.isEmpty()) {
             String message = Msg.of("ac.brutalOccupationAcd2.pleasePressTheButtonToExplore")
-                    .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                    .withFaction(player)
                     .with("planet", Helper.getPlanetRepresentation(planet, game))
                     .build(game);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);

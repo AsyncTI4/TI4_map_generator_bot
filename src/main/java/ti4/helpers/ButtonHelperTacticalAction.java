@@ -692,9 +692,7 @@ public final class ButtonHelperTacticalAction {
             ButtonHelper.checkFleetInEveryTile(player, game);
             if (!game.isFowMode()) {
                 ButtonHelper.updateMap(
-                        game,
-                        event,
-                        Msg.of("status.map.movement").with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI)));
+                        game, event, Msg.of("status.map.movement").withFaction(player));
             }
             XytherisAbilityHandler.offerStingOfTheHiveAfterMovement(event, game, tile);
             OblivionAbilityHandler.offerReflectionPlacement(event, game, player, tile);

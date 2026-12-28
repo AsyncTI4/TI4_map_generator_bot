@@ -17,7 +17,6 @@ import ti4.helpers.AgendaHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -149,7 +148,7 @@ public final class CeldauriAgent extends TargetedAgent {
         }
         AgendaHelper.ministerOfIndustryCheck(player, game, tile, event);
         return Msg.of("homebrew.celdauriAgent.placed1OnWithPaying")
-                .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR))
+                .withFaction(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                 .with("emoji", UnitEmojis.spacedock)
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .with("agentName", agentName)

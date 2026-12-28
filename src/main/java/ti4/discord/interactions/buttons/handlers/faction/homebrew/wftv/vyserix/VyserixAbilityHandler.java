@@ -11,8 +11,6 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
@@ -27,7 +25,7 @@ public class VyserixAbilityHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.vyserixAbility.placed1PdsOnDueTo")
-                        .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                        .withFaction(player)
                         .with("planet", Helper.getPlanetRepresentation(unitHolder.getName(), game))
                         .build(game));
         AddUnitService.addUnits(event, tile, game, player.getColor(), "pds " + unitHolder.getName());

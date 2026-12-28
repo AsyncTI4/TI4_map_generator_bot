@@ -1139,7 +1139,7 @@ public class ButtonHelperHeroes {
         DestroyUnitService.destroyAllUnits(event, game.getTileFromPlanet(planetName), game, unitHolder, false);
         String planetRep = Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game);
         String msg = Msg.of("leader.destroyedAllUnitsOnThePlanet")
-                .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                .withFaction(player)
                 .with("destroyedUnits", destroyedUnits.toString())
                 .with("planet", planetRep)
                 .build(game);
@@ -1154,7 +1154,7 @@ public class ButtonHelperHeroes {
         PlanetService.refreshPlanet(player, planetID);
         String planetRep = Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetID, game);
         String msg = Msg.of("leader.claimedThePlanetUsingTheLord")
-                .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR))
+                .withFaction(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                 .with("planet", planetRep)
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);

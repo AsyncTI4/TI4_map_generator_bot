@@ -13,7 +13,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.SecretObjectiveHelper;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -194,7 +193,7 @@ class SecretObjectiveButtonHandler {
     }
 
     private static String waitingOnLine(String key, Player player, PlayerForm form, SupportedLanguage lang, Game game) {
-        return Msg.of(key).with("player", Arg.player(player, form)).build(lang);
+        return Msg.of(key).withPlayer(player, form).build(lang);
     }
 
     private static Player findUnsetKeleres(Game game) {

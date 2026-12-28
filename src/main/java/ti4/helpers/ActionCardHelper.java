@@ -1024,7 +1024,7 @@ public class ActionCardHelper {
                 : withCard(Msg.of("ac.play.played"), actionCardTitle)
                         .with("ping", Arg.yesNo(actionCardIsCancelable))
                         .with("gamePing", game.getPing())
-                        .with("player", Arg.player(player))
+                        .withPlayer(player)
                         .build(Lang.of(game));
         if (hasUnyieldingWill && isActionCardCancelable(actionCard) && !twinned) {
             message += " This card cannot be canceled due to _Unyielding Will_.";

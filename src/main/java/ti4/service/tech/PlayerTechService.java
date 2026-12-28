@@ -597,9 +597,8 @@ public class PlayerTechService {
                 }
                 if (tile != null) {
                     String tileRep = tile.getRepresentationForButtons(game, player);
-                    String ident = player.fogSafeEmoji();
                     String msg = Msg.of("tech.removedCommandToken")
-                            .with("player", ident)
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
                             .with("system", tileRep)
                             .build(game);
                     MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);

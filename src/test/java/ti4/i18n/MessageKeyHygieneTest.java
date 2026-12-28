@@ -124,7 +124,7 @@ class MessageKeyHygieneTest {
     void factionEmojisArePassedFogSafe() throws IOException {
         assertThat(sourcesMatching(RAW_FACTION_EMOJI))
                 .as(
-                        "getFactionEmoji() names the faction in Fog of War. Use withPlayer(player, PlayerForm.FACTION_EMOJI)"
+                        "getFactionEmoji() names the faction in Fog of War. Use withFaction(player), withPlayer(player, PlayerForm.FACTION_EMOJI)"
                                 + " or Arg.player(player, PlayerForm.FACTION_EMOJI)")
                 .isEmpty();
     }

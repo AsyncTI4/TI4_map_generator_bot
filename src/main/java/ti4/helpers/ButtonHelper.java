@@ -5436,7 +5436,7 @@ public class ButtonHelper {
 
         String mechOrInf = buttonID.split("_")[3];
         String msg = Msg.of("common.usedSpecialMecatolRexPower")
-                .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR))
+                .withFaction(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                 .with("detail", Msg.of("common.unit.label.button").with("unit", mechOrInf))
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .build(game);
@@ -5514,7 +5514,7 @@ public class ButtonHelper {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("common.placedFrontierToken")
-                        .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                        .withFaction(player)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
         deleteMessage(event);

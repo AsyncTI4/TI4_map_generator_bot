@@ -9,7 +9,6 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Constants;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.service.emoji.FactionEmojis;
@@ -58,7 +57,7 @@ public final class ZelianAgent extends TargetedAgent {
         AddUnitService.addUnits(use.event(), tile, use.game(), target.getColor(), "1 mech");
 
         String message = Msg.of("homebrew.zelianAgent.replace1InfantryWith1Mech")
-                .with("faction", Arg.player(target, PlayerForm.FACTION_EMOJI_OR_COLOR))
+                .withFaction(target, PlayerForm.FACTION_EMOJI_OR_COLOR)
                 .with("system", tile.getRepresentationForButtons(use.game(), target))
                 .with("use", use.agentNameFor(target))
                 .build(target);

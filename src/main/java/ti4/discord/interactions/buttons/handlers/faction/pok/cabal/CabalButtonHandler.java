@@ -101,7 +101,7 @@ class CabalButtonHandler {
             if (FoWHelper.playerHasShipsInSystem(p2, tile)
                     && (!ButtonHelperFactionSpecific.isCabalBlockadedByPlayer(p2, game, player)
                             || game.isTwilightsFallMode())) {
-                RiftUnitsHelper.riftAllUnitsInASystem(pos, event, game, p2, p2.fogSafeEmoji(), player);
+                RiftUnitsHelper.riftAllUnitsInASystem(pos, event, game, p2, player);
             }
             if (FoWHelper.playerHasShipsInSystem(p2, tile)
                     && ButtonHelperFactionSpecific.isCabalBlockadedByPlayer(p2, game, player)) {

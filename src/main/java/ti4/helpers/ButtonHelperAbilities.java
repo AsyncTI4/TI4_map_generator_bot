@@ -583,7 +583,7 @@ public final class ButtonHelperAbilities {
                 .with("fighters", Integer.parseInt(fighters))
                 .with("system", tile2.getRepresentationForButtons(game, player))
                 .with("system2", tile.getRepresentationForButtons(game, player))
-                .with("faction", Arg.player(p2, PlayerForm.FACTION_EMOJI_OR_COLOR))
+                .withFaction(p2, PlayerForm.FACTION_EMOJI_OR_COLOR)
                 .build(game);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
@@ -1145,7 +1145,7 @@ public final class ButtonHelperAbilities {
     public static void resolveDiplomatExhaust(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
         String planet = buttonID.split("_")[1];
         String message = Msg.of("faction.exhaustedTheUnownedPlanetUsingTheir")
-                .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                .withFaction(player)
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .build(game);
         UnitHolder unitHolder = ButtonHelper.getUnitHolderFromPlanetName(planet, game);
@@ -1162,7 +1162,7 @@ public final class ButtonHelperAbilities {
         if (PlanetTargetService.handlePlanetPage(event, game, player, buttonID, tombSpec)) return;
         String planet = buttonID.split("_")[1];
         String message = Msg.of("faction.addedATombTokenTo")
-                .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                .withFaction(player)
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .build(game);
         UnitHolder unitHolder = ButtonHelper.getUnitHolderFromPlanetName(planet, game);
@@ -1176,7 +1176,7 @@ public final class ButtonHelperAbilities {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
                     Msg.of("faction.hadAlreadyAddedATombToken")
-                            .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                            .withFaction(player)
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game));
 
@@ -1192,7 +1192,7 @@ public final class ButtonHelperAbilities {
     public static void addShrineToken(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
         String planet = buttonID.split("_")[1];
         String message = Msg.of("faction.addedAShrineTokenTo")
-                .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                .withFaction(player)
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .build(game);
         UnitHolder unitHolder = ButtonHelper.getUnitHolderFromPlanetName(planet, game);
@@ -1941,7 +1941,7 @@ public final class ButtonHelperAbilities {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Msg.of("faction.moved1InfantryFromToUsing")
-                        .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                        .withFaction(player)
                         .with("planet", Helper.getPlanetRepresentation(planet1, game))
                         .with("planet2", Helper.getPlanetRepresentation(planet2, game))
                         .build(game));
@@ -2247,7 +2247,7 @@ public final class ButtonHelperAbilities {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("faction.crackedTheMantleOfAndGained")
-                        .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR))
+                        .withFaction(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .with("oldTg", oldTg)
                         .with("player", player.getTg())
