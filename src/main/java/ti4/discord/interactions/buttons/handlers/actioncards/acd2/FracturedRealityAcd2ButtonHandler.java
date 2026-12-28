@@ -32,7 +32,7 @@ class FracturedRealityAcd2ButtonHandler {
         game.removeStoredValue(pendingReplacementKey(player));
         game.removeStoredValue(resolvedKey(player));
         List<Button> buttons = new ArrayList<>();
-        // List the active system first, but offer every system: the ship may have retreated or been moved by an ability.
+        // Usually the active system, but the ship may have retreated or been moved by an ability.
         List<Tile> tiles = game.getTileMap().values().stream()
                 .sorted(Comparator.comparing(tile -> !tile.getPosition().equals(game.getActiveSystem())))
                 .toList();
