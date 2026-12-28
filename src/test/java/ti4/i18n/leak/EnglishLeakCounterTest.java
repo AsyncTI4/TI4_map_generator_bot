@@ -98,9 +98,14 @@ class EnglishLeakCounterTest extends BaseTi4Test {
     }
 
     @Test
-    void theReportGoesToTheErrorLogOnceAndQuietPeriodsPostNothing() {
-        sendEnglish();
+    void onlyPeriodsWithEnglishLeaksAreLogged() {
         try (MockedStatic<BotLogger> logger = mockStatic(BotLogger.class)) {
+            EnglishLeakCounter.check(channel, RUSSIAN, null);
+            EnglishLeakCounter.check(channel, RUSSIAN, null);
+            EnglishLeakReportCron.reportEnglishLeaks();
+            logger.verifyNoInteractions();
+
+            sendEnglish();
             EnglishLeakReportCron.reportEnglishLeaks();
             EnglishLeakReportCron.reportEnglishLeaks();
 
