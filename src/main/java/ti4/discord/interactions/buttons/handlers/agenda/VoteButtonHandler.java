@@ -27,6 +27,7 @@ import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
+import ti4.service.agenda.LingeringAgendaEffects;
 import ti4.service.emoji.PlanetEmojis;
 import ti4.service.emoji.TI4Emoji;
 import ti4.service.fow.PlanetTargetService;
@@ -152,9 +153,9 @@ class VoteButtonHandler {
             } else {
                 outcomeActionRow = AgendaRiderHelper.getLawOutcomeButtons(game, null, "outcome");
             }
-            if (!game.getStoredValue("agendaChecksNBalancesAgainst").isEmpty()) {
-                MessageHelper.sendEphemeralMessageToEventChannel(
-                        event, Msg.of("agenda.preVote.checksAndBalances"), game);
+            String lingeringEffects = LingeringAgendaEffects.reminderFor(player, game);
+            if (!lingeringEffects.isEmpty()) {
+                MessageHelper.sendEphemeralMessageToEventChannel(event, lingeringEffects);
             }
             ButtonHelper.deleteMessage(event);
             String votePrompt = AgendaSummaryHelper.getSummaryOfVotes(game, true) + "\n\n" + voteMessage.build(player);

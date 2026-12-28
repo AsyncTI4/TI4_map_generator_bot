@@ -171,7 +171,7 @@ class AgendaWhensAftersTextTest extends BaseTi4Test {
         }
         assertThat(" " + en(Msg.of("agenda.preVote.checksAndBalances")))
                 .isEqualTo(
-                        " **Reminder: _Checks and Balances_ has resolved \"Against\" — you will only be able to ready 3 planets at the end of this agenda phase.**");
+                        " **Reminder: _Checks and Balances_ has resolved \"Against\" — you will only be able to ready 3 planets at the end of the agenda phase.**");
     }
 
     @Test

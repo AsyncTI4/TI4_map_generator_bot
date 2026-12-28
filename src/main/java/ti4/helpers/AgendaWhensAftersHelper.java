@@ -36,6 +36,7 @@ import ti4.model.ActionCardModel;
 import ti4.model.Mapper;
 import ti4.model.PromissoryNoteModel;
 import ti4.service.agenda.IsPlayerElectedService;
+import ti4.service.agenda.LingeringAgendaEffects;
 import ti4.service.button.ReactionCheckService;
 import ti4.service.button.ReactionService;
 import ti4.service.emoji.CardEmojis;
@@ -972,9 +973,7 @@ public final class AgendaWhensAftersHelper {
             buttons.add(Buttons.declineDeleteButtons(lang));
         }
 
-        if (!game.getStoredValue("agendaChecksNBalancesAgainst").isEmpty()) {
-            msg += " " + Msg.of("agenda.preVote.checksAndBalances").build(lang);
-        }
+        msg = LingeringAgendaEffects.reminderFor(player, game) + msg;
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
     }
 

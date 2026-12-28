@@ -85,6 +85,7 @@ import ti4.service.abilities.MahactTokenService;
 import ti4.service.actioncard.LieInWaitService;
 import ti4.service.agenda.AgendaRevealNotesService;
 import ti4.service.agenda.IsPlayerElectedService;
+import ti4.service.agenda.LingeringAgendaEffects;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.ExploreEmojis;
 import ti4.service.emoji.FactionEmojis;
@@ -547,9 +548,10 @@ public final class AgendaHelper {
             }
 
             if (!nextInLine.getColor().equalsIgnoreCase(player.getColor())) {
-                String upToVote = Msg.of("agenda.vote.upToVote")
-                        .withPlayer(nextInLine, PlayerForm.UNFOGGED)
-                        .build(nextInLine);
+                String upToVote = LingeringAgendaEffects.reminderFor(nextInLine, game)
+                        + Msg.of("agenda.vote.upToVote")
+                                .withPlayer(nextInLine, PlayerForm.UNFOGGED)
+                                .build(nextInLine);
                 String pFaction = nextInLine.getFlexibleDisplayName();
                 String factionChecker = "FFCC_" + nextInLine.getFaction() + "_";
                 SupportedLanguage nextLang = Lang.of(nextInLine);
@@ -572,14 +574,14 @@ public final class AgendaHelper {
                                 AgendaSummaryHelper.getSummaryOfVotes(game, true) + "\n ");
                         MessageHelper.sendMessageToChannelWithButtons(
                                 nextInLine.getPrivateChannel(),
-                                "\n " + upToVote + ownVoteTotalLine(game, nextInLine),
+                                "\n" + upToVote + ownVoteTotalLine(game, nextInLine),
                                 buttons);
                         player.getCorrectChannel()
                                 .sendMessage(Msg.of("agenda.vote.notifiedNext").build(player))
                                 .queue(Consumers.nop(), BotLogger::catchRestError);
                     }
                 } else {
-                    String message = AgendaSummaryHelper.getSummaryOfVotes(game, true) + "\n \n " + upToVote;
+                    String message = AgendaSummaryHelper.getSummaryOfVotes(game, true) + "\n \n" + upToVote;
                     MessageHelper.sendMessageToChannelWithButtons(nextInLine.getCorrectChannel(), message, buttons);
                 }
                 ButtonHelperFactionSpecific.checkForGeneticRecombination(nextInLine, game);
@@ -931,6 +933,7 @@ public final class AgendaHelper {
             }
 
             String message = AgendaSummaryHelper.getSummaryOfVotes(game, true) + "\n"
+                    + LingeringAgendaEffects.reminderFor(nextInLine, game)
                     + Msg.of("agenda.vote.upToVote")
                             .withPlayer(nextInLine, PlayerForm.UNFOGGED)
                             .build(nextInLine);
@@ -3980,7 +3983,8 @@ public final class AgendaHelper {
         Button forcedAbstain =
                 Buttons.gray("forceAbstainForPlayer_" + player.getFaction(), forceAbstainButton(true), lang);
 
-        String buttonMsg = Msg.of("agenda.vote.voteAgain").build(player);
+        String buttonMsg = LingeringAgendaEffects.reminderFor(player, game)
+                + Msg.of("agenda.vote.voteAgain").build(player);
         List<Button> buttons = Arrays.asList(vote, abstain, forcedAbstain);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), buttonMsg, buttons);
     }
