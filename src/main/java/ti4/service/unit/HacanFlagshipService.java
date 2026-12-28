@@ -29,8 +29,10 @@ public class HacanFlagshipService {
     public static void startHacanFlagshipNormal(
             GenericInteractionCreateEvent event, Game game, Player player, Tile tile, int amount) {
         if (player.getTg() == 0 && amount > 0) {
-            String message = player.getRepresentation() + ", you would have been able to score up to ";
-            message += amount + " extra hits, but you don't have any trade goods :(";
+            String message = Msg.of("common.hacanFlagship.noTradeGoods")
+                    .withPlayer(player)
+                    .with("count", amount)
+                    .build(game);
             if (game.isFowMode()) {
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
             } else {

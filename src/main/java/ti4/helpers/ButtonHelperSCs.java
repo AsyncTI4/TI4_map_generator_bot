@@ -1291,7 +1291,7 @@ public final class ButtonHelperSCs {
                             event,
                             message,
                             NewStuffHelper.buttonPagination(
-                                    buttons, player.factionButtonChecker() + "placeDreamMonument_", 0));
+                                    buttons, player.factionButtonChecker() + "placeDreamMonument_", 0, Lang.of(game)));
                     return;
                 }
                 if (game.isMonumentsMode()
@@ -1312,7 +1312,7 @@ public final class ButtonHelperSCs {
                             event,
                             message,
                             NewStuffHelper.buttonPagination(
-                                    buttons, player.factionButtonChecker() + "placeDeepMonument_", 0));
+                                    buttons, player.factionButtonChecker() + "placeDeepMonument_", 0, Lang.of(game)));
                     return;
                 }
                 if (game.isMonumentsMode()
@@ -1333,7 +1333,10 @@ public final class ButtonHelperSCs {
                             event,
                             message,
                             NewStuffHelper.buttonPagination(
-                                    buttons, player.factionButtonChecker() + "placeSeraphDataCenter_", 0));
+                                    buttons,
+                                    player.factionButtonChecker() + "placeSeraphDataCenter_",
+                                    0,
+                                    Lang.of(game)));
                     return;
                 }
                 if (game.isMonumentsMode()
@@ -1352,7 +1355,7 @@ public final class ButtonHelperSCs {
                             event,
                             message,
                             NewStuffHelper.buttonPagination(
-                                    buttons, player.factionButtonChecker() + "placePanopticon_", 0));
+                                    buttons, player.factionButtonChecker() + "placePanopticon_", 0, Lang.of(game)));
                     return;
                 }
                 if (game.isMonumentsMode()

@@ -211,7 +211,7 @@ public class ExploreService {
                     exploreModelC.getRepresentationEmbed(Lang.of(player)),
                     exploreModelH.getRepresentationEmbed(Lang.of(player)),
                     exploreModelI.getRepresentationEmbed(Lang.of(player)));
-            String message = player.getRepresentation() + " please choose 1 exploration card to resolve.";
+            String message = Msg.of("explore.chooseOne").withPlayer(player).build(player);
             MessageHelper.sendMessageToChannelWithEmbedsAndButtons(event.getMessageChannel(), message, embeds, buttons);
             return;
         }

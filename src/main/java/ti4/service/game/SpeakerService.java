@@ -55,7 +55,7 @@ public class SpeakerService {
 
         if (game.isTwilightsFallMode()) {
             String assignSpeakerMessage =
-                    player.getRepresentation() + ", please choose a faction below to receive the Tyrant token.";
+                    Msg.of("game.tyrant.choose").withPlayer(player).build(game);
             List<Button> assignSpeakerActionRow = getTyrannusAssignTyrantButtons(game, player);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(), assignSpeakerMessage, assignSpeakerActionRow);
