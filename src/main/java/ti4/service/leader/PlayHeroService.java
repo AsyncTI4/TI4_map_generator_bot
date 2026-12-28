@@ -77,6 +77,7 @@ import ti4.helpers.thundersedge.DSHelperBreakthroughs;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
@@ -118,7 +119,7 @@ public class PlayHeroService {
                     player.getCorrectChannel(),
                     player.getRepresentation()
                             + ", **Commanding Presence** allows you to gain 1 command token after purging "
-                            + Helper.getLeaderFullRepresentation(leader) + ".",
+                            + Helper.getLeaderFullRepresentation(leader, Lang.of(game)) + ".",
                     ButtonHelper.getGainCCButtons(player));
         }
         if (removed && (reason == LeaderRemovalReason.PURGED || reason == LeaderRemovalReason.STATUS_CLEANUP)) {
@@ -220,7 +221,7 @@ public class PlayHeroService {
                     LeaderEmojis.getLeaderEmoji(playerLeader).toString());
             sb.append(Msg.of("leader.played")
                     .withPlayer(player)
-                    .with("leader", Helper.getLeaderFullRepresentation(playerLeader))
+                    .with("leader", Helper.getLeaderFullRepresentation(playerLeader, Lang.of(game)))
                     .build(game));
             BotLogger.warning(new LogOrigin(event), "Missing LeaderModel: " + playerLeader.getId());
         }
@@ -712,7 +713,7 @@ public class PlayHeroService {
                     buttons.add(Buttons.green(
                             tyrant.factionButtonChecker() + "resolveEdict_" + edicts.get(x),
                             edict.localizedName(Lang.of(game))));
-                    embeds.add(edict.getRepresentationEmbed());
+                    embeds.add(edict.getRepresentationEmbed(Lang.of(game)));
                 }
                 String msg = Msg.of("leader.playHero.voice.chooseEdict")
                         .withPlayer(tyrant)
@@ -963,7 +964,7 @@ public class PlayHeroService {
             for (Map.Entry<String, Integer> ac : actionCards.entrySet()) {
                 Integer value = ac.getValue();
                 String key = ac.getKey();
-                String acName = Mapper.getActionCard(key).getName();
+                String acName = Mapper.getActionCard(key).localizedName(Lang.of(yssaril));
                 acButtons.add(Buttons.gray(
                         "yssarilHeroInitialOffering_" + value + "_" + yssaril.getFaction(),
                         acName,
@@ -1098,6 +1099,7 @@ public class PlayHeroService {
         if (model == null) {
             return msg.with("name", "").with("faction", "");
         }
-        return msg.with("name", model.getName()).with("faction", StringUtils.capitalize(model.getFaction()));
+        return msg.with("name", Arg.model(ModelType.LEADER, model.getId()))
+                .with("faction", StringUtils.capitalize(model.getFaction()));
     }
 }

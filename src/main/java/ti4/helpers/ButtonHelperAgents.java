@@ -110,7 +110,9 @@ public final class ButtonHelperAgents {
                 }
 
                 UnitModel unitModel = player.getUnitFromUnitKey(unitKey);
-                String prettyName = unitModel == null ? unitKey.unitType().humanReadableName() : unitModel.getName();
+                String prettyName = unitModel == null
+                        ? unitKey.unitType().humanReadableName()
+                        : unitModel.localizedName(Lang.of(player));
                 String unitName = unitKey.unitName();
                 int totalUnits = unitEntry.getValue();
                 int damagedUnits = 0;
@@ -777,8 +779,8 @@ public final class ButtonHelperAgents {
     private static String crimsonChooseUnits(Game game, Player player, Tile from, Tile to) {
         return Msg.of("leader.crimson.chooseUnits")
                 .withPlayer(player, PlayerForm.UNFOGGED)
-                .with("origin", from.getRepresentation())
-                .with("destination", to.getRepresentation())
+                .with("origin", from.getRepresentation(Lang.of(game)))
+                .with("destination", to.getRepresentation(Lang.of(game)))
                 .build(game);
     }
 }

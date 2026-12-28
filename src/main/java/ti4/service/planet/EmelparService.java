@@ -96,7 +96,7 @@ public class EmelparService {
             PlanetModel model = Mapper.getPlanet(planet);
             buttons.add(Buttons.blue(
                     prefix + planet,
-                    readyLabel("ability", model.getName()),
+                    readyLabel("ability", model.localizedLegendaryAbilityName(Lang.of(game))),
                     Lang.of(game),
                     MiscEmojis.LegendaryPlanet));
         }
@@ -175,7 +175,7 @@ public class EmelparService {
         RegexService.runMatcher(regex, buttonID, matcher -> {
             String bt = matcher.group("breakthrough");
             player2.setBreakthroughExhausted(bt, false);
-            String readyItem = player2.getBreakthroughModel(bt).getNameRepresentation();
+            String readyItem = player2.getBreakthroughModel(bt).getNameRepresentation(Lang.of(game));
             postSummary(event, player, readyItem);
         });
     }
@@ -191,7 +191,7 @@ public class EmelparService {
             if (leader != null) {
                 leader.setExhausted(false);
                 String readyMsg = leader.getLeaderModel()
-                        .map(LeaderModel::getNameRepresentation)
+                        .map(leaderModel -> leaderModel.getNameRepresentation(Lang.of(game)))
                         .orElse(leaderID);
                 postSummary(event, player, readyMsg);
             }
@@ -205,7 +205,7 @@ public class EmelparService {
         String relicID = buttonID.replace("emelparReady_relic_", "");
         RelicModel model = Mapper.getRelic(relicID);
         player2.removeExhaustedRelic(relicID);
-        String readyMsg = ExploreEmojis.Relic + " " + model.getName();
+        String readyMsg = ExploreEmojis.Relic + " " + model.localizedName(Lang.of(game));
         postSummary(event, player, readyMsg);
     }
 
@@ -218,7 +218,7 @@ public class EmelparService {
             String techID = matcher.group("tech");
             player2.refreshTech(techID);
             TechnologyModel model = Mapper.getTech(techID);
-            String readyMsg = model.getNameRepresentation();
+            String readyMsg = model.getNameRepresentation(Lang.of(game));
             postSummary(event, player, readyMsg);
         });
     }
@@ -232,7 +232,7 @@ public class EmelparService {
             String planet = matcher.group("planet");
             PlanetModel model = Mapper.getPlanet(planet);
             player2.refreshPlanetAbility(planet);
-            String readyMsg = model.getLegendaryNameRepresentation();
+            String readyMsg = model.getLegendaryNameRepresentation(Lang.of(game));
             postSummary(event, player, readyMsg);
         });
     }
@@ -259,7 +259,7 @@ public class EmelparService {
                 monument == null
                         ? monumentId
                         : Msg.of("planet.emelpar.monument")
-                                .with("name", monument.getName())
+                                .with("name", monument.localizedName(Lang.of(player)))
                                 .build(player));
     }
 }

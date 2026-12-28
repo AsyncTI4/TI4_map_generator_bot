@@ -49,6 +49,7 @@ import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Planet;
 import ti4.game.Player;
+import ti4.game.Space;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.DiceHelper.Die;
@@ -490,7 +491,7 @@ public final class ButtonHelperFactionSpecific {
                         player,
                         Msg.of("common.errorTech.repaired")
                                 .withPlayer(player)
-                                .with("tech", red.getRepresentation(false)));
+                                .with("tech", red.getRepresentation(false, Lang.of(game))));
             }
             default -> {
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "error");
@@ -3382,10 +3383,11 @@ public final class ButtonHelperFactionSpecific {
     public static void resolveMykoMech(Player player, Game game, ButtonInteractionEvent event) {
         decreaseMykoMech(game, player);
         if (game.isTwilightsFallMode()) {
-            String message = player.getRepresentation() + ", please choose a home system planet to place a mech on.";
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    message,
+                    Msg.of("agenda.resolve.rearmament.placeMech")
+                            .withPlayer(player)
+                            .build(game),
                     Helper.getHSPlanetPlaceUnitButtons(player, game, "mech", "placeOneNDone_skipbuild"));
             int amount = 0;
             if (!game.getStoredValue("mykoMech" + player.getFaction()).isEmpty()) {
@@ -3398,8 +3400,12 @@ public final class ButtonHelperFactionSpecific {
         }
         List<Button> buttons =
                 new ArrayList<>(ButtonHelperAbilities.getPlanetPlaceUnitButtonsForMechMitosis(player, game));
-        String message = player.getRepresentationUnfogged() + ", please use buttons to replace 1 infantry with 1 mech";
-        MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCorrectChannel(),
+                Msg.of("ac.resolve.refitTroops.replace")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
+                buttons);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -3409,14 +3415,11 @@ public final class ButtonHelperFactionSpecific {
         }
         int amount = Integer.parseInt(game.getStoredValue("mykoMech" + player.getFaction()));
         List<Button> buttons = new ArrayList<>();
-        String message;
-        if (game.isTwilightsFallMode()) {
-            message = player.getRepresentationUnfogged() + ", you have " + StringHelper.pluralize(amount, "mech")
-                    + " that may be placed on home system planets.";
-        } else {
-            message = player.getRepresentationUnfogged() + ", you have " + StringHelper.pluralize(amount, "mech")
-                    + " that may replace infantry.";
-        }
+        String message = Msg.of("faction.amanitaMuscaria.available")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .with("count", amount)
+                .with("mode", game.isTwilightsFallMode() ? "twilight" : "standard")
+                .build(game);
         buttons.add(Buttons.green("resolveMykoMech", Msg.of("faction.replaceInfantryMech.button"), Lang.of(game)));
         buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         if (amount > 0) {
@@ -3915,7 +3918,7 @@ public final class ButtonHelperFactionSpecific {
             Msg msg = Msg.of("faction.researchAgreement.offer")
                     .withPlayer(p2, PlayerForm.UNFOGGED)
                     .with("owner", ownerIsJolNar ? "jolnar" : "other")
-                    .with("tech", researched.getRepresentation(false));
+                    .with("tech", researched.getRepresentation(false, Lang.of(game)));
             Button transact = Buttons.green(
                     "resolvePNPlay_ra_" + AliasHandler.resolveTech(tech),
                     Msg.of("faction.researchAgreement.acquire.button")
@@ -3986,7 +3989,7 @@ public final class ButtonHelperFactionSpecific {
                 .with("card", Arg.model(ModelType.EXPLORE, topCard))
                 .build(Lang.of(player));
         MessageHelper.sendMessageToChannelWithEmbed(
-                player.getCardsInfoThread(), message, explore.getRepresentationEmbed());
+                player.getCardsInfoThread(), message, explore.getRepresentationEmbed(Lang.of(player)));
     }
 
     private static Msg exploreDeckText(String key, String deckType) {
@@ -4862,7 +4865,8 @@ public final class ButtonHelperFactionSpecific {
                         + Msg.of("faction.creussWormhole.mechRemoved")
                                 .withPlayer(player, PlayerForm.FACTION_EMOJI)
                                 .with("system", tile.getRepresentation(Lang.of(game)))
-                                .with("holder", uH.getName())
+                                .with("where", Arg.spaceOrPlanet(uH instanceof Space))
+                                .with("holder", String.valueOf(Helper.getPlanetName(uH.getName(), Lang.of(game))))
                                 .build(Lang.of(player));
                 break;
             }
@@ -5277,11 +5281,11 @@ public final class ButtonHelperFactionSpecific {
         Leader playerLeader = p2.getLeader(agent).orElse(null);
         String agentName = agent;
         if (Mapper.getLeader(agent) != null) {
-            agentName = Mapper.getLeader(agent).getName();
+            agentName = Mapper.getLeader(agent).localizedName(Lang.of(game));
         }
         if (playerLeader == null) {
             if (Mapper.getRelic(agent) != null) {
-                agentName = Mapper.getRelic(agent).getName();
+                agentName = Mapper.getRelic(agent).localizedName(Lang.of(game));
             }
             if (agent.contains("titanprototype")) {
                 p2.removeExhaustedRelic("titanprototype");
@@ -5368,11 +5372,11 @@ public final class ButtonHelperFactionSpecific {
         Leader playerLeader = p2.getLeader(agent).orElse(null);
         String agentName = agent;
         if (Mapper.getLeader(agent) != null) {
-            agentName = Mapper.getLeader(agent).getName();
+            agentName = Mapper.getLeader(agent).localizedName(Lang.of(game));
         }
         if (playerLeader == null) {
             if (Mapper.getRelic(agent) != null) {
-                agentName = Mapper.getRelic(agent).getName();
+                agentName = Mapper.getRelic(agent).localizedName(Lang.of(game));
             }
             if (agent.contains("titanprototype")) {
                 p2.removeExhaustedRelic("titanprototype");
@@ -5685,7 +5689,7 @@ public final class ButtonHelperFactionSpecific {
         if ("CL".equalsIgnoreCase(agendaid)) {
             String id2 = game.revealAgenda(false);
             AgendaModel agendaDetails = Mapper.getAgenda(id2);
-            String agendaName = agendaDetails.getName();
+            String agendaName = agendaDetails.localizedName(Lang.of(game));
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
                     Msg.of("faction.hiddenAgendaWasHasBeen")

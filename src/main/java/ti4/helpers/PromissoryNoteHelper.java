@@ -954,7 +954,7 @@ public class PromissoryNoteHelper {
         for (String id : promissoryNotes) {
             sb.append(Msg.of("transaction.pn.showAll.entry")
                             .with("index", index)
-                            .with("pn", Mapper.getPromissoryNote(id).getName())
+                            .with("pn", Mapper.getPromissoryNote(id).localizedName(Lang.of(game)))
                             .with("owner", game.getPNOwner(id).getFactionEmojiOrColor())
                             .build(lang))
                     .append('\n');
@@ -984,7 +984,7 @@ public class PromissoryNoteHelper {
         MessageHelper.sendMessageToChannel(
                 sourcePlayer.getCardsInfoThread(),
                 lostMessage(
-                        sourcePlayer, Mapper.getPromissoryNote(promissoryNoteId).getName()),
+                        sourcePlayer, Mapper.getPromissoryNote(promissoryNoteId).localizedName(Lang.of(sourcePlayer))),
                 Lang.of(sourcePlayer));
 
         targetPlayer.setPromissoryNote(promissoryNoteId);
@@ -993,7 +993,7 @@ public class PromissoryNoteHelper {
         MessageHelper.sendMessageToChannel(
                 targetPlayer.getCardsInfoThread(),
                 gainedMessage(
-                        targetPlayer, Mapper.getPromissoryNote(promissoryNoteId).getName()),
+                        targetPlayer, Mapper.getPromissoryNote(promissoryNoteId).localizedName(Lang.of(targetPlayer))),
                 Lang.of(targetPlayer));
     }
 

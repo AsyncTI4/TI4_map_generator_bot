@@ -61,7 +61,7 @@ public final class TeHelperAbilities {
             Tile tile = game.getTileFromPlanet(planet);
             Planet p = tile != null ? tile.getUnitHolderFromPlanet(planet) : null;
             PlanetModel model = Mapper.getPlanet(planet);
-            String planetName = model != null ? model.getName() : planet;
+            String planetName = model != null ? model.localizedName(Lang.of(game)) : planet;
 
             if (p != null) {
                 if (p.getUnitCount(UnitType.Infantry, player.getColor()) >= p.getResources()) {

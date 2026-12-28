@@ -1013,7 +1013,9 @@ public class ButtonHelperHeroes {
                     continue;
                 }
                 UnitModel unitModel = player.getUnitFromUnitKey(unitKey);
-                String prettyName = unitModel == null ? unitKey.unitType().humanReadableName() : unitModel.getName();
+                String prettyName = unitModel == null
+                        ? unitKey.unitType().humanReadableName()
+                        : unitModel.localizedName(Lang.of(player));
                 String unitName = unitKey.unitName();
                 Button validTile2 = Buttons.red(
                         factionChecker + "glimmersHeroOn_" + tile.getPosition() + "_" + unitName,
@@ -1272,7 +1274,7 @@ public class ButtonHelperHeroes {
         }
         StringBuilder message = new StringBuilder(player.getRepresentation())
                 .append(" played ")
-                .append(Helper.getLeaderFullRepresentation(playerLeader));
+                .append(Helper.getLeaderFullRepresentation(playerLeader, Lang.of(game)));
         boolean purged = PlayHeroService.removeLeader(game, player, playerLeader);
         if (purged) {
             MessageHelper.sendMessageToChannel(
@@ -1330,7 +1332,7 @@ public class ButtonHelperHeroes {
         }
         String message = Msg.of("leader.played")
                 .withPlayer(player)
-                .with("leader", Helper.getLeaderFullRepresentation(playerLeader))
+                .with("leader", Helper.getLeaderFullRepresentation(playerLeader, Lang.of(game)))
                 .build(Lang.of(game));
         boolean purged = PlayHeroService.removeLeader(game, player, playerLeader);
         if (purged) {
@@ -1356,8 +1358,8 @@ public class ButtonHelperHeroes {
                     event.getChannel(), player.fogSafeEmoji() + "You don't have the Belkosea hero.");
             return;
         }
-        String message =
-                player.getRepresentation() + " refreshed " + Helper.getLeaderFullRepresentation(playerLeader) + ".";
+        String message = player.getRepresentation() + " refreshed "
+                + Helper.getLeaderFullRepresentation(playerLeader, Lang.of(player)) + ".";
         playerLeader.setExhausted(false);
 
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
@@ -1372,8 +1374,8 @@ public class ButtonHelperHeroes {
                     event.getChannel(), player.fogSafeEmoji() + "You don't have the Belkosea hero.");
             return;
         }
-        String message =
-                player.getRepresentation() + " exhausted " + Helper.getLeaderFullRepresentation(playerLeader) + ".";
+        String message = player.getRepresentation() + " exhausted "
+                + Helper.getLeaderFullRepresentation(playerLeader, Lang.of(player)) + ".";
         playerLeader.setExhausted(true);
 
         MessageHelper.sendMessageToChannel(
@@ -1388,7 +1390,7 @@ public class ButtonHelperHeroes {
         String techID = buttonID.replace("purgeTech_", "");
         player.purgeTech(techID);
         String msg = player.getRepresentationUnfogged() + " purged _"
-                + Mapper.getTech(techID).getName() + "_.";
+                + Mapper.getTech(techID).localizedName(Lang.of(player)) + "_.";
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
         ButtonHelper.deleteMessage(event);
         DSHelperBreakthroughs.doLanefirBtCheck(player.getGame(), player);
@@ -1397,7 +1399,7 @@ public class ButtonHelperHeroes {
     @ButtonHandler("dwsHeroPurge_")
     public static void dwsHeroPurge(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         String techID = buttonID.replace("dwsHeroPurge_", "");
-        String tech = Mapper.getTech(techID).getName();
+        String tech = Mapper.getTech(techID).localizedName(Lang.of(game));
         sendToCorrectChannel(
                 player,
                 Msg.of("leader.deepwrought.purged")
@@ -1606,7 +1608,7 @@ public class ButtonHelperHeroes {
         Player p2 = game.getPlayerFromColorOrFaction(faction);
         String relic = buttonID.replace("stealRelic_" + faction + "_", "");
         String msg = player.getFactionEmojiOrColor() + " stole "
-                + Mapper.getRelic(relic).getName() + " from " + p2.getFactionEmojiOrColor();
+                + Mapper.getRelic(relic).localizedName(Lang.of(game)) + " from " + p2.getFactionEmojiOrColor();
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(p2.getCorrectChannel(), msg);
         }
@@ -1658,7 +1660,7 @@ public class ButtonHelperHeroes {
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
                 player.getRepresentationUnfogged() + " put "
-                        + Mapper.getPublicObjective(id).getName()
+                        + Mapper.getPublicObjective(id).localizedName(Lang.of(game))
                         + " as next up. Feel free to peek at it to confirm it worked");
         // GameSaveLoadManager.saveMap(game, event);
         ButtonHelper.deleteMessage(event);
@@ -1705,7 +1707,7 @@ public class ButtonHelperHeroes {
         Leader playerLeader = player.unsafeGetLeader("poisonhero");
         StringBuilder message2 = new StringBuilder(player.getRepresentation())
                 .append(" played ")
-                .append(Helper.getLeaderFullRepresentation(playerLeader));
+                .append(Helper.getLeaderFullRepresentation(playerLeader, Lang.of(game)));
         boolean purged = PlayHeroService.removeLeader(game, player, playerLeader);
         if (purged) {
             MessageHelper.sendMessageToChannel(
@@ -1724,7 +1726,7 @@ public class ButtonHelperHeroes {
         Leader playerLeader = player.unsafeGetLeader("kyrohero");
         StringBuilder message2 = new StringBuilder(player.getRepresentation())
                 .append(" played ")
-                .append(Helper.getLeaderFullRepresentation(playerLeader));
+                .append(Helper.getLeaderFullRepresentation(playerLeader, Lang.of(game)));
         boolean purged = PlayHeroService.removeLeader(game, player, playerLeader);
         if (purged) {
             MessageHelper.sendMessageToChannel(

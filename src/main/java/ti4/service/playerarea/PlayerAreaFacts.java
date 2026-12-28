@@ -131,9 +131,7 @@ public record PlayerAreaFacts(
     private static final String TYRIS_BREAKTHROUGH = "tyrisbt";
     private static final String SINGULARITY_PREFIX = "tf-singularity";
     private static final List<String> DEEPSPACE_LANES = List.of("dslaner", "tf-dslaner");
-    public static final String HIDDEN_NOTE_NAME = "Promissory note (owner hidden)";
     private static final String HIDDEN_NOTE_ID = "hiddennote";
-    public static final String HIDDEN_COMMANDER_NAME = "Commander (owner hidden)";
     private static final String HIDDEN_COMMANDER_ID = "hiddencommander";
     private static final Comparator<Item> BY_NAME = Comparator.comparing(Item::name, String.CASE_INSENSITIVE_ORDER);
     private static final Comparator<Item> READY_FIRST =
@@ -445,7 +443,11 @@ public record PlayerAreaFacts(
             Game game, Player owner, Leader commander, String source, Predicate<Player> hiddenOwners, int index) {
         State state = commander.isLocked() ? State.LOCKED : State.READY;
         if (hiddenOwners.test(owner)) {
-            return Item.of(Kind.BORROWED_COMMANDER, HIDDEN_COMMANDER_ID + index, HIDDEN_COMMANDER_NAME, state);
+            return Item.of(
+                    Kind.BORROWED_COMMANDER,
+                    HIDDEN_COMMANDER_ID + index,
+                    Msg.of("fow.area.hiddenCommander").build(game),
+                    state);
         }
         String name = Mapper.getLocalizedText()
                         .field(ModelType.LEADER, commander.getId(), "name", commander.getName(game), Lang.of(game))
@@ -485,8 +487,11 @@ public record PlayerAreaFacts(
         for (String noteId : player.getPromissoryNotesInPlayArea()) {
             PromissoryNoteModel model = Mapper.getPromissoryNote(noteId);
             if (hidesFaction(game, noteId, model, hiddenOwners)) {
-                promissories.add(
-                        Item.of(Kind.PROMISSORY, HIDDEN_NOTE_ID + hiddenNotes++, HIDDEN_NOTE_NAME, State.READY));
+                promissories.add(Item.of(
+                        Kind.PROMISSORY,
+                        HIDDEN_NOTE_ID + hiddenNotes++,
+                        Msg.of("fow.area.hiddenNote").build(game),
+                        State.READY));
                 continue;
             }
             if (isAlliance(noteId)) {

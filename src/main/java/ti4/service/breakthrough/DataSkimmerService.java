@@ -116,7 +116,7 @@ public class DataSkimmerService {
             ActionCardModel acModel = Mapper.getActionCard(acID);
             String msg = Msg.of("faction.dataSkimmer.picked")
                     .withPlayer(ralnel)
-                    .with("card", acModel.getName())
+                    .with("card", acModel.localizedName(Lang.of(game)))
                     .with("name", skimmerName(game))
                     .build(game);
             MessageHelper.sendMessageToChannel(ralnel.getCorrectChannel(), msg);

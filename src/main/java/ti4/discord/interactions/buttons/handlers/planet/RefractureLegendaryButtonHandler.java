@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -255,7 +256,7 @@ public class RefractureLegendaryButtonHandler {
         MessageHelper.sendMessageEmbedsToCardsInfoThread(
                 player,
                 player.getRepresentationUnfogged() + " looked at an unrevealed public objective with _Experiment_:",
-                List.of(objective.getRepresentationEmbed(true)));
+                List.of(objective.getRepresentationEmbed(true, Lang.of(game))));
     }
 
     private static List<Button> getExperimentObjectiveButtons(Game game, Player player) {

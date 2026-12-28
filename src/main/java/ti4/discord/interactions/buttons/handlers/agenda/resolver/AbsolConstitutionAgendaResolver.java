@@ -5,6 +5,7 @@ import java.util.List;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.game.Game;
 import ti4.helpers.AgendaHelper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.AgendaModel;
@@ -53,7 +54,7 @@ public class AbsolConstitutionAgendaResolver implements ForAgainstAgendaResolver
                 MessageHelper.sendMessageToChannel(
                         game.getMainGameChannel(),
                         Msg.of("agenda.ballot.found")
-                                .with("agenda", agendaDetails.getName())
+                                .with("agenda", agendaDetails.localizedName(Lang.of(game)))
                                 .build(game));
             }
         }

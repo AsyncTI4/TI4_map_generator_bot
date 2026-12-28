@@ -40,8 +40,12 @@ public class RelicModel implements ModelInterface, EmbeddableModel {
     }
 
     public String getNameRepresentation() {
-        if (isFakeRelic()) return "_" + name + "_ " + source.emoji();
-        return ExploreEmojis.Relic + " _" + name + "_ " + source.emoji();
+        return getNameRepresentation(SupportedLanguage.EN);
+    }
+
+    public String getNameRepresentation(SupportedLanguage language) {
+        String displayName = "_" + localizedName(language) + "_ " + source.emoji();
+        return isFakeRelic() ? displayName : ExploreEmojis.Relic + " " + displayName;
     }
 
     public String getSimpleRepresentation() {
@@ -49,8 +53,14 @@ public class RelicModel implements ModelInterface, EmbeddableModel {
     }
 
     public String getSimpleRepresentation(boolean includeCardText) {
-        if (includeCardText) return source.emoji() + String.format("_%s_ - %s (%s)", name, text, source);
-        return source.emoji() + String.format("_%s_", name);
+        return getSimpleRepresentation(includeCardText, SupportedLanguage.EN);
+    }
+
+    public String getSimpleRepresentation(boolean includeCardText, SupportedLanguage language) {
+        String displayName = source.emoji() + "_" + localizedName(language) + "_";
+        if (!includeCardText) return displayName;
+        String cardText = displayName + " - " + localizedText(language);
+        return language.isEnglish() ? cardText + " (" + source + ")" : cardText;
     }
 
     /**

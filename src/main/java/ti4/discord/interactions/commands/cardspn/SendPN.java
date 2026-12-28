@@ -146,7 +146,7 @@ class SendPN extends GameStateSubcommand {
 
         String conditionalPNName = placeDirectlyInPlayArea ? "_" + pnModel.getName() + "_" : "a promissory note";
         Msg message = (placeDirectlyInPlayArea
-                        ? Msg.of("transaction.command.sentToPlayArea").with("pn", pnModel.getName())
+                        ? Msg.of("transaction.command.sentToPlayArea").with("pn", pnModel.localizedName(Lang.of(game)))
                         : Msg.of("transaction.command.sentToHand"))
                 .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("pnEmoji", CardEmojis.PN)

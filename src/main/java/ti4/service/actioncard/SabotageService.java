@@ -14,6 +14,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.message.GameMessage;
@@ -149,7 +150,7 @@ public class SabotageService {
         if (game.playerHasLeaderUnlockedOrAlliance(player, "bastioncommander")) {
             LeaderModel nipAndTuck = Mapper.getLeader("bastioncommander");
             return withPlayerOrFog(Msg.of("ac.sabotage.noSabo.nipAndTuck"), game, player)
-                    .with("commander", nipAndTuck.getNameRepresentation())
+                    .with("commander", nipAndTuck.getNameRepresentation(Lang.of(game)))
                     .build(lang);
         }
         if (player.hasTech("tf-biosyntheticsynergy")) {

@@ -10,6 +10,7 @@ import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.leader.PlayHeroService;
@@ -48,7 +49,8 @@ class HeroPlay extends GameStateSubcommand {
                     Msg.of("leader.heroPlay.leaderLockedUseCommandUnlock")
                             .with("leader", String.valueOf(leader))
                             .build(game));
-            MessageHelper.sendMessageToEventChannel(event, Helper.getLeaderLockedRepresentation(playerLeader));
+            MessageHelper.sendMessageToEventChannel(
+                    event, Helper.getLeaderLockedRepresentation(playerLeader, Lang.of(game)));
             return;
         }
 

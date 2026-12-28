@@ -11,6 +11,7 @@ import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
 import ti4.helpers.DisasterWatchHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -54,7 +55,7 @@ public class MuaatHeroService {
             Leader playerLeader = muaat.getLeader("muaathero").orElse(null);
             StringBuilder message = new StringBuilder(muaat.getRepresentation())
                     .append(" played ")
-                    .append(Helper.getLeaderFullRepresentation(playerLeader));
+                    .append(Helper.getLeaderFullRepresentation(playerLeader, Lang.of(game)));
             boolean purged = muaat.removeLeader(playerLeader);
             if (purged) {
                 MessageHelper.sendMessageToChannel(

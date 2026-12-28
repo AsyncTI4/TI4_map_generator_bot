@@ -97,7 +97,11 @@ public class PlanetModel implements ModelInterface, EmbeddableModel {
 
     @JsonIgnore
     public String getLegendaryNameRepresentation() {
-        return MiscEmojis.LegendaryPlanet + " _" + legendaryAbilityName + "_";
+        return getLegendaryNameRepresentation(SupportedLanguage.EN);
+    }
+
+    public String getLegendaryNameRepresentation(SupportedLanguage language) {
+        return MiscEmojis.LegendaryPlanet + " _" + localizedLegendaryAbilityName(language) + "_";
     }
 
     public boolean getShrinkNamePNAttach() {

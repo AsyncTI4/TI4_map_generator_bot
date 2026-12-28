@@ -873,7 +873,7 @@ public class TeHelperActionCards {
                                     .build(player)));
                 } else {
                     String label = Msg.of("ac.resolve.te.brilliance.unlockNamed.button")
-                            .with("name", p.getBreakthroughModel().getName())
+                            .with("name", p.getBreakthroughModel().localizedName(Lang.of(game)))
                             .build(player);
                     buttons.add(Buttons.gray(id, label, p.getFactionEmoji()));
                 }

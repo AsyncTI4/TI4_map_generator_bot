@@ -29,8 +29,8 @@ import ti4.service.leader.CommanderUnlockCheckService;
 @UtilityClass
 public class ResonanceGeneratorService {
 
-    private String resonanceRep() {
-        return Mapper.getBreakthrough("crimsonbt").getNameRepresentation();
+    private String resonanceRep(Game game) {
+        return Mapper.getBreakthrough("crimsonbt").getNameRepresentation(Lang.of(game));
     }
 
     private void checkCrimsonCommanderUnlock(Game game, Player player, Tile tile) {
@@ -173,7 +173,7 @@ public class ResonanceGeneratorService {
         String msg = Msg.of("faction.resonanceGenerator.placedActive")
                 .with("tile", tile.getDetailedDescription(Lang.of(game)))
                 .with("exile", Arg.yesNo(exile))
-                .with("name", exile ? "" : resonanceRep())
+                .with("name", exile ? "" : resonanceRep(game))
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
         checkCrimsonCommanderUnlock(game, player, tile);

@@ -236,17 +236,21 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
     }
 
     public String getNameRepresentation() {
+        return getNameRepresentation(SupportedLanguage.EN);
+    }
+
+    public String getNameRepresentation(SupportedLanguage language) {
         StringBuilder sb = new StringBuilder();
         if (!StringUtils.isBlank(getFaction().orElse("")))
             sb.append(FactionEmojis.getFactionIcon(getFaction().get()));
         sb.append(CardEmojis.PN);
-        sb.append(' ').append(name);
+        sb.append(' ').append(localizedName(language));
         if (!StringUtils.isBlank(getColor().orElse(""))) {
             sb.append(" (");
             if ("<color>".equals(color)) {
                 sb.append("generic");
             } else {
-                sb.append(color);
+                sb.append(Mapper.getLocalizedText().field(ModelType.COLOR, color, "name", color, language));
             }
             sb.append(")");
         }

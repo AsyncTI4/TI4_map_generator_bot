@@ -213,7 +213,7 @@ public class ButtonHelperCommanders {
         List<String> techsSummed = getVeldyrCommanderTechs(player, game, true);
         for (String tech : techsSummed) {
             TechnologyModel model = Mapper.getTech(tech);
-            summary.append(model.getRepresentation(false)).append('\n');
+            summary.append(model.getRepresentation(false, Lang.of(player))).append('\n');
         }
         if (!techsSummed.isEmpty()) {
             MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), summary.toString());
@@ -260,7 +260,7 @@ public class ButtonHelperCommanders {
         List<String> techsSummed = getVeldyrCommanderTechs(player, game, false);
         for (String tech : techsSummed) {
             TechnologyModel model = Mapper.getTech(tech);
-            summary.append(model.getRepresentation(false)).append('\n');
+            summary.append(model.getRepresentation(false, Lang.of(player))).append('\n');
         }
         if (!techsSummed.isEmpty()) {
             MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), summary.toString());
@@ -353,7 +353,7 @@ public class ButtonHelperCommanders {
                     .build(game);
             for (UnitHolder uh : from.getUnitHolders().values()) {
                 PlanetModel planet = Mapper.getPlanet(uh.getName());
-                String planetName = planet == null ? uh.getName() : planet.getName();
+                String planetName = planet == null ? uh.getName() : planet.localizedName(Lang.of(game));
 
                 Set<UnitKey> keys = uh.getUnits().keySet().stream()
                         .filter(unit -> uh.getUnits().get(unit) > 0)
@@ -374,7 +374,7 @@ public class ButtonHelperCommanders {
             Tile from = game.getTileByPosition(matcher.group("posfrom"));
             String unitHolderFrom = matcher.group("planetfrom");
             PlanetModel planet = Mapper.getPlanet(unitHolderFrom);
-            String planetName = planet == null ? unitHolderFrom : planet.getName();
+            String planetName = planet == null ? unitHolderFrom : planet.localizedName(Lang.of(game));
             UnitType unitType = Units.findUnitType(matcher.group("unittype"));
             boolean ship = player.getUnitFromAsyncID(unitType.getValue()).getIsShip();
 
@@ -405,7 +405,7 @@ public class ButtonHelperCommanders {
             Tile from = game.getTileByPosition(matcher.group("posfrom"));
             String unitHolderFrom = matcher.group("planetfrom");
             PlanetModel planet = Mapper.getPlanet(unitHolderFrom);
-            String planetName = planet == null ? unitHolderFrom : planet.getName();
+            String planetName = planet == null ? unitHolderFrom : planet.localizedName(Lang.of(game));
             UnitType unitType = Units.findUnitType(matcher.group("unittype"));
             Tile to = game.getTileByPosition(matcher.group("posto"));
 
@@ -428,7 +428,7 @@ public class ButtonHelperCommanders {
             newMessage += Msg.of("leader.migration.choosePlanet").build(game);
             for (UnitHolder uh : to.getUnitHolders().values()) {
                 PlanetModel planetTo = Mapper.getPlanet(uh.getName());
-                String planetNameTo = planetTo == null ? uh.getName() : planetTo.getName();
+                String planetNameTo = planetTo == null ? uh.getName() : planetTo.localizedName(Lang.of(game));
                 newButtons.add(Buttons.green(prefix + uh.getName(), planetNameTo));
             }
 
@@ -677,7 +677,7 @@ public class ButtonHelperCommanders {
                 String relicID = relicDeck.getFirst();
                 RelicModel relicModel = Mapper.getRelic(relicID);
                 String sb = player.getRepresentation() + "*, the top card of the relic deck is:\n"
-                        + relicModel.getSimpleRepresentation();
+                        + relicModel.getSimpleRepresentation(true, Lang.of(player));
                 MessageHelper.sendMessageToPlayerCardsInfoThread(player, sb);
             }
             case "secrets" -> {
@@ -685,7 +685,7 @@ public class ButtonHelperCommanders {
                 String secretID = secretDeck.getFirst();
                 SecretObjectiveModel secretModel = Mapper.getSecretObjective(secretID);
                 String sb = player.getRepresentation() + "*, the top card of the secret objective deck is:\n"
-                        + secretModel.getText();
+                        + secretModel.localizedText(Lang.of(player));
                 MessageHelper.sendMessageToPlayerCardsInfoThread(player, sb);
             }
             case "acs" -> {

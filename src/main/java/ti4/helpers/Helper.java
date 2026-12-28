@@ -3747,6 +3747,16 @@ public final class Helper {
     @Deprecated
     public static String getLeaderRepresentation(
             Leader leader, boolean includeTitle, boolean includeAbility, boolean includeUnlockCondition) {
+        return getLeaderRepresentation(
+                leader, includeTitle, includeAbility, includeUnlockCondition, SupportedLanguage.EN);
+    }
+
+    private static String getLeaderRepresentation(
+            Leader leader,
+            boolean includeTitle,
+            boolean includeAbility,
+            boolean includeUnlockCondition,
+            SupportedLanguage language) {
         String leaderID = leader.getId();
 
         LeaderModel leaderModel = Mapper.getLeader(leaderID);
@@ -3755,12 +3765,13 @@ public final class Helper {
             return leader.getId();
         }
 
-        String leaderName = leaderModel.getName();
-        String leaderTitle = leaderModel.getTitle();
-        String heroAbilityName = leaderModel.getAbilityName().orElse("");
+        String leaderName = leaderModel.localizedName(language);
+        String leaderTitle = leaderModel.localizedTitle(language);
+        String heroAbilityName = leaderModel.localizedAbilityName(language);
+        Optional<String> translatedAbility = leaderModel.translatedAbilityText(language);
         String leaderAbilityWindow = leaderModel.getAbilityWindow();
         String leaderAbilityText = leaderModel.getAbilityText();
-        String leaderUnlockCondition = leaderModel.getUnlockCondition();
+        String leaderUnlockCondition = leaderModel.localizedUnlockCondition(language);
 
         StringBuilder representation = new StringBuilder();
         representation
@@ -3772,7 +3783,9 @@ public final class Helper {
         if (includeAbility && Constants.HERO.equals(leader.getType()))
             representation.append('\n').append("**").append(heroAbilityName).append("**"); // add hero ability name
         if (includeAbility)
-            if ("action:".equalsIgnoreCase(leaderAbilityWindow)) {
+            if (translatedAbility.isPresent()) {
+                representation.append('\n').append(translatedAbility.get());
+            } else if ("action:".equalsIgnoreCase(leaderAbilityWindow)) {
                 representation.append("\n*ACTION:*").append(leaderAbilityText); // add ability
             } else {
                 representation
@@ -3782,7 +3795,11 @@ public final class Helper {
                         .append(leaderAbilityText); // add ability
             }
         if (includeUnlockCondition) {
-            representation.append("\n*UNLOCK:* ").append(leaderUnlockCondition);
+            representation
+                    .append('\n')
+                    .append(Msg.of("leader.card.unlockCondition")
+                            .with("condition", String.valueOf(leaderUnlockCondition))
+                            .build(language));
         }
 
         return representation.toString();
@@ -3809,8 +3826,12 @@ public final class Helper {
         return getLeaderRepresentation(leader, true, true, false);
     }
 
-    public static String getLeaderLockedRepresentation(Leader leader) {
-        return getLeaderRepresentation(leader, true, true, true);
+    public static String getLeaderFullRepresentation(Leader leader, SupportedLanguage language) {
+        return getLeaderRepresentation(leader, true, true, false, language);
+    }
+
+    public static String getLeaderLockedRepresentation(Leader leader, SupportedLanguage language) {
+        return getLeaderRepresentation(leader, true, true, true, language);
     }
 
     public static void isCCCountCorrect(Player player) {

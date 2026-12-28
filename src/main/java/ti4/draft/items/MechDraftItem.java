@@ -9,6 +9,7 @@ import ti4.draft.DraftCategory;
 import ti4.draft.DraftItem;
 import ti4.game.Game;
 import ti4.helpers.PatternHelper;
+import ti4.i18n.Lang;
 import ti4.model.DraftErrataModel;
 import ti4.model.FactionModel;
 import ti4.model.Mapper;
@@ -29,7 +30,7 @@ public class MechDraftItem extends DraftItem {
     @JsonIgnore
     @Override
     public String getTitle(Game game) {
-        return getUnit().getNameRepresentation();
+        return getUnit().getNameRepresentation(null, Lang.of(game));
     }
 
     @JsonIgnore

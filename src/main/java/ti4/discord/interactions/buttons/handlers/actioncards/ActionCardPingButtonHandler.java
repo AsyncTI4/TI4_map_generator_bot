@@ -29,6 +29,7 @@ import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
+import ti4.model.Mapper;
 import ti4.model.TileModel;
 import ti4.service.fow.BlindSelectionService;
 import ti4.service.fow.GMService;
@@ -68,12 +69,22 @@ public class ActionCardPingButtonHandler {
                 Buttons.red("deleteButtons", Msg.of("ac.ping.noTarget.button"), lang)));
         Msg prompt = Msg.of("ac.ping.prompt")
                 .withPlayer(player, PlayerForm.UNFOGGED)
-                .with("card", actionCardTitle)
+                .with("card", displayTitle(actionCardTitle, lang))
                 .with("planetEmoji", PLANET_EMOJI)
                 .with("systemEmoji", SYSTEM_EMOJI)
                 .with("playerEmoji", PLAYER_EMOJI)
                 .with("scope", planetScope(player.getGame(), titleForButtonId));
         sendPrivately(player, prompt.build(player), buttons);
+    }
+
+    private static String displayTitle(String cardTitle, SupportedLanguage lang) {
+        String storedTitle = StringUtils.truncate(cardTitle, MAX_TITLE_LENGTH_IN_BUTTON_ID);
+        return Mapper.getActionCards().values().stream()
+                .filter(card -> StringUtils.truncate(card.getName(), MAX_TITLE_LENGTH_IN_BUTTON_ID)
+                        .equals(storedTitle))
+                .findFirst()
+                .map(card -> card.localizedName(lang))
+                .orElse(cardTitle);
     }
 
     private static String planetScope(Game game, String cardTitle) {
@@ -465,7 +476,7 @@ public class ActionCardPingButtonHandler {
         return Msg.of("ac.ping.targeting")
                 .with("actor", Arg.playerOrFog(actor, Arg.FOG_SOMEONE_CAPITAL))
                 .with("hasCard", Arg.yesNo(StringUtils.isNotBlank(cardTitle)))
-                .with("card", cardTitle)
+                .with("card", displayTitle(cardTitle, Lang.of(actor)))
                 .with("toReader", Arg.yesNo(false));
     }
 

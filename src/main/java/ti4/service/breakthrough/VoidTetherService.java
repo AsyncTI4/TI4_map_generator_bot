@@ -32,8 +32,8 @@ import ti4.service.regex.RegexService;
 @UtilityClass
 public class VoidTetherService {
 
-    private String tetherRep() {
-        return Mapper.getBreakthrough("empyreanbt").getNameRepresentation();
+    private String tetherRep(Game game) {
+        return Mapper.getBreakthrough("empyreanbt").getNameRepresentation(Lang.of(game));
     }
 
     Msg direction(int dir) {
@@ -219,7 +219,7 @@ public class VoidTetherService {
             game.addBorderAnomaly(position, direction, BorderAnomalyIds.VOID_TETHER);
             String msg = Msg.of("faction.voidTether.placed")
                     .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                    .with("tether", tetherRep())
+                    .with("tether", tetherRep(game))
                     .with("between", getVoidTetherBetweenText(game, player, position, direction))
                     .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -274,7 +274,7 @@ public class VoidTetherService {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("faction.voidTether.chooseTokenOpenOrClose")
-                        .with("tether", String.valueOf(tetherRep()))
+                        .with("tether", String.valueOf(tetherRep(game)))
                         .build(game),
                 buttons);
     }
@@ -306,7 +306,7 @@ public class VoidTetherService {
         buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
         String message = Msg.of("faction.voidTether.chooseWho")
                 .with("between", getVoidTetherBetweenText(game, player, tether.getTile(), tether.getDirection()))
-                .with("tether", tetherRep())
+                .with("tether", tetherRep(game))
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
     }
@@ -359,7 +359,7 @@ public class VoidTetherService {
                     .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                     .with("allow", Arg.yesNo(allow))
                     .with("other", otherName)
-                    .with("tether", tetherRep())
+                    .with("tether", tetherRep(game))
                     .with("between", between)
                     .build(game);
             String otherMessage = Msg.of("faction.voidTether.otherAccess")
@@ -369,7 +369,7 @@ public class VoidTetherService {
                             FoWHelper.identityOrColorIfCanSeeStats(
                                     game, player, other, player.getRepresentationNoPing()))
                     .with("allow", Arg.yesNo(allow))
-                    .with("tether", tetherRep())
+                    .with("tether", tetherRep(game))
                     .with("between", getVoidTetherBetweenText(game, other, tether.getTile(), tether.getDirection()))
                     .build(game);
             FoWHelper.notifyPlayerAndAffectedInFog(game, player, holderMessage, other, otherMessage);

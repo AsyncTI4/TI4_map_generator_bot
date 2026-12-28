@@ -36,10 +36,10 @@ public class NeuraloopService {
             if (player.hasRelic("neuraloop")) {
                 String name;
                 if (Mapper.getPublicObjective(poID) != null) {
-                    name = Mapper.getPublicObjective(poID).getName();
+                    name = Mapper.getPublicObjective(poID).localizedName(Lang.of(game));
                 } else {
                     if (Mapper.getSecretObjective(poID) != null) {
-                        name = Mapper.getSecretObjective(poID).getName();
+                        name = Mapper.getSecretObjective(poID).localizedName(Lang.of(game));
                     } else {
                         name = poID;
                     }
@@ -114,7 +114,7 @@ public class NeuraloopService {
                         .withPlayer(player)
                         .with("gamePing", gamePing)
                         .with("purged", itself ? "itself" : "other")
-                        .with("relic", itself ? "" : Mapper.getRelic(relic).getName())
+                        .with("relic", itself ? "" : Mapper.getRelic(relic).localizedName(Lang.of(game)))
                         .with("deck", type));
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(

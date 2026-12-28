@@ -58,7 +58,7 @@ public class TfConveneResolver implements EdictResolver {
             game.setStoredValue("convenePlayers", game.getStoredValue("convenePlayers") + tyrant.getFaction());
             String msg = Msg.of("agenda.edict.obtained")
                     .withPlayer(tyrant)
-                    .with("ability", Mapper.getTech(cardID).getName())
+                    .with("ability", Mapper.getTech(cardID).localizedName(Lang.of(game)))
                     .build(game);
             if (game.isVeiledHeartMode()) {
                 msg += " " + Msg.of("agenda.edict.veiled").build(game);
@@ -89,7 +89,7 @@ public class TfConveneResolver implements EdictResolver {
                     player.getCorrectChannel(),
                     Msg.of("agenda.edict.recipient")
                             .withPlayer(player)
-                            .with("ability", Mapper.getTech(cardID).getName())
+                            .with("ability", Mapper.getTech(cardID).localizedName(Lang.of(game)))
                             .build(game),
                     buttons);
         }
@@ -128,7 +128,7 @@ public class TfConveneResolver implements EdictResolver {
 
         String msg = Msg.of("agenda.edict.obtained")
                 .withPlayer(p2)
-                .with("ability", Mapper.getTech(cardID).getName())
+                .with("ability", Mapper.getTech(cardID).localizedName(Lang.of(game)))
                 .build(game);
         if (game.isVeiledHeartMode()) {
             msg += " " + Msg.of("agenda.edict.veiled").build(game);

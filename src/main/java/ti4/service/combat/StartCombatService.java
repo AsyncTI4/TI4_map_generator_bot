@@ -448,7 +448,7 @@ public class StartCombatService {
     public static void offerStructureRemoval(Game game, Player invader, Player defender, Tile tile, Planet planet) {
         SupportedLanguage lang = Lang.of(defender);
         String message = representation("combat.start.removeStructures", defender)
-                .with("planet", planet.getName())
+                .with("planet", Helper.getPlanetName(planet.getName(), lang))
                 .build(lang);
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.red(

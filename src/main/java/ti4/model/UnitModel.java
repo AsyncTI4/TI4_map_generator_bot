@@ -9,6 +9,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.Data;
 import net.dv8tion.jda.api.EmbedBuilder;
@@ -186,6 +187,15 @@ public class UnitModel implements ModelInterface, EmbeddableModel {
         StringBuilder sb = new StringBuilder(getStatsText());
         if (getAbility().isPresent()) sb.append(getAbility().get()).append(' ');
         return sb.toString();
+    }
+
+    public String getRulesText(SupportedLanguage language) {
+        if (language.isEnglish()) return getRulesText();
+        String stats = (getValuesText(language) + getDiceText(language) + getOtherText(language))
+                .strip()
+                .replace("\n", ", ");
+        String description = Mapper.getLocalizedText().field(ModelType.UNIT, id, "ability", ability, language);
+        return Stream.of(stats, description).filter(StringUtils::isNotBlank).collect(Collectors.joining(". "));
     }
 
     @JsonIgnore

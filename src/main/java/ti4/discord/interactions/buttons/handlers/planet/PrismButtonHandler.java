@@ -31,7 +31,7 @@ class PrismButtonHandler {
                 player.getCorrectChannel(),
                 Msg.of("planet.prism.purged")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("tech", techM1.getNameRepresentation())
+                        .with("tech", techM1.getNameRepresentation(Lang.of(game)))
                         .build(game));
         MessageHelper.sendMessageToChannelWithButton(
                 event.getMessageChannel(),

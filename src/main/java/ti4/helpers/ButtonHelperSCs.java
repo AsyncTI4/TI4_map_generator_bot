@@ -937,7 +937,7 @@ public final class ButtonHelperSCs {
         for (String relic : player.getExhaustedRelics()) {
             String relicName = relic;
             if (Mapper.getRelic(relic) != null) {
-                relicName = Mapper.getRelic(relic).getName();
+                relicName = Mapper.getRelic(relic).localizedName(Lang.of(game));
             }
             buttons.add(Buttons.green(
                     "anarchy2ReadyRelic_" + relic,
@@ -1662,7 +1662,7 @@ public final class ButtonHelperSCs {
                         .build(game));
         PublicObjectiveModel po = Mapper.getPublicObjective(objID);
         player.getCardsInfoThread()
-                .sendMessageEmbeds(po.getRepresentationEmbed())
+                .sendMessageEmbeds(po.getRepresentationEmbed(Lang.of(player)))
                 .queue(m -> m.pin().queue(Consumers.nop(), BotLogger::catchRestError));
         buttons.add(Buttons.green("cutTape_" + objID, Msg.of("scs.options.reveal.button"), Lang.of(game)));
         buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));

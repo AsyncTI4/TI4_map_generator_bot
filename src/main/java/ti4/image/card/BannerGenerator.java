@@ -7,6 +7,7 @@ import ti4.game.Player;
 import ti4.helpers.StringHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.image.io.ImageUploads;
 import ti4.message.MessageHelper;
@@ -55,9 +56,14 @@ public final class BannerGenerator {
 
     public static void drawPhaseBanner(String phase, int round, TextChannel channel, String altPhaseName) {
         String label = altPhaseName == null ? phase : altPhaseName;
+        SupportedLanguage language = Lang.forChannel(channel);
+        String description = Msg.of("image.banner.description")
+                .with("phase", label)
+                .with("round", round)
+                .build(language);
         FileUpload upload = ImageUploads.createFileUpload(
-                        BannerImages.phase(phase, round, label, Lang.forChannel(channel)), phase + round + "banner")
-                .setDescription("Start of " + label + " phase, round " + round + ".");
+                        BannerImages.phase(phase, round, label, language), phase + round + "banner")
+                .setDescription(description);
         MessageHelper.sendFileUploadToChannel(channel, upload);
     }
 }

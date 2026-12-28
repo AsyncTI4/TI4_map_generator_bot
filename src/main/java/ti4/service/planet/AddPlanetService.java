@@ -679,10 +679,10 @@ public class AddPlanetService {
                             .with("planet", Helper.getPlanetRepresentationPlusEmoji(planet, Lang.of(game)))
                             .build(game);
                 } else {
-                    message = "Planet has the _Demilitarized Zone_ attached, so no infantry could be placed.";
+                    message = Msg.of("explore.mercenaryOutfit.dmz").build(game);
                 }
             } else {
-                message = "Tile was null, no infantry placed.";
+                message = Msg.of("explore.mercenaryOutfit.noTile").build(game);
             }
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
         }

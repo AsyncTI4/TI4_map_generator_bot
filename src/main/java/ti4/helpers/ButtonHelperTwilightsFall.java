@@ -1357,7 +1357,7 @@ public final class ButtonHelperTwilightsFall {
             for (String card : cards) {
                 UnitModel unit = Mapper.getUnit(card);
                 if (unit != null) {
-                    embeds.add(unit.getRepresentationEmbed());
+                    embeds.add(unit.getRepresentationEmbed(false, Lang.of(game)));
                 }
             }
         }
@@ -1406,15 +1406,15 @@ public final class ButtonHelperTwilightsFall {
             for (String card : cards) {
                 UnitModel unit = Mapper.getUnit(card);
                 if (unit != null) {
-                    embeds.add(unit.getRepresentationEmbed());
+                    embeds.add(unit.getRepresentationEmbed(false, Lang.of(game)));
                 }
             }
         }
         if (player != null && !player.hasTech("wavelength")) {
-            embeds.add(Mapper.getTech("wavelength").getRepresentationEmbed());
+            embeds.add(Mapper.getTech("wavelength").getRepresentationEmbed(false, false, Lang.of(game)));
         }
         if (player != null && !player.hasTech("antimatter")) {
-            embeds.add(Mapper.getTech("antimatter").getRepresentationEmbed());
+            embeds.add(Mapper.getTech("antimatter").getRepresentationEmbed(false, false, Lang.of(game)));
         }
         return embeds;
     }
@@ -1461,7 +1461,7 @@ public final class ButtonHelperTwilightsFall {
             if (Mapper.getTech(card).getFirstType() == type) {
                 player.addTech(card);
                 searched = searched.with("found", Arg.yesNo(true))
-                        .with("card", Mapper.getTech(card).getRepresentation(false));
+                        .with("card", Mapper.getTech(card).getRepresentation(false, Lang.of(game)));
                 break;
             }
         }
@@ -1752,9 +1752,14 @@ public final class ButtonHelperTwilightsFall {
         if (!game.isVeiledHeartMode()) {
             player.addTech(drawnCard);
             TechnologyModel model = Mapper.getTech(drawnCard);
-            String msg = cardChange(game, "tf.card.acquired", player.getRepresentation(), "ability", model.getName());
+            String msg = cardChange(
+                    game,
+                    "tf.card.acquired",
+                    player.getRepresentation(),
+                    "ability",
+                    model.localizedName(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithEmbed(
-                    player.getCorrectChannel(), msg, model.getRepresentationEmbed());
+                    player.getCorrectChannel(), msg, model.getRepresentationEmbed(false, false, Lang.of(game)));
         } else {
             VeiledHeartService.doAction(
                     VeiledHeartService.VeiledCardAction.DRAW,
@@ -1850,7 +1855,7 @@ public final class ButtonHelperTwilightsFall {
     private static String lostUpgrade(Game game, String player, UnitModel unit) {
         return Msg.of("common.veiled.lostUpgrade")
                 .with("player", player)
-                .with("unit", unit.getNameRepresentation())
+                .with("unit", unit.getNameRepresentation(null, Lang.of(game)))
                 .build(game);
     }
 

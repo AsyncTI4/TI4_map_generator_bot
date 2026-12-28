@@ -1070,7 +1070,10 @@ public final class FoWHelper {
                 .filter(viewer -> initializeAndCheckStatVisibility(game, playerWithChange, viewer))
                 .collect(Collectors.toSet());
 
-        String playerMessage = playerWithChange.getRepresentation() + " stats changed: " + message;
+        String playerMessage = Msg.of("fow.statsChanged.details")
+                .withPlayer(playerWithChange)
+                .with("message", message)
+                .build(game);
         for (Player player_ : playersToPing) {
             MessageHelper.sendPrivateMessageToPlayer(player_, game, playerMessage);
         }

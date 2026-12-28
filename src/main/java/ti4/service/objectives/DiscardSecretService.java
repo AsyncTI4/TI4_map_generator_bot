@@ -40,7 +40,7 @@ public class DiscardSecretService {
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
         if (!soIDString.isEmpty()) {
             SupportedLanguage lang = Lang.of(player);
-            String objective = Mapper.getSecretObjective(soIDString).getName();
+            String objective = Mapper.getSecretObjective(soIDString).localizedName(lang);
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.gray(
                     "drawSpecificSO_" + soIDString,

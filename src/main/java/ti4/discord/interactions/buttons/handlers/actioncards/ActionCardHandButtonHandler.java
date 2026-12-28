@@ -184,7 +184,7 @@ class ActionCardHandButtonHandler {
             }
             Msg discarded = Msg.of("ac.discard.discarded")
                     .withPlayer(player)
-                    .with("card", Mapper.getActionCard(acID).getName())
+                    .with("card", Mapper.getActionCard(acID).localizedName(Lang.of(game)))
                     .with("representation", Mapper.getActionCard(acID).getRepresentation(game));
             MessageChannel channel2 = game.isFowMode() ? player.getPrivateChannel() : game.getMainGameChannel();
             MessageHelper.sendMessageToChannel(channel2, discarded, Lang.of(player));
@@ -267,7 +267,7 @@ class ActionCardHandButtonHandler {
 
         if (acID.contains("reverse_")) {
             String actionCardReference = acID.split("_", 3)[2];
-            String actionCardTitle = ActionCardButtonRefs.cardName(actionCardReference);
+            String actionCardTitle = ActionCardButtonRefs.cardName(actionCardReference, Lang.of(player));
             acID = acID.split("_")[0];
             Button button = Buttons.green(
                     "resolveReverse_" + actionCardReference,
@@ -277,7 +277,7 @@ class ActionCardHandButtonHandler {
         }
         if (acID.contains("twinning_")) {
             String actionCardReference = acID.split("_", 3)[2];
-            String actionCardTitle = ActionCardButtonRefs.cardName(actionCardReference);
+            String actionCardTitle = ActionCardButtonRefs.cardName(actionCardReference, Lang.of(player));
             acID = acID.split("_")[0];
             Button button = Buttons.green(
                     "resolveTwin_" + actionCardReference,

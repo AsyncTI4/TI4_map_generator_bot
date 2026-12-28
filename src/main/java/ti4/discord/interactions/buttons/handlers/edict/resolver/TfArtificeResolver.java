@@ -48,7 +48,7 @@ public class TfArtificeResolver implements EdictResolver {
                     Msg.of("agenda.edict.relic")
                             .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .build(game),
-                    mod.getRepresentationEmbed());
+                    mod.getRepresentationEmbed(Lang.of(game)));
 
             String msg = Msg.of("agenda.edict.behind")
                     .withPlayer(player)
@@ -143,7 +143,7 @@ public class TfArtificeResolver implements EdictResolver {
                 game.isVeiledHeartMode() ? player.getCardsInfoThread() : player.getCorrectChannel(),
                 Msg.of("agenda.edict.kept")
                         .withPlayer(player)
-                        .with("paradigm", Mapper.getLeader(paradigm).getName())
+                        .with("paradigm", Mapper.getLeader(paradigm).localizedName(Lang.of(game)))
                         .build(game));
         if (game.isVeiledHeartMode()) {
             MessageHelper.sendMessageToChannel(

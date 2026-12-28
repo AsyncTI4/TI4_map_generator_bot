@@ -10,6 +10,7 @@ import ti4.draft.DraftItem;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.PatternHelper;
+import ti4.i18n.Lang;
 import ti4.model.BreakthroughModel;
 import ti4.model.DraftErrataModel;
 import ti4.model.FactionModel;
@@ -25,7 +26,7 @@ public class BreakthroughDraftItem extends DraftItem {
     @JsonIgnore
     @Override
     public String getTitle(Game game) {
-        return getBreakthroughModel().getNameRepresentation();
+        return getBreakthroughModel().getNameRepresentation(Lang.of(game));
     }
 
     @JsonIgnore

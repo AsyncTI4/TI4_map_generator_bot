@@ -56,7 +56,7 @@ class CymiaeButtonHandler {
             String sb = Mapper.getActionCard(acID).getRepresentation(game) + "\n";
             MessageHelper.sendMessageToChannel(channel, sb);
             buttons.add(Buttons.green(
-                    "cymiaeHeroStep2_" + acID, Mapper.getActionCard(acID).getName()));
+                    "cymiaeHeroStep2_" + acID, Mapper.getActionCard(acID).localizedName(Lang.of(game))));
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 channel,
@@ -89,7 +89,7 @@ class CymiaeButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 channel,
                 player.getRepresentationUnfogged() + ", please choose who you wish to give "
-                        + Mapper.getActionCard(acID).getName() + " to.",
+                        + Mapper.getActionCard(acID).localizedName(Lang.of(game)) + " to.",
                 buttons);
     }
 
@@ -110,7 +110,8 @@ class CymiaeButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     player.getRepresentation() + " has given "
-                            + Mapper.getActionCard(acID).getName() + " to " + p2.getRepresentation() + ".");
+                            + Mapper.getActionCard(acID).localizedName(Lang.of(game)) + " to " + p2.getRepresentation()
+                            + ".");
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
@@ -123,7 +124,7 @@ class CymiaeButtonHandler {
                     Msg.of("homebrew.cymiae.voiceUnitedCymiaeHeroHas")
                             .with(
                                     "actioncard",
-                                    String.valueOf(Mapper.getActionCard(acID).getName()))
+                                    String.valueOf(Mapper.getActionCard(acID).localizedName(Lang.of(game))))
                             .build(game));
             String msg = p2.getRepresentationUnfogged() + " use buttons to discard.";
             List<Button> buttons = ActionCardHelper.getDiscardActionCardButtons(p2, false);

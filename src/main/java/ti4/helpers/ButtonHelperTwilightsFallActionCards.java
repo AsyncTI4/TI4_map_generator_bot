@@ -377,7 +377,7 @@ public final class ButtonHelperTwilightsFallActionCards {
         RelicHelper.resolveRelicLossEffects(game, p2, relic);
         String msg = Msg.of("tf.actionCards.unravel.chosen")
                 .withPlayer(player)
-                .with("relic", Mapper.getRelic(relic).getName())
+                .with("relic", Mapper.getRelic(relic).localizedName(Lang.of(game)))
                 .with("owner", Arg.player(p2, PlayerForm.REPRESENTATION))
                 .build(game);
         if (p2 == player) {
@@ -459,7 +459,7 @@ public final class ButtonHelperTwilightsFallActionCards {
         p2.addTech(ability1);
         String msg = Msg.of("tf.actionCards.coerce.lost")
                 .withPlayer(player)
-                .with("ability", tech1.getName())
+                .with("ability", tech1.localizedName(Lang.of(game)))
                 .with("target", FoWHelper.identityOrColorIfCanSeeStats(game, p2, player, p2.getFactionNameOrColor()))
                 .build(game);
         String msg2 = gainedFrom(game, p2, tech1, player);
@@ -623,14 +623,14 @@ public final class ButtonHelperTwilightsFallActionCards {
 
         String msg = Msg.of("tf.actionCards.transpose.done")
                 .withPlayer(player, PlayerForm.UNFOGGED)
-                .with("given", tech1.getName())
-                .with("taken", tech2.getName())
+                .with("given", tech1.localizedName(Lang.of(game)))
+                .with("taken", tech2.localizedName(Lang.of(game)))
                 .with("target", p2.getFactionNameOrColor())
                 .build(game);
         String msg2 = Msg.of("tf.actionCards.transpose.doneTarget")
                 .withPlayer(p2, PlayerForm.UNFOGGED)
-                .with("given", tech2.getName())
-                .with("taken", tech1.getName())
+                .with("given", tech2.localizedName(Lang.of(game)))
+                .with("taken", tech1.localizedName(Lang.of(game)))
                 .with(
                         "source",
                         FoWHelper.identityOrColorIfCanSeeStats(game, player, p2, player.getFactionNameOrColor()))
@@ -687,12 +687,12 @@ public final class ButtonHelperTwilightsFallActionCards {
         p2.addSingularityTech(ability1);
         String msg = Msg.of("tf.actionCards.singularity.lost")
                 .withPlayer(player, PlayerForm.UNFOGGED)
-                .with("ability", tech1.getName())
+                .with("ability", tech1.localizedName(Lang.of(game)))
                 .with("target", p2.getFactionNameOrColor())
                 .build(game);
         String msg2 = Msg.of("tf.actionCards.ability.gainedFrom")
                 .withPlayer(p2, PlayerForm.UNFOGGED)
-                .with("ability", tech1.getName())
+                .with("ability", tech1.localizedName(Lang.of(game)))
                 .with("source", player.getFactionNameOrColor())
                 .build(game);
         MessageHelper.sendMessageToChannel(p2.getCorrectChannel(), msg2);
@@ -818,7 +818,7 @@ public final class ButtonHelperTwilightsFallActionCards {
             return;
         }
 
-        String techRepresentation = tech.getNameRepresentation();
+        String techRepresentation = tech.getNameRepresentation(Lang.of(game));
         String msg = Msg.of("tf.actionCards.laws.purged")
                 .withPlayer(player)
                 .with("ability", techRepresentation)
@@ -881,12 +881,12 @@ public final class ButtonHelperTwilightsFallActionCards {
         p2.removeLeader(agent);
         String msg = Msg.of("tf.actionCards.genophage.removed")
                 .withPlayer(player)
-                .with("genome", lead.getNameRepresentation())
+                .with("genome", lead.getNameRepresentation(Lang.of(game)))
                 .with("target", p2.getFactionNameOrColor())
                 .build(game);
         String msg2 = Msg.of("tf.actionCards.genophage.lost")
                 .withPlayer(p2)
-                .with("genome", lead.getNameRepresentation())
+                .with("genome", lead.getNameRepresentation(Lang.of(game)))
                 .with("source", player.getFactionNameOrColor())
                 .build(game);
         MessageHelper.sendMessageToChannel(p2.getCorrectChannel(), msg2);
@@ -979,7 +979,7 @@ public final class ButtonHelperTwilightsFallActionCards {
             embeds.add(Mapper.getUnit(card).getRepresentationEmbed(false, Lang.of(game)));
             if (Mapper.getUnit(card).getBaseType().equalsIgnoreCase(unitT)) {
                 msg = msg.with("found", Arg.yesNo(true))
-                        .with("card", Mapper.getUnit(card).getNameRepresentation());
+                        .with("card", Mapper.getUnit(card).getNameRepresentation(null, Lang.of(game)));
                 if (game.isVeiledHeartMode()) {
                     msg = msg.with("veiled", Arg.yesNo(true));
                     VeiledHeartService.doSilentAction(
@@ -1158,7 +1158,7 @@ public final class ButtonHelperTwilightsFallActionCards {
         String tileID = redTilesToPullFrom.getFirst();
         ids.add(tileID);
         TileModel tile = TileHelper.getTileById(tileID);
-        tileEmbeds.add(tile.getRepresentationEmbed(false));
+        tileEmbeds.add(tile.getRepresentationEmbed(false, Lang.of(game)));
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
@@ -1212,7 +1212,7 @@ public final class ButtonHelperTwilightsFallActionCards {
     private static String gainedFrom(Game game, Player player, TechnologyModel ability, Player source) {
         return Msg.of("tf.actionCards.ability.gainedFrom")
                 .withPlayer(player)
-                .with("ability", ability.getName())
+                .with("ability", ability.localizedName(Lang.of(game)))
                 .with("source", source.getFactionNameOrColor())
                 .build(game);
     }

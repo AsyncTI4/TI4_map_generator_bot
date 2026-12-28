@@ -601,29 +601,19 @@ public class ButtonHelper {
     }
 
     public static void rollMykoMechRevival(Game game, Player player) {
-        String msg;
-        if (game.isTwilightsFallMode()) {
-            Die d1 = new Die(5);
-            msg = player.fogSafeEmoji() + UnitEmojis.mech + " rolled a " + d1.getGreenDieIfSuccessOrRedDieIfFailure();
-            if (d1.isSuccess()) {
-                msg +=
-                        " and revived. You will be prompted to place 1 mech on a home system planet at the start of your turn.";
-                ButtonHelperFactionSpecific.increaseMykoMech(game, player);
-            } else {
-                msg += " and failed. No revival.";
-            }
-        } else {
-            Die d1 = new Die(6);
-            msg = player.fogSafeEmoji() + UnitEmojis.mech + " rolled a " + d1.getGreenDieIfSuccessOrRedDieIfFailure();
-            if (d1.isSuccess()) {
-                msg +=
-                        " and revived. You will be prompted to replace 1 infantry with 1 mech at the start of your turn.";
-                ButtonHelperFactionSpecific.increaseMykoMech(game, player);
-            } else {
-                msg += " and failed. No revival.";
-            }
+        Die die = new Die(game.isTwilightsFallMode() ? 5 : 6);
+        if (die.isSuccess()) {
+            ButtonHelperFactionSpecific.increaseMykoMech(game, player);
         }
-        MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
+        MessageHelper.sendMessageToChannel(
+                player.getCorrectChannel(),
+                Msg.of("faction.amanitaMuscaria.rolled")
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI)
+                        .with("mech", UnitEmojis.mech)
+                        .with("die", die.getGreenDieIfSuccessOrRedDieIfFailure())
+                        .with("revived", Arg.yesNo(die.isSuccess()))
+                        .with("mode", game.isTwilightsFallMode() ? "twilight" : "standard"),
+                game);
     }
 
     @ButtonHandler("pingGame")
@@ -2536,7 +2526,7 @@ public class ButtonHelper {
                             MessageHelper.sendMessageToChannel(
                                     channel,
                                     Msg.of("tactical.reaction.noteWarning")
-                                            .with("note", pnModel.getName())
+                                            .with("note", pnModel.localizedName(Lang.of(game)))
                                             .build(game));
                         }
                         numberOfAbilities++;
@@ -2719,7 +2709,7 @@ public class ButtonHelper {
             buttons.add(Buttons.green(
                     "belkoseaYellowTechReady_monument_" + monument.getId(),
                     Msg.of("turn.ready.monumentNamed.button")
-                            .with("name", monument.getName())
+                            .with("name", monument.localizedName(Lang.of(player)))
                             .build(player)));
         }
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg, buttons);
@@ -2811,7 +2801,7 @@ public class ButtonHelper {
                     event,
                     Msg.of("turn.ready.readiedTech")
                             .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                            .with("tech", Mapper.getTech(last).getRepresentation(false)),
+                            .with("tech", Mapper.getTech(last).getRepresentation(false, Lang.of(game))),
                     game);
             CommanderUnlockCheckService.checkPlayer(player, "kolume");
         } else {
@@ -4015,7 +4005,7 @@ public class ButtonHelper {
                         game,
                         p1,
                         p1.getRepresentation() + " has acquired a new agent, "
-                                + Mapper.getLeader(leaderID).getName() + "!");
+                                + Mapper.getLeader(leaderID).localizedName(Lang.of(game)) + "!");
             }
             case "ac" -> {
                 List<Button> acButtons = new ArrayList<>();
@@ -5878,7 +5868,7 @@ public class ButtonHelper {
                     player.factionButtonChecker() + "exhaustTech_tf-matriphagy",
                     Msg.of("turn.endOfTurn.tech.button")
                             .with("verb", "exhaust")
-                            .with("tech", Mapper.getTech("tf-matriphagy").getName()),
+                            .with("tech", Mapper.getTech("tf-matriphagy").localizedName(Lang.of(game))),
                     lang,
                     FactionEmojis.cheiran));
         }
@@ -6025,7 +6015,7 @@ public class ButtonHelper {
 
                 Tile tile = unusedBlueTiles.getFirst().getTile();
                 TileModel tileModel = tile.getTileModel();
-                tileEmbeds.add(tileModel.getRepresentationEmbed(false));
+                tileEmbeds.add(tileModel.getRepresentationEmbed(false, Lang.of(game)));
                 ids.add(tile.getTileID());
 
                 String tileString = String.join(
@@ -6063,7 +6053,7 @@ public class ButtonHelper {
                 String tileID = redTilesToPullFrom.getFirst();
                 ids.add(tileID);
                 TileModel tile = TileHelper.getTileById(tileID);
-                tileEmbeds.add(tile.getRepresentationEmbed(false));
+                tileEmbeds.add(tile.getRepresentationEmbed(false, Lang.of(game)));
 
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
@@ -6853,8 +6843,8 @@ public class ButtonHelper {
             String cardID2 = game.drawExplore(Constants.FRONTIER);
             ExploreModel card1 = Mapper.getExplore(cardID1);
             ExploreModel card2 = Mapper.getExplore(cardID2);
-            String name1 = card1.getName();
-            String name2 = card2.getName();
+            String name1 = card1.localizedName(Lang.of(game));
+            String name2 = card2.localizedName(Lang.of(game));
             Button resolveExplore1 = Buttons.green(
                     "resFrontier_" + cardID1 + "_" + tile.getPosition() + "_" + cardID2,
                     Msg.of("common.choose.button").with("card", name1),
@@ -7110,7 +7100,7 @@ public class ButtonHelper {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 player.fogSafeEmoji() + " added an Plenary Orbital to "
-                        + Mapper.getPlanet(uH.getName()).getName() + ".");
+                        + Mapper.getPlanet(uH.getName()).localizedName(Lang.of(game)) + ".");
         player.addOwnedUnitByID("plenaryorbital");
         deleteMessage(event);
     }
@@ -10066,7 +10056,7 @@ public class ButtonHelper {
 
     @ButtonHandler("moveAlongAfterAllHaveReactedToAC_")
     public static void moveAlonAfterAC(Game game, ButtonInteractionEvent event, String buttonID) {
-        String ac = moveAlongCardName(buttonID);
+        String ac = moveAlongCardName(buttonID, Lang.of(game));
         MessageHelper.sendMessageToChannel(
                 game.getMainGameChannel(),
                 Msg.of("turn.moveAlong.actionCard").with("ping", game.getPing()).with("card", ac),
@@ -10075,10 +10065,10 @@ public class ButtonHelper {
         deleteButtonAndDeleteMessageIfEmpty(event);
     }
 
-    private static String moveAlongCardName(String buttonID) {
+    private static String moveAlongCardName(String buttonID, SupportedLanguage language) {
         String reference = substringAfter(buttonID, "moveAlongAfterAllHaveReactedToAC_");
         if (ActionCardButtonRefs.isCardId(reference)) {
-            return ActionCardButtonRefs.cardName(reference);
+            return ActionCardButtonRefs.cardName(reference, language);
         }
         return legacyTitleFromMoveAlongId(buttonID);
     }

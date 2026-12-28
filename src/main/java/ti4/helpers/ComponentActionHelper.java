@@ -1688,10 +1688,10 @@ public class ComponentActionHelper {
         String message = Msg.of("turn.componentAction.relic.used")
                 .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("action", purgeOrExhaust)
-                .with("relic", relicModel.getName())
+                .with("relic", relicModel.localizedName(Lang.of(game)))
                 .build(game);
         MessageHelper.sendMessageToChannelWithEmbed(
-                event.getMessageChannel(), message, relicModel.getRepresentationEmbed(false, true));
+                event.getMessageChannel(), message, relicModel.getRepresentationEmbed(false, true, Lang.of(game)));
 
         // SPECIFIC HANDLING //TODO: Move this shite to RelicPurge
         switch (relicID) {

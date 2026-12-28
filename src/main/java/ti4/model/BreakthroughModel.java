@@ -157,7 +157,7 @@ public class BreakthroughModel implements ModelInterface, EmbeddableModel {
                     .ifPresent(unit -> sb.append("\n> ")
                             .append(unit.getNameRepresentation(null, language))
                             .append(": ")
-                            .append(unit.getRulesText().trim()));
+                            .append(unit.getRulesText(language).trim()));
         }
         return sb.toString();
     }

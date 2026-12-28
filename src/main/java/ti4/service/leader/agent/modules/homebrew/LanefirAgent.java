@@ -17,6 +17,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
@@ -163,7 +164,7 @@ public final class LanefirAgent extends AgentModule<LanefirAgent.Exploration> {
                     Msg.of("homebrew.lanefirAgent.found")
                             .with(
                                     "explore",
-                                    String.valueOf(Mapper.getExplore(cardID).getName()))
+                                    String.valueOf(Mapper.getExplore(cardID).localizedName(Lang.of(game))))
                             .with("exploration", exploration.tile().getRepresentation())
                             .build(game));
             ExploreService.expFrontAlreadyDone(event, exploration.tile(), game, player, cardID);

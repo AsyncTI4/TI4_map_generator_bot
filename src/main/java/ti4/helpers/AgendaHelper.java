@@ -3097,7 +3097,7 @@ public final class AgendaHelper {
         AgendaModel agendaModel = Mapper.getAgenda(agendaID);
         String agendaTarget = agendaModel.getTarget();
         String agendaType = agendaModel.getType();
-        String agendaName = agendaModel.getName();
+        String agendaName = agendaModel.localizedName(Lang.of(game));
         boolean cov = false;
 
         if (isEmergencySession(agendaID)) {
@@ -3158,7 +3158,7 @@ public final class AgendaHelper {
                 AgendaModel agendaDetails2 = Mapper.getAgenda(id2);
                 agendaTarget = agendaDetails2.getTarget();
                 agendaType = agendaDetails2.getType();
-                agendaName2 = agendaDetails2.getName();
+                agendaName2 = agendaDetails2.localizedName(Lang.of(game));
                 agendaId2 = id2;
                 notEmergency = !isEmergencySession(agendaId2);
                 game.setCurrentAgendaInfo(agendaType + "_" + agendaTarget + "_CL_covert");
@@ -3373,9 +3373,9 @@ public final class AgendaHelper {
                         if (!game.isFowMode()) summary.append(p2.getFactionEmoji());
                         summary.append(CardEmojis.SecretObjective)
                                 .append("__**")
-                                .append(so.getName())
+                                .append(so.localizedName(Lang.of(game)))
                                 .append("**__: ")
-                                .append(so.getText())
+                                .append(so.localizedText(Lang.of(game)))
                                 .append('\n');
                     }
                 }
@@ -3762,7 +3762,7 @@ public final class AgendaHelper {
         String agendaNumID = buttonID.substring(buttonID.indexOf('_') + 1);
         String agendaID = game.revealAgenda(false);
         AgendaModel agendaDetails = Mapper.getAgenda(agendaID);
-        String agendaName = agendaDetails.getName();
+        String agendaName = agendaDetails.localizedName(Lang.of(game));
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 player.getFactionEmojiOrColor() + "discarded " + agendaName + " using "
@@ -3847,7 +3847,7 @@ public final class AgendaHelper {
         if ("CL".equalsIgnoreCase(agendaid)) {
             String id2 = game.revealAgenda(false);
             AgendaModel agendaDetails = Mapper.getAgenda(id2);
-            String agendaName = agendaDetails.getName();
+            String agendaName = agendaDetails.localizedName(Lang.of(game));
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
                     Msg.of("agenda.reveal.hiddenAgendaWas")
