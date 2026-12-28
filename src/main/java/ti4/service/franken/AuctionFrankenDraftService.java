@@ -480,10 +480,9 @@ public class AuctionFrankenDraftService {
         if (!isCurrent(game, "bid", nomination)) return;
         for (Player player : players(game)) {
             sendComponentDisplays(player.getCardsInfoThread(), game, player, pool(game));
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Msg.of("setup.auctionFrankenDraft.optionallyRankComponentsAutoPick")
-                            .build(game),
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    player,
+                    Msg.of("setup.auctionFrankenDraft.optionallyRankComponentsAutoPick"),
                     rankButtons(game, player, nomination));
             MessageHelper.sendMessageToChannelWithButton(
                     player.getCardsInfoThread(),
@@ -495,12 +494,11 @@ public class AuctionFrankenDraftService {
                             Lang.of(player)));
             if (isFinalNomination(game)) {
                 int votes = number(game, playerKey("votes", player));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCardsInfoThread(),
+                MessageHelper.sendMessageToPlayerCardsInfoThread(
+                        player,
                         Msg.of("setup.auctionFrankenDraft.finalBid.prompt")
                                 .with("player", player.getPing())
-                                .with("votes", votes)
-                                .build(game),
+                                .with("votes", votes),
                         List.of(
                                 Buttons.green(
                                         player.factionButtonChecker() + ACTION_PREFIX + ";finalBid;" + nomination,
@@ -721,14 +719,13 @@ public class AuctionFrankenDraftService {
                             item.getItemEmoji());
                 })
                 .toList();
-        MessageHelper.sendMessageToChannel(
-                picker.getCardsInfoThread(),
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                picker,
                 Msg.of("setup.auctionFrankenDraft.choosePick")
                         .with("player", picker.getPing())
                         .with("category", auctionCategoryTitle(game))
                         .with("cost", number(game, "price." + picker.getFaction()))
-                        .with("votes", number(game, playerKey("votes", picker)))
-                        .build(picker),
+                        .with("votes", number(game, playerKey("votes", picker))),
                 buttons);
         sendDraftedComponentsButton(picker);
     }
@@ -795,9 +792,8 @@ public class AuctionFrankenDraftService {
 
     private void sendDraftStartWarnings(Game game) {
         for (Player player : players(game)) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Msg.of("setup.auctionFrankenDraft.slowDownWarning").build(player));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    player, Msg.of("setup.auctionFrankenDraft.slowDownWarning"));
         }
     }
 
@@ -805,12 +801,11 @@ public class AuctionFrankenDraftService {
         if (!isCurrent(game, "nominate", nomination) || !nominator.getFaction().equals(value(game, "nominator")))
             return;
         for (Player player : players(game)) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    player,
                     Msg.of("setup.auctionFrankenDraft.votesRemaining")
                             .with("player", player.getPing())
-                            .with("votes", number(game, playerKey("votes", player)))
-                            .build(player));
+                            .with("votes", number(game, playerKey("votes", player))));
             sendDraftedComponentsButton(player);
         }
         List<net.dv8tion.jda.api.components.buttons.Button> buttons = auctionCategories(game).stream()
@@ -821,11 +816,9 @@ public class AuctionFrankenDraftService {
                         nominationCategoryLabel(game, category),
                         category.emoji(game)))
                 .toList();
-        MessageHelper.sendMessageToChannel(
-                nominator.getCardsInfoThread(),
-                Msg.of("setup.auctionFrankenDraft.chooseCategory")
-                        .with("player", nominator.getPing())
-                        .build(nominator),
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                nominator,
+                Msg.of("setup.auctionFrankenDraft.chooseCategory").with("player", nominator.getPing()),
                 buttons);
     }
 
@@ -1034,9 +1027,7 @@ public class AuctionFrankenDraftService {
     private void sendDraftedComponentCategories(Game game, Player player) {
         List<DraftItem> drafted = draftedComponentsForDisplay(game, player);
         if (drafted.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Msg.of("setup.notDraftedAnyComponentsYet").build(game));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("setup.notDraftedAnyComponentsYet"));
             return;
         }
         List<net.dv8tion.jda.api.components.buttons.Button> buttons = new ArrayList<>();
@@ -1051,10 +1042,8 @@ public class AuctionFrankenDraftService {
                 buttons.add(Buttons.gray(id, title, emoji));
             }
         }
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(),
-                Msg.of("setup.auctionFrankenDraft.draftedCategories.choose").build(game),
-                buttons);
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player, Msg.of("setup.auctionFrankenDraft.draftedCategories.choose"), buttons);
     }
 
     public void showDraftedCategory(Game game, Player player, DraftCategory category) {
@@ -1062,9 +1051,8 @@ public class AuctionFrankenDraftService {
                 .filter(item -> item.getItemCategory() == category)
                 .toList();
         if (items.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Msg.of("setup.auctionFrankenDraft.draftedCategories.empty").build(game));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    player, Msg.of("setup.auctionFrankenDraft.draftedCategories.empty"));
             return;
         }
         MessageV2Builder builder = new MessageV2Builder(player.getCardsInfoThread());

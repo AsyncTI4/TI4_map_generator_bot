@@ -209,12 +209,11 @@ public class MonumentsPoKButtonHandler {
             return;
         }
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 monument");
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.monumentsPoK.placedThePanopticonInTheSpace")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", tile.getRepresentationForButtons(game, player)));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -266,12 +265,11 @@ public class MonumentsPoKButtonHandler {
                                 tokenOwner.getFactionEmojiOrColor()))
                         .toList();
                 if (!buttons.isEmpty()) {
-                    MessageHelper.sendMessageToChannelWithButtons(
-                            player.getCorrectChannel(),
+                    MessageHelper.sendMessageToCorrectChannelWithButtons(
+                            player,
                             Msg.of("homebrew.monumentsPoK.youMayResolveSpireOfIxth")
                                     .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                                    .with("system", monumentTile.getRepresentationForButtons(game, player))
-                                    .build(game),
+                                    .with("system", monumentTile.getRepresentationForButtons(game, player)),
                             buttons);
                 }
                 continue;
@@ -306,12 +304,11 @@ public class MonumentsPoKButtonHandler {
                 if (buttons.isEmpty()) {
                     continue;
                 }
-                MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCorrectChannel(),
+                MessageHelper.sendMessageToCorrectChannelWithButtons(
+                        player,
                         Msg.of("homebrew.monumentsPoK.youMayResolveSpireOfIxth2")
                                 .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                                .with("system", monumentTile.getRepresentationForButtons(game, player))
-                                .build(game),
+                                .with("system", monumentTile.getRepresentationForButtons(game, player)),
                         buttons);
             }
         }
@@ -353,14 +350,13 @@ public class MonumentsPoKButtonHandler {
         } else {
             player.getMahactCC().add(tokenOwner.getColor());
         }
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.monumentsPoK.movedSCommandTokenFromWith")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("player2", Arg.player(tokenOwner, PlayerForm.REPRESENTATION_NO_PING))
                         .with("system", tile.getRepresentationForButtons(game, player))
-                        .with("pool", game.isFrankenGame() ? "debt" : "fleet")
-                        .build(game));
+                        .with("pool", game.isFrankenGame() ? "debt" : "fleet"));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -464,12 +460,11 @@ public class MonumentsPoKButtonHandler {
                     && !PlaceUnitButtonIds.isResetBuild(id);
         });
 
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.monumentsPoK.produceYourFlagshipInUsingLodestar")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("system", lodestarTile.getRepresentationForButtons(game, player))
-                        .build(game),
+                        .with("system", lodestarTile.getRepresentationForButtons(game, player)),
                 productionButtons);
         ButtonHelper.deleteMessage(event);
     }
@@ -536,12 +531,11 @@ public class MonumentsPoKButtonHandler {
         SleeperTokenHelper.addOrRemoveSleeper(event, game, planetName, player);
         MonumentsService.exhaustMonument(game, player, "titans_monument");
 
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.monumentsPoK.exhaustedScepterOfUlToPlace")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentationNoResInf(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentationNoResInf(planetName, game)));
 
         ButtonHelper.deleteMessage(event);
     }

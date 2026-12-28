@@ -67,12 +67,11 @@ public class LunariumBreakthroughHandler {
     public static void resolveReadyPlanet(Player player, String buttonID, Game game, ButtonInteractionEvent event) {
         String planet = buttonID.replace("lunariumReadyPlanet_", "");
         player.refreshPlanet(planet);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.lunariumBreakthrough.readiedUsingDarkSideExploitation")
                         .withPlayer(player)
-                        .with("planet", Helper.getPlanetRepresentation(planet, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planet, game)));
         ButtonHelper.deleteMessage(event);
     }
 }

@@ -248,11 +248,10 @@ public class ThirtyKPlayAreaExploreHandler {
         Player winner = remaining.getFirst();
         ButtonHelperStats.gainTGs(event, game, loser, 2, false);
         if (winner.isNeutral()) {
-            MessageHelper.sendMessageToChannel(
-                    loser.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    loser,
                     Msg.of("explore.thirtyKPlayAreaExplore.crewsSalvageWreckageMacguffinOutpost")
-                            .with("loser", loser.getRepresentationNoPing())
-                            .build(game));
+                            .with("loser", loser.getRepresentationNoPing()));
             return;
         }
         ButtonHelperStats.gainTGs(event, game, winner, 2, false);

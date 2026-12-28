@@ -1059,11 +1059,9 @@ public class ExploreService {
                             Lang.of(player),
                             MiscEmojis.tg));
                     saarButton.add(Buttons.declineDeleteButtons(Lang.of(player)));
-                    MessageHelper.sendMessageToChannelWithButtons(
-                            player.getCorrectChannel(),
-                            Msg.of("explore.mirage.saarMechOffer")
-                                    .withPlayer(player, PlayerForm.UNFOGGED)
-                                    .build(player),
+                    MessageHelper.sendMessageToCorrectChannelWithButtons(
+                            player,
+                            Msg.of("explore.mirage.saarMechOffer").withPlayer(player, PlayerForm.UNFOGGED),
                             saarButton);
                 }
 
@@ -1520,14 +1518,13 @@ public class ExploreService {
                 int tgGain = tile == null ? 0 : tile.getPlanetUnitHolders().size();
                 int oldTg = player.getTg();
                 player.setTg(oldTg + tgGain);
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
+                MessageHelper.sendMessageToCorrectChannel(
+                        player,
                         Msg.of("explore.choices.forgotten")
                                 .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                                 .with("count", tgGain)
                                 .with("before", oldTg)
-                                .with("after", player.getTg())
-                                .build(game));
+                                .with("after", player.getTg()));
                 ButtonHelperAbilities.pillageCheck(player, game);
                 ButtonHelperAgents.resolveArtunoCheck(player, tgGain);
             }
@@ -2106,12 +2103,11 @@ public class ExploreService {
                     UnitEmojis.infantry));
             buttons.add(Buttons.declineDeleteButtons(Lang.of(player)));
 
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player,
                     Msg.of("explore.choices.vaults")
                             .withPlayer(player)
-                            .with("planet", Helper.getPlanetRepresentation(planetID, game))
-                            .build(game),
+                            .with("planet", Helper.getPlanetRepresentation(planetID, game)),
                     buttons);
         }
     }
@@ -2148,20 +2144,15 @@ public class ExploreService {
 
             if (player.hasTech("dslaner")) {
                 player.setAtsCount(player.getAtsCount() + 1);
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        Msg.of("explore.choices.ats")
-                                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                                .build(game));
+                MessageHelper.sendMessageToCorrectChannel(
+                        player, Msg.of("explore.choices.ats").withPlayer(player, PlayerForm.REPRESENTATION_NO_PING));
             }
             if (player.hasAbility("dark_matter_link")) {
                 DeepAbilityHandler.offerDarkMatterLink(player, tile);
             }
             DeepUnitHandler.offerNullDeploy(game, player);
         } else {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("explore.frontier.noToken").build(player));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("explore.frontier.noToken"));
         }
     }
 

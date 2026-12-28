@@ -64,9 +64,7 @@ class SmugglerRoutesAcd2ButtonHandler {
     }
 
     private static void send(Game game, Player player, Msg message, List<Button> buttons) {
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                message.withPlayer(player, PlayerForm.UNFOGGED).build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, message.withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 }

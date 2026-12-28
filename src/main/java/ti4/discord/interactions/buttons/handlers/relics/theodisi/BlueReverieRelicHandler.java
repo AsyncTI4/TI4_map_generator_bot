@@ -149,12 +149,11 @@ public class BlueReverieRelicHandler {
         List<Button> buttons = List.of(
                 Buttons.green(player.factionButtonChecker() + USE_AENDS_TORCH + tile.getPosition(), "Use Aend's Torch"),
                 Buttons.DECLINE_DELETE_BUTTONS);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.blueReverieRelic.youMayExhaustAendSTorch")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game),
+                        .with("system", tile.getRepresentationForButtons(game, player)),
                 buttons);
     }
 
@@ -383,9 +382,7 @@ public class BlueReverieRelicHandler {
         String targetFaction = buttonID.substring(SELECT_KADLIN_TARGET.length());
         Player target = game.getPlayerFromColorOrFaction(targetFaction);
         if (target == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("homebrew.unableFindSelectedPlayer").build(game));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("homebrew.unableFindSelectedPlayer"));
             ButtonHelper.deleteMessage(event);
             return;
         }

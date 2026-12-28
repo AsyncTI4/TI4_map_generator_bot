@@ -27,21 +27,17 @@ public class AbsolSeedsAgendaResolver implements ForAgainstAgendaResolver {
             Player playerWL = winOrLose.getFirst();
             Integer poIndex = game.addCustomPO(CustomObjective.SEED_OF_AN_EMPIRE, 1);
             game.scorePublicObjective(playerWL.getUserID(), poIndex);
-            MessageHelper.sendMessageToChannel(
-                    playerWL.getCorrectChannel(),
-                    Msg.of("agenda.ballot.seedScored").withPlayer(playerWL).build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    playerWL, Msg.of("agenda.ballot.seedScored").withPlayer(playerWL));
             Helper.checkEndGame(game, playerWL);
             game.setSpeakerUserID(playerWL.getUserID());
-            MessageHelper.sendMessageToChannel(
-                    playerWL.getCorrectChannel(),
-                    Msg.of("agenda.ballot.speaker").withPlayer(playerWL).build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    playerWL, Msg.of("agenda.ballot.speaker").withPlayer(playerWL));
             for (Player p2 : AgendaHelper.getWinningVoters("for", game)) {
                 if (p2 != playerWL) {
-                    MessageHelper.sendMessageToChannelWithButtons(
-                            playerWL.getCardsInfoThread(),
-                            Msg.of("agenda.ballot.owe")
-                                    .withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING)
-                                    .build(game),
+                    MessageHelper.sendMessageToPlayerCardsInfoThread(
+                            playerWL,
+                            Msg.of("agenda.ballot.owe").withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING),
                             ButtonHelper.getForcedPNSendButtons(game, p2, playerWL));
                 }
             }
@@ -57,17 +53,15 @@ public class AbsolSeedsAgendaResolver implements ForAgainstAgendaResolver {
             Player playerWL = winOrLose.getFirst();
             Integer poIndex = game.addCustomPO(CustomObjective.SEED_OF_AN_EMPIRE, 1);
             game.scorePublicObjective(playerWL.getUserID(), poIndex);
-            MessageHelper.sendMessageToChannel(
-                    playerWL.getCorrectChannel(),
-                    Msg.of("agenda.ballot.seedScored").withPlayer(playerWL).build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    playerWL, Msg.of("agenda.ballot.seedScored").withPlayer(playerWL));
             Helper.checkEndGame(game, playerWL);
             ActionCardHelper.drawActionCards(playerWL, 3);
             playerWL.setFleetCC(playerWL.getFleetCC() + 1);
             playerWL.setTacticalCC(playerWL.getTacticalCC() + 1);
             playerWL.setStrategicCC(playerWL.getStrategicCC() + 1);
-            MessageHelper.sendMessageToChannel(
-                    playerWL.getCorrectChannel(),
-                    Msg.of("agenda.ballot.draw").withPlayer(playerWL).build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    playerWL, Msg.of("agenda.ballot.draw").withPlayer(playerWL));
         }
     }
 }

@@ -85,10 +85,8 @@ public class StellarGenesisService {
             List<Player> playersWithPds2 = ButtonHelper.getPlayersWithPds2Cover(player, game, tile.getPosition());
             if (playersWithPds2.contains(player)) {
                 List<Button> spaceCannonButtons = StartCombatService.getSpaceCannonButtons(game, player, tile);
-                MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCorrectChannel(),
-                        Msg.of("faction.stellarGenesis.ifAvernusHadPdsMay").build(game),
-                        spaceCannonButtons);
+                MessageHelper.sendMessageToCorrectChannelWithButtons(
+                        player, Msg.of("faction.stellarGenesis.ifAvernusHadPdsMay"), spaceCannonButtons);
             }
         }
     }

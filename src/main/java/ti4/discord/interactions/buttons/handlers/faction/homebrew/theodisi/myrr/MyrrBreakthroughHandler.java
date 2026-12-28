@@ -92,13 +92,12 @@ public class MyrrBreakthroughHandler {
 
         List<Button> buttons = Helper.getPlaceUnitButtons(event, player, game, tile, "myrrBt", "place");
         int production = Helper.getProductionValue(player, game, tile, false);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.myrrBreakthrough.isResolvingRemoteWorkforceInIts")
                         .withPlayer(player)
                         .with("system", tile.getRepresentationForButtons(game, player))
-                        .with("production", production)
-                        .build(game),
+                        .with("production", production),
                 buttons);
     }
 }

@@ -133,13 +133,12 @@ public class VerydithBreakthroughHandler {
 
     static void notifyTokenOwnerInFog(Game game, Player player, Player tokenOwner, Tile tile) {
         if (!game.isFowMode() || tokenOwner == player) return;
-        MessageHelper.sendMessageToChannel(
-                tokenOwner.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                tokenOwner,
                 Msg.of("homebrew.verydithBreakthrough.placed1OfYourCommandTokens")
                         .withPlayer(tokenOwner)
                         .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
-                        .with("system", tile.getRepresentationForButtons(game, tokenOwner))
-                        .build(game));
+                        .with("system", tile.getRepresentationForButtons(game, tokenOwner)));
     }
 
     public static void offerUnyieldingAccord(GenericInteractionCreateEvent event, Player player, Tile tile) {

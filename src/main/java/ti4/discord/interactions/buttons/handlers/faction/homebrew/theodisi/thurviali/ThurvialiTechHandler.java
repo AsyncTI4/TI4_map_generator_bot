@@ -123,10 +123,8 @@ public class ThurvialiTechHandler {
                         target.getFactionEmojiOrColor()))
                 .toList();
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("homebrew.thurvialiTech.noPlayerHasAvailableStructure")
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("homebrew.thurvialiTech.noPlayerHasAvailableStructure"));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
@@ -264,14 +262,13 @@ public class ThurvialiTechHandler {
             ButtonHelper.deleteMessage(event);
             return;
         }
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.thurvialiTech.placedIntoCoexistenceOnWithAnd")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("name", unit.localizedName(Lang.of(game)))
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                        .with("mutualismNameShownTo", mutualismNameShownTo(game, player))
-                        .build(game),
+                        .with("mutualismNameShownTo", mutualismNameShownTo(game, player)),
                 ButtonHelper.getGainCCButtons(player));
         ButtonHelper.deleteMessage(event);
         ComponentActionHelper.serveNextComponentActionButtons(event, game, owner);
@@ -373,13 +370,12 @@ public class ThurvialiTechHandler {
                 RESTRUCTURING_SELECTED + player.getFaction(),
                 game.getStoredValue(RESTRUCTURING_SELECTED + player.getFaction())
                         .substring(currentSelection.length()));
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.thurvialiTech.movedToWithRestructuring")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("name", unit.localizedName(Lang.of(game)))
-                        .with("planet", Helper.getPlanetRepresentation(destinationPlanet.getName(), game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(destinationPlanet.getName(), game)));
         ButtonHelper.deleteMessage(event);
         if (getRestructuringSelections(game, player).isEmpty()) {
             finishRestructuring(game, player, event);

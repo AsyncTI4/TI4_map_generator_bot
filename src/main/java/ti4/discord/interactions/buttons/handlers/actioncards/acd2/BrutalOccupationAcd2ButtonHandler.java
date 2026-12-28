@@ -54,11 +54,10 @@ class BrutalOccupationAcd2ButtonHandler {
         }
 
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.brutalOccupationAcd2.readiedAndExplored")
                         .withPlayer(player)
-                        .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game)));
     }
 }

@@ -75,13 +75,12 @@ public class TfArtificeResolver implements EdictResolver {
     public static void artificeStep2(ButtonInteractionEvent event, Game game, String buttonID, Player player) {
         int relics = Integer.parseInt(buttonID.split("_")[1]);
         int paradigms = Integer.parseInt(buttonID.split("_")[2]);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("agenda.edict.extraCards")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("relics", relics)
-                        .with("paradigms", paradigms)
-                        .build(game));
+                        .with("paradigms", paradigms));
         if (relics > 0) {
             RelicHelper.drawWithAdvantage(player, game, 1 + relics);
         } else {
@@ -107,11 +106,8 @@ public class TfArtificeResolver implements EdictResolver {
                     Msg.of("agenda.edict.pick").withPlayer(player).build(game),
                     buttons);
             if (game.isVeiledHeartMode()) {
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        Msg.of("agenda.edict.choosing")
-                                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                                .build(game));
+                MessageHelper.sendMessageToCorrectChannel(
+                        player, Msg.of("agenda.edict.choosing").withPlayer(player, PlayerForm.REPRESENTATION_NO_PING));
             }
         } else {
             game.removeStoredValue("artificeParadigms");
@@ -146,11 +142,8 @@ public class TfArtificeResolver implements EdictResolver {
                         .with("paradigm", Mapper.getLeader(paradigm).getName())
                         .build(game));
         if (game.isVeiledHeartMode()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("agenda.edict.discarded")
-                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("agenda.edict.discarded").withPlayer(player, PlayerForm.REPRESENTATION_NO_PING));
         }
         game.removeStoredValue("artificeParadigms");
 

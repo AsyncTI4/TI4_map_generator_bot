@@ -51,10 +51,8 @@ public final class TeHelperPromissories {
             techsToAdd.add(techModel);
         }
         List<Button> buttons = ListTechService.getTechButtons(techsToAdd, player, "shareKnowledge");
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("faction.chooseTechnologyWishCopyUntil").build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("faction.chooseTechnologyWishCopyUntil"), buttons);
     }
 
     @ButtonHandler("startCourierTransport_")

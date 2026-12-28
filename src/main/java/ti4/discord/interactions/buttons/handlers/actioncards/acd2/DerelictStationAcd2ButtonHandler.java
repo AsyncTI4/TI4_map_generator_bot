@@ -31,12 +31,8 @@ class DerelictStationAcd2ButtonHandler {
                 "derelictStationComms", Msg.of("common.gain2Commodities.button"), Lang.of(game), MiscEmojis.comm));
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.effect.station")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("ac.effect.station").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("derelictStationComms")
@@ -61,20 +57,13 @@ class DerelictStationAcd2ButtonHandler {
         }
         ButtonHelper.deleteMessage(event);
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("ac.effect.noFrontier")
-                            .withPlayer(player, PlayerForm.UNFOGGED)
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("ac.effect.noFrontier").withPlayer(player, PlayerForm.UNFOGGED));
             return;
         }
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.effect.frontier")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("ac.effect.frontier").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("derelictStationExplore_")
@@ -89,11 +78,10 @@ class DerelictStationAcd2ButtonHandler {
             return;
         }
         ButtonHelper.resolveFullFrontierExplore(game, player, tile, event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.effect.explored")
                         .with("player", player.getFactionEmoji())
-                        .with("system", tile.getRepresentation())
-                        .build(game));
+                        .with("system", tile.getRepresentation()));
     }
 }

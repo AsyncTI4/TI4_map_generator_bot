@@ -184,8 +184,7 @@ public class ActionCardHelper {
         }
 
         if (game.isWildWildGalaxyMode()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(), Msg.of("cardsinfo.hand.wild").build(game));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("cardsinfo.hand.wild"));
         }
 
         sendTrapCardInfo(player);
@@ -1135,12 +1134,8 @@ public class ActionCardHelper {
                     mainGameChannel, message, Collections.singletonList(acEmbed), null, pingPrompt);
             if (actionCardIsSabotageOrShatter && game.isWildWildGalaxyMode()) {
                 Button codex1 = Buttons.green("codexCardPick_1", Msg.of("common.card1.button"), Lang.of(game));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCorrectChannel(),
-                        Msg.of("ac.sabotage.wildWildGalaxyPickUp")
-                                .withPlayer(player)
-                                .build(Lang.of(player)),
-                        List.of(codex1));
+                MessageHelper.sendMessageToCorrectChannelWithButtons(
+                        player, Msg.of("ac.sabotage.wildWildGalaxyPickUp").withPlayer(player), List.of(codex1));
             }
         } else {
             String buttonLabel =

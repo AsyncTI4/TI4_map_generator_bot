@@ -92,12 +92,11 @@ public class SettlementsAcd2ButtonHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 infantry " + planet);
         game.removeStoredValue("coexistFlag");
         ButtonHelperAbilities.oceanBoundCheck(game);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.settlementsAcd2.placed1InfantryIntoCoexistenceOn")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planet, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planet, game)));
 
         if (remaining > 1) {
             sendPlacementButtons(player, game, remaining - 1);

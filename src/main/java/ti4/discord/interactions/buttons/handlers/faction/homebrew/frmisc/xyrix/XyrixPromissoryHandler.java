@@ -73,12 +73,11 @@ public class XyrixPromissoryHandler {
         }
 
         holder.addToken(Mapper.getAttachmentImagePath(ATTACHMENT));
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.xyrixPromissory.attachedDarkMatterSpawningStationTo")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planet, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planet, game)));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -88,12 +87,11 @@ public class XyrixPromissoryHandler {
             return;
         }
         tile.addToken(Mapper.getTokenID(Constants.FRONTIER), Constants.SPACE);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.xyrixPromissory.placedAFrontierTokenInWith")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", tile.getRepresentationForButtons(game, player)));
     }
 
     public static void clearPendingFrontierExplore(Game game, Player player) {

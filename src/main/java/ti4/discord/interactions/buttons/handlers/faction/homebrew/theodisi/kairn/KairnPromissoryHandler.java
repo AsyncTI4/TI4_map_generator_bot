@@ -120,12 +120,11 @@ public class KairnPromissoryHandler {
         TaUnitHandler.offerTaMechDeploy(event, player, game, tile, planetName);
         ButtonHelper.deleteMessage(event);
 
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.kairnPromissory.attachedArchaeologicalOutpostTo")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
     }
 
     public static void offerArchaeologicalOutpostExplore(Game game, Tile tile) {

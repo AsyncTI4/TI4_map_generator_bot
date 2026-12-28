@@ -104,8 +104,8 @@ class MassTransferenceAcd2ButtonHandler {
         RemoveUnitService.removeUnit(event, sourceTile, game, player, sourceUH, type, 1);
         AddUnitService.addUnits(event, destTile, game, player.getColor(), type.value + " " + destPlanet);
         game.removeStoredValue(stateKey(player));
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.massTransferenceAcd2.moved1FromToForMass")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with(
@@ -114,8 +114,7 @@ class MassTransferenceAcd2ButtonHandler {
                                         .with("unit", type.plainName())
                                         .with("name", type.humanReadableName()))
                         .with("planet", Helper.getPlanetRepresentation(sourcePlanet, game))
-                        .with("planet2", Helper.getPlanetRepresentation(destPlanet, game))
-                        .build(game));
+                        .with("planet2", Helper.getPlanetRepresentation(destPlanet, game)));
 
         if (remaining > 1) {
             sendSourceButtons(player, game, remaining - 1);

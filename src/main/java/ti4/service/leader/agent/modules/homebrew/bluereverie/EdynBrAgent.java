@@ -78,13 +78,12 @@ public final class EdynBrAgent extends AgentModule<EdynBrAgent.Landing> {
                                     .contains(tile.getPosition()))) {
                 continue;
             }
-            MessageHelper.sendMessageToChannelWithButtons(
-                    agentOwner.getCardsInfoThread(),
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    agentOwner,
                     Msg.of("homebrew.edynBrAgent.committedUnitsToYouMayExhaust")
                             .withPlayer(agentOwner)
                             .with("player2", Arg.player(landingPlayer, PlayerForm.REPRESENTATION_NO_PING))
-                            .with("planet", Helper.getPlanetRepresentation(unitHolder.getName(), game))
-                            .build(game),
+                            .with("planet", Helper.getPlanetRepresentation(unitHolder.getName(), game)),
                     List.of(
                             coexistenceButton(agentOwner, landingPlayer, unitHolder.getName()),
                             Buttons.red(agentOwner.factionButtonChecker() + DECLINE_AGENT, "Decline")));
@@ -115,13 +114,12 @@ public final class EdynBrAgent extends AgentModule<EdynBrAgent.Landing> {
         if (use.event() instanceof ButtonInteractionEvent pressed) {
             ButtonHelperAbilities.resolveCoexistence(pressed, use.game(), landingPlayer, planet);
         }
-        MessageHelper.sendMessageToChannel(
-                landingPlayer.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                landingPlayer,
                 Msg.of("homebrew.edynBrAgent.enteredCoexistenceOnWith")
                         .withPlayer(landingPlayer, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet, use.game()))
-                        .with("use", use.agentNameFor(landingPlayer))
-                        .build(landingPlayer));
+                        .with("use", use.agentNameFor(landingPlayer)));
         return AgentOutcome.none();
     }
 

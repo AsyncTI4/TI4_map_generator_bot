@@ -230,13 +230,12 @@ public class XinPnHandler {
         }
         ButtonHelperAbilities.oceanBoundCheck(game);
         xin.removeStoredValue(selectedGroundForceKey(holder));
-        MessageHelper.sendMessageToChannel(
-                xin.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                xin,
                 Msg.of("homebrew.xinPn.placed1IntoCoexistenceOnUsing")
                         .withPlayer(xin)
                         .with("detail", Msg.of("common.unit.label.button").with("unit", unit))
-                        .with("planet", Helper.getPlanetRepresentation(planet, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planet, game)));
         ButtonHelper.deleteMessage(event);
     }
 

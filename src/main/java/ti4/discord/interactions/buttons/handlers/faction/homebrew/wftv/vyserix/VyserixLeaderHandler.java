@@ -129,29 +129,26 @@ public class VyserixLeaderHandler {
         tile.addToken("attachment_propulsion.png", planet);
         tile.addToken("attachment_warfare.png", planet);
         VyserixAbilityHandler.ignoreScatteredLegionsOn(game, planet);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.vyserixLeader.attachedTriangulationToItNowCounts")
                         .withPlayer(player)
-                        .with("planet", Helper.getPlanetRepresentation(planet, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planet, game)));
         Player planetOwner = game.getPlayerThatControlsPlanet(planet);
         if (game.isFowMode() && planetOwner != null && planetOwner != player) {
-            MessageHelper.sendMessageToChannel(
-                    planetOwner.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    planetOwner,
                     Msg.of("homebrew.vyserixLeader.attachedAnAttachmentToItNow")
                             .withPlayer(planetOwner)
                             .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
-                            .with("planet", Helper.getPlanetRepresentation(planet, game))
-                            .build(game));
+                            .with("planet", Helper.getPlanetRepresentation(planet, game)));
         }
         if (player.getPlanets().contains(planet)) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("homebrew.vyserixLeader.placed1PdsOnDueTo")
                             .with("faction", player.getFactionEmoji())
-                            .with("planet", Helper.getPlanetRepresentation(planet, game))
-                            .build(game));
+                            .with("planet", Helper.getPlanetRepresentation(planet, game)));
             AddUnitService.addUnits(event, tile, game, player.getColor(), "pds " + planet);
         }
         ButtonHelper.deleteMessage(event);

@@ -449,9 +449,7 @@ public class MonumentsBRButtonHandler {
 
         Tile tile = MonumentsService.getMonumentTile(game, player, "atokera_monument");
         if (tile == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("homebrew.unableLocateMonumentTile").build(game));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("homebrew.unableLocateMonumentTile"));
             ButtonHelper.deleteMessage(event);
             return;
         }

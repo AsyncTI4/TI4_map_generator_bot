@@ -40,13 +40,12 @@ class CreussButtonHandler {
             }
         }
         game.rebuildTilePositionAutoCompleteList();
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("faction.creuss.hero.swapped")
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("from", tile2.getRepresentationForButtons(game, player))
-                        .with("to", tile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("to", tile.getRepresentationForButtons(game, player)));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -68,12 +67,11 @@ class CreussButtonHandler {
                         tile.getRepresentationForButtons(game, player)));
             }
         }
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("faction.creuss.hero.chooseSwap")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("system", tile1.getRepresentationForButtons(game, player))
-                        .build(game),
+                        .with("system", tile1.getRepresentationForButtons(game, player)),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }

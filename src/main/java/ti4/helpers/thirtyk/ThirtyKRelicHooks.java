@@ -209,20 +209,18 @@ public class ThirtyKRelicHooks {
         if (planet == null) return;
         String name = Helper.getPlanetRepresentation(planetName, game);
         if (blockedForChronoReturn(game, owner, planet)) {
-            MessageHelper.sendMessageToChannel(
-                    owner.getCardsInfoThread(),
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    owner,
                     Msg.of("homebrew.thirtyKRelicHooks.yourInfantryStepsOutOfChrono")
                             .withPlayer(owner, PlayerForm.UNFOGGED)
-                            .with("name", name)
-                            .build(game));
+                            .with("name", name));
             return;
         }
-        MessageHelper.sendMessageToChannelWithButtons(
-                owner.getCardsInfoThread(),
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                owner,
                 Msg.of("homebrew.thirtyKRelicHooks.theChronoStasisFieldIsFading")
                         .withPlayer(owner, PlayerForm.UNFOGGED)
-                        .with("name", name)
-                        .build(game),
+                        .with("name", name),
                 List.of(
                         Buttons.green(
                                 owner.factionButtonChecker() + "thirtyKChronoReturn_" + planetName, "Place It Back"),
@@ -246,12 +244,11 @@ public class ThirtyKRelicHooks {
         for (Player holder : game.getRealPlayers()) {
             if (!holder.hasRelicReady(ThirtyKRelics.DEFIANT_PROPAGANDA)) continue;
             if (!hasUnitsInOrAdjacent(game, holder, tile)) continue;
-            MessageHelper.sendMessageToChannelWithButtons(
-                    holder.getCardsInfoThread(),
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    holder,
                     Msg.of("homebrew.thirtyKRelicHooks.wasJustExhaustedYouMayExhaust")
                             .withPlayer(holder, PlayerForm.UNFOGGED)
-                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                            .build(game),
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game)),
                     List.of(
                             Buttons.green(
                                     holder.factionButtonChecker() + "thirtyKDefiant_" + planetName,

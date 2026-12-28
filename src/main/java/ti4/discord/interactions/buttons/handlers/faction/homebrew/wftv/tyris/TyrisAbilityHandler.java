@@ -186,12 +186,11 @@ public class TyrisAbilityHandler {
         }
         buttons.add(Buttons.red("deleteButtons", Msg.of("homebrew.doneMovingSystem.button"), Lang.of(game)));
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.tyrisAbility.useButtonsToChooseTheFighters")
                         .withPlayer(player)
-                        .with("system", destTile.getRepresentationForButtons(game, player))
-                        .build(game),
+                        .with("system", destTile.getRepresentationForButtons(game, player)),
                 buttons);
     }
 

@@ -169,14 +169,13 @@ public class TheodisiMonumentsHandler {
         String notice = player.hasPlanet(parts[1])
                 ? Msg.of("homebrew.theodisiMonuments.changeControl").build(game)
                 : "";
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.theodisiMonuments.moved1InfantryFromIntoCoexistence")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(parts[0], game))
                         .with("planet2", Helper.getPlanetRepresentation(parts[1], game))
-                        .with("notice", notice)
-                        .build(game));
+                        .with("notice", notice));
         Player controller = game.getPlayerThatControlsPlanet(parts[1], true);
         if (game.isFowMode() && controller != null && controller != player) {
             FoWHelper.notifyAffectedInFog(
@@ -210,12 +209,11 @@ public class TheodisiMonumentsHandler {
         }
         if (buttons.isEmpty()) return;
         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.theodisiMonuments.youMayDestroy1OfYour")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game),
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)),
                 buttons);
     }
 
@@ -246,8 +244,8 @@ public class TheodisiMonumentsHandler {
             return;
         }
         DestroyUnitService.destroyUnit(event, tile, game, key, 1, planet, false);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.theodisiMonuments.destroyed1OnUsingFlagella")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with(
@@ -255,8 +253,7 @@ public class TheodisiMonumentsHandler {
                                 Msg.of("common.unitType.name")
                                         .with("unit", key.unitType().plainName())
                                         .with("name", key.humanReadableName()))
-                        .with("planet", Helper.getPlanetRepresentation(parts[0], game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(parts[0], game)));
         HydromorphicHelper.draw(game, player, 1);
         ButtonHelper.deleteMessage(event);
     }
@@ -550,15 +547,14 @@ public class TheodisiMonumentsHandler {
         }
         Planet planet = MonumentsService.getPlayerMonumentPlanet(game, player);
         player.exhaustPlanet(planet.getName());
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.theodisiMonuments.exhaustedWithAsterithInsteadOfPurging")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .with(
                                 "detail",
-                                Msg.of("homebrew.planet.traitName.button").with("trait", trait))
-                        .build(game));
+                                Msg.of("homebrew.planet.traitName.button").with("trait", trait)));
         return true;
     }
 
@@ -733,8 +729,8 @@ public class TheodisiMonumentsHandler {
         AddUnitService.addUnits(event, tile, game, game.getNeutralColor(), "1 " + type.getValue() + " " + parts[3]);
         List<Button> payment = new ArrayList<>(ButtonHelper.getExhaustButtonsWithTG(game, player, "inf"));
         payment.add(Buttons.DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.theodisiMonuments.placed1NeutralInUsingNecropolis")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with(
@@ -743,8 +739,7 @@ public class TheodisiMonumentsHandler {
                                         .with("unit", type.plainName())
                                         .with("name", type.humanReadableName()))
                         .with("system", tile.getRepresentationForButtons(game, player))
-                        .with("cost", cost)
-                        .build(game),
+                        .with("cost", cost),
                 payment);
         ButtonHelper.deleteMessage(event);
     }
@@ -787,12 +782,11 @@ public class TheodisiMonumentsHandler {
         if (!knowsThrone(game, player)) return;
         Tile tile = MonumentsService.getMonumentTile(game, owner, THRONE);
         String location = tile.getRepresentationForButtons(game, player);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.theodisiMonuments.throneOfGluttonyIsInIts")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("location", location)
-                        .build(game));
+                        .with("location", location));
     }
 
     @ButtonHandler("ignoreThroneOfGluttony")
@@ -818,12 +812,11 @@ public class TheodisiMonumentsHandler {
                         && !FoWHelper.getTilePositionsToShow(game, player).contains(tile.getPosition())
                 ? "an unseen system"
                 : tile.getRepresentationForButtons(game, player);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.theodisiMonuments.gave2TradeGoodsToIgnore")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("location", location)
-                        .build(game));
+                        .with("location", location));
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     owner.getCorrectChannel(),
@@ -864,12 +857,11 @@ public class TheodisiMonumentsHandler {
                     || ButtonHelperFactionSpecific.remainingUnitsOfType(
                                     game, Units.getUnitKey(UnitType.Infantry, owner.getColorID()))
                             <= 0) continue;
-            MessageHelper.sendMessageToChannelWithButtons(
-                    owner.getCardsInfoThread(),
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    owner,
                     Msg.of("homebrew.theodisiMonuments.anAgentWasExhaustedToResolve")
                             .withPlayer(owner, PlayerForm.REPRESENTATION_NO_PING)
-                            .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                            .build(game),
+                            .with("planet", Helper.getPlanetRepresentation(planet.getName(), game)),
                     List.of(
                             Buttons.green(
                                     owner.factionButtonChecker() + "useHallOfReverence_" + planet.getName(),
@@ -895,12 +887,11 @@ public class TheodisiMonumentsHandler {
             return;
         }
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 infantry " + planetName);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.theodisiMonuments.placed1InfantryOnUsingHall")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -945,12 +936,11 @@ public class TheodisiMonumentsHandler {
                 || !player.getExhaustedPlanets().contains(planet.getName())
                 || planet.getTechSpecialities().stream().noneMatch(tech::isType)) return;
         player.refreshPlanet(planet.getName());
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.theodisiMonuments.readiedWithMagicianSRest")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game)));
     }
 
     public static Planet getReadyWarzonePlanet(Game game, Player player) {
@@ -975,12 +965,11 @@ public class TheodisiMonumentsHandler {
                     "Produce 1 Upgraded Unit"));
         }
         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.theodisiMonuments.youMayExhaustToUseWarzone")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                        .build(game),
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game)),
                 buttons);
     }
 
@@ -999,8 +988,8 @@ public class TheodisiMonumentsHandler {
                 || (produce && (tile == null || unit == null || !FoWHelper.playerHasShipsInSystem(player, tile))))
             return;
         player.exhaustPlanet(planet.getName());
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.theodisiMonuments.exhaustedToWithWarzoneLaboratory")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
@@ -1008,8 +997,7 @@ public class TheodisiMonumentsHandler {
                                 "detail",
                                 (produce
                                         ? Msg.of("homebrew.choice.produce1UnitOfTheResearched")
-                                        : Msg.of("homebrew.choice.ignore1Prerequisite")))
-                        .build(game));
+                                        : Msg.of("homebrew.choice.ignore1Prerequisite"))));
         if (produce) {
             List<net.dv8tion.jda.api.components.buttons.Button> choices = new ArrayList<>();
             String prefix = player.factionButtonChecker() + "placeOneNDone_dontskip_" + unit.getAsyncId() + "_";
@@ -1226,16 +1214,15 @@ public class TheodisiMonumentsHandler {
         String token = Mapper.getCCID(activePlayer.getColor());
         origin.removeCC(token);
         destination.addCC(token);
-        MessageHelper.sendMessageToChannel(
-                owner.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                owner,
                 Msg.of("homebrew.theodisiMonuments.exhaustedAndUsingAccordSSanctuary")
                         .withPlayer(owner, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .with("hidden", Arg.yesNo(game.isFowMode()))
                         .with("player2", Arg.player(activePlayer, PlayerForm.REPRESENTATION_NO_PING))
                         .with("system", origin.getRepresentationForButtons(game, owner))
-                        .with("system2", destination.getRepresentationForButtons(game, owner))
-                        .build(game));
+                        .with("system2", destination.getRepresentationForButtons(game, owner)));
         FoWHelper.notifyAffectedInFog(
                 game,
                 activePlayer,

@@ -27,18 +27,16 @@ class QhetButtonHandler {
         String planet = buttonID.split("_")[1];
         Tile tile = game.getTile(AliasHandler.resolveTile(planet));
         AddUnitService.addUnits(event, tile, game, player.getColor(), "2 inf " + planet);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.qhet.produced2InfantryOn")
                         .with("faction", player.getFactionEmoji())
-                        .with("planet", Helper.getPlanetRepresentation(planet, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planet, game)));
         ButtonHelper.deleteMessage(event);
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
         Button DoneExhausting = Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT;
         buttons.add(DoneExhausting);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), Msg.of("homebrew.payOneResource").build(game), buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(player, Msg.of("homebrew.payOneResource"), buttons);
         if (player.hasTech("yso")) {
             List<Button> unitButtons2 = new ArrayList<>();
             unitButtons2.add(Buttons.gray(

@@ -3,6 +3,7 @@ package ti4.discord.interactions.buttons.handlers.actioncards.acd2;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anySet;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
@@ -287,8 +288,8 @@ class Acd2CardUpdatesTest extends BaseTi4Test {
             BrokeredAllianceAcd2ButtonHandler.resolveBrokeredAlliance(player, game, null);
 
             ArgumentCaptor<List<Button>> buttons = ArgumentCaptor.captor();
-            messages.verify(() -> MessageHelper.sendMessageToChannelWithButtons(
-                    eq(player.getCorrectChannel()), contains("spend 3 influence"), buttons.capture()));
+            messages.verify(() -> MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    eq(player), argThat(msg -> msg.build(game).contains("spend 3 influence")), buttons.capture()));
             assertThat(buttons.getValue())
                     .extracting(Button::getCustomId)
                     .contains("spend_arinam_inf", "reduceTG_1_inf", "reduceTG_2_inf", "reduceTG_3_inf");

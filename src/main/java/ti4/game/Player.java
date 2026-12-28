@@ -2610,12 +2610,11 @@ public class Player extends PlayerProperties implements StoredValueHelper {
                         holder = p2;
                     }
                 }
-                MessageHelper.sendMessageToChannel(
-                        holder.getCorrectChannel(),
+                MessageHelper.sendMessageToCorrectChannel(
+                        holder,
                         Msg.of("common.twilightsFall.splice.allReacted")
                                 .withPlayer(holder)
-                                .with("card", Helper.getSCName(sc, game))
-                                .build(game));
+                                .with("card", Helper.getSCName(sc, game)));
                 if (holder.isNpc()) {
                     ButtonHelperTwilightsFall.startSplice(game, holder, "startSplice_" + sc, null);
                 }

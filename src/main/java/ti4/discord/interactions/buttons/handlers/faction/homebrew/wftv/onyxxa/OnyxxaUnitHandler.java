@@ -71,8 +71,7 @@ public class OnyxxaUnitHandler {
     @ButtonHandler("onyxxaFlagshipWin")
     public static void onyxxaFlagshipWin(Player player, Game game, ButtonInteractionEvent event) {
         List<Button> spendButtons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), Msg.of("common.spend1Influence").build(game), spendButtons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(player, Msg.of("common.spend1Influence"), spendButtons);
         List<Button> ccButtons = ButtonHelper.getGainCCButtons(player);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),

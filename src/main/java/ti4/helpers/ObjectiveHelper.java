@@ -27,9 +27,7 @@ public class ObjectiveHelper {
                     .build(game);
             MessageHelper.sendMessageToChannelWithEmbed(player.getCardsInfoThread(), msg, embed);
         } else {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Msg.of("common.couldNotFindObjectiveLocation").build(game));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("common.couldNotFindObjectiveLocation"));
         }
         report(game, player, "1", loc);
     }
@@ -46,9 +44,7 @@ public class ObjectiveHelper {
                     .build(game);
             MessageHelper.sendMessageToChannelWithEmbed(player.getCardsInfoThread(), msg, embed);
         } else {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Msg.of("common.couldNotFindObjectiveLocation").build(game));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("common.couldNotFindObjectiveLocation"));
         }
         report(game, player, "2", loc);
     }

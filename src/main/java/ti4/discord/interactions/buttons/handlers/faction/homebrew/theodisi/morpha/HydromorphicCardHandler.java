@@ -304,8 +304,8 @@ public class HydromorphicCardHandler {
         AddUnitService.addUnits(
                 event, tile, game, game.getNeutralColor(), "1 " + unit.type().getValue());
         game.removeStoredValue(TIDAL_BOUNTY + player.getFaction());
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.hydromorphicCard.placed1NeutralInWithTidal")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with(
@@ -313,8 +313,7 @@ public class HydromorphicCardHandler {
                                 Msg.of("common.unitType.name")
                                         .with("unit", unit.type().plainName())
                                         .with("name", unit.type().humanReadableName()))
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", tile.getRepresentationForButtons(game, player)));
         ButtonHelper.deleteMessage(event);
     }
 

@@ -30,12 +30,11 @@ class DecisiveVictoryAcd2ButtonHandler {
         }
 
         RemoveCommandCounterService.fromTile(player.getColor(), tile, game);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.decisiveVictoryAcd2.resolvedDecisiveVictoryAndRemovedTheir")
                         .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR))
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", tile.getRepresentationForButtons(game, player)));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 }

@@ -91,12 +91,11 @@ class RefugeesAcd2ButtonHandler {
         game.removeStoredValue("coexistFlag");
         ButtonHelperAbilities.oceanBoundCheck(game);
 
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.refugeesAcd2.placed1InfantryIntoCoexistenceOn")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("planet", Helper.getPlanetRepresentation(planet, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planet, game)));
 
         ButtonHelper.deleteMessage(event);
         if (infantryRemaining > 1) {
@@ -107,11 +106,8 @@ class RefugeesAcd2ButtonHandler {
     private static void sendRefugeesPlanetButtons(Player player, Game game, Player target, int infantryRemaining) {
         List<String> eligiblePlanets = getRefugeesPlanets(game, target);
         if (eligiblePlanets.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("ac.effect.outside")
-                            .withPlayer(target, PlayerForm.UNFOGGED)
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("ac.effect.outside").withPlayer(target, PlayerForm.UNFOGGED));
             return;
         }
 

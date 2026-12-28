@@ -94,10 +94,8 @@ public class AlluringThroneService {
             List<Player> playersWithPds2 = ButtonHelper.getPlayersWithPds2Cover(player, game, tile.getPosition());
             if (playersWithPds2.contains(player)) {
                 List<Button> spaceCannonButtons = StartCombatService.getSpaceCannonButtons(game, player, tile);
-                MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCorrectChannel(),
-                        Msg.of("explore.alluringThrone.ifIllustrionHadPdsMay").build(game),
-                        spaceCannonButtons);
+                MessageHelper.sendMessageToCorrectChannelWithButtons(
+                        player, Msg.of("explore.alluringThrone.ifIllustrionHadPdsMay"), spaceCannonButtons);
             }
         }
     }
@@ -128,12 +126,11 @@ public class AlluringThroneService {
                     Buttons.gray(
                             player.factionButtonChecker() + "deleteButtons",
                             Msg.of("common.decline.button").build(player)));
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player,
                     Msg.of("explore.alluringThrone.offer")
                             .withPlayer(player, PlayerForm.UNFOGGED)
-                            .with("active", activePlayerName(game, activePlayer))
-                            .build(game),
+                            .with("active", activePlayerName(game, activePlayer)),
                     buttons);
         }
     }

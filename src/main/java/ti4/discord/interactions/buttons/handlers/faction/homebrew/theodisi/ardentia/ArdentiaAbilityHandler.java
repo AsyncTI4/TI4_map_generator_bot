@@ -59,9 +59,8 @@ public class ArdentiaAbilityHandler {
         }
 
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Msg.of("homebrew.ardentiaAbility.thereNoPlayersUseSeize").build(game));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    player, Msg.of("homebrew.ardentiaAbility.thereNoPlayersUseSeize"));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -88,9 +87,7 @@ public class ArdentiaAbilityHandler {
         Player otherPlayer = game.getPlayerFromColorOrFaction(payload);
 
         if (otherPlayer == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Msg.of("homebrew.couldNotFindPlayer").build(game));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("homebrew.couldNotFindPlayer"));
             ButtonHelper.deleteMessage(event);
             return;
         }

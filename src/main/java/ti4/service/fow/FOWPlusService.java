@@ -272,9 +272,8 @@ public final class FOWPlusService {
     }
 
     public static void resolveVoidActivation(Player player, Game game) {
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
-                Msg.of("fow.fowPlus.void").with("emoji", MiscEmojis.GravityRift).build(game));
+        MessageHelper.sendMessageToCorrectChannel(
+                player, Msg.of("fow.fowPlus.void").with("emoji", MiscEmojis.GravityRift));
 
         Map<String, Map<UnitKey, List<Integer>>> unitsGoingToVoid = game.getTacticalActionDisplacement();
         float valueOfUnitsLost = 0.0f;
@@ -352,12 +351,8 @@ public final class FOWPlusService {
                                 adjacentTile.getRepresentationForButtons(game, player)));
                     }
                 }
-                MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCorrectChannel(),
-                        Msg.of("fow.fowPlus.wave.choose")
-                                .withPlayer(player, PlayerForm.UNFOGGED)
-                                .build(game),
-                        waveButtons);
+                MessageHelper.sendMessageToCorrectChannelWithButtons(
+                        player, Msg.of("fow.fowPlus.wave.choose").withPlayer(player, PlayerForm.UNFOGGED), waveButtons);
                 break;
 
             case FOWPLUS_EXPLORE_VORTEX:
@@ -370,13 +365,12 @@ public final class FOWPlusService {
                 if (nonCarriedFF > 0) {
                     RemoveUnitService.removeUnit(
                             event, tile, game, player, tile.getSpaceUnitHolder(), UnitType.Fighter, nonCarriedFF);
-                    MessageHelper.sendMessageToChannel(
-                            player.getCorrectChannel(),
+                    MessageHelper.sendMessageToCorrectChannel(
+                            player,
                             Msg.of("fow.fowPlus.vortex.fightersLost")
                                     .withPlayer(player, PlayerForm.UNFOGGED)
                                     .with("count", nonCarriedFF)
-                                    .with("emoji", UnitEmojis.fighter)
-                                    .build(game));
+                                    .with("emoji", UnitEmojis.fighter));
                 }
                 break;
 
@@ -394,29 +388,25 @@ public final class FOWPlusService {
                 break;
 
             case FOWPLUS_EXPLORE_FRACTURE:
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
+                MessageHelper.sendMessageToCorrectChannel(
+                        player,
                         Msg.of("fow.fowPlus.useMoveUnitsTileName")
                                 .with("tile", String.valueOf(tile.getPosition()))
-                                .with("tile2", String.valueOf(tile.getPosition()))
-                                .build(game));
+                                .with("tile2", String.valueOf(tile.getPosition())));
                 break;
 
             case FOWPLUS_EXPLORE_SPOOR:
                 List<Button> buttons = ButtonHelperActionCards.getPlagiarizeButtons(game, player);
-                MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCorrectChannel(),
-                        Msg.of(buttons.isEmpty() ? "fow.fowPlus.spoor.none" : "fow.fowPlus.spoor.choose")
-                                .build(game),
+                MessageHelper.sendMessageToCorrectChannelWithButtons(
+                        player,
+                        Msg.of(buttons.isEmpty() ? "fow.fowPlus.spoor.none" : "fow.fowPlus.spoor.choose"),
                         buttons);
                 break;
 
             case FOWPLUS_EXPLORE_SACRIFICE:
-                MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCorrectChannel(),
-                        Msg.of("fow.fowPlus.sacrifice.prompt")
-                                .withPlayer(player, PlayerForm.UNFOGGED)
-                                .build(game),
+                MessageHelper.sendMessageToCorrectChannelWithButtons(
+                        player,
+                        Msg.of("fow.fowPlus.sacrifice.prompt").withPlayer(player, PlayerForm.UNFOGGED),
                         Arrays.asList(
                                 Buttons.green(
                                         "winnuStructure_sd_" + planetID,
@@ -446,12 +436,11 @@ public final class FOWPlusService {
         if (mechs > 0) RemoveUnitService.removeUnit(event, tile, game, player, unitHolder, UnitType.Mech, mechs);
         if (infs > 0) RemoveUnitService.removeUnit(event, tile, game, player, unitHolder, UnitType.Infantry, infs);
 
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("fow.fowPlus.destroyedAllGroundForces")
                         .with("stringUtils", StringUtils.repeat(UnitEmojis.mech.toString(), mechs))
-                        .with("planet", Helper.getPlanetRepresentation(planetID, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetID, game)));
     }
 
     @ButtonHandler("fowplus_wave_")
@@ -472,15 +461,14 @@ public final class FOWPlusService {
         AddUnitService.addUnits(event, targetTile, game, player.getColor(), unitList, removed);
         StartCombatService.combatCheck(game, event, targetTile);
 
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("fow.fowPlus.wave.ejected")
                         .withPlayer(player)
                         .with("position", targetPos)
                         .with("left", Arg.yesNo(infs > 0))
                         .with("count", infs)
-                        .with("emoji", StringUtils.repeat(UnitEmojis.infantry.toString(), infs))
-                        .build(game));
+                        .with("emoji", StringUtils.repeat(UnitEmojis.infantry.toString(), infs)));
 
         if (!currentTile.isGravityRift()) {
             AddTokenCommand.addToken(event, currentTile, "gravityrift", game);

@@ -94,26 +94,22 @@ public final class TeHelperAgents {
             Player p2 = game.getPlayerFromColorOrFaction(faction);
             if (p2 != null) {
                 ActionCardHelper.sendActionCard(event, game, player, game.getPlayerFromColorOrFaction(faction), acID);
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
+                MessageHelper.sendMessageToCorrectChannel(
+                        player,
                         Msg.of("faction.ralnelAgent.sentCard")
                                 .withPlayer(player, PlayerForm.UNFOGGED)
-                                .with("target", Arg.player(p2))
-                                .build(game));
+                                .with("target", Arg.player(p2)));
                 if (game.isFowMode())
-                    MessageHelper.sendMessageToChannel(
-                            p2.getCorrectChannel(),
+                    MessageHelper.sendMessageToCorrectChannel(
+                            p2,
                             Msg.of("faction.ralnelAgent.sentCard")
                                     .with(
                                             "player",
                                             FoWHelper.identityOrColorIfCanSeeStats(
                                                     game, player, p2, player.getRepresentation()))
-                                    .with("target", Arg.player(p2, PlayerForm.UNFOGGED))
-                                    .build(game));
+                                    .with("target", Arg.player(p2, PlayerForm.UNFOGGED)));
             } else {
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        Msg.of("leader.errorPlayer2Null").build(game));
+                MessageHelper.sendMessageToCorrectChannel(player, Msg.of("leader.errorPlayer2Null"));
             }
             ButtonHelper.deleteMessage(event);
         });

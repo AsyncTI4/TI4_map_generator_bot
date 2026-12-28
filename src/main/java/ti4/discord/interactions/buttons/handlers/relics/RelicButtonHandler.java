@@ -53,12 +53,11 @@ class RelicButtonHandler {
             return;
         }
         player.addExhaustedRelic(relic);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("explore.relicUse.exhausted")
                         .with("player", player.getFactionEmoji())
-                        .with("relic", Mapper.getRelic(relic).localizedName(Lang.of(game)))
-                        .build(game));
+                        .with("relic", Mapper.getRelic(relic).localizedName(Lang.of(game))));
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         if ("absol_luxarchtreatise".equalsIgnoreCase(relic)) {
             game.setStoredValue("absolLux", "true");
@@ -84,12 +83,11 @@ class RelicButtonHandler {
                             .with("player", player.getFactionEmojiOrColor())
                             .build(game));
         } else {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("explore.relicUse.lookedTop")
                             .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
-                            .with("emoji", ExploreEmojis.Relic)
-                            .build(game));
+                            .with("emoji", ExploreEmojis.Relic));
         }
 
         String topCard = deck.getFirst();

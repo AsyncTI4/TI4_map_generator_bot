@@ -167,14 +167,13 @@ public class PartisansBrActionCardHandler {
             }
         }
         ButtonHelperAbilities.oceanBoundCheck(game);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.partisansBrActionCard.placedIntoCoexistenceOnWithPartisans")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("unitCount", unitCount(unit))
                         .with("detail", Msg.of("common.unit.label.button").with("unit", unit))
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
         ButtonHelper.deleteMessage(event);
     }
 

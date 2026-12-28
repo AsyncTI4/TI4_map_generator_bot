@@ -55,13 +55,12 @@ public class BloomLeadersHandler {
             }
 
             String committerName = game.isFowMode() ? "another player" : committer.getRepresentationNoPing();
-            MessageHelper.sendMessageToChannelWithButtons(
-                    owner.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    owner,
                     Msg.of("homebrew.bloomLeaders.committedUnitsToWhichContainsYour")
                             .withPlayer(owner, PlayerForm.REPRESENTATION_NO_PING)
                             .with("committerName", committerName)
-                            .with("planet", Helper.getPlanetRepresentation(destinationPlanet, game))
-                            .build(game),
+                            .with("planet", Helper.getPlanetRepresentation(destinationPlanet, game)),
                     List.of(
                             Buttons.green(
                                     owner.factionButtonChecker() + COMMANDER_USE + destinationTile.getPosition() + "|"

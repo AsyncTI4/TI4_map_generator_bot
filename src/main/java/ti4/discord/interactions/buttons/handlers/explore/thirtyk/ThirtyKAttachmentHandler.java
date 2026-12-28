@@ -73,25 +73,23 @@ public class ThirtyKAttachmentHandler {
         String marker = readyCycleMarker(game.getRound(), game.getPhaseOfGame());
         if (marker.equals(game.getStoredValue(key))) return;
         game.setStoredValue(key, marker);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("explore.thirtyKAttachment.factoriesTurnTidyProfitGains")
                         .with("planet", Helper.getPlanetRepresentation(planetID, game))
-                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .build(game));
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING));
         ButtonHelperStats.gainTGs(event, game, player, 1, false);
     }
 
     private static void offerCarbonConsciousness(Game game, Player player, Planet planet) {
         if (carbonUsedThisTurn(game, planet.getName())) return;
         int cost = planet.getResources();
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("explore.thirtyKAttachment.youMaySpendInfluenceToReady")
                         .withPlayer(player)
                         .with("cost", cost)
-                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                        .build(game),
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game)),
                 List.of(
                         Buttons.green(
                                 player.factionButtonChecker() + CARBON_READY + planet.getName(),
@@ -165,13 +163,12 @@ public class ThirtyKAttachmentHandler {
     private static void offerInhospitableRoll(Game game, Player player, Tile tile, String planetID, int amount) {
         UnitHolder holder = tile.getUnitHolders().get(planetID);
         if (holder == null || !holder.getTokenList().contains(INHOSPITABLE_ENVIRONMENT)) return;
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("explore.thirtyKAttachment.infantryArrivedOnWhichHasInhospitable")
                         .withPlayer(player)
                         .with("amount", amount)
-                        .with("planet", Helper.getPlanetRepresentation(planetID, game))
-                        .build(game),
+                        .with("planet", Helper.getPlanetRepresentation(planetID, game)),
                 List.of(Buttons.red(
                         player.factionButtonChecker() + INHOSPITABLE_ROLL + tile.getPosition() + "_" + amount + "_"
                                 + planetID,

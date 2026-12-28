@@ -46,9 +46,8 @@ public final class ButtonHelperTwilightsFallActionCards {
     @ButtonHandler("resolveEngineer")
     public static void resolveEngineer(Game game, Player player, ButtonInteractionEvent event) {
         game.setStoredValue("engineerACSplice", "take_remove_remove");
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
-                Msg.of("tf.actionCards.engineer.added").withPlayer(player).build(game));
+        MessageHelper.sendMessageToCorrectChannel(
+                player, Msg.of("tf.actionCards.engineer.added").withPlayer(player));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -88,10 +87,8 @@ public final class ButtonHelperTwilightsFallActionCards {
                 }
             }
         }
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
-                Msg.of("tf.actionCards.locust.chooseStart").withPlayer(player).build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("tf.actionCards.locust.chooseStart").withPlayer(player), buttons);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -103,16 +100,15 @@ public final class ButtonHelperTwilightsFallActionCards {
         Tile oG = game.getTileByPosition(tileP);
 
         Die d1 = new Die(3);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("tf.actionCards.locust.hit")
                         .withPlayer(player)
                         .with("color", Arg.color(color))
                         .with("infantry", UnitEmojis.infantry)
                         .with("tile", tileP)
                         .with("holder", uHName)
-                        .with("roll", d1.getResult())
-                        .build(game));
+                        .with("roll", d1.getResult()));
         if (d1.isSuccess()) {
             UnitKey key = Units.getUnitKey(UnitType.Infantry, color);
             DestroyUnitService.destroyUnit(
@@ -156,12 +152,8 @@ public final class ButtonHelperTwilightsFallActionCards {
                     }
                 }
             }
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("tf.actionCards.locust.chooseNext")
-                            .withPlayer(player)
-                            .build(game),
-                    buttons);
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player, Msg.of("tf.actionCards.locust.chooseNext").withPlayer(player), buttons);
         }
 
         ButtonHelper.deleteMessage(event);
@@ -170,9 +162,8 @@ public final class ButtonHelperTwilightsFallActionCards {
     @ButtonHandler("resolveReverseTF")
     public static void resolveReverseTF(Game game, Player player, ButtonInteractionEvent event) {
         game.setStoredValue("reverseSpliceOrder", "True");
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
-                Msg.of("tf.actionCards.reverse.done").withPlayer(player).build(game));
+        MessageHelper.sendMessageToCorrectChannel(
+                player, Msg.of("tf.actionCards.reverse.done").withPlayer(player));
         if (game.getStoredValue("savedParticipants").split("_").length > 2) {
             ButtonHelperTwilightsFall.reverseSpliceOrder(game);
         }
@@ -390,9 +381,8 @@ public final class ButtonHelperTwilightsFallActionCards {
             Integer poIndex =
                     game.addCustomPO("Unravel " + Mapper.getRelic(relic).getName(), 1);
             game.scorePublicObjective(p2.getUserID(), poIndex);
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("tf.actionCards.unravel.scored").withPlayer(p2).build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("tf.actionCards.unravel.scored").withPlayer(p2));
             Helper.checkEndGame(game, p2);
         }
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -1086,9 +1076,7 @@ public final class ButtonHelperTwilightsFallActionCards {
             ButtonHelper.deleteMessage(event);
             player.setUnitCap("fs", 0);
         } else {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("tf.couldntFindActiveSystem").build(game));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("tf.couldntFindActiveSystem"));
         }
     }
 

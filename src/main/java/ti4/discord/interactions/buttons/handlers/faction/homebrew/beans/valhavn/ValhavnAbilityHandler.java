@@ -334,13 +334,12 @@ public class ValhavnAbilityHandler {
     private static void notifyReaveOpponentInFog(Game game, Player player, String planetName) {
         Player controller = game.getPlayerThatControlsPlanet(planetName);
         if (!game.isFowMode() || controller == null || controller == player) return;
-        MessageHelper.sendMessageToChannel(
-                controller.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                controller,
                 Msg.of("homebrew.valhavnAbility.destroyedTheirUnitsOnTheGround")
                         .withPlayer(controller)
                         .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
     }
 
     @ButtonHandler("declineReaveBloodlust_")

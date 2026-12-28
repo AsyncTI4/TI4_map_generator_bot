@@ -47,11 +47,10 @@ public class TnelisUnitHandler {
         }
         buttons.add(
                 Buttons.gray(player.factionButtonChecker() + "deleteButtons", Msg.of("common.decline.button"), game));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.tnelisUnit.chooseGroundForceToDestroy")
-                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .build(game),
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING),
                 buttons);
     }
 
@@ -78,21 +77,19 @@ public class TnelisUnitHandler {
         }
 
         DestroyUnitService.destroyUnit(event, tile, game, unit, 1, planet, false);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.tnelisUnit.destroyed1OnWithStealthCorps")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("unit", unitTypeName(unit))
-                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game)));
         if (target != player) {
-            MessageHelper.sendMessageToChannel(
-                    target.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    target,
                     Msg.of("homebrew.tnelisUnit.oneWasDestroyedByOther")
                             .with("unit", unitTypeName(unit))
                             .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                            .with("fog", Arg.yesNo(game.isFowMode()))
-                            .build(game));
+                            .with("fog", Arg.yesNo(game.isFowMode())));
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -126,12 +123,8 @@ public class TnelisUnitHandler {
                                 .build(game),
                         FactionEmojis.tnelis))
                 .toList();
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("homebrew.tnelisUnit.choosePlanetToDeploy")
-                        .withPlayer(player)
-                        .build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("homebrew.tnelisUnit.choosePlanetToDeploy").withPlayer(player), buttons);
 
         ButtonHelper.deleteTheOneButton(event);
     }

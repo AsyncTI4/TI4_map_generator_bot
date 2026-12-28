@@ -164,10 +164,8 @@ public class StartScenario extends GameStateSubcommand {
             for (int x = 0; x < amount; x++) {
                 buttons.add(Buttons.green("bidResource_" + x, "" + x));
             }
-            MessageHelper.sendMessageToChannel(
-                    p.getCardsInfoThread(),
-                    Msg.of("game.startScenario.bid").withPlayer(p).build(game),
-                    buttons);
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    p, Msg.of("game.startScenario.bid").withPlayer(p), buttons);
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -176,11 +174,8 @@ public class StartScenario extends GameStateSubcommand {
     public static void bidResource(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         ButtonHelper.deleteMessage(event);
         String amount = buttonID.split("_")[1];
-        MessageHelper.sendMessageToChannel(
-                player.getCardsInfoThread(),
-                Msg.of("setup.startScenario.bidResourcesItem")
-                        .with("amount", String.valueOf(amount))
-                        .build(game));
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player, Msg.of("setup.startScenario.bidResourcesItem").with("amount", String.valueOf(amount)));
         game.setStoredValue(player.getFaction() + "bidAmount", amount);
 
         int amountRemaining = 0;
@@ -206,9 +201,9 @@ public class StartScenario extends GameStateSubcommand {
             }
             if (highPlayers.size() == 1) {
                 Player winner = highPlayers.getFirst();
-                MessageHelper.sendMessageToChannel(
-                        winner.getCorrectChannel(),
-                        Msg.of("game.startScenario.pay").withPlayer(winner).build(game),
+                MessageHelper.sendMessageToCorrectChannelWithButtons(
+                        winner,
+                        Msg.of("game.startScenario.pay").withPlayer(winner),
                         ButtonHelper.getExhaustButtonsWithTG(game, player, "res"));
                 String object = game.getStoredValue("auctionObject");
                 String type = object.split("_")[0];
@@ -239,10 +234,8 @@ public class StartScenario extends GameStateSubcommand {
                 for (Player tied : highPlayers) {
                     buttons.add(Buttons.green("winAuction_" + tied.getFaction(), tied.getFactionNameOrColor()));
                 }
-                MessageHelper.sendMessageToChannel(
-                        mentak.getCorrectChannel(),
-                        Msg.of("game.startScenario.winner").withPlayer(mentak).build(game),
-                        buttons);
+                MessageHelper.sendMessageToCorrectChannelWithButtons(
+                        mentak, Msg.of("game.startScenario.winner").withPlayer(mentak), buttons);
             }
         } else {
             MessageHelper.sendMessageToChannel(
@@ -256,9 +249,9 @@ public class StartScenario extends GameStateSubcommand {
     @ButtonHandler("winAuction_")
     public static void winAuction(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         Player winner = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
-        MessageHelper.sendMessageToChannel(
-                winner.getCorrectChannel(),
-                Msg.of("game.startScenario.pay").withPlayer(winner).build(game),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                winner,
+                Msg.of("game.startScenario.pay").withPlayer(winner),
                 ButtonHelper.getExhaustButtonsWithTG(game, player, "res"));
         String object = game.getStoredValue("auctionObject");
         String type = object.split("_")[0];

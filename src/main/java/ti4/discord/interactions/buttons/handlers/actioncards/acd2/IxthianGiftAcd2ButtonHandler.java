@@ -129,12 +129,11 @@ class IxthianGiftAcd2ButtonHandler {
         }
 
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 infantry " + planet);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.ixthianGiftAcd2.committed1InfantryToForIxthian")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planet, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planet, game)));
 
         if (unitHolder.hasGroundForces(target)) {
             boolean combatStarted = StartCombatService.groundCombatCheck(game, unitHolder, tile, event);
@@ -143,12 +142,11 @@ class IxthianGiftAcd2ButtonHandler {
                         player.getCorrectChannel(), Msg.of("ac.effect.invasion").with("card", "_Ixthian Gift_"), game);
             }
         } else {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("ac.ixthianGiftAcd2.hasNoGroundForcesOnSo")
                             .withPlayer(target, PlayerForm.REPRESENTATION_NO_PING)
-                            .with("planet", Helper.getPlanetRepresentation(planet, game))
-                            .build(game));
+                            .with("planet", Helper.getPlanetRepresentation(planet, game)));
             if (unitHolder.hasStructures(target)) {
                 StartCombatService.offerStructureRemoval(game, player, target, tile, unitHolder);
             }

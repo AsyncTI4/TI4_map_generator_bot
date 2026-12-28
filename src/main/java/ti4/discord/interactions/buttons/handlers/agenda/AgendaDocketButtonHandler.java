@@ -30,10 +30,8 @@ class AgendaDocketButtonHandler {
         for (int x = 0; x < Helper.getPlayerInfluenceAvailable(player, game) + 1; x += spacer) {
             buttons.add(Buttons.gray("bidInfluence_" + x, "" + x));
         }
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(),
-                Msg.of("agenda.ballot.offer").withPlayer(player).build(game),
-                buttons);
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player, Msg.of("agenda.ballot.offer").withPlayer(player), buttons);
     }
 
     @ButtonHandler("reviseBid")
@@ -62,13 +60,8 @@ class AgendaDocketButtonHandler {
         }
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.gray("reviseBid", Msg.of("agenda.ballot.revise.button"), Lang.of(game)));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(),
-                Msg.of("agenda.ballot.bid")
-                        .withPlayer(player)
-                        .with("amount", influence)
-                        .build(game),
-                buttons);
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player, Msg.of("agenda.ballot.bid").withPlayer(player).with("amount", influence), buttons);
 
         if (amount == game.getRealPlayers().size()) {
             Map<String, List<Player>> top2 = findTopTwoBidders(game);

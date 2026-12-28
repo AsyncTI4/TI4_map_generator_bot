@@ -311,13 +311,12 @@ public class XyrixTomeHandler {
         }
         CommandCounterHelper.addCC(event, target, tile, false);
         game.setStoredValue(NEGOTIATION_PLACED + player.getFaction() + "_" + target.getFaction(), "placed");
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.xyrixTome.placedSCommandTokenInWith")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("player2", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", tile.getRepresentationForButtons(game, player)));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -568,12 +567,11 @@ public class XyrixTomeHandler {
                 .toList();
         game.setStoredValue(INDUSTRIALIZATION_NORMAL_PENDING + player.getFaction(), "pending");
         game.setStoredValue(INDUSTRIALIZATION_NORMAL_USED + player.getFaction(), "used");
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.xyrixTome.exhaustedWithTomeOfIndustrializationPlace")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planet, game))
-                        .build(game),
+                        .with("planet", Helper.getPlanetRepresentation(planet, game)),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -734,12 +732,11 @@ public class XyrixTomeHandler {
         game.setStoredValue(
                 INDUSTRIALIZATION_USES + player.getFaction(),
                 Integer.toString(getIndustrializationUses(game, player) + 1));
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.xyrixTome.placed1PdsOnInsteadOf")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -759,12 +756,11 @@ public class XyrixTomeHandler {
         AddUnitService.addUnits(
                 event, game.getTileFromPlanet(planetName), game, player.getColor(), "1 pds " + planetName);
         game.removeStoredValue(INDUSTRIALIZATION_NORMAL_PENDING + player.getFaction());
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.xyrixTome.placed1PdsOnWithTome")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -810,12 +806,11 @@ public class XyrixTomeHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 infantry " + planetName);
         player.addPlanet(planetName);
         game.setStoredValue(NEGOTIATION_USED + player.getFaction(), "used");
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.xyrixTome.gainedControlOfAndPlaced1")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
         ButtonHelper.deleteMessage(event);
     }
 

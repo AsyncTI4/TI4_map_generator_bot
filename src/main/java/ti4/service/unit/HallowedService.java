@@ -61,11 +61,9 @@ public class HallowedService {
         if (buttons.isEmpty()) {
             return;
         }
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("common.hallow.chooseSystem")
-                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .build(game),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
+                Msg.of("common.hallow.chooseSystem").withPlayer(player, PlayerForm.REPRESENTATION_NO_PING),
                 buttons);
     }
 

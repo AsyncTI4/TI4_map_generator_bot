@@ -215,11 +215,8 @@ public class Expeditions {
                 List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "skips");
                 buttons.add(Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game)));
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), completed);
-                MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCorrectChannel(),
-                        Msg.of("common.expeditions.choosePlanetTechnologySpecialtyWish")
-                                .build(game),
-                        buttons);
+                MessageHelper.sendMessageToCorrectChannelWithButtons(
+                        player, Msg.of("common.expeditions.choosePlanetTechnologySpecialtyWish"), buttons);
             }
             case "tradeGoods" -> {
                 success = true;
@@ -282,11 +279,9 @@ public class Expeditions {
                     output +=
                             "\n" + Msg.of("common.expeditions.actionCards.hint").build(game);
                     MessageHelper.sendMessageToChannel(channel, output);
-                    MessageHelper.sendMessageToChannelWithButtons(
-                            player.getCardsInfoThread(),
-                            Msg.of("common.expeditions.actionCards.discard")
-                                    .withPlayer(player)
-                                    .build(game),
+                    MessageHelper.sendMessageToPlayerCardsInfoThread(
+                            player,
+                            Msg.of("common.expeditions.actionCards.discard").withPlayer(player),
                             acButtons);
                 } else {
                     output +=

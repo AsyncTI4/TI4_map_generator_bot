@@ -145,12 +145,11 @@ public class UydaiUnitHandler {
         }
         player.setStasisInfantry(player.getStasisInfantry() - 1);
         AddUnitService.addUnits(event, game.getTileFromPlanet(planet), game, player.getColor(), "1 infantry " + planet);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.uydaiUnit.placed1DeathCommandoOn")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planet, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planet, game)));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -161,12 +160,11 @@ public class UydaiUnitHandler {
         }
         buttons.add(
                 Buttons.red(player.factionButtonChecker() + DECLINE_DESTROY_INFANTRY, "Do Not Destroy An Infantry"));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.uydaiUnit.aDeathCommandoFailedItsRoll")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                        .build(game),
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game)),
                 buttons);
     }
 

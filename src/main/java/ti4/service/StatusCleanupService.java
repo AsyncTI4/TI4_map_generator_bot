@@ -173,12 +173,8 @@ public class StatusCleanupService {
                     List<Button> buttons = new ArrayList<>();
                     buttons.add(
                             Buttons.red("undoPassOnAllWhensNAfters", Msg.of("common.undoPass.button"), Lang.of(game)));
-                    MessageHelper.sendMessageToChannelWithButtons(
-                            player.getCardsInfoThread(),
-                            Msg.of("common.statusCleanup.autoPassed")
-                                    .withPlayer(player)
-                                    .build(player),
-                            buttons);
+                    MessageHelper.sendMessageToPlayerCardsInfoThread(
+                            player, Msg.of("common.statusCleanup.autoPassed").withPlayer(player), buttons);
                     game.setStoredValue("passOnAllWhensNAfters" + player.getFaction(), "Yes");
                 } else {
                     AgendaWhensAftersHelper.offerPlayerPassOnWhensNAfters(player);
@@ -268,12 +264,11 @@ public class StatusCleanupService {
                     pnOwner.setPromissoryNote(pn);
                     PromissoryNoteHelper.sendPromissoryNoteInfo(game, pnOwner, false);
                     PromissoryNoteHelper.sendPromissoryNoteInfo(game, player, false);
-                    MessageHelper.sendMessageToChannel(
-                            player.getCorrectChannel(),
+                    MessageHelper.sendMessageToCorrectChannel(
+                            player,
                             Msg.of("common.returned")
                                     .with("note", pnModel.localizedName(Lang.of(game)))
-                                    .with("owner", Arg.player(pnOwner, PlayerForm.REPRESENTATION_NO_PING))
-                                    .build(game));
+                                    .with("owner", Arg.player(pnOwner, PlayerForm.REPRESENTATION_NO_PING)));
                 }
                 if ("shareknowledge".equalsIgnoreCase(pn)) {
                     String shareKnowledgeConst = "ShareKnowledge_" + player.getFaction();

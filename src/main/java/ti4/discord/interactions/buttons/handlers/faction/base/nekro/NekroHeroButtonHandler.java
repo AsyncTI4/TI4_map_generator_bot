@@ -32,9 +32,7 @@ class NekroHeroButtonHandler {
         Planet unitHolder = game.getPlanetsInfo().get(planet);
         List<String> techTypes = unitHolder.getTechSpecialities();
         if (techTypes.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("leader.noTechnologySpecialtiesFound").build(game));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("leader.noTechnologySpecialtiesFound"));
             return;
         }
         StringBuilder message = new StringBuilder();
@@ -93,10 +91,8 @@ class NekroHeroButtonHandler {
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.drawOneAbility(Lang.of(game)));
             buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
-                    Msg.of("leader.nekroHero.useTheseButtonsDraw1").build(game),
-                    buttons);
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player, Msg.of("leader.nekroHero.useTheseButtonsDraw1"), buttons);
         }
         ButtonHelper.deleteMessage(event);
     }

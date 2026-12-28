@@ -85,12 +85,11 @@ public class TfConveneResolver implements EdictResolver {
                         p2.getFactionNameOrColor(),
                         p2.fogSafeEmoji()));
             }
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player,
                     Msg.of("agenda.edict.recipient")
                             .withPlayer(player)
-                            .with("ability", Mapper.getTech(cardID).getName())
-                            .build(game),
+                            .with("ability", Mapper.getTech(cardID).getName()),
                     buttons);
         }
 

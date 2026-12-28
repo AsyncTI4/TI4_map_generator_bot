@@ -14,11 +14,9 @@ class PsychoarchaeologyButtonHandler {
 
     @ButtonHandler("getPsychoButtons")
     public static void offerPsychoButtons(Player player, Game game) {
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("tech.psychoarchaeology.choose")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
+                Msg.of("tech.psychoarchaeology.choose").withPlayer(player, PlayerForm.UNFOGGED),
                 ButtonHelper.getPsychoTechPlanets(game, player));
     }
 }

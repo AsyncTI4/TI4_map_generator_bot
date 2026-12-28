@@ -58,12 +58,11 @@ class SpatialCollapseAcd2ButtonHandler {
                     "spatialCollapseStep3_" + pos1 + "_" + tile.getPosition(),
                     tile.getRepresentationForButtons(game, player)));
         }
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("ac.spatialCollapseAcd2.pleaseChooseWhichSystemYouWish")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("system", tile1.getRepresentationForButtons(game, player))
-                        .build(game),
+                        .with("system", tile1.getRepresentationForButtons(game, player)),
                 buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -81,13 +80,12 @@ class SpatialCollapseAcd2ButtonHandler {
         game.setTile(tile2);
         TileBoundData.move(game, position, position2, true);
         game.rebuildTilePositionAutoCompleteList();
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.spatialCollapseAcd2.choseToSwapWith")
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("system", tile2.getRepresentationForButtons(game, player))
-                        .with("system2", tile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system2", tile.getRepresentationForButtons(game, player)));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 }

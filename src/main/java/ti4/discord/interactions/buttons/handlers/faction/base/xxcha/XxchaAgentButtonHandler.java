@@ -26,17 +26,15 @@ class XxchaAgentButtonHandler {
         RemoveUnitService.removeUnits(
                 event, game.getTileFromPlanet(planet), game, p2.getColor(), "1 infantry " + planet);
         ButtonHelper.resolveInfantryRemoval(p2, 1, game.getTileFromPlanet(planet));
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("leader.xxcha.agent.removed")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("planet", planetRep)
-                        .build(player));
-        MessageHelper.sendMessageToChannel(
-                p2.getCorrectChannel(),
+                        .with("planet", planetRep));
+        MessageHelper.sendMessageToCorrectChannel(
+                p2,
                 Msg.of("leader.xxcha.agent.removedYours")
                         .withPlayer(p2, PlayerForm.UNFOGGED)
-                        .with("planet", planetRep)
-                        .build(p2));
+                        .with("planet", planetRep));
     }
 }

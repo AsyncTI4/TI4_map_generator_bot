@@ -29,11 +29,8 @@ public class ObsidianPromissoryHandler {
 
     public static void notifyMalevolencyReceived(Player receiver, String pnAlias) {
         if (!MALEVOLENCY.equals(pnAlias) || !losesFleetTokenToMalevolency(receiver)) return;
-        MessageHelper.sendMessageToChannel(
-                receiver.getCardsInfoThread(),
-                Msg.of("faction.obsidianPromissory.received")
-                        .withPlayer(receiver, PlayerForm.UNFOGGED)
-                        .build(receiver));
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                receiver, Msg.of("faction.obsidianPromissory.received").withPlayer(receiver, PlayerForm.UNFOGGED));
     }
 
     public static void sendStatusPhaseReminder(Player player) {
@@ -42,19 +39,13 @@ public class ObsidianPromissoryHandler {
             sendMahactFleetTokenReminder(player);
             return;
         }
-        MessageHelper.sendMessageToChannel(
-                player.getCardsInfoThread(),
-                Msg.of("faction.obsidianPromissory.statusReminder")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player));
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player, Msg.of("faction.obsidianPromissory.statusReminder").withPlayer(player, PlayerForm.UNFOGGED));
     }
 
     public static void sendMahactFleetTokenReminder(Player player) {
-        MessageHelper.sendMessageToChannel(
-                player.getCardsInfoThread(),
-                Msg.of("faction.obsidianPromissory.mahactReminder")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player));
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player, Msg.of("faction.obsidianPromissory.mahactReminder").withPlayer(player, PlayerForm.UNFOGGED));
     }
 
     public static void offerPassAtEndOfTacticalAction(Player player) {
@@ -66,24 +57,19 @@ public class ObsidianPromissoryHandler {
                         .with("pn", Mapper.getPromissoryNote(MALEVOLENCY).localizedName(Lang.of(player))),
                 Lang.of(player)));
         buttons.add(Buttons.declineDeleteButtons(Lang.of(player)));
-        MessageHelper.sendMessageToChannel(
-                player.getCardsInfoThread(),
-                Msg.of("faction.obsidianPromissory.passWindow")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player,
+                Msg.of("faction.obsidianPromissory.passWindow").withPlayer(player, PlayerForm.UNFOGGED),
                 buttons);
     }
 
     public static void resolvePlay(Game game, Player player, GenericInteractionCreateEvent event) {
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
-                Msg.of("faction.obsidianPromissory.paying")
-                        .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
-                        .build(game));
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
+                Msg.of("faction.obsidianPromissory.paying").withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR));
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
         buttons.add(Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game)));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), Msg.of("common.spend1Influence").build(game), buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(player, Msg.of("common.spend1Influence"), buttons);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         List<Button> neighborButtons = new ArrayList<>();
         for (Player p2 : player.getAbilityNeighbours()) {
@@ -91,31 +77,24 @@ public class ObsidianPromissoryHandler {
                     player.factionButtonChecker() + "passMalevolencyTo_" + p2.getFaction(),
                     p2.getFactionNameOrColor()));
         }
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("faction.obsidianPromissory.chooseNeighbor")
-                        .withPlayer(player)
-                        .build(game),
-                neighborButtons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("faction.obsidianPromissory.chooseNeighbor").withPlayer(player), neighborButtons);
     }
 
     @ButtonHandler("passMalevolencyTo")
     public static void passMalevolencyTo(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         Integer malevolencyIndex = player.getPromissoryNotes().get(MALEVOLENCY);
         if (malevolencyIndex == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("faction.obsidianPromissory.notInHand")
-                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                            .build(game));
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING));
             return;
         }
         Player p2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         if (p2 == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("faction.obsidianPromissory.couldNotResolveNeighborPass")
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("faction.obsidianPromissory.couldNotResolveNeighborPass"));
             return;
         }
         String id = "naaluHeroSend_" + p2.getFaction() + "_" + malevolencyIndex;

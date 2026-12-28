@@ -268,8 +268,8 @@ class DefectorsAcd2ButtonHandler {
                 : RemoveUnitService.removeUnits(
                         event, sourceTile, game, target.getColor(), "1 " + selectedShipAlias, false);
         if (removedShips.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("ac.defectorsAcd2.couldNotRemoveFromForDefectors")
                             .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("ship", getDefectorsShipName(targetShip, selectedShipAlias))
@@ -278,8 +278,7 @@ class DefectorsAcd2ButtonHandler {
                                     (sourceTile == null
                                             ? Msg.of("homebrew.system.unspecified")
                                                     .build(game)
-                                            : sourceTile.getRepresentationForButtons(game, player)))
-                            .build(game));
+                                            : sourceTile.getRepresentationForButtons(game, player))));
             ButtonHelper.deleteMessage(event);
             setStoredStringList(game, defectorsPendingKey(player), pendingShips);
             if (pendingShips.isEmpty()) {
@@ -294,13 +293,12 @@ class DefectorsAcd2ButtonHandler {
         setStoredStringList(game, defectorsPendingKey(player), pendingShips);
         ButtonHelper.deleteMessage(event);
 
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.defectorsAcd2.placedInViaDefectors")
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("ship", getDefectorsShipName(matchingShip, matchingShip.getAsyncId()))
-                        .with("system", destination.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", destination.getRepresentationForButtons(game, player)));
 
         if (pendingShips.isEmpty()) {
             clearDefectorsState(game, player);

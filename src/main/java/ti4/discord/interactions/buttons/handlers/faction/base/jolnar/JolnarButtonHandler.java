@@ -57,13 +57,12 @@ class JolnarButtonHandler {
         TechnologyModel techM2 = Mapper.getTech(techIn);
         player.addTech(techIn);
         player.removeTech(techOut);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("faction.jolnar.techSwapped")
                         .with("player", player.getFactionEmoji())
                         .with("out", techM1.localizedName(Lang.of(player)))
-                        .with("in", techM2.localizedName(Lang.of(player)))
-                        .build(player));
+                        .with("in", techM2.localizedName(Lang.of(player))));
         ButtonHelper.deleteMessage(event);
     }
 }

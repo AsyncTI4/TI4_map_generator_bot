@@ -174,11 +174,8 @@ public class SecretsOnlyService {
         int offerSize = count + (player.hasAbility("plausible_deniability") ? 1 : 0);
         List<String> offered = drawOffer(game, player, offerSize, picks, tag);
         if (offered.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Msg.of("status.secretsOnly.noneLeft")
-                            .withPlayer(player, PlayerForm.UNFOGGED)
-                            .build(Lang.of(player)));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    player, Msg.of("status.secretsOnly.noneLeft").withPlayer(player, PlayerForm.UNFOGGED));
             return;
         }
         sendOffer(game, player, tag, offered, picksLeft(player, tag));

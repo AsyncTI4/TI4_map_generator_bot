@@ -57,25 +57,23 @@ public class WhisperService {
             String whisperHistory = game.getStoredValue(key);
             if (!"pbd1000".equalsIgnoreCase(game.getName())) {
                 if (whisperHistory.isEmpty()) {
-                    MessageHelper.sendMessageToChannel(
-                            player.getCorrectChannel(),
+                    MessageHelper.sendMessageToCorrectChannel(
+                            player,
                             Msg.of("fow.whisper.first")
                                     .with("sender", player.getFactionEmoji())
-                                    .with("target", player_.getFactionEmoji())
-                                    .build(game));
+                                    .with("target", player_.getFactionEmoji()));
                     game.setStoredValue(key, "1");
                 } else {
                     int num = Integer.parseInt(whisperHistory);
                     num += 1;
                     game.setStoredValue(key, "" + num);
                     if ((num == 5 || num == 10)) {
-                        MessageHelper.sendMessageToChannel(
-                                player.getCorrectChannel(),
+                        MessageHelper.sendMessageToCorrectChannel(
+                                player,
                                 Msg.of("fow.whisper.count")
                                         .with("sender", player.getFactionEmoji())
                                         .with("target", player_.getFactionEmoji())
-                                        .with("count", num)
-                                        .build(game));
+                                        .with("count", num));
                     }
                 }
             }

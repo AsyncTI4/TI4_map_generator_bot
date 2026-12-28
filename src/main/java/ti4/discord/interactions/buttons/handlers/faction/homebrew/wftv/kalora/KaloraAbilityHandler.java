@@ -233,12 +233,11 @@ public class KaloraAbilityHandler {
                 player.getFactionEmoji() + " exhausted _Chitin Shielding_ to place " + opponent.fogSafeEmoji()
                         + "'s command token in the active system.");
         if (game.isFowMode() && activeTile != null) {
-            MessageHelper.sendMessageToChannel(
-                    opponent.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    opponent,
                     Msg.of("homebrew.kaloraAbility.1OfYourCommandTokensWas")
                             .withPlayer(opponent)
-                            .with("system", activeTile.getRepresentationForButtons(game, opponent))
-                            .build(game));
+                            .with("system", activeTile.getRepresentationForButtons(game, opponent)));
         }
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }

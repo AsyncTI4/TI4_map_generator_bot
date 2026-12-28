@@ -153,15 +153,11 @@ public class TaFactionTechHandler {
         List<String> costPlanets = new ArrayList<>(player.getReadiedPlanets());
         List<String> targetPlanets = new ArrayList<>(player.getExhaustedPlanets());
         if (costPlanets.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("homebrew.thereNoReadiedPlanetsAvailable").build(game));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("homebrew.thereNoReadiedPlanetsAvailable"));
             return;
         }
         if (targetPlanets.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("homebrew.thereNoExhaustedPlanetsReady").build(game));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("homebrew.thereNoExhaustedPlanetsReady"));
             return;
         }
 
@@ -258,14 +254,13 @@ public class TaFactionTechHandler {
             player.refreshPlanetAbility(targetPlanet);
         }
 
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.taFactionTech.exhaustedToReadyUsingResourceOptimization")
                         .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(costPlanet, game))
                         .with("planet2", Helper.getPlanetRepresentation(targetPlanet, game))
-                        .with("readiedAbility", readiedAbility)
-                        .build(game));
+                        .with("readiedAbility", readiedAbility));
     }
 
     @ButtonHandler(RO_DECLINE)

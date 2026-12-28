@@ -53,12 +53,11 @@ public final class RiftUnitsHelper {
         String unit = rest;
         for (int x = 0; x < amount; x++) {
             RiftRoll roll = riftUnit(unit, tile, game, event, player, null);
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("common.riftUnits.rolled.single")
                             .with("faction", ident)
-                            .with("roll", roll.text())
-                            .build(game));
+                            .with("roll", roll.text()));
         }
         String message = event.getMessage().getContentRaw();
         List<Button> systemButtons = getButtonsForRiftingUnitsInSystem(player, game, tile);
@@ -79,12 +78,11 @@ public final class RiftUnitsHelper {
         rest = rest.substring(1);
         String unit = rest;
         for (int x = 0; x < amount; x++) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("common.wormhole.single")
                             .with("faction", ident)
-                            .with("roll", wormholeUnit(unit, tile, game, event, player))
-                            .build(game));
+                            .with("roll", wormholeUnit(unit, tile, game, event, player)));
         }
         String message = event.getMessage().getContentRaw();
         List<Button> systemButtons = getButtonsForWormholingUnitsInSystem(player, game, tile);
@@ -193,21 +191,19 @@ public final class RiftUnitsHelper {
                     damagedUnits = unitHolder.getUnitDamage().get(key);
                 }
                 for (int x = 0; x < damagedUnits; x++) {
-                    MessageHelper.sendMessageToChannel(
-                            player.getCorrectChannel(),
+                    MessageHelper.sendMessageToCorrectChannel(
+                            player,
                             Msg.of("common.riftUnits.rolled.inSystem")
                                     .with("faction", ident)
-                                    .with("roll", wormholeUnit(unitAsyncID + "damaged", tile, game, event, player))
-                                    .build(game));
+                                    .with("roll", wormholeUnit(unitAsyncID + "damaged", tile, game, event, player)));
                 }
                 totalUnits -= damagedUnits;
                 for (int x = 0; x < totalUnits; x++) {
-                    MessageHelper.sendMessageToChannel(
-                            player.getCorrectChannel(),
+                    MessageHelper.sendMessageToCorrectChannel(
+                            player,
                             Msg.of("common.riftUnits.rolled.inSystem")
                                     .with("faction", ident)
-                                    .with("roll", wormholeUnit(unitAsyncID, tile, game, event, player))
-                                    .build(game));
+                                    .with("roll", wormholeUnit(unitAsyncID, tile, game, event, player)));
                 }
             }
         }
@@ -544,11 +540,9 @@ public final class RiftUnitsHelper {
     @ButtonHandler("getRiftButtons_")
     public static void offerRiftButtons(Player player, String buttonID, Game game) {
         if (NivynPromissoryHandler.ignoresAnomalies(player)) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("homebrew.nivynGuidance.ignoreRifts")
-                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
+                    Msg.of("homebrew.nivynGuidance.ignoreRifts").withPlayer(player, PlayerForm.REPRESENTATION_NO_PING));
         }
         if (ArcanumPrimordialTechHandler.planeShiftIgnoresAnomalies(game, player)
                 || AsgardLegendaryService.isBifrostBridgeActive(game, player)) {
@@ -565,12 +559,11 @@ public final class RiftUnitsHelper {
         String tilePosition = buttonID.replace("getRiftButtons_", "");
         Tile tile = game.getTileByPosition(tilePosition);
         if (RealityFieldImpactorService.nullifies(game, tile)) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("common.riftUnits.impactor")
                             .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                            .with("system", tile.getRepresentation(Lang.of(game)))
-                            .build(game));
+                            .with("system", tile.getRepresentation(Lang.of(game))));
             return;
         }
         MessageChannel channel = player.getCorrectChannel();
@@ -580,17 +573,13 @@ public final class RiftUnitsHelper {
                     player.getRepresentationNoPing()
                             + " is rifting some units. However, because of their **Celestial Guides** ability, they do not roll.");
         } else if (player.hasRelic("circletofthevoid")) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("common.riftUnits.noRoll.circlet")
-                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
+                    Msg.of("common.riftUnits.noRoll.circlet").withPlayer(player, PlayerForm.REPRESENTATION_NO_PING));
         } else if (player.hasTech("tf-crucible")) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("common.riftUnits.noRoll.crucible")
-                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
+                    Msg.of("common.riftUnits.noRoll.crucible").withPlayer(player, PlayerForm.REPRESENTATION_NO_PING));
         } else {
             if (game.playerHasLeaderUnlockedOrAlliance(player, "thronescommander")) {
                 MessageHelper.sendMessageToChannel(

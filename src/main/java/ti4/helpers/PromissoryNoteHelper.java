@@ -393,11 +393,10 @@ public class PromissoryNoteHelper {
             RhodunPromissoryHandler.announceUse(player);
         }
         if (NivynPromissoryHandler.NOTE.equalsIgnoreCase(id)) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("homebrew.nivynGuidance.ignoreAnomalies")
-                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                            .build(game));
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING));
         }
         if ("dspnfree".equalsIgnoreCase(id)) {
             List<Button> buttons = Helper.getPlaceUnitButtons(
@@ -408,12 +407,8 @@ public class PromissoryNoteHelper {
                     "freeSystemsPn",
                     "place");
 
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
-                    Msg.of("homebrew.broadcastTeams.produceShips")
-                            .withPlayer(player)
-                            .build(game),
-                    buttons);
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player, Msg.of("homebrew.broadcastTeams.produceShips").withPlayer(player), buttons);
         }
         if ("bepncryst".equalsIgnoreCase(id)) {
             CrystellumPromissoryHandler.resolveFracture(game, player, event);

@@ -209,12 +209,11 @@ public class TheodisiOutpostActionCardHandler {
             return;
         }
 
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("common.chooseHowExplore")
                         .withPlayer(player)
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game),
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -227,12 +226,11 @@ public class TheodisiOutpostActionCardHandler {
             return;
         }
 
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("ac.theodisiOutpostActionCard.produceUpTo1UnitIn")
                         .withPlayer(player)
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game),
+                        .with("system", tile.getRepresentationForButtons(game, player)),
                 Helper.getPlaceUnitButtons(event, player, game, tile, "assemblyOutpost", "place"));
         ButtonHelper.deleteMessage(event);
     }

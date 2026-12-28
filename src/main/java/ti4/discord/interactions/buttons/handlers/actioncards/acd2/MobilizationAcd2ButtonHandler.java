@@ -39,20 +39,13 @@ class MobilizationAcd2ButtonHandler {
 
         ButtonHelper.deleteMessage(event);
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("ac.effect.noTokens")
-                            .withPlayer(player, PlayerForm.UNFOGGED)
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("ac.effect.noTokens").withPlayer(player, PlayerForm.UNFOGGED));
             return;
         }
         buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.effect.produceIn")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("ac.effect.produceIn").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("mobilizationProduce_")
@@ -67,8 +60,7 @@ class MobilizationAcd2ButtonHandler {
             return;
         }
         if (!CommandCounterHelper.hasCC(player, tile) || FoWHelper.otherPlayersHaveUnitsInSystem(player, tile, game)) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.ineligible").build(game));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("ac.effect.ineligible"));
             return;
         }
 

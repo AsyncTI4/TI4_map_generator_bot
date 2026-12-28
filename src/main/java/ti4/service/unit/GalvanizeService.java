@@ -106,12 +106,8 @@ public class GalvanizeService {
                 .filter(button -> !button.getCustomId().contains("galvanize_")
                         || button.getCustomId().endsWith("_" + place[1]))
                 .toList();
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("combat.phoenixStandard.choose")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .build(player),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("combat.phoenixStandard.choose").withPlayer(player, PlayerForm.REPRESENTATION), buttons);
         ButtonHelper.deleteMessage(event);
     }
 

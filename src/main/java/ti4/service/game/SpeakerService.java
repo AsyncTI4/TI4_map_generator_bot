@@ -29,9 +29,7 @@ public class SpeakerService {
             return;
         }
         if (newSpeaker.isSpeaker()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("game.playerAlreadySpeaker").build(game));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("game.playerAlreadySpeaker"));
             return;
         }
         game.setStoredValue("hasntSetSpeaker", "");
@@ -66,9 +64,8 @@ public class SpeakerService {
             ButtonInteractionEvent event, Player politicsHolder, Player newSpeaker, Game game) {
         String group = MegagameGroupService.groupOf(game, newSpeaker);
         if (MegagameGroupService.isGroupSpeaker(game, newSpeaker)) {
-            MessageHelper.sendMessageToChannel(
-                    politicsHolder.getCorrectChannel(),
-                    Msg.of("game.speaker.playerAlreadySpeakerTheirGroup").build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    politicsHolder, Msg.of("game.speaker.playerAlreadySpeakerTheirGroup"));
             return;
         }
         MegagameGroupService.setGroupSpeaker(game, group, newSpeaker);

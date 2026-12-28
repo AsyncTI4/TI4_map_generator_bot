@@ -27,9 +27,8 @@ class FreedomFightersAcd2ButtonHandler {
     public static void resolveFreedomFighters(Player player, Game game, ButtonInteractionEvent event) {
         Tile activeSystem = game.getTileByPosition(game.getActiveSystem());
         if (activeSystem == null || activeSystem.getPlanetUnitHolders().isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("ac.effect.planets").withPlayer(player).build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("ac.effect.planets").withPlayer(player));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -42,10 +41,8 @@ class FreedomFightersAcd2ButtonHandler {
         buttons.add(Buttons.red("deleteButtons", Msg.of("ac.effect.infantry.button"), Lang.of(game)));
 
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.effect.fighters").withPlayer(player).build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("ac.effect.fighters").withPlayer(player), buttons);
     }
 
     @ButtonHandler("resolveFreedomFightersStep2_")
@@ -61,11 +58,10 @@ class FreedomFightersAcd2ButtonHandler {
 
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 infantry " + planet);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.effect.placed")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("planet", Helper.getPlanetRepresentation(planet, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planet, game)));
     }
 }

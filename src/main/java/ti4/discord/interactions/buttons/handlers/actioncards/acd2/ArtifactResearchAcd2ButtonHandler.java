@@ -67,13 +67,12 @@ class ArtifactResearchAcd2ButtonHandler {
         player.removeFragment(fragId);
         game.discardExplore(fragId);
         discarded++;
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.effect.discarded")
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("emoji", fragmentEmoji(fragId))
-                        .with("fragment", fragmentLabel(player.getGame(), fragId))
-                        .build(game));
+                        .with("fragment", fragmentLabel(player.getGame(), fragId)));
         if (player.getFragments().isEmpty()) {
             sendTechButtons(player, game, discarded);
         } else {
@@ -122,20 +121,18 @@ class ArtifactResearchAcd2ButtonHandler {
         if (discarded < 1) return;
         List<TechnologyModel> techs = getEligibleTechs(player, game, discarded);
         if (techs.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("ac.effect.unavailable")
                             .withPlayer(player, PlayerForm.UNFOGGED)
-                            .with("count", discarded)
-                            .build(game));
+                            .with("count", discarded));
             return;
         }
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("ac.effect.researchTech")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("count", discarded)
-                        .build(game),
+                        .with("count", discarded),
                 ListTechService.getTechButtons(techs, player, "free"));
     }
 

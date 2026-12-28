@@ -60,13 +60,12 @@ class PropagandaAcd2ButtonHandler {
         if (influence > 0) {
             AddUnitService.addUnits(event, tile, game, player.getColor(), influence + " infantry " + planet);
         }
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.propagandaAcd2.exhaustedAndPlacedInfantryThereFor")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
-                        .with("influence", influence)
-                        .build(game));
+                        .with("influence", influence));
 
         if (remaining > 1) {
             sendPropagandaButtons(player, game, remaining - 1);

@@ -52,9 +52,8 @@ public class VanguardAbilitiesHandler {
         }
 
         if (player.getTg() < 3) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Msg.of("homebrew.vanguardAbilities.doNotAtLeast3").build(game));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    player, Msg.of("homebrew.vanguardAbilities.doNotAtLeast3"));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -69,10 +68,8 @@ public class VanguardAbilitiesHandler {
                 .toList());
 
         if (techs.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Msg.of("homebrew.vanguardAbilities.doNotAnyTechnologiesZero")
-                            .build(game));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    player, Msg.of("homebrew.vanguardAbilities.doNotAnyTechnologiesZero"));
             ButtonHelper.deleteMessage(event);
             return;
         }

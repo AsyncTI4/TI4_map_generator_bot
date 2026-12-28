@@ -228,13 +228,12 @@ public class XinUnitHandler {
 
     private static void notifyTargetInFog(Game game, Player target, Tile tile, String summary) {
         if (!game.isFowMode()) return;
-        MessageHelper.sendMessageToChannel(
-                target.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                target,
                 Msg.of("homebrew.xinUnit.hitsWereAssignedToYourShips")
                         .withPlayer(target)
                         .with("system", tile.getRepresentationForButtons(game, target))
-                        .with("summary", summary)
-                        .build(game));
+                        .with("summary", summary));
     }
 
     private static List<Button> getCelestialDragonHitButtons(Game game, Player player, Player target, Tile tile) {

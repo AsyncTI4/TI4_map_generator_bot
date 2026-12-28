@@ -31,12 +31,9 @@ class NaaluButtonHandler {
         String leader = Helper.getLeaderFullRepresentation(playerLeader);
         boolean purged = PlayHeroService.removeLeader(game, player, playerLeader);
         if (purged) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("faction.naalu.hero.purged")
-                            .withPlayer(player)
-                            .with("leader", leader)
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
+                    Msg.of("faction.naalu.hero.purged").withPlayer(player).with("leader", leader));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),

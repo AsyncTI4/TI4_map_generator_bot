@@ -198,13 +198,12 @@ public class AshenUnitHandler {
         }
         MessageHelper.sendMessageToChannel(attacker.getCorrectChannel(), pyreMessage);
         if (defender != attacker) {
-            MessageHelper.sendMessageToChannel(
-                    defender.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    defender,
                     Msg.of("homebrew.ashenUnit.committedTo")
                             .withPlayer(attacker, PlayerForm.REPRESENTATION_NO_PING)
                             .with("stringHelper", StringHelper.pluralize(infantryToCommit, "infantry"))
-                            .with("planet", Helper.getPlanetRepresentation(planetHolder.getName(), game))
-                            .build(game));
+                            .with("planet", Helper.getPlanetRepresentation(planetHolder.getName(), game)));
         }
     }
 
@@ -368,13 +367,12 @@ public class AshenUnitHandler {
             game.removeStoredValue(getAshenMechPendingKey(player));
             ButtonHelper.deleteMessage(event);
         }
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.ashenUnit.placed1BalefireSentinelOnYou")
                         .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
-                        .with("pending", pending)
-                        .build(game));
+                        .with("pending", pending));
     }
 
     @ButtonHandler(ASHFALL_ENGINE_PREFIX)

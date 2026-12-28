@@ -27,11 +27,8 @@ class AncientTradeRoutesAcd2ButtonHandler {
         List<Button> buttons = new ArrayList<>();
         player.setCommodities(player.getCommodities() + 2);
         ButtonHelperAgents.toldarAgentInitiation(game, player, 2);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
-                Msg.of("ac.effect.commodities")
-                        .with("player", player.getFactionEmoji())
-                        .build(game));
+        MessageHelper.sendMessageToCorrectChannel(
+                player, Msg.of("ac.effect.commodities").with("player", player.getFactionEmoji()));
         for (Player p2 : game.getRealPlayers()) {
             if (p2 == player) {
                 continue;
@@ -40,18 +37,10 @@ class AncientTradeRoutesAcd2ButtonHandler {
         }
         buttons.add(Buttons.red("deleteButtons", Msg.of("ac.effect.give.button"), Lang.of(game)));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.effect.recipient")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game),
-                buttons);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.effect.different")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("ac.effect.recipient").withPlayer(player, PlayerForm.UNFOGGED), buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("ac.effect.different").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("ancientTradeRoutesStep2_")
@@ -62,12 +51,11 @@ class AncientTradeRoutesAcd2ButtonHandler {
         if (p2 == null) return;
         p2.setCommodities(p2.getCommodities() + 2);
         ButtonHelperAgents.toldarAgentInitiation(game, p2, 2);
-        MessageHelper.sendMessageToChannel(
-                p2.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                p2,
                 Msg.of("ac.effect.trade")
                         .with("player", p2.getFactionEmoji())
-                        .with("partner", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR))
-                        .build(game));
+                        .with("partner", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR)));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 }

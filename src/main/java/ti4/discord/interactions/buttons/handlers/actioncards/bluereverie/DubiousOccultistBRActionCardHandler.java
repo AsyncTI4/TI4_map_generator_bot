@@ -168,8 +168,8 @@ public class DubiousOccultistBRActionCardHandler {
         FoWHelper.pingSystem(game, ingressTile.getPosition(), "An ingress token was removed from this system.");
         FoWHelper.pingSystem(game, selection.tile().getPosition(), "An ingress token was placed in this system.");
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.dubiousOccultistBRActionCard.destroyed1AndMovedAnIngress")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with(
@@ -179,8 +179,7 @@ public class DubiousOccultistBRActionCardHandler {
                                                 "unit",
                                                 selection.unitKey().unitType().plainName())
                                         .with("name", selection.unitKey().humanReadableName()))
-                        .with("system", selection.tile().getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", selection.tile().getRepresentationForButtons(game, player)));
     }
 
     private static List<Button> getSystemButtons(Game game, Player player) {

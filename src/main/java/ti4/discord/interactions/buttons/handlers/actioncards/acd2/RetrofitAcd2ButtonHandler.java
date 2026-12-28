@@ -73,8 +73,8 @@ class RetrofitAcd2ButtonHandler {
         String where = tile == null
                 ? Msg.of("homebrew.system.active").build(game)
                 : tile.getRepresentationForButtons(game, player);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.retrofitAcd2.sInGainsSpaceCannon5")
                         .withPlayer(player)
                         .with(
@@ -82,7 +82,6 @@ class RetrofitAcd2ButtonHandler {
                                 Msg.of("common.unitType.name")
                                         .with("unit", type.plainName())
                                         .with("name", type.humanReadableName()))
-                        .with("where", where)
-                        .build(game));
+                        .with("where", where));
     }
 }

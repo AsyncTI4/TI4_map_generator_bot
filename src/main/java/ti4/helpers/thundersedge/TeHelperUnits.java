@@ -70,9 +70,7 @@ public final class TeHelperUnits {
         // isTwilightKart is Deprecated. Once removed, just check for DestroyerCup here
         boolean tkRevenant = game.isTwilightKart() || game.isTkDestroyerCup();
         if (!hasBreach && !(tkRevenant && hasShips)) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("faction.systemMustActiveBreachDeploy").build(game));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("faction.systemMustActiveBreachDeploy"));
             return;
         }
         RegexService.runMatcher(regex, buttonID, matcher -> {

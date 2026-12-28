@@ -487,12 +487,11 @@ public class ArcanumPrimordialTechHandler {
         game.setStoredValue(PLANE_SHIFT_PLAYER, player.getFaction());
         game.setStoredValue(PLANE_SHIFT_SYSTEM, position);
         ButtonHelperTacticalAction.selectActiveSystem(player, game, event, "ringTile_" + position);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.arcanumPrimordialTech.activatedWithPowerWordPlaneShift")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", tile.getRepresentationForButtons(game, player)));
         ButtonHelper.deleteMessage(event);
     }
 

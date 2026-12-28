@@ -231,12 +231,11 @@ public class TheodisiLegendaryButtonHandler {
         }
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 infantry " + planetName);
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.theodisiLegendary.committed1InfantryToUsingGhastly")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
         StartCombatService.groundCombatCheck(game, planet, tile, event);
     }
 
@@ -276,12 +275,11 @@ public class TheodisiLegendaryButtonHandler {
         }
         AddUnitService.addUnits(event, activeSystem, game, player.getColor(), "1 pds " + planetName);
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.theodisiLegendary.placed1PdsOnUsingAncient")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
     }
 
     public static void offerVespixPlanetSelection(Game game, Player player) {
@@ -312,12 +310,11 @@ public class TheodisiLegendaryButtonHandler {
             return;
         }
         game.setStoredValue(REMOTE_FACTORY + player.getFaction(), activeSystem.getPosition());
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.theodisiLegendary.usedRemoteFactoryHasProduction3")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("system", activeSystem.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", activeSystem.getRepresentationForButtons(game, player)));
     }
 
     public static void offerPelorHit(

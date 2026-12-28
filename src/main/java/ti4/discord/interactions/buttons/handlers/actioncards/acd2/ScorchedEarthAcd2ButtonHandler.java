@@ -86,13 +86,12 @@ class ScorchedEarthAcd2ButtonHandler {
         }
 
         DestroyUnitService.destroyUnit(event, tile, game, unitKey, 1, planet, true);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.scorchedEarthAcd2.destroyed1OnWithScorchedEarth")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("describeUnit", describeUnit(game, unitKey))
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
 
         int destroyed = destroyedSoFar + 1;
         if (destroyed >= MAX_UNITS_DESTROYED || !hasOtherPlayersUnits(player, planet)) {
@@ -131,14 +130,13 @@ class ScorchedEarthAcd2ButtonHandler {
         }
         buttons.add(Buttons.gray(player.factionButtonChecker() + "scorchedEarthDone_" + planetName, "Done"));
         int remaining = MAX_UNITS_DESTROYED - destroyedSoFar;
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("ac.scorchedEarthAcd2.chooseAUnitOnToDestroy")
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .with("remaining", remaining)
-                        .with("max", MAX_UNITS_DESTROYED)
-                        .build(game),
+                        .with("max", MAX_UNITS_DESTROYED),
                 buttons);
     }
 
@@ -153,11 +151,10 @@ class ScorchedEarthAcd2ButtonHandler {
                 PlanetRemove.removePlayerControlToken(owner, planet);
             }
         }
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.scorchedEarthAcd2.containsNoUnitsSoItsPlanet")
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
     }
 
     private static boolean hasOtherPlayersUnits(Player player, Planet planet) {

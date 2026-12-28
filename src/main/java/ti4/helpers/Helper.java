@@ -3391,11 +3391,8 @@ public final class Helper {
 
             if (ActionCardHelper.playerHasWarMachine(player)) {
                 ActionCardHelper.sendActionCardInfo(game, player, event);
-                MessageHelper.sendMessageToChannel(
-                        player.getCardsInfoThread(),
-                        Msg.of("tactical.production.warMachine")
-                                .withPlayer(player)
-                                .build(player));
+                MessageHelper.sendMessageToPlayerCardsInfoThread(
+                        player, Msg.of("tactical.production.warMachine").withPlayer(player));
             }
             AxisPromissoryHandler.offerDuringProduction(player);
         }

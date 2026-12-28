@@ -40,12 +40,8 @@ class BountyAcd2ButtonHandler {
         }
         buttons.add(Buttons.red("deleteButtons", Msg.of("ac.effect.capture.button"), Lang.of(game)));
 
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.effect.bountyTarget")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("ac.effect.bountyTarget").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("bountyStep2_")
@@ -69,11 +65,8 @@ class BountyAcd2ButtonHandler {
 
         ButtonHelper.deleteMessage(event);
         if (capturable.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("ac.effect.expensive")
-                            .withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING)
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("ac.effect.expensive").withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING));
             return;
         }
 
@@ -88,12 +81,8 @@ class BountyAcd2ButtonHandler {
         }
         buttons.add(Buttons.red("deleteButtons", Msg.of("ac.effect.capture.button"), Lang.of(game)));
 
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.effect.bountyUnit")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("ac.effect.bountyUnit").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("bountyCapture_")
@@ -116,13 +105,12 @@ class BountyAcd2ButtonHandler {
         }
 
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.effect.captured")
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("unit", unit)
-                        .with("target", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING))
-                        .build(game));
+                        .with("target", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING)));
         ButtonHelperFactionSpecific.cabalEatsUnit(p2, game, player, 1, unit, event);
     }
 }

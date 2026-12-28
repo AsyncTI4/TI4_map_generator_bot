@@ -201,8 +201,8 @@ public class OnyxxaTechHandler {
         DestroyUnitService.destroyUnit(event, tile, game, new ParsedUnit(unitKey), false);
         markSacrificialCommandUsedThisAction(game, player);
         player.setStrategicCC(player.getStrategicCC() + 1);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.onyxxaTech.destroyed1InWithSacrificialCommand")
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .with(
@@ -210,8 +210,7 @@ public class OnyxxaTechHandler {
                                 Msg.of("common.unitType.name")
                                         .with("unit", unitKey.unitType().plainName())
                                         .with("name", unitKey.humanReadableName()))
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", tile.getRepresentationForButtons(game, player)));
         ButtonHelper.deleteMessage(event);
     }
 

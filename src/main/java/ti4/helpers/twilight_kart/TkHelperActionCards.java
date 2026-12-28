@@ -162,10 +162,8 @@ public class TkHelperActionCards {
                 MiscEmojis.tf_genome);
         Button deleteButton = Buttons.DONE_DELETE_BUTTONS;
 
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("homebrew.discardGenomeCard").build(game),
-                List.of(button, deleteButton));
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("homebrew.discardGenomeCard"), List.of(button, deleteButton));
     }
 
     private static List<Button> getTkBestowButtons(Player player, String resolve) {

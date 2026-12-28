@@ -30,8 +30,8 @@ public class CulturalExchangeProgramService {
             if (EXEMPT_FACTION.equalsIgnoreCase(player.getFaction())) continue;
             String faction = factions.removeFirst();
             takeLeadersOf(game, player, faction);
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("setup.choice.exchange")
                             .withPlayer(player)
                             .with(
@@ -42,8 +42,7 @@ public class CulturalExchangeProgramService {
                                                     faction,
                                                     "name",
                                                     Mapper.getFaction(faction).getFactionName(),
-                                                    Lang.of(game)))
-                            .build(game));
+                                                    Lang.of(game))));
         }
     }
 

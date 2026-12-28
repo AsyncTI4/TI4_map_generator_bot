@@ -187,12 +187,11 @@ class YinHeroButtonHandler {
         }
         // The actor's own channel, not wherever the button happened to be pressed - this names a planet and
         // the player invading it, which in fog is not for whoever else can read that channel.
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("leader.yinHero.invading")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("planet", Helper.getPlanetRepresentation(planet, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planet, game)));
         List<Button> buttons = new ArrayList<>();
         for (int x = 1; x < 4; x++) {
             buttons.add(Buttons.green(
@@ -202,10 +201,8 @@ class YinHeroButtonHandler {
                     Lang.of(game),
                     UnitEmojis.infantry));
         }
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("leader.yinHero.chooseHowManyInfantryWish").build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("leader.yinHero.chooseHowManyInfantryWish"), buttons);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -257,9 +254,8 @@ class YinHeroButtonHandler {
         UnitHolder unitHolder = tile.getUnitHolders().get(planet);
         boolean groundCombatStarted = StartCombatService.groundCombatCheck(game, unitHolder, tile, event);
         if (groundCombatStarted) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("leader.yinHero.skipSpaceCannon").withPlayer(player).build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("leader.yinHero.skipSpaceCannon").withPlayer(player));
         }
         ButtonHelper.deleteMessage(event);
         if (!game.isFowMode()) {

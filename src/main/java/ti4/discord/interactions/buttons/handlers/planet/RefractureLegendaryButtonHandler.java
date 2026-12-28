@@ -55,12 +55,11 @@ public class RefractureLegendaryButtonHandler {
             return;
         }
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.refractureLegendary.placedAFrontierTokenInWith")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", tile.getRepresentationForButtons(game, player)));
     }
 
     @ButtonHandler("refractureMaahesDone")

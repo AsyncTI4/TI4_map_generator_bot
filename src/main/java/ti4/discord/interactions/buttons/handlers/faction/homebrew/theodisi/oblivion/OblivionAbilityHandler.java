@@ -79,9 +79,7 @@ public class OblivionAbilityHandler {
 
         String techID = buttonID.replace(PURGE_TECH, "");
         if (!player.hasTech(techID)) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Msg.of("homebrew.unableFindControlledTechnology").build(game));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("homebrew.unableFindControlledTechnology"));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -176,13 +174,12 @@ public class OblivionAbilityHandler {
 
         addReflection(game, tile);
         int reflectionCount = getReflectionCount(game, tile);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.oblivionAbility.placedAReflectionTokenInThis")
                         .withPlayer(player)
                         .with("system", tile.getRepresentationForButtons(game, player))
-                        .with("reflectionCount", reflectionCount)
-                        .build(game));
+                        .with("reflectionCount", reflectionCount));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -222,12 +219,11 @@ public class OblivionAbilityHandler {
         removeReflection(game, tile);
         OblivionLeadersHandler.offerCommanderProduction(game, player);
         OblivionUnitHandler.doOblivionMechCheck(game, player);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.oblivionAbility.purgedAReflectionTokenInUsing")
                         .withPlayer(player)
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", tile.getRepresentationForButtons(game, player)));
         ExploreService.expFront(event, tile, game, player, true);
         ButtonHelper.deleteMessage(event);
     }

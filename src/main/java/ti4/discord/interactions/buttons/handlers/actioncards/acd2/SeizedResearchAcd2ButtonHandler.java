@@ -80,23 +80,21 @@ class SeizedResearchAcd2ButtonHandler {
 
         ButtonHelper.deleteMessage(event);
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("ac.seizedResearchAcd2.thereAreNoEligibleSeizedResearch")
                             .withPlayer(player, PlayerForm.UNFOGGED)
                             .with(
                                     "planet",
-                                    Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
-                            .build(game));
+                                    Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game)));
             return;
         }
 
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("ac.seizedResearchAcd2.chooseHowToResolveSeizedResearch")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
-                        .build(game),
+                        .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game)),
                 buttons);
     }
 
@@ -138,12 +136,11 @@ class SeizedResearchAcd2ButtonHandler {
             return;
         }
 
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("ac.seizedResearchAcd2.chooseWhichTechnologyToResearchWith")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
-                        .build(game),
+                        .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game)),
                 ListTechService.getTechButtons(techs, player, "free"));
     }
 

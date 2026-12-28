@@ -49,16 +49,15 @@ class CabalButtonHandler {
             String buttonID, Player player, Game game, ButtonInteractionEvent event) {
         Optional<Capture> capture = parseCapture(game, buttonID);
         if (capture.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("faction.cabal.unableResolvePlayerResolveManually").build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("faction.cabal.unableResolvePlayerResolveManually"));
             return;
         }
         String unit = capture.get().unit();
         Player p2 = capture.get().victim();
         int commodities = p2.getCommodities();
-        MessageHelper.sendMessageToChannel(
-                p2.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                p2,
                 Msg.of("faction.cabal.agentCaptured")
                         .with("victim", Arg.player(p2, PlayerForm.UNFOGGED))
                         .with("unit", unit)
@@ -70,8 +69,7 @@ class CabalButtonHandler {
                                         player,
                                         "cabalagent",
                                         capture.get().viaYssaril()))
-                        .with("commodities", commodities)
-                        .build(p2));
+                        .with("commodities", commodities));
         p2.setTg(p2.getTg() + commodities);
         p2.setCommodities(0);
         ButtonHelperFactionSpecific.cabalEatsUnit(p2, game, player, 1, unit, event, true);
@@ -549,13 +547,12 @@ class CabalButtonHandler {
                 }
             }
             buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
-            MessageHelper.sendMessageToChannelWithButtons(
-                    p2.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    p2,
                     Msg.of("faction.cabal.overLimit")
                             .withPlayer(p2)
                             .with("limit", resolveMixedCapacity.getOrDefault(tile, null) == p2 ? "both" : "fleet")
-                            .with("tile", tile.getRepresentationForButtons(Lang.of(game)))
-                            .build(game),
+                            .with("tile", tile.getRepresentationForButtons(Lang.of(game))),
                     buttons);
         }
 
@@ -604,13 +601,12 @@ class CabalButtonHandler {
                 }
             }
             buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
-            MessageHelper.sendMessageToChannelWithButtons(
-                    p2.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    p2,
                     Msg.of("faction.cabal.overLimit")
                             .withPlayer(p2)
                             .with("limit", "capacity")
-                            .with("tile", tile.getRepresentationForButtons(Lang.of(game)))
-                            .build(game),
+                            .with("tile", tile.getRepresentationForButtons(Lang.of(game))),
                     buttons);
         }
 

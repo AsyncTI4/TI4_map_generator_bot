@@ -92,16 +92,12 @@ public final class ButtonHelperTwilightsFall {
                 break;
             }
             if (unpickedSpliceCard.isEmpty()) {
-                MessageHelper.sendMessageToChannel(
-                        privatePlayer.getCardsInfoThread(),
-                        Msg.of("tf.triedPickQueuedSpliceCard").build(game));
+                MessageHelper.sendMessageToPlayerCardsInfoThread(privatePlayer, Msg.of("tf.triedPickQueuedSpliceCard"));
                 return false;
             } else {
-                MessageHelper.sendMessageToChannel(
-                        privatePlayer.getCorrectChannel(),
-                        Msg.of("tf.queue.hadQueued")
-                                .withPlayer(privatePlayer, PlayerForm.REPRESENTATION_NO_PING)
-                                .build(game));
+                MessageHelper.sendMessageToCorrectChannel(
+                        privatePlayer,
+                        Msg.of("tf.queue.hadQueued").withPlayer(privatePlayer, PlayerForm.REPRESENTATION_NO_PING));
                 selectASpliceCard(game, privatePlayer, "selectASpliceCard_" + unpickedSpliceCard, null);
                 return true;
             }
@@ -194,9 +190,7 @@ public final class ButtonHelperTwilightsFall {
             return participants;
         }
 
-        MessageHelper.sendMessageToChannel(
-                player.getCardsInfoThread(),
-                Msg.of("tf.spliceQueuePromptNoLonger").build(game));
+        MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("tf.spliceQueuePromptNoLonger"));
         return null;
     }
 
@@ -209,9 +203,7 @@ public final class ButtonHelperTwilightsFall {
             return;
         }
         if (participants.getFirst() == player) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Msg.of("tf.currentlyUpPickSpliceCard").build(game));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("tf.currentlyUpPickSpliceCard"));
             return;
         }
         String spliceCard = buttonID.split("_")[1];
@@ -545,14 +537,11 @@ public final class ButtonHelperTwilightsFall {
             }
         }
         if (game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(
-                    startPlayer.getCorrectChannel(), Msg.of("tf.spliceStarted").build(game));
+            MessageHelper.sendMessageToCorrectChannel(startPlayer, Msg.of("tf.spliceStarted"));
         } else {
-            MessageHelper.sendMessageToChannel(
-                    startPlayer.getCorrectChannel(),
-                    Msg.of("tf.spliceHasStartedFollowingOrder")
-                            .with("order", getSpliceOrderString(participants))
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    startPlayer,
+                    Msg.of("tf.spliceHasStartedFollowingOrder").with("order", getSpliceOrderString(participants)));
         }
 
         if (game.isVeiledHeartMode()) {
@@ -695,9 +684,8 @@ public final class ButtonHelperTwilightsFall {
         List<String> cards = getSpliceCards(game);
         List<Button> buttons = getSpliceButtons(game, type, cards, player);
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("tf.splice.noCards").withPlayer(player).build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("tf.splice.noCards").withPlayer(player));
         } else {
             List<MessageEmbed> embeds = getSpliceEmbeds(game, type, cards, player);
             String msg = Msg.of("tf.splice.chooseCard")
@@ -739,19 +727,15 @@ public final class ButtonHelperTwilightsFall {
             List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "both");
             Button DoneExhausting = Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game));
             buttons.add(DoneExhausting);
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
-                    Msg.of("tf.pay.resourcesOrInfluence").withPlayer(player).build(game),
-                    buttons);
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player, Msg.of("tf.pay.resourcesOrInfluence").withPlayer(player), buttons);
         }
         if (splice == 6) {
             List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
             Button DoneExhausting = Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game));
             buttons.add(DoneExhausting);
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
-                    Msg.of("tf.pay.fourResources").withPlayer(player).build(game),
-                    buttons);
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player, Msg.of("tf.pay.fourResources").withPlayer(player), buttons);
         }
         ButtonHelper.sendMessageToRightStratThread(
                 player,
@@ -828,12 +812,8 @@ public final class ButtonHelperTwilightsFall {
             }
             if (numMechs > 0) {
                 AddUnitService.addUnits(null, player.getNomboxTile(), game, player.getColor(), numMechs + " infantry");
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        Msg.of("tf.black.captured")
-                                .withPlayer(player)
-                                .with("count", numMechs)
-                                .build(game));
+                MessageHelper.sendMessageToCorrectChannel(
+                        player, Msg.of("tf.black.captured").withPlayer(player).with("count", numMechs));
             }
         }
     }
@@ -930,9 +910,8 @@ public final class ButtonHelperTwilightsFall {
             }
             game.setStoredValue("savedSpliceCards", savedSpliceCards.toString());
             if (remove) {
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        Msg.of("tf.splice.removed").withPlayer(player).build(game));
+                MessageHelper.sendMessageToCorrectChannel(
+                        player, Msg.of("tf.splice.removed").withPlayer(player));
             } else {
                 if (!game.isVeiledHeartMode()) {
                     if (player.hasTech("tf-forbiddenknowledge")) {
@@ -946,21 +925,16 @@ public final class ButtonHelperTwilightsFall {
                                 Msg.of("tf.forbiddenKnowledge.draw.button").with("type", type),
                                 Lang.of(game)));
                         buttons2.add(Buttons.declineDeleteButtonsGray(Lang.of(game)));
-                        MessageHelper.sendMessageToChannel(
-                                player.getCorrectChannel(),
-                                Msg.of("tf.forbiddenKnowledge.reminder")
-                                        .withPlayer(player)
-                                        .build(game),
-                                buttons2);
+                        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                                player, Msg.of("tf.forbiddenKnowledge.reminder").withPlayer(player), buttons2);
                     }
                     if ("ability".equalsIgnoreCase(type)) {
                         if (Mapper.getTech(cardID) == null) {
-                            MessageHelper.sendMessageToChannel(
-                                    player.getCorrectChannel(),
+                            MessageHelper.sendMessageToCorrectChannel(
+                                    player,
                                     Msg.of("tf.cannotFindId")
                                             .with("type", String.valueOf(type))
-                                            .with("cardID", String.valueOf(cardID))
-                                            .build(game));
+                                            .with("cardID", String.valueOf(cardID)));
                             return;
                         }
                         player.addTech(cardID);
@@ -976,12 +950,11 @@ public final class ButtonHelperTwilightsFall {
                     }
                     if ("genome".equalsIgnoreCase(type)) {
                         if (Mapper.getLeader(cardID) == null) {
-                            MessageHelper.sendMessageToChannel(
-                                    player.getCorrectChannel(),
+                            MessageHelper.sendMessageToCorrectChannel(
+                                    player,
                                     Msg.of("tf.cannotFindId")
                                             .with("type", String.valueOf(type))
-                                            .with("cardID", String.valueOf(cardID))
-                                            .build(game));
+                                            .with("cardID", String.valueOf(cardID)));
                             return;
                         }
                         player.addLeader(cardID);
@@ -998,12 +971,11 @@ public final class ButtonHelperTwilightsFall {
                     }
                     if ("units".equalsIgnoreCase(type)) {
                         if (Mapper.getUnit(cardID) == null) {
-                            MessageHelper.sendMessageToChannel(
-                                    player.getCorrectChannel(),
+                            MessageHelper.sendMessageToCorrectChannel(
+                                    player,
                                     Msg.of("tf.cannotFindId")
                                             .with("type", String.valueOf(type))
-                                            .with("cardID", String.valueOf(cardID))
-                                            .build(game));
+                                            .with("cardID", String.valueOf(cardID)));
                             return;
                         }
                         UnitModel unitModel = Mapper.getUnit(cardID);
@@ -1080,12 +1052,9 @@ public final class ButtonHelperTwilightsFall {
             } else {
                 Player activeP = spliceInitiator(game, player);
                 if (game.isVeiledHeartMode()) {
-                    MessageHelper.sendMessageToChannel(
-                            activeP.getCorrectChannel(),
-                            Msg.of("tf.splice.complete")
-                                    .withPlayer(activeP)
-                                    .with("remaining", Arg.yesNo(false))
-                                    .build(game));
+                    MessageHelper.sendMessageToCorrectChannel(
+                            activeP,
+                            Msg.of("tf.splice.complete").withPlayer(activeP).with("remaining", Arg.yesNo(false)));
                 } else {
                     List<String> cards = getSpliceCards(game);
                     List<MessageEmbed> embeds = getSpliceEmbeds(game, type, cards, null);
@@ -1156,9 +1125,8 @@ public final class ButtonHelperTwilightsFall {
                     embeds,
                     buttons);
         } else {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Msg.of("tf.veiled.none").withPlayer(player).build(Lang.of(player)));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    player, Msg.of("tf.veiled.none").withPlayer(player));
         }
     }
 
@@ -1184,13 +1152,11 @@ public final class ButtonHelperTwilightsFall {
     @ButtonHandler("addMagusSpliceCard")
     public static void addMagusSpliceCard(Game game, Player player, ButtonInteractionEvent event) {
         game.setStoredValue("paid6ForSplice", "yes");
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(), Msg.of("tf.magusHolderHasChosenPay").build(game));
+        MessageHelper.sendMessageToCorrectChannel(player, Msg.of("tf.magusHolderHasChosenPay"));
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "both");
         Button DoneExhausting = Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game));
         buttons.add(DoneExhausting);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(), Msg.of("tf.pay3ResourcesAnd3").build(game), buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(player, Msg.of("tf.pay3ResourcesAnd3"), buttons);
     }
 
     public static void drawParadigm(Game game, Player player, ButtonInteractionEvent event, boolean scPara) {
@@ -1640,11 +1606,8 @@ public final class ButtonHelperTwilightsFall {
         if (buttonID.contains("sentient")) {
             player.setTg(player.getTg() - 4);
             ButtonHelper.deleteMessage(event);
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("tf.sentientDatapool.paid")
-                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("tf.sentientDatapool.paid").withPlayer(player, PlayerForm.REPRESENTATION_NO_PING));
         }
         List<String> cardsToDraw = getDeckForSplicing(game, type, 1);
         if (cardsToDraw.isEmpty()) {
@@ -1734,9 +1697,9 @@ public final class ButtonHelperTwilightsFall {
             VeiledHeartService.doAction(VeiledHeartService.VeiledCardAction.DRAW, type, player, cardID);
         }
         if (buttonID.contains("pinktfmech")) {
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
-                    Msg.of("tf.pinkMech.removeMech").withPlayer(player).build(game),
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player,
+                    Msg.of("tf.pinkMech.removeMech").withPlayer(player),
                     ButtonHelperModifyUnits.getRemoveThisTypeOfUnitButton(player, game, "mech", true));
         }
     }

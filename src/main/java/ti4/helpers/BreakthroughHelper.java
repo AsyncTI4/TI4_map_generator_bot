@@ -15,9 +15,8 @@ public final class BreakthroughHelper {
     public static void resolveYinBreakthroughAbility(Game game, Player player) {
         String leaderID = UnusedCommanderHelper.getUnusedCommander(game);
         if (leaderID == null || leaderID.isBlank()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("common.yinAscendant.none").withPlayer(player).build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("common.yinAscendant.none").withPlayer(player));
             return;
         }
         player.addLeader(leaderID);

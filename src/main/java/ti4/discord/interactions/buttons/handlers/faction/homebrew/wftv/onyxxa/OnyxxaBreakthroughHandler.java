@@ -117,12 +117,11 @@ public class OnyxxaBreakthroughHandler {
                 player.factionButtonChecker() + "onyxxabtMechPlacement_" + tile.getPosition() + "_" + planetName,
                 "Replace 1 Infantry with 1 Mech (" + infantryCount + " available)"));
         buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.onyxxaBreakthrough.youMayReplaceAnyNumberOf")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game),
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)),
                 buttons);
     }
 
@@ -135,12 +134,11 @@ public class OnyxxaBreakthroughHandler {
         UnitHolder unitHolder = tile.getUnitHolders().get(planetName);
 
         MoveUnitService.replaceUnit(event, game, player, tile, unitHolder, UnitType.Infantry, UnitType.Mech);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.onyxxaBreakthrough.replaced1InfantryWith1Mech")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
 
         int remaining = unitHolder.getUnitCount(UnitType.Infantry, player.getColorID());
         if (remaining == 0) {

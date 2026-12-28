@@ -110,12 +110,11 @@ public class TeHelperGeneral {
             if (prevOwner != null) {
                 prevOwner.setCommodities(prevOwner.getCommodities());
             }
-            MessageHelper.sendMessageToChannel(
-                    newOwner.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    newOwner,
                     Msg.of("common.teGeneral.stationAcquired")
                             .withPlayer(newOwner)
-                            .with("station", station.getRepresentation(game))
-                            .build(game));
+                            .with("station", station.getRepresentation(game)));
         }
         BlueReverieRelicHandler.transferGeduStationIfNecessary(event, game, tile, newOwner);
     }
@@ -192,10 +191,8 @@ public class TeHelperGeneral {
                             Msg.of("common.teGeneral.thundersEdge.ability.button"),
                             Lang.of(game)));
                     buttons2.add(Buttons.declineDeleteButtons(Lang.of(game)));
-                    MessageHelper.sendMessageToChannel(
-                            player.getCorrectChannel(),
-                            Msg.of("common.canUseButtonUseTe").build(game),
-                            buttons2);
+                    MessageHelper.sendMessageToCorrectChannelWithButtons(
+                            player, Msg.of("common.canUseButtonUseTe"), buttons2);
                 }
             }
         }

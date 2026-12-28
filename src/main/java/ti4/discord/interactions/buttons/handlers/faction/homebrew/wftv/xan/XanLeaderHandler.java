@@ -120,13 +120,12 @@ public class XanLeaderHandler {
                 event,
                 game,
                 removed.stream().map(unit -> unit.onUnitHolder(toHolder)).toList());
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.xanLeader.movedAStructureFromTo")
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentation(fromPlanet, game))
-                        .with("planet2", Helper.getPlanetRepresentation(toPlanet, game))
-                        .build(game));
+                        .with("planet2", Helper.getPlanetRepresentation(toPlanet, game)));
         ButtonHelper.deleteMessage(event);
     }
 }

@@ -197,9 +197,7 @@ public class ZephyrionBreakthroughHandler {
             ButtonInteractionEvent event, Game game, Player player, String opponentFaction) {
         Player opponent = game.getPlayerFromColorOrFaction(opponentFaction);
         if (opponent == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("homebrew.couldNotFindOpponentResolve").build(game));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("homebrew.couldNotFindOpponentResolve"));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -268,19 +266,15 @@ public class ZephyrionBreakthroughHandler {
 
         Player opponent = game.getPlayerFromColorOrFaction(opponentFaction);
         if (opponent == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("homebrew.couldNotFindOpponentResolve").build(game));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("homebrew.couldNotFindOpponentResolve"));
             ButtonHelper.deleteMessage(event);
             return;
         }
 
         Leader agent = agentFromIdSegment(opponent, agentID);
         if (agent == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("homebrew.zephyrionBreakthrough.couldNotFindAgentResolve")
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("homebrew.zephyrionBreakthrough.couldNotFindAgentResolve"));
             ButtonHelper.deleteMessage(event);
             return;
         }

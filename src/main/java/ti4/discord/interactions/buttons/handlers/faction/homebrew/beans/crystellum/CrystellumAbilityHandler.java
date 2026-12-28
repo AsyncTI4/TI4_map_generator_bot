@@ -75,12 +75,11 @@ public class CrystellumAbilityHandler {
         buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Decline"));
 
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.crystellumAbility.returnUpTo2CapturedFighters")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game),
+                        .with("system", tile.getRepresentationForButtons(game, player)),
                 buttons);
     }
 
@@ -114,13 +113,12 @@ public class CrystellumAbilityHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), amount + " fighter");
 
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.crystellumAbility.returnFighters")
                         .withPlayer(player)
                         .with("amount", amount)
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", tile.getRepresentationForButtons(game, player)));
     }
 
     public static void resolveFragmentation(

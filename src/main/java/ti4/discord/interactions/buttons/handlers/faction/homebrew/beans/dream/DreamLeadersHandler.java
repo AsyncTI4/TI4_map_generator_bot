@@ -284,12 +284,11 @@ public class DreamLeadersHandler {
             buttons.add(Buttons.green("dream_hero_place_units_" + position + "_" + destroyers, label));
         }
         buttons.add(Buttons.gray("dream_hero_offer_units", "Back"));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.dreamLeaders.chooseHowManyDestroyersToPlace")
                         .withPlayer(player)
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game),
+                        .with("system", tile.getRepresentationForButtons(game, player)),
                 buttons);
     }
 

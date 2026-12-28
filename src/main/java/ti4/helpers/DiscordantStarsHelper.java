@@ -259,10 +259,7 @@ public final class DiscordantStarsHelper {
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             List<Button> buttons = new ArrayList<>(
                     Helper.getTileWithShipsPlaceUnitButtons(player, game, "ff", "placeOneNDone_skipbuild"));
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
-                    Msg.of("homebrew.resolveAbility").build(game),
-                    buttons);
+            MessageHelper.sendMessageToCorrectChannelWithButtons(player, Msg.of("homebrew.resolveAbility"), buttons);
         }
     }
 
@@ -278,10 +275,8 @@ public final class DiscordantStarsHelper {
                     + " You may move 1 infantry on " + planetModel.getName() + " to another planet you control.";
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             List<Button> buttons = ButtonHelperAbilities.offerOlradinConnectButtons(player, game, planetModel.getId());
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
-                    Msg.of("homebrew.discordantStars.resolveAbility").build(game),
-                    buttons);
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player, Msg.of("homebrew.discordantStars.resolveAbility"), buttons);
         }
     }
 
@@ -306,10 +301,8 @@ public final class DiscordantStarsHelper {
                                 + ", you may resolve your _Policy - The Environment: Preserve ➕_ ability."
                                 + " You may reveal the top card of the planets types exploration deck; if it is a relic fragment, gain it, otherwise discard that card.";
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
-                MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCorrectChannel(),
-                        Msg.of("homebrew.resolveAbility").build(game),
-                        buttons);
+                MessageHelper.sendMessageToCorrectChannelWithButtons(
+                        player, Msg.of("homebrew.resolveAbility"), buttons);
             }
         }
     }
@@ -446,19 +439,17 @@ public final class DiscordantStarsHelper {
         ButtonHelperAbilities.addATrapToken(game, planetName);
         player.setTrapCardPlanet(trap, unitHolder.getName());
         player.setTrapCard(trap);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.discordantStars.putATrapOnThePlanet")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
-        MessageHelper.sendMessageToChannel(
-                player.getCardsInfoThread(),
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player,
                 Msg.of("homebrew.discordantStars.setTheTrapOnThePlanet")
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("buttonHelperAbilities", ButtonHelperAbilities.translateNameIntoTrapIDOrReverse(trap))
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
         CommanderUnlockCheckService.checkPlayer(player, "lizho");
     }
 
@@ -470,12 +461,11 @@ public final class DiscordantStarsHelper {
             Player player,
             boolean reveal) {
         if (!player.getTrapCardsPlanets().containsValue(planetName) && planetName != null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    player,
                     Msg.of("homebrew.discordantStars.couldNotFindATrapFor")
                             .withPlayer(player, PlayerForm.UNFOGGED)
-                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                            .build(game));
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game)));
             return;
         }
         Map<String, String> trapCardsPlanets = player.getTrapCardsPlanets();
@@ -504,11 +494,10 @@ public final class DiscordantStarsHelper {
                             RemoveUnitService.removeUnits(
                                     event, game.getTileFromPlanet(planet), game, p2.getColor(), "2 inf " + planet);
                         }
-                        MessageHelper.sendMessageToChannel(
-                                player.getCorrectChannel(),
+                        MessageHelper.sendMessageToCorrectChannel(
+                                player,
                                 Msg.of("homebrew.discordantStars.destroyedUp2EnemyInfantry")
-                                        .with("representation", String.valueOf(representation))
-                                        .build(game));
+                                        .with("representation", String.valueOf(representation)));
                     }
                     if (ACCOUNT_SIPHON_TRAP_ID.equals(trapCard.getAlias())) {
                         for (Player p2 : game.getRealPlayers()) {

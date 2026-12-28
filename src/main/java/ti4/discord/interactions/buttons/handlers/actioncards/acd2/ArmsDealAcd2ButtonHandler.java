@@ -33,12 +33,8 @@ class ArmsDealAcd2ButtonHandler {
             buttons.add(FoWHelper.fogSafeTargetButton("armsDealStep2_" + p2.getFaction(), "gray", p2));
         }
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.effect.neighbor")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("ac.effect.neighbor").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("armsDealStep2_")
@@ -49,17 +45,13 @@ class ArmsDealAcd2ButtonHandler {
         List<Button> buttons = new ArrayList<>(
                 Helper.getTileWithShipsPlaceUnitButtons(p2, game, "cruiser", "placeOneNDone_skipbuild"));
         buttons.add(Buttons.red("deleteButtons", Msg.of("ac.effect.place.button"), Lang.of(game)));
-        MessageHelper.sendMessageToChannelWithButtons(
-                p2.getCorrectChannel(),
-                Msg.of("ac.effect.cruiser").withPlayer(p2).build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                p2, Msg.of("ac.effect.cruiser").withPlayer(p2), buttons);
         buttons = new ArrayList<>(
                 Helper.getTileWithShipsPlaceUnitButtons(p2, game, "destroyer", "placeOneNDone_skipbuild"));
         buttons.add(Buttons.red("deleteButtons", Msg.of("ac.effect.place.button"), Lang.of(game)));
-        MessageHelper.sendMessageToChannelWithButtons(
-                p2.getCorrectChannel(),
-                Msg.of("ac.effect.destroyer").withPlayer(p2).build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                p2, Msg.of("ac.effect.destroyer").withPlayer(p2), buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 }

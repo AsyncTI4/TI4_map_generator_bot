@@ -66,9 +66,8 @@ public final class QueuedSecretDraws {
                 .with("second", Arg.yesNo(draw.plausibleDeniability()))
                 .with("ability", Arg.model(ModelType.ABILITY, "plausible_deniability"))
                 .build(game);
-        MessageHelper.sendMessageToChannel(
-                player.getCardsInfoThread(),
-                Msg.of("common.queuedSecret.yours").withPlayer(player).build(game));
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player, Msg.of("common.queuedSecret.yours").withPlayer(player));
         if (player.hasAbility("multitasking")) {
             LunariumAbilityHandler.offerFactionSheetCCButtons(game, player);
         }

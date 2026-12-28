@@ -36,21 +36,19 @@ class HijackedSignalAcd2ButtonHandler {
         }
         ButtonHelper.deleteMessage(event);
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("ac.effect.noPair")
                             .withPlayer(player, PlayerForm.UNFOGGED)
-                            .with("card", CARD)
-                            .build(game));
+                            .with("card", CARD));
             return;
         }
         buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("ac.effect.firstToken")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("card", CARD)
-                        .build(game),
+                        .with("card", CARD),
                 buttons);
     }
 
@@ -70,22 +68,20 @@ class HijackedSignalAcd2ButtonHandler {
             }
         }
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("ac.effect.noSwap")
                             .withPlayer(player, PlayerForm.UNFOGGED)
-                            .with("card", CARD)
-                            .build(game));
+                            .with("card", CARD));
             return;
         }
         buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("ac.effect.secondToken")
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("system", first.tile().getRepresentationForButtons(game, player))
-                        .with("card", CARD)
-                        .build(game),
+                        .with("card", CARD),
                 buttons);
     }
 
@@ -122,16 +118,15 @@ class HijackedSignalAcd2ButtonHandler {
     }
 
     private static void announceSwap(Player player, Game game, Token first, Token second) {
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.effect.swapped")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("first", first.owner().getRepresentationNoPing())
                         .with("origin", first.tile().getRepresentationForButtons(game, player))
                         .with("second", second.owner().getRepresentationNoPing())
                         .with("destination", second.tile().getRepresentationForButtons(game, player))
-                        .with("card", CARD)
-                        .build(game));
+                        .with("card", CARD));
         if (!game.isFowMode()) {
             return;
         }

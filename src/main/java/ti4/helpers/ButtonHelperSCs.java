@@ -757,24 +757,19 @@ public final class ButtonHelperSCs {
         String tradeGoodChange = player.gainTG(2, true);
         ButtonHelperAgents.resolveArtunoCheck(player, 2);
         ButtonHelperAbilities.pillageCheck(player, game);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
-                Msg.of("scs.options.trade")
-                        .withPlayer(player)
-                        .with("change", tradeGoodChange)
-                        .build(game));
+        MessageHelper.sendMessageToCorrectChannel(
+                player, Msg.of("scs.options.trade").withPlayer(player).with("change", tradeGoodChange));
 
         int oldCommodities = tradeOwner.getCommodities();
         tradeOwner.gainCommodities(1);
         int commoditiesGained = tradeOwner.getCommodities() - oldCommodities;
         ButtonHelperStats.afterGainCommsChecks(game, tradeOwner, commoditiesGained);
-        MessageHelper.sendMessageToChannel(
-                tradeOwner.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                tradeOwner,
                 Msg.of("scs.options.comms")
                         .with("owner", Arg.player(tradeOwner, PlayerForm.REPRESENTATION))
                         .with("count", commoditiesGained)
-                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .build(game));
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING));
     }
 
     @ButtonHandler("anarchy7Build_")
@@ -900,21 +895,19 @@ public final class ButtonHelperSCs {
 
     private static void notifyPreparation(
             Game game, Player player, Player owner, String agent, ButtonInteractionEvent event) {
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("scs.options.prepared")
                         .with("player", player.getFactionEmoji())
                         .with("agent", agent)
-                        .with("owner", Arg.color(owner.getColor()))
-                        .build(game));
+                        .with("owner", Arg.color(owner.getColor())));
         if (owner != player) {
-            MessageHelper.sendMessageToChannel(
-                    owner.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    owner,
                     Msg.of("scs.options.owner")
                             .with("owner", Arg.player(owner, PlayerForm.UNFOGGED))
                             .with("player", Arg.color(player.getColor()))
-                            .with("agent", agent)
-                            .build(game));
+                            .with("agent", agent));
         }
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -951,12 +944,8 @@ public final class ButtonHelperSCs {
     @ButtonHandler("anarchy2secondary")
     public static void secondaryOfAnarchy2(Game game, Player player, ButtonInteractionEvent event, String buttonID) {
         List<Button> buttons = getAnarchy2ReadyComponentButtons(game, player);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("scs.options.ready")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("scs.options.ready").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     private static List<Button> getAnarchy1PrimaryButtons(Game game) {
@@ -1019,77 +1008,52 @@ public final class ButtonHelperSCs {
     @ButtonHandler("reverseSpeakerOrder")
     public static void reverseSpeakerOrder(Game game, Player player, ButtonInteractionEvent event, String buttonID) {
         Helper.reverseSpeakerOrder(game);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
-                Msg.of("scs.options.reverse")
-                        .with("player", player.getFactionEmoji())
-                        .build(game));
+        MessageHelper.sendMessageToCorrectChannel(
+                player, Msg.of("scs.options.reverse").with("player", player.getFactionEmoji()));
     }
 
     @ButtonHandler("primaryOfAnarchy1")
     public static void primaryOfAnarchy1(Game game, Player player, ButtonInteractionEvent event, String buttonID) {
         List<Button> buttons = getAnarchy1PrimaryButtons(game);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("scs.options.spend")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("scs.options.spend").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("anarchy3secondary")
     public static void anarchy3secondary(Game game, Player player, ButtonInteractionEvent event, String buttonID) {
         List<Button> buttons = getAnarchy3SecondaryButtons(game);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("scs.options.secondary")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("scs.options.secondary").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("primaryOfAnarchy7")
     public static void primaryOfAnarchy7(Game game, Player player, ButtonInteractionEvent event, String buttonID) {
         List<Button> buttons = getAnarchy7Buttons(game, player);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("scs.options.build")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("scs.options.build").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("resolveManifest")
     public static void resolveManifest(Game game, Player player, ButtonInteractionEvent event, String buttonID) {
         List<Button> buttons = getAnarchy7Buttons(game, player);
         game.setStoredValue("manifestDiscount", player.getFaction());
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("scs.options.build")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("scs.options.build").withPlayer(player, PlayerForm.UNFOGGED), buttons);
         ButtonHelper.deleteMessage(event);
     }
 
     @ButtonHandler("primaryOfLumi7")
     public static void primaryOfLumi7(Game game, Player player, ButtonInteractionEvent event, String buttonID) {
         List<Button> buttons = getLumi7Buttons(game, player);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("scs.options.build")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("scs.options.build").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("resolveAnarchy8Secondary")
     public static void resolveUnexpectedAction(Player player, Game game, ButtonInteractionEvent event) {
         List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "unexpected");
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("scs.options.remove").withPlayer(player).build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("scs.options.remove").withPlayer(player), buttons);
     }
 
     @ButtonHandler("warfareBuild")
@@ -1219,21 +1183,15 @@ public final class ButtonHelperSCs {
         } else {
             if ("agesmonument".equalsIgnoreCase(unit)) {
                 if (player.getTg() < 5) {
-                    MessageHelper.sendMessageToChannel(
-                            player.getCorrectChannel(),
-                            Msg.of("scs.options.cost")
-                                    .withPlayer(player, PlayerForm.UNFOGGED)
-                                    .build(game));
+                    MessageHelper.sendMessageToCorrectChannel(
+                            player, Msg.of("scs.options.cost").withPlayer(player, PlayerForm.UNFOGGED));
                     return;
                 }
                 if (ButtonHelper.getNumberOfUnitsOnTheBoard(
                                 game, game.getPlayerFromColorOrFaction("neutral"), "sd", true)
                         > 2) {
-                    MessageHelper.sendMessageToChannel(
-                            player.getCorrectChannel(),
-                            Msg.of("scs.options.full")
-                                    .withPlayer(player, PlayerForm.UNFOGGED)
-                                    .build(game));
+                    MessageHelper.sendMessageToCorrectChannel(
+                            player, Msg.of("scs.options.full").withPlayer(player, PlayerForm.UNFOGGED));
                     return;
                 }
                 String message = Msg.of("scs.options.monument")
@@ -1414,12 +1372,11 @@ public final class ButtonHelperSCs {
     public static void placeAgesMonument(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
         String planet = buttonID.split("_")[1];
         AddUnitService.addUnits(event, game.getTileFromPlanet(planet), game, game.getNeutralColor(), "1 sd " + planet);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("scs.options.placed")
                         .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planet, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planet, game)));
         player.setTg(player.getTg() - 5);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -1627,10 +1584,8 @@ public final class ButtonHelperSCs {
     @ButtonHandler("anarchy10PeekStart")
     public static void anarchy10PeekStart(Game game, Player player, ButtonInteractionEvent event, String buttonID) {
         List<Button> buttons = peekButtons(game);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(),
-                Msg.of("scs.options.peek").withPlayer(player).build(game),
-                buttons);
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player, Msg.of("scs.options.peek").withPlayer(player), buttons);
     }
 
     static List<Button> peekButtons(Game game) {
@@ -1655,21 +1610,16 @@ public final class ButtonHelperSCs {
         List<Button> buttons = new ArrayList<>();
         String objID = buttonID.replace("anarchy10PeekAt_", "");
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
-                Msg.of("scs.options.peeked")
-                        .with("player", player.getFactionEmoji())
-                        .build(game));
+        MessageHelper.sendMessageToCorrectChannel(
+                player, Msg.of("scs.options.peeked").with("player", player.getFactionEmoji()));
         PublicObjectiveModel po = Mapper.getPublicObjective(objID);
         player.getCardsInfoThread()
                 .sendMessageEmbeds(po.getRepresentationEmbed())
                 .queue(m -> m.pin().queue(Consumers.nop(), BotLogger::catchRestError));
         buttons.add(Buttons.green("cutTape_" + objID, Msg.of("scs.options.reveal.button"), Lang.of(game)));
         buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(),
-                Msg.of("scs.options.decision").withPlayer(player).build(game),
-                buttons);
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player, Msg.of("scs.options.decision").withPlayer(player), buttons);
     }
 
     @ButtonHandler("leadershipGenerateCCButtons")
@@ -2189,21 +2139,13 @@ public final class ButtonHelperSCs {
             List<Button> buttons2 =
                     ButtonHelperAbilities.getKyroContagionButtons(game, player, event, player.factionButtonChecker());
             if (!buttons2.isEmpty()) {
-                MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCardsInfoThread(),
-                        Msg.of("scs.options.contagion")
-                                .withPlayer(player, PlayerForm.UNFOGGED)
-                                .build(game),
-                        buttons2);
+                MessageHelper.sendMessageToPlayerCardsInfoThread(
+                        player, Msg.of("scs.options.contagion").withPlayer(player, PlayerForm.UNFOGGED), buttons2);
 
                 if (Helper.getDateDifference(game.getCreationDate(), Helper.getDateRepresentation(1711997257707L))
                         > 0) {
-                    MessageHelper.sendMessageToChannelWithButtons(
-                            player.getCardsInfoThread(),
-                            Msg.of("scs.options.again")
-                                    .withPlayer(player, PlayerForm.UNFOGGED)
-                                    .build(game),
-                            buttons2);
+                    MessageHelper.sendMessageToPlayerCardsInfoThread(
+                            player, Msg.of("scs.options.again").withPlayer(player, PlayerForm.UNFOGGED), buttons2);
                 }
             }
         }

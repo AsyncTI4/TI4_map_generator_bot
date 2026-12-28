@@ -179,12 +179,11 @@ public class BloomPromissoryHandler {
             return;
         }
         addInfantryIntoCoexistence(event, game, holder, target.planetId());
-        MessageHelper.sendMessageToChannelWithButtons(
-                partner.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                partner,
                 Msg.of("homebrew.bloomPromissory.anotherPlayerPlaced1InfantryInto")
                         .withPlayer(partner, PlayerForm.UNFOGGED)
-                        .with("planet", Helper.getPlanetRepresentation(target.planetId(), game))
-                        .build(game),
+                        .with("planet", Helper.getPlanetRepresentation(target.planetId(), game)),
                 PlanetTargetService.targetButtons(
                         game, partner, targetSpec(game, partner, holder, FINAL_TARGET), List.of()));
         ButtonHelper.deleteMessage(event);
@@ -239,13 +238,12 @@ public class BloomPromissoryHandler {
                         + (game.isFowMode() ? "another player" : holder.getRepresentation())
                         + " placed 1 infantry each into coexistence with _Starter Culture_.");
         if (game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(
-                    holder.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    holder,
                     Msg.of("homebrew.bloomPromissory.placed1InfantryIntoCoexistenceOn")
                             .withPlayer(holder, PlayerForm.UNFOGGED)
                             .with("player2", Arg.player(partner, PlayerForm.REPRESENTATION_NO_PING))
-                            .with("planet", Helper.getPlanetRepresentation(holderPlanet, game))
-                            .build(game));
+                            .with("planet", Helper.getPlanetRepresentation(holderPlanet, game)));
         }
         ButtonHelper.deleteMessage(event);
     }

@@ -67,13 +67,12 @@ public final class BloomAgent extends TargetedAgent {
         }
 
         target.refreshPlanet(planetName);
-        MessageHelper.sendMessageToChannel(
-                target.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                target,
                 Msg.of("homebrew.bloomAgent.readiedWith")
                         .withPlayer(target, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .with("agentNameShownTo", agentNameShownTo(game, target))
-                        .build(game));
+                        .with("agentNameShownTo", agentNameShownTo(game, target)));
         if (owner != target) {
             offerCoexistencePlacement(game, owner, target, planetName);
         }
@@ -108,12 +107,11 @@ public final class BloomAgent extends TargetedAgent {
         ButtonHelperAbilities.oceanBoundCheck(game);
         ThurvialiAbilityHandler.checkRadiantGrafting(game);
         BloomAbilityHandler.syncCoexistingAbilities(game, owner);
-        MessageHelper.sendMessageToChannel(
-                owner.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                owner,
                 Msg.of("homebrew.bloomAgent.placed1InfantryIntoCoexistenceOn")
                         .withPlayer(owner, PlayerForm.UNFOGGED)
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
         ButtonHelper.deleteMessage(event);
     }
 

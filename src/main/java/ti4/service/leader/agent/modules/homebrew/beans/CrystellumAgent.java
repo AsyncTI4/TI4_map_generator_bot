@@ -126,13 +126,12 @@ public final class CrystellumAgent extends AgentModule<CrystellumAgent.Placement
                             + " has no non-fighter ships in the active system for Shardwright Veyla.");
             return;
         }
-        MessageHelper.sendMessageToChannelWithButtons(
-                target.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                target,
                 Msg.of("homebrew.crystellumAgent.chooseHowManyFightersToPlace")
                         .withPlayer(target, PlayerForm.UNFOGGED)
                         .with("system", activeSystem.getRepresentationForButtons(game, target))
-                        .with("agentNameShownTo", agentNameShownTo(game, target))
-                        .build(game),
+                        .with("agentNameShownTo", agentNameShownTo(game, target)),
                 placementButtons(agentOwner, target, activeSystem, nonFighterShips));
     }
 

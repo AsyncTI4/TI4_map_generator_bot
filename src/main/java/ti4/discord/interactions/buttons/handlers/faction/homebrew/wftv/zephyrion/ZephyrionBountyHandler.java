@@ -153,9 +153,7 @@ public class ZephyrionBountyHandler {
         buttonID = buttonID.replace("bountyPickPlayer_", "");
         Player p2 = game.getPlayerFromColorOrFaction(buttonID);
         if (p2 == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("common.couldNotFindPlayerResolve").build(game));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("common.couldNotFindPlayerResolve"));
             return;
         }
         String msg = player.getRepresentationUnfogged()
@@ -189,16 +187,12 @@ public class ZephyrionBountyHandler {
         String unitTypeString = buttonID.split("_")[1];
         Player p2 = game.getPlayerFromColorOrFaction(colorPlayer);
         if (p2 == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("common.couldNotFindPlayerResolve").build(game));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("common.couldNotFindPlayerResolve"));
             return;
         }
 
         if (totalBountyTokens(game) >= 3) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("homebrew.already3BountiesPlaced").build(game));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("homebrew.already3BountiesPlaced"));
             return;
         }
         UnitType unitType = unitTypeFromName(unitTypeString);
@@ -218,9 +212,7 @@ public class ZephyrionBountyHandler {
         String unitTypeString = buttonID.split("_")[1].toLowerCase();
         Player p2 = game.getPlayerFromColorOrFaction(faction);
         if (p2 == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("common.couldNotFindPlayerResolve").build(game));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("common.couldNotFindPlayerResolve"));
             return;
         }
         UnitType unitType = unitTypeFromName(unitTypeString);

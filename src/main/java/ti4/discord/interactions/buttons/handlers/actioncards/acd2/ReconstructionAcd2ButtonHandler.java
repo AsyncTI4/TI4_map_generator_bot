@@ -52,12 +52,11 @@ class ReconstructionAcd2ButtonHandler {
             return;
         }
 
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("ac.reconstructionAcd2.chooseAPlanetYouControlIn")
                         .withPlayer(player)
-                        .with("system", activeSystem.getRepresentationForButtons(game, player))
-                        .build(game),
+                        .with("system", activeSystem.getRepresentationForButtons(game, player)),
                 buttons);
     }
 
@@ -77,21 +76,21 @@ class ReconstructionAcd2ButtonHandler {
         PlanetService.refreshPlanet(player, planet);
         List<Button> buttons = getReconstructionTraitButtons(game, planetHolder);
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("ac.reconstructionAcd2.readiedWithReconstructionItHasNo")
                             .withPlayer(player)
-                            .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game))
-                            .build(game));
+                            .with(
+                                    "planet",
+                                    Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game)));
             return;
         }
 
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("ac.reconstructionAcd2.readiedWithReconstructionChooseTheMatching")
                         .withPlayer(player)
-                        .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game))
-                        .build(game),
+                        .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game)),
                 buttons);
     }
 

@@ -111,11 +111,9 @@ class TechUseButtonHandler {
                     }
                 }
 
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        Msg.of("tech.techUse.juggernaut.choose")
-                                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                                .build(game),
+                MessageHelper.sendMessageToCorrectChannelWithButtons(
+                        player,
+                        Msg.of("tech.techUse.juggernaut.choose").withPlayer(player, PlayerForm.REPRESENTATION_NO_PING),
                         buttons);
                 ButtonHelper.deleteTheOneButton(event);
             }
@@ -154,20 +152,15 @@ class TechUseButtonHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "ws");
         ButtonHelper.deleteMessage(event);
         RemoveUnitService.removeUnit(event, tile, game, player, uH, UnitType.Spacedock, 1);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("tech.techUse.juggernaut.replaced")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("tile", tile.getRepresentationForButtons(Lang.of(game)))
-                        .build(game));
+                        .with("tile", tile.getRepresentationForButtons(Lang.of(game))));
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
         buttons.add(Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game)));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("tech.techUse.juggernaut.pay")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("tech.techUse.juggernaut.pay").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("acquireAFreeTech") // Buttons.getAFreeTech(Lang.of(game))

@@ -35,33 +35,25 @@ class OverthrowAcd2ButtonHandler {
                         player.factionButtonChecker() + "overthrowChooseSecondary",
                         Msg.of("ac.overthrow.secondary.button").build(game)),
                 Buttons.doneRedDeleteButtons(Lang.of(game)));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.overthrow.choose")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("ac.overthrow.choose").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("overthrowChoosePrimary")
     public static void chooseOverthrowPrimary(Player player, Game game, ButtonInteractionEvent event) {
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.overthrow.primary")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
+                Msg.of("ac.overthrow.primary").withPlayer(player, PlayerForm.UNFOGGED),
                 getPrimaryAbilityButtons(game, player));
     }
 
     @ButtonHandler("overthrowChooseSecondary")
     public static void chooseOverthrowSecondary(Player player, Game game, ButtonInteractionEvent event) {
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.overthrow.secondary")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
+                Msg.of("ac.overthrow.secondary").withPlayer(player, PlayerForm.UNFOGGED),
                 getSecondaryAbilityButtons(game));
     }
 

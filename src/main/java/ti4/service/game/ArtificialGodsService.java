@@ -245,13 +245,12 @@ public class ArtificialGodsService {
         game.clearPlanetsCache();
         if (game.getTileFromPlanet(planet) == null) return;
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("game.artificialGods.placedIn")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("capitalize", capitalize(planet))
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", tile.getRepresentationForButtons(game, player)));
         Map<String, Long> counts = IntStream.range(0, 3)
                 .mapToObj(i -> game.getStoredValue(CLAIM + planet + i))
                 .filter(s -> !s.isBlank())

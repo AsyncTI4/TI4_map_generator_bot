@@ -108,13 +108,12 @@ public class LunariumAbilityHandler {
         int carriers = tile.getSpaceUnitHolder().getUnitCount(UnitType.Carrier, player);
         if (carriers <= 0) return;
         AddUnitService.addUnits(event, tile, game, player.getColor(), carriers + " fighter");
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.lunariumAbility.placeFighters")
                         .withPlayer(player)
                         .with("carriers", carriers)
-                        .with("system", tile.getRepresentationForButtons(Lang.of(game)))
-                        .build(game));
+                        .with("system", tile.getRepresentationForButtons(Lang.of(game))));
     }
 
     public static void offerSubliminalIntuitionButtons(MessageChannel channel, Player player) {

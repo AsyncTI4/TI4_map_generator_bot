@@ -189,12 +189,11 @@ public class ChoirLeadersHandler {
             return;
         }
         choirPlayer.refreshPlanet(planet);
-        MessageHelper.sendMessageToChannel(
-                choirPlayer.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                choirPlayer,
                 Msg.of("homebrew.choirLeaders.readiedWithLyraOfTheCrypt")
                         .withPlayer(choirPlayer, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planet, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planet, game)));
         ButtonHelper.deleteMessage(event);
     }
 

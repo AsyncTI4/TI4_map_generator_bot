@@ -103,9 +103,7 @@ public class HydromorphicHelper {
             }
         }
         if (drawn.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Msg.of("common.noHydromorphicCardsRemainDeck").build(game));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("common.noHydromorphicCardsRemainDeck"));
             return;
         }
         MessageHelper.sendMessageToChannel(

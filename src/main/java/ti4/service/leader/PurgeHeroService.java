@@ -37,9 +37,8 @@ public class PurgeHeroService {
         }
         boolean purged = PlayHeroService.removeLeader(game, player, playerLeader);
         if (purged) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("leader.purgeHero.purged").with("hero", heroTitle).build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("leader.purgeHero.purged").with("hero", heroTitle));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),

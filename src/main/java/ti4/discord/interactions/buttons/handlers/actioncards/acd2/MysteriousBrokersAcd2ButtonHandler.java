@@ -86,11 +86,8 @@ class MysteriousBrokersAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         int tgGain = neighborsNotPassed(player);
         if (tgGain == 0) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("ac.effect.noGoods")
-                            .withPlayer(player, PlayerForm.UNFOGGED)
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("ac.effect.noGoods").withPlayer(player, PlayerForm.UNFOGGED));
             return;
         }
         ButtonHelperStats.gainTGs(event, game, player, tgGain, false);

@@ -160,12 +160,11 @@ public class ButtonHelperCommanders {
         }
         RemoveCommandCounterService.fromTile(player.getColor(), tile, game);
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("leader.qhet.removed")
                         .withPlayer(player)
-                        .with("system", tile.getRepresentationForButtons(Lang.of(game)))
-                        .build(game));
+                        .with("system", tile.getRepresentationForButtons(Lang.of(game))));
     }
 
     @ButtonHandler("olradinCommanderStep2_")
@@ -571,12 +570,11 @@ public class ButtonHelperCommanders {
         String pos = buttonID.split("_")[1];
         Tile tile = game.getTileByPosition(pos);
         AddUnitService.addUnits(event, tile, game, player.getColor(), "inf");
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("leader.khrask.placed")
                         .with("player", player.getFactionEmoji())
-                        .with("system", tile.getRepresentation(Lang.of(game)))
-                        .build(game));
+                        .with("system", tile.getRepresentation(Lang.of(game))));
         List<Button> systemButtons = TacticalActionService.getLandingTroopsButtons(
                 game, player, tile, DoneLandingIds.onMovedAllUnitsPrompt(event.getMessage()));
         event.getMessage()
@@ -845,12 +843,11 @@ public class ButtonHelperCommanders {
                         uH.removeDamagedUnit(
                                 Mapper.getUnitKey(AliasHandler.resolveUnit("mech"), player.getColorID()),
                                 uH.getDamagedUnitCount(UnitType.Mech, player.getColorID()));
-                        MessageHelper.sendMessageToChannel(
-                                player.getCorrectChannel(),
+                        MessageHelper.sendMessageToCorrectChannel(
+                                player,
                                 Msg.of("leader.repairedDamagedMechSpendingStrategy")
                                         .withPlayer(player)
-                                        .with("system", tile.getRepresentation(Lang.of(game)))
-                                        .build(game));
+                                        .with("system", tile.getRepresentation(Lang.of(game))));
                     }
                 }
             }

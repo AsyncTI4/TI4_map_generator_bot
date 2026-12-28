@@ -3,7 +3,7 @@ package ti4.service.strategycard;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -180,7 +180,8 @@ class StrategyCardCompletionServiceTest extends BaseTi4Test {
 
     private void verifyActivePlayerPings(int count) {
         messageHelper.verify(
-                () -> MessageHelper.sendMessageToChannel(any(), contains("all players have reacted")),
+                () -> MessageHelper.sendMessageToCorrectChannel(
+                        any(), argThat(msg -> msg.build(game).contains("all players have reacted"))),
                 count == 0 ? never() : times(count));
     }
 

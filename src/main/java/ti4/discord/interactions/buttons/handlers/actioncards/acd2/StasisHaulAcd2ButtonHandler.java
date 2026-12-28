@@ -89,8 +89,8 @@ class StasisHaulAcd2ButtonHandler {
         buttons.add(Buttons.green(
                 player.factionButtonChecker() + "stasisHaulComm", "Gain 1 Commodity (per system)", MiscEmojis.comm));
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("ac.stasisHaulAcd2.sInHas2CapacityDuring")
                         .withPlayer(player)
                         .with(
@@ -98,8 +98,7 @@ class StasisHaulAcd2ButtonHandler {
                                 Msg.of("common.unitType.name")
                                         .with("unit", type.plainName())
                                         .with("name", type.humanReadableName()))
-                        .with("where", where)
-                        .build(game),
+                        .with("where", where),
                 buttons);
     }
 

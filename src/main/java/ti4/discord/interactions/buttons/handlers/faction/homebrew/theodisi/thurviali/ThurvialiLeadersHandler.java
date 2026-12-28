@@ -120,14 +120,13 @@ public class ThurvialiLeadersHandler {
         List<Button> productionButtons =
                 Helper.getPlaceUnitButtons(event, target, game, tile, "thurvialiHeroProduction", "place");
 
-        MessageHelper.sendMessageToChannelWithButtons(
-                target.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                target,
                 Msg.of("homebrew.thurvialiLeaders.useProductionFromInYourCombined")
                         .withPlayer(target)
                         .with("helper", Helper.getProductionValueOfUnitHolder(target, game, tile, holder, true))
                         .with("name", unit.localizedName(Lang.of(game)))
-                        .with("system", tile.getRepresentationForButtons(game, target))
-                        .build(game),
+                        .with("system", tile.getRepresentationForButtons(game, target)),
                 productionButtons);
 
         ButtonHelper.deleteMessage(event);
@@ -172,13 +171,12 @@ public class ThurvialiLeadersHandler {
         List<Button> placementButtons =
                 Helper.getPlaceUnitButtons(event, player, game, tile, "thurvialiHeroPlacement", "place");
 
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.thurvialiLeaders.placeUnitsInRemainingCombinedCost")
                         .withPlayer(player)
                         .with("system", tile.getRepresentationForButtons(game, player))
-                        .with("budget", getThurvialiHeroPlacementBudget(game, player))
-                        .build(game),
+                        .with("budget", getThurvialiHeroPlacementBudget(game, player)),
                 placementButtons);
 
         ButtonHelper.deleteMessage(event);

@@ -386,10 +386,8 @@ public final class RiftSetModeService {
                     model.getUnitEmoji()));
         }
         buttonsToReleaseUnits.add(Buttons.DONE_RED_DELETE_BUTTONS);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("fow.riftSetMode.useButtonsReleaseUp3").build(game),
-                buttonsToReleaseUnits);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("fow.riftSetMode.useButtonsReleaseUp3"), buttonsToReleaseUnits);
     }
 
     @ButtonHandler("riftsetCabalRelease")

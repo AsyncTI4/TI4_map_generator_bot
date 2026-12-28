@@ -26,12 +26,11 @@ public class KyroFlagshipLandingButton {
         String landed = game.getStoredValue(key);
         if (landed.contains(marker)) return;
         game.setStoredValue(key, landed + marker);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.auriga.mayCommitInfantry")
                         .withPlayer(player)
-                        .with("planet", Helper.getPlanetRepresentation(planet, game))
-                        .build(game),
+                        .with("planet", Helper.getPlanetRepresentation(planet, game)),
                 List.of(
                         Buttons.green(
                                 player.factionButtonChecker() + "kyroAurigaLand_" + planet,

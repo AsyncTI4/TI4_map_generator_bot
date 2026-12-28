@@ -528,11 +528,9 @@ public final class ButtonHelperActionCards {
                         "resolvePreassignment_Relitigate",
                         Msg.of("ac.resolve.relitigate.prePlay.button").build(player)),
                 Buttons.declineDeleteButtons(Lang.of(game)));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(),
-                Msg.of("ac.resolve.relitigate.prePlayOffer")
-                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .build(player),
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player,
+                Msg.of("ac.resolve.relitigate.prePlayOffer").withPlayer(player, PlayerForm.REPRESENTATION_NO_PING),
                 buttons);
     }
 
@@ -713,12 +711,11 @@ public final class ButtonHelperActionCards {
         String techOut = buttonID.split("@")[1];
         player.removeTech(techOut);
         TechnologyModel techM1 = Mapper.getTech(techOut);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.resolve.divertFunding.removedTech")
                         .withPlayer(player, PlayerForm.FACTION_EMOJI)
-                        .with("tech", techM1.getName())
-                        .build(player));
+                        .with("tech", techM1.getName()));
         resolveResearch(game, player, event);
         ButtonHelper.deleteMessage(event);
     }
@@ -728,9 +725,7 @@ public final class ButtonHelperActionCards {
             Player hacan, Game game, ButtonInteractionEvent event, String buttonID) {
         Player player = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         if (player == null) {
-            MessageHelper.sendMessageToChannel(
-                    hacan.getCorrectChannel(),
-                    Msg.of("common.couldNotResolveTargetPlayerResolve").build(hacan));
+            MessageHelper.sendMessageToCorrectChannel(hacan, Msg.of("common.couldNotResolveTargetPlayerResolve"));
             return;
         }
         ActionCardTargets.record(game, "Forward Supply Base", hacan, player);
@@ -817,11 +812,9 @@ public final class ButtonHelperActionCards {
                     if (FoWHelper.playerHasShipsInSystem(p2, game.getTileFromPositionOrAlias(game.getActiveSystem()))) {
                         List<Button> buttons =
                                 ButtonHelper.getButtonsForRemovingAllUnitsInSystem(p2, game, tile, "courageouscombat");
-                        MessageHelper.sendMessageToChannelWithButtons(
-                                p2.getCorrectChannel(),
-                                Msg.of("ac.resolve.courageous.destroyYourUnits")
-                                        .withPlayer(p2)
-                                        .build(p2),
+                        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                                p2,
+                                Msg.of("ac.resolve.courageous.destroyYourUnits").withPlayer(p2),
                                 buttons);
                     }
                 }
@@ -942,12 +935,11 @@ public final class ButtonHelperActionCards {
 
     @ButtonHandler("forwardSupplyBase")
     public static void resolveForwardSupplyBaseStep1(Player player, Game game, ButtonInteractionEvent event) {
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.resolve.forwardSupplyBase.gainedThree")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("change", player.gainTG(3))
-                        .build(player));
+                        .with("change", player.gainTG(3)));
         ButtonHelperAbilities.pillageCheck(player, game);
         ButtonHelperAgents.resolveArtunoCheck(player, 3);
         List<Button> buttons = new ArrayList<>();
@@ -958,11 +950,9 @@ public final class ButtonHelperActionCards {
             buttons.add(FoWHelper.fogSafeTargetButton("forwardSupplyBaseStep2_" + p2.getFaction(), "gray", p2));
         }
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.resolve.forwardSupplyBase.chooseOther")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
+                Msg.of("ac.resolve.forwardSupplyBase.chooseOther").withPlayer(player, PlayerForm.UNFOGGED),
                 buttons);
     }
 
@@ -999,10 +989,8 @@ public final class ButtonHelperActionCards {
             }
         }
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                reparationsPrompt.withPlayer(player, PlayerForm.UNFOGGED).build(player),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, reparationsPrompt.withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("resolveParleyStep1")
@@ -1066,11 +1054,9 @@ public final class ButtonHelperActionCards {
             buttons.add(FoWHelper.fogSafeTargetButton("diplomaticPressureStep2_" + p2.getFaction(), "gray", p2));
         }
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.resolve.diplomaticPressure.choosePlayer")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
+                Msg.of("ac.resolve.diplomaticPressure.choosePlayer").withPlayer(player, PlayerForm.UNFOGGED),
                 buttons);
     }
 
@@ -1090,10 +1076,8 @@ public final class ButtonHelperActionCards {
             }
         }
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                msg.withPlayer(player, PlayerForm.UNFOGGED).build(player),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, msg.withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("resolveFrontline")
@@ -1158,11 +1142,8 @@ public final class ButtonHelperActionCards {
     @ButtonHandler("resolveDistinguished")
     public static void resolveDistinguished(Player player, Game game, ButtonInteractionEvent event) {
         player.addSpentThing("distinguished_5");
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
-                Msg.of("ac.resolve.distinguished.added")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player));
+        MessageHelper.sendMessageToCorrectChannel(
+                player, Msg.of("ac.resolve.distinguished.added").withPlayer(player, PlayerForm.UNFOGGED));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -1195,10 +1176,8 @@ public final class ButtonHelperActionCards {
             buttons = PlanetTargetService.targetButtons(game, player, uprisingSpec(), buttons);
             msg = Msg.of("common.choosePlanetExhaust");
         }
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                msg.withPlayer(player, PlayerForm.UNFOGGED).build(player),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, msg.withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("resolveAssRepsStep1") // don't skip ass day
@@ -1211,11 +1190,9 @@ public final class ButtonHelperActionCards {
             buttons.add(FoWHelper.fogSafeTargetButton("assRepsStep2_" + p2.getFaction(), "gray", p2));
         }
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.resolve.assassinateReps.choosePlayer")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
+                Msg.of("ac.resolve.assassinateReps.choosePlayer").withPlayer(player, PlayerForm.UNFOGGED),
                 buttons);
     }
 
@@ -1230,11 +1207,9 @@ public final class ButtonHelperActionCards {
             buttons.add(FoWHelper.fogSafeTargetButton("signalJammingStep2_" + p2.getFaction(), "gray", p2));
         }
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.resolve.signalJamming.choosePlayer")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
+                Msg.of("ac.resolve.signalJamming.choosePlayer").withPlayer(player, PlayerForm.UNFOGGED),
                 buttons);
     }
 
@@ -1263,19 +1238,14 @@ public final class ButtonHelperActionCards {
             }
         }
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("ac.resolve.seizeArtifact.noFragments")
-                            .withPlayer(player, PlayerForm.UNFOGGED)
-                            .build(player));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("ac.resolve.seizeArtifact.noFragments").withPlayer(player, PlayerForm.UNFOGGED));
             return;
         }
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.resolve.seizeArtifact.chooseNeighbor")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
+                Msg.of("ac.resolve.seizeArtifact.chooseNeighbor").withPlayer(player, PlayerForm.UNFOGGED),
                 buttons);
     }
 
@@ -1306,10 +1276,8 @@ public final class ButtonHelperActionCards {
             msg = Msg.of("ac.resolve.chooseTargetPlanet");
         }
 
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                msg.withPlayer(player, PlayerForm.UNFOGGED).build(player),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, msg.withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("resolveEBSStep1_")
@@ -1368,34 +1336,24 @@ public final class ButtonHelperActionCards {
                     game, player, buttons, "micrometeoroidStormStep3_" + BlindSelectionService.TBD_FACTION);
             msg = Msg.of("ac.resolve.micrometeoroidStorm.chooseSystem");
         }
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                msg.withPlayer(player, PlayerForm.UNFOGGED).build(player),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, msg.withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("resolveGhostShipStep1")
     public static void resolveGhostShipStep1(Player player, Game game, ButtonInteractionEvent event) {
         List<Button> buttons = getGhostShipButtons(game, player);
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.resolve.ghostShip.chooseSystem")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("ac.resolve.ghostShip.chooseSystem").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("resolveProbeStep1")
     public static void resolveProbeStep1(Player player, Game game, ButtonInteractionEvent event) {
         List<Button> buttons = getProbeButtons(game, player);
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.resolve.probe.chooseSystem")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("ac.resolve.probe.chooseSystem").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("ghostShipStep2_")
@@ -1421,12 +1379,11 @@ public final class ButtonHelperActionCards {
         }
         AddUnitService.addUnits(event, tile, game, player.getColor(), "destroyer");
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.resolve.ghostShip.placed")
                         .withPlayer(player, PlayerForm.FACTION_EMOJI)
-                        .with("system", tile.getRepresentation(Lang.of(game)))
-                        .build(player));
+                        .with("system", tile.getRepresentation(Lang.of(game))));
 
         // If Empyrean Commander is in game check if unlock condition exists
         Player p2 = game.getPlayerFromLeader("empyreancommander");
@@ -1454,12 +1411,11 @@ public final class ButtonHelperActionCards {
         }
         ButtonHelper.resolveFullFrontierExplore(game, player, tile, event);
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.resolve.probe.explored")
                         .withPlayer(player, PlayerForm.FACTION_EMOJI)
-                        .with("system", tile.getRepresentation(Lang.of(game)))
-                        .build(player));
+                        .with("system", tile.getRepresentation(Lang.of(game))));
     }
 
     @ButtonHandler("resolveCrippleDefensesStep1")
@@ -1487,10 +1443,8 @@ public final class ButtonHelperActionCards {
             buttons = PlanetTargetService.targetButtons(game, player, crippleSpec(), buttons);
             msg = Msg.of("ac.resolve.cripple.choosePlanet");
         }
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                msg.withPlayer(player, PlayerForm.UNFOGGED).build(player),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, msg.withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("resolveInfiltrateStep1")
@@ -1516,10 +1470,8 @@ public final class ButtonHelperActionCards {
             }
         }
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                msg.withPlayer(player, PlayerForm.UNFOGGED).build(player),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, msg.withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("resolveSpyStep1")
@@ -1532,12 +1484,8 @@ public final class ButtonHelperActionCards {
             buttons.add(FoWHelper.fogSafeTargetButton("spyStep2_" + p2.getFaction(), "gray", p2));
         }
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.resolve.spy.choosePlayer")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("ac.resolve.spy.choosePlayer").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("psionicHammerStep1")
@@ -1551,15 +1499,11 @@ public final class ButtonHelperActionCards {
         ButtonHelper.deleteMessage(event);
 
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("ac.resolve.neuralHammer.noTargets").build(player));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("ac.resolve.neuralHammer.noTargets"));
         } else {
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
-                    Msg.of("ac.resolve.neuralHammer.choosePlayer")
-                            .withPlayer(player, PlayerForm.UNFOGGED)
-                            .build(player),
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player,
+                    Msg.of("ac.resolve.neuralHammer.choosePlayer").withPlayer(player, PlayerForm.UNFOGGED),
                     buttons);
         }
     }
@@ -1577,12 +1521,11 @@ public final class ButtonHelperActionCards {
                 Buttons.green(
                         "psionicHammerStep3_" + player.getFaction(),
                         Msg.of("ac.resolve.neuralHammer.show.button").build(p2)));
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.resolve.neuralHammer.buttonSent")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("target", p2.getColorIfCanSeeStats(player))
-                        .build(player));
+                        .with("target", p2.getColorIfCanSeeStats(player)));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -1615,11 +1558,9 @@ public final class ButtonHelperActionCards {
             buttons.add(Buttons.deleteButtons(Lang.of(game)));
         }
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.resolve.politicalStability.chooseCards")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
+                Msg.of("ac.resolve.politicalStability.chooseCards").withPlayer(player, PlayerForm.UNFOGGED),
                 buttons);
     }
 
@@ -1655,12 +1596,11 @@ public final class ButtonHelperActionCards {
     public static void resolvePSStep2(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         int scNum = Integer.parseInt(buttonID.split("_")[1]);
         player.addSC(scNum);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.resolve.politicalStability.retained")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("card", Helper.getSCName(scNum, game))
-                        .build(player));
+                        .with("card", Helper.getSCName(scNum, game)));
         if (game.getRealPlayers().size() < 5) {
             ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         } else {
@@ -1678,11 +1618,9 @@ public final class ButtonHelperActionCards {
             buttons.add(FoWHelper.fogSafeTargetButton("insubStep2_" + p2.getFaction(), "gray", p2));
         }
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.resolve.insubordination.choosePlayer")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
+                Msg.of("ac.resolve.insubordination.choosePlayer").withPlayer(player, PlayerForm.UNFOGGED),
                 buttons);
     }
 
@@ -1713,10 +1651,8 @@ public final class ButtonHelperActionCards {
             buttons = PlanetTargetService.targetButtons(game, player, unstableSpec(game), buttons);
             msg = Msg.of("common.choosePlanetExhaust");
         }
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                msg.withPlayer(player, PlayerForm.UNFOGGED).build(player),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, msg.withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("resolveABSStep1")
@@ -1729,11 +1665,9 @@ public final class ButtonHelperActionCards {
             buttons.add(FoWHelper.fogSafeTargetButton("absStep2_" + p2.getFaction(), "gray", p2));
         }
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.resolve.ancientBurialSites.choosePlayer")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
+                Msg.of("ac.resolve.ancientBurialSites.choosePlayer").withPlayer(player, PlayerForm.UNFOGGED),
                 buttons);
     }
 
@@ -1747,12 +1681,8 @@ public final class ButtonHelperActionCards {
             buttons.add(FoWHelper.fogSafeTargetButton("salvageStep2_" + p2.getFaction(), "gray", p2));
         }
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.resolve.salvage.choosePlayer")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("ac.resolve.salvage.choosePlayer").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("insubStep2_")
@@ -1760,19 +1690,17 @@ public final class ButtonHelperActionCards {
         Player p2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         ActionCardTargets.record(game, "Insubordination", player, p2);
         p2.setTacticalCC(p2.getTacticalCC() - 1);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.resolve.insubordination.removed")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("target", p2.getFactionEmojiOrColor())
-                        .build(player));
-        MessageHelper.sendMessageToChannel(
-                p2.getCorrectChannel(),
+                        .with("target", p2.getFactionEmojiOrColor()));
+        MessageHelper.sendMessageToCorrectChannel(
+                p2,
                 Msg.of("ac.resolve.insubordination.lost")
                         .withPlayer(p2, PlayerForm.UNFOGGED)
                         .with("old", p2.getTacticalCC() + 1)
-                        .with("new", p2.getTacticalCC())
-                        .build(p2));
+                        .with("new", p2.getTacticalCC()));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -1792,12 +1720,11 @@ public final class ButtonHelperActionCards {
             MessageHelper.sendMessageToChannelWithButtons(p2.getCardsInfoThread(), message, stuffToTransButtons);
             MessageHelper.sendMessageToChannelWithButtons(p2.getCardsInfoThread(), message, stuffToTransButtons);
         }
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.resolve.diplomaticPressure.buttonsGiven")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("target", p2.getFactionEmojiOrColor())
-                        .build(player));
+                        .with("target", p2.getFactionEmojiOrColor()));
 
         ButtonHelper.deleteMessage(event);
     }
@@ -1812,17 +1739,13 @@ public final class ButtonHelperActionCards {
                 p2.exhaustPlanet(planet);
             }
         }
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.resolve.ancientBurialSites.exhausted")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("target", p2.getFactionEmojiOrColor())
-                        .build(player));
-        MessageHelper.sendMessageToChannel(
-                p2.getCorrectChannel(),
-                Msg.of("ac.resolve.ancientBurialSites.yoursExhausted")
-                        .withPlayer(p2, PlayerForm.UNFOGGED)
-                        .build(p2));
+                        .with("target", p2.getFactionEmojiOrColor()));
+        MessageHelper.sendMessageToCorrectChannel(
+                p2, Msg.of("ac.resolve.ancientBurialSites.yoursExhausted").withPlayer(p2, PlayerForm.UNFOGGED));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -1834,12 +1757,11 @@ public final class ButtonHelperActionCards {
         p2.setCommodities(0);
         player.setTg(player.getTg() + comm);
         if (comm == 0) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("ac.resolve.salvage.nothingToSteal")
                             .withPlayer(player, PlayerForm.UNFOGGED)
-                            .with("target", p2.getFactionEmojiOrColor())
-                            .build(player));
+                            .with("target", p2.getFactionEmojiOrColor()));
         } else {
             FoWHelper.notifyActorAndAffectedElsePublic(
                     game,
@@ -1878,22 +1800,20 @@ public final class ButtonHelperActionCards {
     public static void resolveSpyStep2(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         Player p2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         ActionCardTargets.record(game, "Spy", player, p2);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.resolve.spy.buttonSent")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("target", p2.getFactionEmojiOrColor())
-                        .build(player));
+                        .with("target", p2.getFactionEmojiOrColor()));
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 "spyStep3_" + player.getFaction(),
                 Msg.of("ac.resolve.spy.sendRandom.button").build(p2)));
-        MessageHelper.sendMessageToChannelWithButtons(
-                p2.getCardsInfoThread(),
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                p2,
                 Msg.of("ac.resolve.spy.mustSend")
                         .withPlayer(p2, PlayerForm.UNFOGGED)
-                        .with("struck", Arg.yesNo(RandomHelper.isOneInX(1000)))
-                        .build(p2),
+                        .with("struck", Arg.yesNo(RandomHelper.isOneInX(1000))),
                 buttons);
         if (p2.isNpc()) {
             ActionCardHelper.sendRandomACPart2(event, game, p2, player);
@@ -1905,9 +1825,7 @@ public final class ButtonHelperActionCards {
     public static void resolveSpyStep3(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         Player p2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         if (p2 == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Msg.of("ac.resolve.spy.noReceiver").build(player));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("ac.resolve.spy.noReceiver"));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -1932,9 +1850,7 @@ public final class ButtonHelperActionCards {
                 PlanetTargetService.fizzle(event, player);
                 return;
             }
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("ac.resolve.reparations.noReadiedPlanets").build(player));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("ac.resolve.reparations.noReadiedPlanets"));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -1945,12 +1861,8 @@ public final class ButtonHelperActionCards {
                     Helper.getPlanetRepresentation(planet, game)));
         }
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("common.choosePlanetExhaust")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("common.choosePlanetExhaust").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("resolveInsiderInformation")
@@ -2000,21 +1912,16 @@ public final class ButtonHelperActionCards {
             }
         }
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.resolve.seizeArtifact.chooseFragment")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
+                Msg.of("ac.resolve.seizeArtifact.chooseFragment").withPlayer(player, PlayerForm.UNFOGGED),
                 buttons);
         if (buttonID.split("_").length > 2 && buttonID.split("_")[2].contains("yes")) {
             p2.setTg(p2.getTg() + 2);
             ButtonHelperAbilities.pillageCheck(p2, game);
             ButtonHelperAgents.resolveArtunoCheck(p2, 2);
-            MessageHelper.sendMessageToChannel(
-                    p2.getCorrectChannel(),
-                    Msg.of("ac.resolve.seizeArtifact.seekerDrones")
-                            .withPlayer(p2)
-                            .build(p2));
+            MessageHelper.sendMessageToCorrectChannel(
+                    p2, Msg.of("ac.resolve.seizeArtifact.seekerDrones").withPlayer(p2));
         }
     }
 
@@ -2029,20 +1936,14 @@ public final class ButtonHelperActionCards {
             return;
         }
         if (p2.getReadiedPlanets().isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("common.chosenPlayerNoReadiedPlanetsNothing").build(player));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("common.chosenPlayerNoReadiedPlanetsNothing"));
             ButtonHelper.deleteMessage(event);
             return;
         }
         List<Button> buttons = getUprisingTargetsFor(p2, game);
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("common.choosePlanetExhaust")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("common.choosePlanetExhaust").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     private static List<Button> getUprisingTargetsFor(Player p2, Game game) {
@@ -2064,18 +1965,15 @@ public final class ButtonHelperActionCards {
     public static void resolveAssRepsStep2(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         Player p2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.resolve.assassinateReps.done")
                         .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
-                        .with("target", p2.getFactionEmojiOrColor())
-                        .build(player));
+                        .with("target", p2.getFactionEmojiOrColor()));
 
         String jokeKey =
                 "ac.resolve.assassinateReps.joke." + RandomHelper.current().nextInt(0, ASSASSINATE_JOKES);
-        MessageHelper.sendMessageToChannel(
-                p2.getCorrectChannel(),
-                Msg.of(jokeKey).withPlayer(p2, PlayerForm.UNFOGGED).build(p2));
+        MessageHelper.sendMessageToCorrectChannel(p2, Msg.of(jokeKey).withPlayer(p2, PlayerForm.UNFOGGED));
         ActionCardTargets.record(game, "Assassinate Representative", player, p2);
         game.setStoredValue("AssassinatedReps", game.getStoredValue("AssassinatedReps") + p2.getFaction());
         game.setStoredValue("preVoting" + p2.getFaction(), "");
@@ -2095,11 +1993,9 @@ public final class ButtonHelperActionCards {
             }
         }
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.resolve.signalJamming.chooseOrigin")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
+                Msg.of("ac.resolve.signalJamming.chooseOrigin").withPlayer(player, PlayerForm.UNFOGGED),
                 buttons);
     }
 
@@ -2124,11 +2020,9 @@ public final class ButtonHelperActionCards {
                     tile.getRepresentationForButtons(game, player)));
         }
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.resolve.signalJamming.chooseSystem")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
+                Msg.of("ac.resolve.signalJamming.chooseSystem").withPlayer(player, PlayerForm.UNFOGGED),
                 buttons);
     }
 
@@ -2207,11 +2101,9 @@ public final class ButtonHelperActionCards {
             }
         }
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.resolve.reactorMeltdown.chooseSpaceDock")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
+                Msg.of("ac.resolve.reactorMeltdown.chooseSpaceDock").withPlayer(player, PlayerForm.UNFOGGED),
                 buttons);
     }
 
@@ -2259,12 +2151,8 @@ public final class ButtonHelperActionCards {
         ActionCardTargets.record(game, "Plague", player, p2);
         List<Button> buttons = getPlagueTargetsFor(p2, game);
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.resolve.chooseTargetPlanet")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("ac.resolve.chooseTargetPlanet").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     private static List<Button> getPlagueTargetsFor(Player p2, Game game) {
@@ -2282,11 +2170,9 @@ public final class ButtonHelperActionCards {
         Player p2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         List<Button> buttons = getMicrometeoroidStormTargetsFor(p2, game);
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.resolve.micrometeoroidStorm.chooseSystem")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
+                Msg.of("ac.resolve.micrometeoroidStorm.chooseSystem").withPlayer(player, PlayerForm.UNFOGGED),
                 buttons);
     }
 
@@ -2322,12 +2208,8 @@ public final class ButtonHelperActionCards {
         ActionCardTargets.record(game, "Cripple Defenses", player, p2);
         List<Button> buttons = getCrippleTargetsFor(p2, game);
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.resolve.cripple.choosePlanet")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("ac.resolve.cripple.choosePlanet").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     private static List<Button> getCrippleTargetsFor(Player p2, Game game) {
@@ -2353,12 +2235,8 @@ public final class ButtonHelperActionCards {
                     "infiltrateStep3_" + p2.getFaction() + "_" + planet, Helper.getPlanetRepresentation(planet, game)));
         }
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.resolve.infiltrate.chooseTarget")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("ac.resolve.infiltrate.chooseTarget").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("resolveUpgrade_")
@@ -2367,12 +2245,11 @@ public final class ButtonHelperActionCards {
         RemoveUnitService.removeUnits(event, tile, game, player.getColor(), "cruiser");
         AddUnitService.addUnits(event, tile, game, player.getColor(), "dread");
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.resolve.upgrade.replaced")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("system", tile.getRepresentation(Lang.of(game)))
-                        .build(player));
+                        .with("system", tile.getRepresentation(Lang.of(game))));
     }
 
     public static void checkForAssigningCoup(Game game, Player player) {
@@ -2584,12 +2461,8 @@ public final class ButtonHelperActionCards {
         buttons.add(Buttons.blue("olradinPreserveStep2_cultural_prof", cultural));
         buttons.add(Buttons.red("olradinPreserveStep2_hazardous_prof", hazardous));
         buttons.add(Buttons.gray("olradinPreserveStep2_frontier_prof", frontier));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.resolve.professionalArcheologists.prompt")
-                        .withPlayer(player)
-                        .build(player),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("ac.resolve.professionalArcheologists.prompt").withPlayer(player), buttons);
     }
 
     public static void checkForAssigningPublicDisgrace(Game game, Player player) {
@@ -2632,11 +2505,9 @@ public final class ButtonHelperActionCards {
             }
         }
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.resolve.decoyOperation.choosePlanet")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
+                Msg.of("ac.resolve.decoyOperation.choosePlanet").withPlayer(player, PlayerForm.UNFOGGED),
                 buttons);
     }
 
@@ -2646,11 +2517,9 @@ public final class ButtonHelperActionCards {
         String planet = buttonID.split("_")[1];
         List<Button> buttons = ButtonHelper.getButtonsForMovingGroundForcesToAPlanet(game, planet, player);
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.resolve.decoyOperation.moveGroundForces")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
+                Msg.of("ac.resolve.decoyOperation.moveGroundForces").withPlayer(player, PlayerForm.UNFOGGED),
                 buttons);
     }
 
@@ -2660,23 +2529,20 @@ public final class ButtonHelperActionCards {
         Tile tile = game.getTileByPosition(buttonID.split("_")[1]);
         tile.removeAllUnitDamage(player.getColor());
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.resolve.emergencyRepairs.repaired")
                         .withPlayer(player, PlayerForm.FACTION_EMOJI)
-                        .with("system", tile.getRepresentation(Lang.of(game)))
-                        .build(player));
+                        .with("system", tile.getRepresentation(Lang.of(game))));
     }
 
     @ButtonHandler("resolveTacticalBombardmentStep1")
     public static void resolveTacticalBombardmentStep1(Player player, Game game, ButtonInteractionEvent event) {
         List<Button> buttons = getTacticalBombardmentButtons(game, player);
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.resolve.tacticalBombardment.chooseSystem")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
+                Msg.of("ac.resolve.tacticalBombardment.chooseSystem").withPlayer(player, PlayerForm.UNFOGGED),
                 buttons);
     }
 
@@ -2695,12 +2561,11 @@ public final class ButtonHelperActionCards {
                     if (p2.getPlanets().contains(uH.getName())) {
                         bombarded.add(p2);
                         p2.exhaustPlanet(uH.getName());
-                        MessageHelper.sendMessageToChannel(
-                                p2.getCorrectChannel(),
+                        MessageHelper.sendMessageToCorrectChannel(
+                                p2,
                                 Msg.of("ac.resolve.tacticalBombardment.yoursExhausted")
                                         .withPlayer(p2)
-                                        .with("system", tile.getRepresentation(Lang.of(game)))
-                                        .build(p2));
+                                        .with("system", tile.getRepresentation(Lang.of(game))));
                         exhaustCount++;
                     }
                 }
@@ -2709,19 +2574,17 @@ public final class ButtonHelperActionCards {
         bombarded.forEach(p2 -> ActionCardTargets.record(game, "Tactical Bombardment", player, p2));
         ButtonHelper.deleteMessage(event);
         if (game.isFowMode() && exhaustCount == 0) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("ac.resolve.tacticalBombardment.nothing")
                             .withPlayer(player, PlayerForm.UNFOGGED)
-                            .with("system", tile.getRepresentation(Lang.of(game)))
-                            .build(player));
+                            .with("system", tile.getRepresentation(Lang.of(game))));
         } else {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("ac.resolve.tacticalBombardment.exhausted")
                             .withPlayer(player, PlayerForm.FACTION_EMOJI)
-                            .with("system", tile.getRepresentation(Lang.of(game)))
-                            .build(player));
+                            .with("system", tile.getRepresentation(Lang.of(game))));
         }
     }
 
@@ -2731,12 +2594,8 @@ public final class ButtonHelperActionCards {
         ActionCardTargets.record(game, "Unstable Planet", player, p2);
         List<Button> buttons = getUnstableTargetsFor(p2, game);
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("common.choosePlanetExhaust")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("common.choosePlanetExhaust").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     // Each card's fog targeting rules live in exactly one place, so the candidate list and the
@@ -2872,9 +2731,7 @@ public final class ButtonHelperActionCards {
         Player p2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         String fragID = buttonID.split("_")[2];
         if (p2 == null || !p2.getFragments().contains(fragID)) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("ac.fragment.unavailable").build(player));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("ac.fragment.unavailable"));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -3111,14 +2968,13 @@ public final class ButtonHelperActionCards {
                                 .with("system", tile.getRepresentationForButtons(game, player))
                                 .with("count", hits)
                                 .build(player));
-        MessageHelper.sendMessageToChannel(
-                p2.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                p2,
                 Msg.of("ac.resolve.micrometeoroidStorm.target")
                         .withPlayer(p2, PlayerForm.UNFOGGED)
                         .with("fighters", amount)
                         .with("system", tile.getRepresentationForButtons(game, player))
-                        .with("count", hits)
-                        .build(p2));
+                        .with("count", hits));
     }
 
     @ButtonHandler("crippleStep3_")
@@ -3237,11 +3093,9 @@ public final class ButtonHelperActionCards {
     @ButtonHandler("resolveResearch")
     public static void resolveResearch(Game game, Player player, ButtonInteractionEvent event) {
         if (!player.hasAbility("propagation")) {
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
-                    Msg.of("ac.resolve.research.researchTech")
-                            .withPlayer(player, PlayerForm.UNFOGGED)
-                            .build(player),
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player,
+                    Msg.of("ac.resolve.research.researchTech").withPlayer(player, PlayerForm.UNFOGGED),
                     List.of(Buttons.getATech(Lang.of(game))));
         } else {
             List<Button> buttons = ButtonHelper.getGainCCButtons(player);
@@ -3258,26 +3112,20 @@ public final class ButtonHelperActionCards {
     @ButtonHandler("focusedResearch")
     public static void focusedResearch(Game game, Player player, String buttonID, ButtonInteractionEvent event) {
         if (player.getTg() < 4 && (!player.hasUnexhaustedLeader("keleresagent") || player.getCommodities() < 1)) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("ac.resolve.focusedResearch.cannotAfford")
-                            .withPlayer(player)
-                            .build(player));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("ac.resolve.focusedResearch.cannotAfford").withPlayer(player));
             return;
         } else {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("ac.resolve.focusedResearch.spent")
                             .with("player", player.getRepresentation(false, false))
-                            .with("change", player.gainTG(-4))
-                            .build(player));
+                            .with("change", player.gainTG(-4)));
         }
         if (!player.hasAbility("propagation")) {
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
-                    Msg.of("common.intrigue.technology")
-                            .withPlayer(player, PlayerForm.UNFOGGED)
-                            .build(player),
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player,
+                    Msg.of("common.intrigue.technology").withPlayer(player, PlayerForm.UNFOGGED),
                     List.of(Buttons.getATech(Lang.of(game))));
         } else {
             List<Button> buttons = ButtonHelper.getGainCCButtons(player);
@@ -3297,12 +3145,11 @@ public final class ButtonHelperActionCards {
                 name = law;
             }
         }
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.resolve.repealLaw.repealed")
                         .withPlayer(player, PlayerForm.FACTION_EMOJI)
-                        .with("law", String.valueOf(Mapper.getAgendaTitleNoCap(name)))
-                        .build(player));
+                        .with("law", String.valueOf(Mapper.getAgendaTitleNoCap(name))));
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
@@ -3701,11 +3548,8 @@ public final class ButtonHelperActionCards {
             Player player, Game game, int remainingExplores, Set<String> selectedPlanets) {
         List<Button> buttons = getExplorationRiderButtons(player, game, remainingExplores, selectedPlanets);
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("ac.resolve.explorationRider.noPlanets")
-                            .withPlayer(player)
-                            .build(player));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("ac.resolve.explorationRider.noPlanets").withPlayer(player));
             return;
         }
 

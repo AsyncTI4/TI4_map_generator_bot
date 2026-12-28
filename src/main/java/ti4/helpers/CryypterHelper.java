@@ -684,16 +684,15 @@ public final class CryypterHelper {
                 break;
             }
         }
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("common.cryypter.movedWormholeTo")
                         .withPlayer(player)
                         .with("emoji", MiscEmojis.getCreussWormhole(tokenName))
                         .with("type", type)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .with("moved", Arg.yesNo(!origin.isEmpty()))
-                        .with("origin", origin)
-                        .build(game));
+                        .with("origin", origin));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 

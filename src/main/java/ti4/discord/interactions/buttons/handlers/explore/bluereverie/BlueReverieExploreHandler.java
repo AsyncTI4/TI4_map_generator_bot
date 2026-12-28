@@ -89,11 +89,8 @@ public class BlueReverieExploreHandler {
         if (game.isFowMode()) {
             FoWHelper.pingSystem(game, tile.getPosition(), "A new ingress tears into The Fracture.", false);
         } else {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("common.fracture.ingress.placed")
-                            .with("tile", tile.getRepresentationForButtons())
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("common.fracture.ingress.placed").with("tile", tile.getRepresentationForButtons()));
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -427,10 +424,9 @@ public class BlueReverieExploreHandler {
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
         StartCombatService.startGroundCombat(player, game.getNeutral(), game, event, planet, tile);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("explore.blueReverieExplore.pressButtonEachNeutralInfantry")
-                        .build(game),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
+                Msg.of("explore.blueReverieExplore.pressButtonEachNeutralInfantry"),
                 List.of(
                         Buttons.green(player.factionButtonChecker() + CLAIM_FORGOTTEN_LEGION_TG, "Gain 1 Trade Good"),
                         Buttons.red(player.factionButtonChecker() + DECLINE_FORGOTTEN_LEGION_TG, "Done")));
@@ -734,12 +730,11 @@ public class BlueReverieExploreHandler {
             }
         }
         ButtonHelperAbilities.oceanBoundCheck(game);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("explore.blueReverieExplore.placed1InfantryIntoCoexistenceOn")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
         ButtonHelper.deleteMessage(event);
     }
 

@@ -51,13 +51,12 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
                     useLabel(p, ID, "Arvaxi Agent"),
                     CardEmojis.getACEmoji(game)));
             buttons.add(Buttons.declineDeleteButtons(Lang.of(p)));
-            MessageHelper.sendMessageToChannelWithButtons(
-                    p.getCardsInfoThread(),
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    p,
                     Msg.of("homebrew.arvaxi.offer")
                             .withPlayer(p, PlayerForm.UNFOGGED_NO_PING)
                             .with("discarder", discarder.getFactionNameOrColor())
-                            .with("card", acName)
-                            .build(p),
+                            .with("card", acName),
                     buttons);
         }
     }
@@ -86,18 +85,15 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
                     target.fogSafeEmoji()));
         }
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Msg.of("homebrew.noEligiblePlayersFound").build(game));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("homebrew.noEligiblePlayersFound"));
             ButtonHelper.deleteMessage(event);
             return;
         }
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(),
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player,
                 Msg.of("homebrew.arvaxi.choose")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("card", acName)
-                        .build(player),
+                        .with("card", acName),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -146,13 +142,12 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
 
         List<Button> spendButtons = ButtonHelper.getExhaustButtonsWithTG(game, target, "inf");
         spendButtons.add(Buttons.doneExhaustingPlanets(Lang.of(target)));
-        MessageHelper.sendMessageToChannelWithButtons(
-                target.getCardsInfoThread(),
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                target,
                 Msg.of("homebrew.arvaxi.received")
                         .withPlayer(target, PlayerForm.UNFOGGED)
                         .with("agent", use.agentNameFor(target))
-                        .with("card", acName)
-                        .build(target),
+                        .with("card", acName),
                 spendButtons);
         return AgentOutcome.none().deletingPressedMessage();
     }

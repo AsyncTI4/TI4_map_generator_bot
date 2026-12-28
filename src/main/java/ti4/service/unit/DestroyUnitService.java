@@ -511,14 +511,12 @@ public class DestroyUnitService {
                 if (killer.isRealPlayer()) {
                     String planet = ButtonHelperActionCards.getBestResPlanetInHomeSystem(killer, game);
                     if (planet.isEmpty()) {
-                        MessageHelper.sendMessageToChannel(
-                                player.getCorrectChannel(),
-                                Msg.of("common.couldNotFindPlanetPlace").build(game));
+                        MessageHelper.sendMessageToCorrectChannel(player, Msg.of("common.couldNotFindPlanetPlace"));
 
                     } else {
                         int newAmount = game.changeCommsOnPlanet(winnings, planet);
-                        MessageHelper.sendMessageToChannel(
-                                killer.getCorrectChannel(),
+                        MessageHelper.sendMessageToCorrectChannel(
+                                killer,
                                 Msg.of("common.destroyUnit.addedCommoditiesToThePlanetOf")
                                         .withPlayer(killer, PlayerForm.REPRESENTATION_NO_PING)
                                         .with("winnings", winnings)
@@ -526,8 +524,7 @@ public class DestroyUnitService {
                                         .with("newAmount", newAmount)
                                         .with("unit", unit.getTotalRemoved())
                                         .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
-                                        .with("emoji", unit.unitKey().unitType().getUnitTypeEmoji())
-                                        .build(game));
+                                        .with("emoji", unit.unitKey().unitType().getUnitTypeEmoji()));
                     }
                 }
             }
@@ -572,14 +569,13 @@ public class DestroyUnitService {
             BreakthroughCommandHelper.deactivateBreakthrough(player, "naazbt");
         }
         if (player.hasTech("sar")) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("common.destroyUnit.selfAssembly")
                             .withPlayer(player)
                             .with("count", min)
                             .with("old", player.getTg())
-                            .with("new", player.getTg() + min)
-                            .build(game));
+                            .with("new", player.getTg() + min));
             for (int x = 0; x < min; x++) {
                 player.setTg(player.getTg() + 1);
                 ButtonHelperAbilities.pillageCheck(player, game);

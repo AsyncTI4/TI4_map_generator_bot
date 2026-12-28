@@ -102,13 +102,12 @@ public class MyrrPromissoryHandler {
         TaUnitHandler.offerTaMechDeploy(event, player, game, tile, planetName);
         ButtonHelper.deleteMessage(event);
 
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.myrrPromissory.attachedTo")
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("name", pnModel.localizedName(Lang.of(game)))
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
     }
 
     private static List<Button> getFactoryLeaseButtons(

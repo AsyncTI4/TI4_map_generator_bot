@@ -178,10 +178,7 @@ public final class ButtonHelperStats {
                 .with("after", player.getCommodities());
         int finalComm = player.getCommodities();
 
-        if (!skipOutput)
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    message.with("fog", Arg.yesNo(false)).build(game));
+        if (!skipOutput) MessageHelper.sendMessageToCorrectChannel(player, message.with("fog", Arg.yesNo(false)));
         if (game.isFowMode())
             FoWHelper.pingAllPlayersWithFullStats(
                     game, event, player, message.with("fog", Arg.yesNo(true)).build(game));
@@ -235,10 +232,7 @@ public final class ButtonHelperStats {
                 .withPlayer(player)
                 .with("count", amt)
                 .with("change", player.gainTG(amt));
-        if (!skipOutput)
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    message.with("fog", Arg.yesNo(false)).build(game));
+        if (!skipOutput) MessageHelper.sendMessageToCorrectChannel(player, message.with("fog", Arg.yesNo(false)));
         if (game.isFowMode())
             FoWHelper.pingAllPlayersWithFullStats(
                     game, event, player, message.with("fog", Arg.yesNo(true)).build(game));

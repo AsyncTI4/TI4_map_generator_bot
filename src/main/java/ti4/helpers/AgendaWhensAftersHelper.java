@@ -578,9 +578,8 @@ public final class AgendaWhensAftersHelper {
                                         return;
                                     }
                                 } catch (NumberFormatException e) {
-                                    MessageHelper.sendMessageToChannel(
-                                            player.getCardsInfoThread(),
-                                            Msg.of("agenda.responses.missing").build(game));
+                                    MessageHelper.sendMessageToPlayerCardsInfoThread(
+                                            player, Msg.of("agenda.responses.missing"));
                                 }
                                 resolveWhenQueue(event, game);
                                 offerEveryoneWhensQueue(game);

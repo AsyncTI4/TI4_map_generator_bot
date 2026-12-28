@@ -88,19 +88,17 @@ public class AddAllianceMember extends GameStateSubcommand {
         }
         if (player.hasAbility("edict")) {
             MahactTokenService.addMahactToken(game, player, otherPlayer.getColor());
-            MessageHelper.sendMessageToChannel(
-                    otherPlayer.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    otherPlayer,
                     Msg.of("command.addAllianceMember.headsUpAllianceGameMahact")
-                            .with("otherPlayer", otherPlayer.getRepresentation())
-                            .build(game));
+                            .with("otherPlayer", otherPlayer.getRepresentation()));
         }
         if (otherPlayer.hasAbility("edict")) {
             MahactTokenService.addMahactToken(game, otherPlayer, player.getColor());
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("command.addAllianceMember.headsUpAllianceGameMahactAs")
-                            .withPlayer(player)
-                            .build(game));
+                            .withPlayer(player));
         }
         String msg = Msg.of("command.addAllianceMember.notify")
                 .withPlayer(player, PlayerForm.UNFOGGED)

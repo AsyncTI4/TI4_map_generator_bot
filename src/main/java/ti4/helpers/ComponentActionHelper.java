@@ -1101,19 +1101,13 @@ public class ComponentActionHelper {
                     List<Button> acButtons = ActionCardHelper.getDiscardActionCardButtons(p1, true);
                     DeepgloomService.spendOneDebt(game, p1, "stall_tactics");
                     if (!acButtons.isEmpty()) {
-                        MessageHelper.sendMessageToChannel(
-                                p1.getCorrectChannel(),
-                                Msg.of("turn.actionMenu.stall").withPlayer(p1).build(game));
-                        MessageHelper.sendMessageToChannelWithButtons(
-                                p1.getCardsInfoThread(),
-                                Msg.of("turn.actionMenu.discard")
-                                        .withPlayer(p1, PlayerForm.UNFOGGED)
-                                        .build(game),
-                                acButtons);
+                        MessageHelper.sendMessageToCorrectChannel(
+                                p1, Msg.of("turn.actionMenu.stall").withPlayer(p1));
+                        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                                p1, Msg.of("turn.actionMenu.discard").withPlayer(p1, PlayerForm.UNFOGGED), acButtons);
                     } else {
-                        MessageHelper.sendMessageToChannel(
-                                p1.getCardsInfoThread(),
-                                Msg.of("turn.actionMenu.noCard").withPlayer(p1).build(game));
+                        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                                p1, Msg.of("turn.actionMenu.noCard").withPlayer(p1));
                     }
                 } else if ("mantlecracking".equalsIgnoreCase(buttonID)) {
                     List<Button> buttons = ButtonHelperAbilities.getMantleCrackingButtons(p1, game);
@@ -1299,11 +1293,9 @@ public class ComponentActionHelper {
                     }
                 }
                 ButtonHelper.deleteMessage(event);
-                MessageHelper.sendMessageToChannelWithButtons(
-                        p1.getCorrectChannel(),
-                        Msg.of("turn.componentAction.atomics.choosePlayer")
-                                .withPlayer(p1, PlayerForm.UNFOGGED)
-                                .build(game),
+                MessageHelper.sendMessageToCorrectChannelWithButtons(
+                        p1,
+                        Msg.of("turn.componentAction.atomics.choosePlayer").withPlayer(p1, PlayerForm.UNFOGGED),
                         buttons);
             }
             case "mercenariesForHireAction" -> {
@@ -1316,19 +1308,15 @@ public class ComponentActionHelper {
                 String leaderID = game.getStoredValue("mercCommander");
                 if (!leaderID.isEmpty()) {
                     p1.setTg(p1.getTg() - 3);
-                    MessageHelper.sendMessageToChannel(
-                            p1.getCorrectChannel(),
-                            Msg.of("turn.mercenaries.paid")
-                                    .withPlayer(p1, PlayerForm.UNFOGGED)
-                                    .build(game));
+                    MessageHelper.sendMessageToCorrectChannel(
+                            p1, Msg.of("turn.mercenaries.paid").withPlayer(p1, PlayerForm.UNFOGGED));
                     p1.addLeader(leaderID);
                     game.addFakeCommander(leaderID);
-                    MessageHelper.sendMessageToChannel(
-                            p1.getCorrectChannel(),
+                    MessageHelper.sendMessageToCorrectChannel(
+                            p1,
                             Msg.of("turn.mercenaries.hired")
                                     .withPlayer(p1)
-                                    .with("name", Mapper.getLeader(leaderID).localizedName(Lang.of(game)))
-                                    .build(game));
+                                    .with("name", Mapper.getLeader(leaderID).localizedName(Lang.of(game))));
                     UnlockLeaderService.unlockLeader(leaderID, game, p1);
                     game.setStoredValue("mercCommander", UnusedCommanderHelper.getUnusedCommander(game));
                     if (!game.getStoredValue("mercCommander").isEmpty()) {
@@ -1342,14 +1330,11 @@ public class ComponentActionHelper {
                                     led.getRepresentationEmbed(false, true, false, false, false, Lang.of(game)));
                         }
                     } else {
-                        MessageHelper.sendMessageToChannel(
-                                p1.getCorrectChannel(),
-                                Msg.of("turn.actionMenu.mercenaries").build(game));
+                        MessageHelper.sendMessageToCorrectChannel(p1, Msg.of("turn.actionMenu.mercenaries"));
                     }
                 } else {
-                    MessageHelper.sendMessageToChannel(
-                            p1.getCorrectChannel(),
-                            Msg.of("common.yinAscendant.none").withPlayer(p1).build(game));
+                    MessageHelper.sendMessageToCorrectChannel(
+                            p1, Msg.of("common.yinAscendant.none").withPlayer(p1));
                 }
             }
             case "exhaustBT" -> {
@@ -1406,10 +1391,8 @@ public class ComponentActionHelper {
                 buttons.add(Buttons.blue(
                         "redeemBounty_6tg", Msg.of("turn.actionMenu.trade.button"), Lang.of(game), MiscEmojis.tg));
                 buttons.add(Buttons.green("redeemBounty_vp", Msg.of("turn.actionMenu.point.button"), Lang.of(game)));
-                MessageHelper.sendMessageToChannel(
-                        p1.getCorrectChannel(),
-                        Msg.of("common.actionMenu.reward").withPlayer(p1).build(game),
-                        buttons);
+                MessageHelper.sendMessageToCorrectChannelWithButtons(
+                        p1, Msg.of("common.actionMenu.reward").withPlayer(p1), buttons);
                 Tile tile = getTilePlayerCanTurnInBounty(game, p1);
                 tile.getSpaceUnitHolder().removeAllGalvanize();
             }
@@ -1492,11 +1475,9 @@ public class ComponentActionHelper {
             }
         }
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("turn.componentAction.atomics.choosePlanet")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
+                Msg.of("turn.componentAction.atomics.choosePlanet").withPlayer(player, PlayerForm.UNFOGGED),
                 buttons);
     }
 
@@ -1530,26 +1511,23 @@ public class ComponentActionHelper {
         DestroyUnitService.destroyAllUnits(
                 event, game.getTileFromPlanet(planet), game, game.getUnitHolderFromPlanet(planet), false);
         if (game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("turn.componentAction.atomics.destroyedFog")
                             .withPlayer(player, PlayerForm.UNFOGGED)
-                            .with("planet", planetRep)
-                            .build(game));
-            MessageHelper.sendMessageToChannel(
-                    p2.getCorrectChannel(),
+                            .with("planet", planetRep));
+            MessageHelper.sendMessageToCorrectChannel(
+                    p2,
                     Msg.of("turn.componentAction.atomics.nukedFog")
                             .withPlayer(p2, PlayerForm.UNFOGGED)
-                            .with("planet", planetRep)
-                            .build(game));
+                            .with("planet", planetRep));
         } else {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("turn.componentAction.atomics.nuked")
                             .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("planet", planetRep)
-                            .with("owner", Arg.player(p2, PlayerForm.UNFOGGED))
-                            .build(game));
+                            .with("owner", Arg.player(p2, PlayerForm.UNFOGGED)));
             if (game.isStellarAtomicsMode()) {
                 DisasterWatchHelper.postTileInDisasterWatch(
                         game, event, game.getTileFromPlanet(planet), 0, englishPlanetRep + ", post war crimes.");

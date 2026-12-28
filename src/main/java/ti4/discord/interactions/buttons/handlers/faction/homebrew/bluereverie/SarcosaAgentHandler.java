@@ -83,12 +83,11 @@ public class SarcosaAgentHandler {
         };
         if (units.isEmpty()) return;
         AddUnitService.addUnits(event, tile, game, game.getNeutralColor(), units);
-        MessageHelper.sendMessageToChannel(
-                target.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                target,
                 Msg.of("homebrew.sarcosaAgent.placedNeutralShipsInWithDrift")
                         .withPlayer(target, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("system", tile.getRepresentationForButtons(game, target))
-                        .build(game));
+                        .with("system", tile.getRepresentationForButtons(game, target)));
         StartCombatService.combatCheck(game, event, tile);
         ButtonHelper.deleteMessage(event);
     }

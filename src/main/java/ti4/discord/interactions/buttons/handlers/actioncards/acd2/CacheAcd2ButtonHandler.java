@@ -61,11 +61,10 @@ class CacheAcd2ButtonHandler {
             return;
         }
         if (!player.hasPlanetReady(planetName)) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("ac.cacheAcd2.isAlreadyExhausted")
-                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                            .build(game));
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game)));
             return;
         }
 
@@ -75,12 +74,11 @@ class CacheAcd2ButtonHandler {
         ButtonHelperAbilities.pillageCheck(player, game);
         ButtonHelperAgents.resolveArtunoCheck(player, tgGain);
 
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.cacheAcd2.exhaustedAndGainedFromCache")
                         .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
-                        .with("stringHelper", StringHelper.pluralize(tgGain, "trade good"))
-                        .build(game));
+                        .with("stringHelper", StringHelper.pluralize(tgGain, "trade good")));
     }
 }

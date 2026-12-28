@@ -204,9 +204,8 @@ public class ReactionCheckService {
                     Msg.of("status.reactions.positions").build(game));
             Player speaker = game.getSpeaker();
             if (speaker != null) {
-                MessageHelper.sendMessageToChannel(
-                        speaker.getCorrectChannel(),
-                        Msg.of("status.reactions.speaker").withPlayer(speaker).build(game));
+                MessageHelper.sendMessageToCorrectChannel(
+                        speaker, Msg.of("status.reactions.speaker").withPlayer(speaker));
             }
         }
     }

@@ -132,12 +132,11 @@ public class StrategyCardCompletionService {
     private static void pingActivePlayer(Game game, int sc) {
         Player activePlayer = game.getActivePlayer();
         if (activePlayer == null) return;
-        MessageHelper.sendMessageToChannel(
-                activePlayer.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                activePlayer,
                 Msg.of("scs.follow.resume")
                         .withPlayer(activePlayer, PlayerForm.UNFOGGED)
-                        .with("card", Helper.getSCName(sc, game))
-                        .build(game));
+                        .with("card", Helper.getSCName(sc, game)));
     }
 
     private static List<String> pausedCards(Game game) {

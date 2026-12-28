@@ -40,21 +40,19 @@ class MisallocatedFundingAcd2ButtonHandler {
         }
         ButtonHelper.deleteMessage(event);
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("ac.effect.noTech")
                             .withPlayer(player, PlayerForm.UNFOGGED)
-                            .with("card", CARD)
-                            .build(game));
+                            .with("card", CARD));
             return;
         }
         buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("ac.effect.returnWho")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("card", CARD)
-                        .build(game),
+                        .with("card", CARD),
                 buttons);
     }
 
@@ -76,22 +74,20 @@ class MisallocatedFundingAcd2ButtonHandler {
                     tech.getCondensedReqsEmojis(true)));
         }
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("ac.effect.techGone")
                             .with("target", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
-                            .with("card", CARD)
-                            .build(game));
+                            .with("card", CARD));
             return;
         }
         buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("ac.effect.returnTech")
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("target", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
-                        .with("card", CARD)
-                        .build(game),
+                        .with("card", CARD),
                 buttons);
     }
 
@@ -108,14 +104,13 @@ class MisallocatedFundingAcd2ButtonHandler {
         }
 
         PlayerTechService.removeTech(event, target, returned.getAlias());
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.effect.returned")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("target", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
                         .with("tech", returned.getNameRepresentation())
-                        .with("card", CARD)
-                        .build(game));
+                        .with("card", CARD));
         offerReplacementResearch(game, target, returned);
     }
 
@@ -127,22 +122,20 @@ class MisallocatedFundingAcd2ButtonHandler {
             }
         }
         if (options.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    target.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    target,
                     Msg.of("ac.effect.noColor")
                             .withPlayer(target, PlayerForm.UNFOGGED)
                             .with("tech", returned.getNameRepresentation())
-                            .with("card", CARD)
-                            .build(game));
+                            .with("card", CARD));
             return;
         }
-        MessageHelper.sendMessageToChannelWithButtons(
-                target.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                target,
                 Msg.of("ac.effect.research")
                         .withPlayer(target, PlayerForm.UNFOGGED)
                         .with("tech", returned.getNameRepresentation())
-                        .with("card", CARD)
-                        .build(game),
+                        .with("card", CARD),
                 ListTechService.getTechButtons(options, target, "free"));
     }
 

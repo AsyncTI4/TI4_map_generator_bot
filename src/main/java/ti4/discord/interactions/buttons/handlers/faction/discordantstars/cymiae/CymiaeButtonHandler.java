@@ -118,13 +118,12 @@ class CymiaeButtonHandler {
         }
         ButtonHelper.deleteMessage(event);
         if (p2 != player && "action".equalsIgnoreCase(game.getPhaseOfGame())) {
-            MessageHelper.sendMessageToChannel(
-                    p2.getCardsInfoThread(),
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    p2,
                     Msg.of("homebrew.cymiae.voiceUnitedCymiaeHeroHas")
                             .with(
                                     "actioncard",
-                                    String.valueOf(Mapper.getActionCard(acID).getName()))
-                            .build(game));
+                                    String.valueOf(Mapper.getActionCard(acID).getName())));
             String msg = p2.getRepresentationUnfogged() + " use buttons to discard.";
             List<Button> buttons = ActionCardHelper.getDiscardActionCardButtons(p2, false);
             MessageHelper.sendMessageToChannelWithButtons(p2.getCardsInfoThread(), msg, buttons);

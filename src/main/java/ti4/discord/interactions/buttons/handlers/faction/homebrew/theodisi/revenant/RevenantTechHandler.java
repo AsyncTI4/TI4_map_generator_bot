@@ -95,21 +95,18 @@ public class RevenantTechHandler {
         String position = buttonID.replace(SELECT_LAZARUS_SYSTEM, "");
         Tile tile = game.getTileByPosition(position);
         if (tile == null || !FoWHelper.playerHasActualShipsInSystem(player, tile)) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("homebrew.unableResolveSystem").build(game));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("homebrew.unableResolveSystem"));
             ButtonHelper.deleteMessage(event);
             return;
         }
 
         game.setStoredValue(LAZARUS_PRODUCTION + player.getFaction(), position);
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.revenantTech.chooseUpTo2UnitsTo")
                         .withPlayer(player)
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game),
+                        .with("system", tile.getRepresentationForButtons(game, player)),
                 Helper.getPlaceUnitButtons(event, player, game, tile, "lazarusPods", "place"));
     }
 

@@ -313,12 +313,11 @@ public class CrystellumUnitHandler {
         }
 
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.crystellumUnit.place1FighterInWithThe")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game),
+                        .with("system", tile.getRepresentationForButtons(game, player)),
                 List.of(
                         Buttons.green(
                                 player.factionButtonChecker() + PLACE_SHARD_SWARM + position + "_1",
@@ -351,12 +350,11 @@ public class CrystellumUnitHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), amount + " fighter");
 
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.crystellumUnit.placed1FighterInWithThe")
                         .withPlayer(player)
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", tile.getRepresentationForButtons(game, player)));
     }
 
     private static List<Button> getShardSwarmSystemButtons(Game game, Player player) {

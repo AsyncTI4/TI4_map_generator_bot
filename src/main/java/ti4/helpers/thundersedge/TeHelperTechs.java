@@ -262,16 +262,12 @@ public final class TeHelperTechs {
             Player victim = game.getPlayerFromColorOrFaction(faction);
             Tile tile = game.getTileByPosition(position);
             if (victim == null || tile == null) {
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        Msg.of("tech.neuralParasiteNoLongerValid").build(game));
+                MessageHelper.sendMessageToCorrectChannel(player, Msg.of("tech.neuralParasiteNoLongerValid"));
                 return;
             }
             UnitHolder uh = tile.getUnitHolders().get(uhName);
             if (uh == null) {
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        Msg.of("tech.neuralParasiteNoLongerValid").build(game));
+                MessageHelper.sendMessageToCorrectChannel(player, Msg.of("tech.neuralParasiteNoLongerValid"));
                 return;
             }
             boolean onPlanet = !"space".equals(uhName) && uh instanceof Planet;
@@ -312,11 +308,8 @@ public final class TeHelperTechs {
         // to your units.\nThis technology cannot be researched.
         // Step 1 adds a token and step 2 removes one, so with no Fracture this conjures an ingress from nothing
         if (!FractureService.isFractureInPlay(game)) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("tech.teTechs.planesplitter.noFracture")
-                            .withPlayer(player)
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("tech.teTechs.planesplitter.noFracture").withPlayer(player));
             return;
         }
         handlePlanesplitterStep1(game, player, null, "planesplitterStep1_page0");
@@ -349,19 +342,13 @@ public final class TeHelperTechs {
             String pos = matcher.group("pos");
             Tile t = game.getTileByPosition(pos);
             t.getSpaceUnitHolder().addToken(Constants.TOKEN_INGRESS);
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("tech.ingressTokenAdded")
-                            .with("t", t.getRepresentation(Lang.of(game)))
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("tech.ingressTokenAdded").with("t", t.getRepresentation(Lang.of(game))));
             initializePlanesplitterStep2(game, player, event);
             ButtonHelper.deleteMessage(event);
         } else {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("tech.error")
-                            .with("buttonID", String.valueOf(buttonID))
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("tech.error").with("buttonID", String.valueOf(buttonID)));
         }
     }
 
@@ -422,11 +409,8 @@ public final class TeHelperTechs {
             String pos = matcher.group("pos");
             Tile t = game.getTileByPosition(pos);
             t.getSpaceUnitHolder().removeToken(Constants.TOKEN_INGRESS);
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("tech.ingressTokenRemovedFrom")
-                            .with("t", t.getRepresentation(Lang.of(game)))
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("tech.ingressTokenRemovedFrom").with("t", t.getRepresentation(Lang.of(game))));
             ButtonHelper.deleteMessage(event);
         }
     }

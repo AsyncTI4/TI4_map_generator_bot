@@ -234,10 +234,8 @@ public class VoidTetherService {
                             Msg.of("faction.voidTether.allowThrough.button"),
                             Lang.of(game)),
                     noThanks(game));
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
-                    Msg.of("faction.voidTether.otherPlayersTreatThoseSystems").build(game),
-                    buttons);
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player, Msg.of("faction.voidTether.otherPlayersTreatThoseSystems"), buttons);
             ButtonHelper.deleteMessage(event);
         });
     }
@@ -271,11 +269,9 @@ public class VoidTetherService {
             return;
         }
         buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("faction.voidTether.chooseTokenOpenOrClose")
-                        .with("tether", String.valueOf(tetherRep()))
-                        .build(game),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
+                Msg.of("faction.voidTether.chooseTokenOpenOrClose").with("tether", String.valueOf(tetherRep())),
                 buttons);
     }
 

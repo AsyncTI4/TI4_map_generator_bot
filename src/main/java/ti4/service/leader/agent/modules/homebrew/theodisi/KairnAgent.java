@@ -308,9 +308,7 @@ public final class KairnAgent extends AgentModule<KairnAgent.Explorer> {
             }
         }
         if (drawn.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    target.getCorrectChannel(),
-                    Msg.of("homebrew.thereNoExplorationCardsDraw").build(game));
+            MessageHelper.sendMessageToCorrectChannel(target, Msg.of("homebrew.thereNoExplorationCardsDraw"));
             return;
         }
         game.setStoredValue(drawnKey(holder, target), String.join(",", drawn));

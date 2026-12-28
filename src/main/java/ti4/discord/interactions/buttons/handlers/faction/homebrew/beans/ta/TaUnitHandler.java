@@ -101,12 +101,11 @@ public class TaUnitHandler {
 
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 mech " + planetName);
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.taUnit.placedAValuatorTaMechOn")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
 
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
         buttons.add(Buttons.DONE_EXHAUSTING_PLANETS_DELETE_BUTTONS);
@@ -222,12 +221,11 @@ public class TaUnitHandler {
                                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                                 .build(game)));
             }
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player,
                     Msg.of("homebrew.taUnit.chooseAFriendlyPlanetInFor")
                             .withPlayer(player, PlayerForm.UNFOGGED)
-                            .with("system", tile.getRepresentationForButtons(game, player))
-                            .build(game),
+                            .with("system", tile.getRepresentationForButtons(game, player)),
                     buttons);
         }
 
@@ -241,12 +239,11 @@ public class TaUnitHandler {
                                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                                 .build(game)));
             }
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player,
                     Msg.of("homebrew.taUnit.chooseAPlanetControlledByAnother")
                             .withPlayer(player, PlayerForm.UNFOGGED)
-                            .with("system", tile.getRepresentationForButtons(game, player))
-                            .build(game),
+                            .with("system", tile.getRepresentationForButtons(game, player)),
                     buttons);
         }
     }
@@ -303,11 +300,10 @@ public class TaUnitHandler {
             tile.addToken(positivePath, planetName);
         }
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.taUnit.getsTheWorldshaperTheTaFlagship")
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
     }
 
     @ButtonHandler(SELECT_NEGATIVE_PREFIX)
@@ -338,20 +334,18 @@ public class TaUnitHandler {
             tile.addToken(negativePath, planetName);
         }
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.taUnit.getsTheWorldshaperTheTaFlagship2")
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
         Player planetOwner = game.getPlayerThatControlsPlanet(planetName);
         if (game.isFowMode() && planetOwner != null && planetOwner != player) {
-            MessageHelper.sendMessageToChannel(
-                    planetOwner.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    planetOwner,
                     Msg.of("homebrew.taUnit.placedANegativeAttachmentOnWith")
                             .withPlayer(planetOwner)
                             .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
-                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                            .build(game));
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game)));
         }
     }
 }

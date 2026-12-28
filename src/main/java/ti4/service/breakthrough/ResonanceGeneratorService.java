@@ -78,10 +78,8 @@ public class ResonanceGeneratorService {
                 .forEach(buttons::add);
         buttons.add(deleteButton(game, player));
 
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("faction.chooseTilePlaceFlipBreach").build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("faction.chooseTilePlaceFlipBreach"), buttons);
     }
 
     @ButtonHandler("flipBreach_")
@@ -126,11 +124,8 @@ public class ResonanceGeneratorService {
                 .filter(tok -> Constants.TOKEN_BREACH_ACTIVE.equals(tok) || Constants.TOKEN_BREACH_INACTIVE.equals(tok))
                 .count();
         if (totalBreaches > 7) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("faction.resonanceGenerator.tooMany")
-                            .withPlayer(player)
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("faction.resonanceGenerator.tooMany").withPlayer(player));
             sendRemoveBreachButtons(player, game);
         }
     }
@@ -148,10 +143,8 @@ public class ResonanceGeneratorService {
             }
         }
         buttons.add(deleteButton(game, player));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("faction.resonanceGenerator.selectInactiveBreachRemove").build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("faction.resonanceGenerator.selectInactiveBreachRemove"), buttons);
     }
 
     @ButtonHandler("placeBreach_")

@@ -39,12 +39,11 @@ public class PharadnBreakthroughHandler {
         AddUnitService.addUnits(
                 event, game.getTileFromPlanet(exploredPlanet), game, player.getColor(), "1 inf " + exploredPlanet);
 
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.pharadnBreakthrough.produced1InfantryOnUsingHidden")
                         .withPlayer(player)
-                        .with("planet", Helper.getPlanetRepresentation(planet.getID(), game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planet.getID(), game)));
 
         ButtonHelper.deleteMessage(event);
     }

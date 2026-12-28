@@ -71,16 +71,15 @@ public class KaloraLeaderHandler {
         if (anothersHome) {
             return;
         }
-        MessageHelper.sendMessageToChannelWithButtons(
-                controller.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                controller,
                 Msg.of("homebrew.kaloraLeader.justCommittedUnitsToYouMay")
                         .withPlayer(controller, PlayerForm.UNFOGGED)
                         .with(
                                 "player2",
                                 FoWHelper.identityOrColorIfCanSeeStats(
                                         game, invader, controller, invader.getRepresentationNoPing()))
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game),
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)),
                 List.of(
                         Buttons.red(
                                 controller.factionButtonChecker() + "kaloraFlashpoint_" + invader.getColorID() + "_"

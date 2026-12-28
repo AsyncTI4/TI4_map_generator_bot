@@ -1020,12 +1020,11 @@ public class MonumentsDSButtonHandler {
                     "Select " + combatant.getColor() + " as Winner"));
         }
         buttons.add(Buttons.red(player.factionButtonChecker() + "deleteButtons", "Decline"));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.monumentsDS.chooseThePlayerWhoWonCombat")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game),
+                        .with("system", tile.getRepresentationForButtons(game, player)),
                 buttons);
         ButtonHelper.deleteTheOneButton(event);
     }
@@ -1531,13 +1530,12 @@ public class MonumentsDSButtonHandler {
                         UnitEmojis.fighter),
                 DoneButtonKind.PRODUCING.red(
                         player.factionButtonChecker(), "florzenMonument_" + monumentTile.getPosition()));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.monumentsDS.produceUpToFightersInWithout")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("player2", player.getStasisFighters())
-                        .with("system", monumentTile.getRepresentationForButtons(game, player))
-                        .build(game),
+                        .with("system", monumentTile.getRepresentationForButtons(game, player)),
                 buttons);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }

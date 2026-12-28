@@ -85,13 +85,12 @@ public class SarcosaCommanderHandler {
             return;
         }
         game.setStoredValue(adjacencyKey(player), firstTile.getPosition() + "|" + secondTile.getPosition());
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.sarcosaCommander.treatsAndAsAdjacentForThis")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("system", firstTile.getRepresentationForButtons(game, player))
-                        .with("system2", secondTile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system2", secondTile.getRepresentationForButtons(game, player)));
         ButtonHelper.deleteMessage(event);
     }
 

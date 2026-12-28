@@ -225,10 +225,8 @@ public class FractureService {
                             .toList());
                     if (!hasMonuments(game)) redTilesToPullFrom.remove(PERSEPHONE_TILE);
                     if (redTilesToPullFrom.isEmpty()) {
-                        MessageHelper.sendMessageToChannel(
-                                player.getCorrectChannel(),
-                                Msg.of("map.fracture.everyFractureSystemTileAlready")
-                                        .build(game));
+                        MessageHelper.sendMessageToCorrectChannel(
+                                player, Msg.of("map.fracture.everyFractureSystemTileAlready"));
                         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
                         return;
                     }
@@ -282,11 +280,8 @@ public class FractureService {
                     }
                 }
             } else if (result == 6 && RandomHelper.isOneInX(10)) {
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        Msg.of("map.fracture.thunderRolled")
-                                .with("die", DiceEmojis.getGrayDieEmoji(6))
-                                .build(game));
+                MessageHelper.sendMessageToCorrectChannel(
+                        player, Msg.of("map.fracture.thunderRolled").with("die", DiceEmojis.getGrayDieEmoji(6)));
             } else { // fail
                 String msg = Msg.of("map.fracture.rolledOut")
                         .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
@@ -557,12 +552,11 @@ public class FractureService {
         }
 
         if (game.isFowMode() && anyChoicesToMake) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("map.fracture.ingress.fogWait")
                             .withPlayer(player, PlayerForm.UNFOGGED)
-                            .with("gm", GMService.gmPing(game))
-                            .build(game));
+                            .with("gm", GMService.gmPing(game)));
         }
 
         ThundersEdgeRulesService.alertTabletalkWithFractureRules(game);

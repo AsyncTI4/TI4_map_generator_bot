@@ -27,12 +27,11 @@ class PrismButtonHandler {
         String techOut = buttonID.split("@")[1];
         player.purgeTech(techOut);
         TechnologyModel techM1 = Mapper.getTech(techOut);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("planet.prism.purged")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("tech", techM1.getNameRepresentation())
-                        .build(game));
+                        .with("tech", techM1.getNameRepresentation()));
         MessageHelper.sendMessageToChannelWithButton(
                 event.getMessageChannel(),
                 Msg.of("planet.prism.chooseTech")

@@ -2,7 +2,6 @@ package ti4.discord.interactions.buttons.handlers.actioncards.acd2;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -19,6 +18,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
 import ti4.testUtils.BaseTi4Test;
@@ -86,12 +86,14 @@ class LiberationAcd2ButtonHandlerTest extends BaseTi4Test {
 
             if (exploreButtons.isEmpty()) {
                 messages.verify(
-                        () -> MessageHelper.sendMessageToChannelWithButtons(any(), anyString(), any(List.class)),
+                        () -> MessageHelper.sendMessageToCorrectChannelWithButtons(
+                                eq(player), any(Msg.class), any(List.class)),
                         never());
                 return List.of();
             }
             ArgumentCaptor<List<Button>> captor = ArgumentCaptor.forClass(List.class);
-            messages.verify(() -> MessageHelper.sendMessageToChannelWithButtons(any(), anyString(), captor.capture()));
+            messages.verify(() ->
+                    MessageHelper.sendMessageToCorrectChannelWithButtons(eq(player), any(Msg.class), captor.capture()));
             return captor.getValue();
         }
     }

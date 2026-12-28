@@ -176,13 +176,12 @@ public class IxthLegendaryButtonHandler {
                     continue;
                 }
                 String activator = game.isFowMode() ? "A player" : activePlayer.getRepresentationNoPing();
-                MessageHelper.sendMessageToChannelWithButtons(
-                        owner.getCorrectChannel(),
+                MessageHelper.sendMessageToCorrectChannelWithButtons(
+                        owner,
                         Msg.of("planet.ixthLegendary.activatedTheSystemOfInterplanetaryHub")
                                 .withPlayer(owner, PlayerForm.UNFOGGED)
                                 .with("activator", activator)
-                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                                .build(game),
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game)),
                         List.of(
                                 Buttons.green(
                                         owner.factionButtonChecker() + GIFT_ACCEPT_PREFIX + "ac", "Gain 1 Action Card"),
@@ -247,12 +246,11 @@ public class IxthLegendaryButtonHandler {
         }
         tile.addToken(Mapper.getTokenID(Constants.FRONTIER), Constants.SPACE);
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("planet.ixthLegendary.placedAFrontierTokenInUsing")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", tile.getRepresentationForButtons(game, player)));
     }
 
     public static void offerHoraceAnomalies(Game game, Player player) {
@@ -289,12 +287,11 @@ public class IxthLegendaryButtonHandler {
         }
         game.setStoredValue(HORACE_ANOMALY_KEY + player.getFaction(), tile.getPosition());
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("planet.ixthLegendary.ignoresTheAnomalyEffectsOfFor")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", tile.getRepresentationForButtons(game, player)));
     }
 
     public static void offerLapidusExplore(Game game, Player player) {
@@ -627,10 +624,8 @@ public class IxthLegendaryButtonHandler {
     private static void resolveKwonGate(Game game, Player player) {
         List<LeaderModel> commanders = getUnchosenCommanders(game);
         if (commanders.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("planet.ixthLegendary.noUnchosenFactionCommanderAvailable")
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("planet.ixthLegendary.noUnchosenFactionCommanderAvailable"));
             return;
         }
         Collections.shuffle(commanders);

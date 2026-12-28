@@ -70,13 +70,12 @@ public class FaunusService {
         RegexService.runMatcher(regex, buttonID, matcher -> {
             String planet = matcher.group("planet");
             AddPlanetService.addPlanet(player, planet, game, event, false);
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("planet.planetAbility.faunusControl")
                             .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
-                            .with("faunus", faunus().localizedName(Lang.of(game)))
-                            .build(game));
+                            .with("faunus", faunus().localizedName(Lang.of(game))));
             ButtonHelper.deleteMessage(event);
         });
     }

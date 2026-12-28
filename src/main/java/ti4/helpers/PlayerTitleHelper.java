@@ -63,19 +63,14 @@ public class PlayerTitleHelper {
             // buttons.add(Buttons.red("bestowTitleStep1_Spice Bringer", "Spice Bringer"));
 
             MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg);
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCardsInfoThread(),
-                    Msg.of("common.playerTitle.titlesHere").build(game),
-                    buttons);
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("common.playerTitle.titlesHere"), buttons);
             var userSettings = UserSettingsManager.get(player.getUserID());
             if (!userSettings.isHasIndicatedStatPreferences()) {
                 buttons = StatisticsOptInOutService.getOptInButtons(game, player);
                 msg = Msg.of("common.playerTitle.permission").withPlayer(player).build(game);
                 MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg);
-                MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCardsInfoThread(),
-                        Msg.of("common.playerTitle.submitDecisionTheseButtons").build(game),
-                        buttons);
+                MessageHelper.sendMessageToPlayerCardsInfoThread(
+                        player, Msg.of("common.playerTitle.submitDecisionTheseButtons"), buttons);
             } else if (Lang.of(game).isEnglish()) {
                 msg = Msg.of("common.playerTitle.statistics").build(game);
                 MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg);
@@ -120,9 +115,8 @@ public class PlayerTitleHelper {
         } else {
             game.setStoredValue("TitlesFor" + p2.getUserID(), titles + "_" + title);
         }
-        MessageHelper.sendMessageToChannel(
-                player.getCardsInfoThread(),
-                Msg.of("common.playerTitle.successfullyBestowedTitle").build(game));
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player, Msg.of("common.playerTitle.successfullyBestowedTitle"));
         MessageHelper.sendMessageToChannel(p2.getCardsInfoThread(), msg);
         ButtonHelper.deleteMessage(event);
     }

@@ -49,8 +49,8 @@ public class VerydithUnitHandler {
                         prefix + "verydithMechRestore_" + tile.getPosition() + "|" + tokenOwner.getColor(),
                         "Leave Token in System"));
         for (int i = 0; i < mechCount; i++) {
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player,
                     Msg.of("homebrew.verydithUnit.toReturnTheCommandTokenFrom")
                             .withPlayer(player)
                             .with("system", tile.getRepresentationForButtons(game, player))
@@ -60,8 +60,7 @@ public class VerydithUnitHandler {
                                             ? Msg.of("homebrew.sentinel.mechIndex")
                                                     .with("index", i + 1)
                                                     .with("total", mechCount)
-                                            : Msg.EMPTY))
-                            .build(game),
+                                            : Msg.EMPTY)),
                     buttons);
         }
     }

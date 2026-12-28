@@ -71,13 +71,12 @@ public class ThronesUnitHandler {
         int commodities = player.getCommodities();
         player.exhaustPlanet(AURELION_STATION);
         CommodityConversionService.convertAllComm(event, player, game);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.thronesUnit.washCommodities")
                         .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(AURELION_STATION, game))
-                        .with("count", commodities)
-                        .build(game));
+                        .with("count", commodities));
     }
 
     public static void syncAurelionStation(Game game, Player player) {

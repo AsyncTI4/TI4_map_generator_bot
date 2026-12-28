@@ -122,13 +122,12 @@ public class BRTradeStrategyCardService {
         tile.addToken(TRADE_STATION_TOKEN, Constants.SPACE);
         game.clearPlanetsCache();
         transferTradeStationControl(game, player, station);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.brTradeStrategyCard.placedTradeStationIn")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("station", station.substring(station.length() - 1))
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", tile.getRepresentationForButtons(game, player)));
         ButtonHelper.deleteMessage(event);
     }
 

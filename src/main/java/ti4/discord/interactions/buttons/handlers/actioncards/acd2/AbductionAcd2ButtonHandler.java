@@ -41,20 +41,13 @@ class AbductionAcd2ButtonHandler {
         }
         ButtonHelper.deleteMessage(event);
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("ac.effect.noAgents")
-                            .withPlayer(player, PlayerForm.UNFOGGED)
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("ac.effect.noAgents").withPlayer(player, PlayerForm.UNFOGGED));
             return;
         }
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.effect.agent")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("ac.effect.agent").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("abductionTake_")
@@ -71,15 +64,14 @@ class AbductionAcd2ButtonHandler {
                     player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Abduction_"), game);
             return;
         }
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.effect.took")
                         .withPlayer(player)
                         .with("target", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
                         .with("leader", leader.getName())
                         .with("role", leader.getType())
                         .with("actor", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
-                        .with("owner", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
-                        .build(game));
+                        .with("owner", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING)));
     }
 }

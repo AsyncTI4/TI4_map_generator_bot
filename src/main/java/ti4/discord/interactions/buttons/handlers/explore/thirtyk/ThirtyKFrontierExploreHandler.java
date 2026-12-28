@@ -201,12 +201,11 @@ public class ThirtyKFrontierExploreHandler {
                         .build(game));
         for (Player other : affected) {
             if (other == player || !game.isFowMode()) continue;
-            MessageHelper.sendMessageToChannel(
-                    other.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    other,
                     Msg.of("explore.thirtyKFrontierExplore.yourCommandTokenInIsFree")
                             .withPlayer(other, PlayerForm.UNFOGGED)
-                            .with("system", tile.getRepresentationForButtons(game, other))
-                            .build(game));
+                            .with("system", tile.getRepresentationForButtons(game, other)));
         }
     }
 
@@ -328,12 +327,11 @@ public class ThirtyKFrontierExploreHandler {
                     "Place " + amount + " Destroyer" + (amount == 1 ? "" : "s")));
         }
         buttons.add(ThirtyKExploreSupport.decline(chosen));
-        MessageHelper.sendMessageToChannelWithButtons(
-                chosen.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                chosen,
                 Msg.of("explore.thirtyKFrontierExplore.youWereChosenByItS")
                         .withPlayer(chosen, PlayerForm.UNFOGGED)
-                        .with("system", tile.getRepresentationForButtons(game, chosen))
-                        .build(game),
+                        .with("system", tile.getRepresentationForButtons(game, chosen)),
                 buttons);
     }
 
@@ -499,12 +497,11 @@ public class ThirtyKFrontierExploreHandler {
                 event,
                 Msg.of("explore.thirtyKFrontierExplore.chartsWrongAndStarsUnfamiliar")
                         .build(game));
-        MessageHelper.sendMessageToChannelWithButtons(
-                speaker.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                speaker,
                 Msg.of("explore.thirtyKFrontierExplore.chooseASystemWithoutPlanetsOr")
                         .withPlayer(speaker, PlayerForm.UNFOGGED)
-                        .with("movingShips", movingShips)
-                        .build(game),
+                        .with("movingShips", movingShips),
                 lostCaptainPage(game, speaker, player, tile, 0));
     }
 
@@ -599,12 +596,11 @@ public class ThirtyKFrontierExploreHandler {
                         .with("system", target.getRepresentationForButtons(game, player))
                         .build(game));
         if (game.isFowMode() && explorer != player) {
-            MessageHelper.sendMessageToChannel(
-                    explorer.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    explorer,
                     Msg.of("explore.thirtyKFrontierExplore.yourLostFleetDropsOutOf")
                             .withPlayer(explorer, PlayerForm.UNFOGGED)
-                            .with("system", target.getRepresentationForButtons(game, explorer))
-                            .build(game));
+                            .with("system", target.getRepresentationForButtons(game, explorer)));
         }
     }
 

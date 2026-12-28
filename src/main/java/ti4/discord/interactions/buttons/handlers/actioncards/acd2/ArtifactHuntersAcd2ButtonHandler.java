@@ -28,18 +28,11 @@ class ArtifactHuntersAcd2ButtonHandler {
 
         List<Button> exploreButtons = ButtonHelper.getButtonsToExploreAllPlanets(player, game);
         if (exploreButtons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("ac.effect.hunterNone")
-                            .withPlayer(player, PlayerForm.UNFOGGED)
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("ac.effect.hunterNone").withPlayer(player, PlayerForm.UNFOGGED));
         } else {
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
-                    Msg.of("ac.effect.hunterPlanet")
-                            .withPlayer(player, PlayerForm.UNFOGGED)
-                            .build(game),
-                    exploreButtons);
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player, Msg.of("ac.effect.hunterPlanet").withPlayer(player, PlayerForm.UNFOGGED), exploreButtons);
         }
 
         MessageHelper.sendMessageToChannelWithButton(
@@ -109,14 +102,13 @@ class ArtifactHuntersAcd2ButtonHandler {
         game.setNumberOfPurgedFragments(game.getNumberOfPurgedFragments() + 1);
 
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.effect.hunterPaid")
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("cost", RELIC_TG_COST)
                         .with("emoji", fragmentEmoji(fragId))
-                        .with("fragment", fragmentLabel(player.getGame(), fragId))
-                        .build(game));
+                        .with("fragment", fragmentLabel(player.getGame(), fragId)));
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCorrectChannel(),
                 Msg.of("ac.effect.drawRelic")

@@ -43,14 +43,13 @@ public class TradeStrategyCardService {
                             .build(game);
             ReactionService.addReaction(e, game, player, msg);
         } else {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("scs.trade.gainSummary")
                             .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("amount", num)
                             .with("icon", tradeGood)
-                            .with("change", change)
-                            .build(game));
+                            .with("change", change));
         }
         CommanderUnlockCheckService.checkPlayer(player, "hacan");
         ButtonHelperAgents.resolveArtunoCheck(player, num);

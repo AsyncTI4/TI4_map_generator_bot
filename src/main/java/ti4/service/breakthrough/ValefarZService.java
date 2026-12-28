@@ -28,9 +28,7 @@ public class ValefarZService {
         if (victim == null) return;
         UnitModel fs = victim.getUnitByBaseType("flagship");
         if (fs == null) {
-            MessageHelper.sendMessageToChannel(
-                    nekro.getCorrectChannel(),
-                    Msg.of("faction.targetNoFlagship").build(game));
+            MessageHelper.sendMessageToCorrectChannel(nekro, Msg.of("faction.targetNoFlagship"));
             return;
         }
         SupportedLanguage lang = Lang.of(game);

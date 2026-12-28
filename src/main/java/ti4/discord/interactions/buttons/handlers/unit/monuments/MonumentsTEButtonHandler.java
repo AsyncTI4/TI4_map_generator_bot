@@ -131,12 +131,11 @@ public class MonumentsTEButtonHandler {
             return false;
         }
         String payload = tile.getPosition() + "|" + (ping ? "1" : "0") + "|" + (useTactic ? "1" : "0");
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.monumentsTE.youAreAboutToPlaceA")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game),
+                        .with("system", tile.getRepresentationForButtons(game, player)),
                 List.of(
                         Buttons.gray(
                                 player.factionButtonChecker() + RESOLVE_KELERES_MONUMENT_TOKEN + payload + "|use",
@@ -285,12 +284,11 @@ public class MonumentsTEButtonHandler {
                             + puppetedPlayer.getFaction() + "|2",
                     "Replace 2 Infantry"));
         }
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.monumentsTE.chooseHowManyInfantryToReplace")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                        .build(game),
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game)),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -325,14 +323,13 @@ public class MonumentsTEButtonHandler {
         } else {
             game.setStoredValue("coexistFlag", coexistFlag);
         }
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.monumentsTE.replacedInfantryWithTheirOwnInfantry")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("amount", amount)
                         .with("player2", Arg.player(puppetedPlayer, PlayerForm.REPRESENTATION_NO_PING))
-                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game)));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -659,12 +656,11 @@ public class MonumentsTEButtonHandler {
             }
             List<Button> promptButtons = new ArrayList<>(buttons);
             promptButtons.add(Buttons.red(owner.factionButtonChecker() + "deleteButtons", "Decline"));
-            MessageHelper.sendMessageToChannelWithButtons(
-                    owner.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    owner,
                     Msg.of("homebrew.monumentsTE.aBreachBecameActiveInPlease")
                             .withPlayer(owner, PlayerForm.REPRESENTATION_NO_PING)
-                            .with("system", breachTile.getRepresentationForButtons(game, owner))
-                            .build(game),
+                            .with("system", breachTile.getRepresentationForButtons(game, owner)),
                     promptButtons);
         }
     }
@@ -812,13 +808,12 @@ public class MonumentsTEButtonHandler {
         destination.getSpaceUnitHolder().addUnitsWithStates(unitKey, sourceSpace.removeUnit(unitKey, 1, state));
         UnitModel unit = player.getPriorityUnitByAsyncID(unitKey.asyncID(), destination.getSpaceUnitHolder());
         String unitName = unit == null ? unitKey.unitType().humanReadableName() : unit.getName();
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.monumentsTE.moved1ToUsingSorTek")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("unitName", unitName)
-                        .with("system", destination.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", destination.getRepresentationForButtons(game, player)));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -900,12 +895,11 @@ public class MonumentsTEButtonHandler {
         game.clearPlanetsCache();
         AddPlanetService.addPlanet(player, SERAPH_DATA_CENTER, game, event, false);
         player.refreshPlanet(SERAPH_DATA_CENTER);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.monumentsTE.placedSeraphDataCenterInThe")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", tile.getRepresentationForButtons(game, player)));
         ButtonHelper.deleteMessage(event);
     }
 

@@ -44,11 +44,8 @@ class OtherHeroButtonHandler {
     public static void purgeSardakkHero(ButtonInteractionEvent event, Player player, Game game) { // TODO: add service
         PurgeHeroService.purgeHeroPreamble(event, player, game, "sardakkhero", "Sh'val, Harbinger, the N'orr hero");
         ButtonHelperHeroes.killShipsSardakkHero(player, game, event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
-                Msg.of("leader.otherHero.sardakk.continue")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game));
+        MessageHelper.sendMessageToCorrectChannel(
+                player, Msg.of("leader.otherHero.sardakk.continue").withPlayer(player, PlayerForm.UNFOGGED));
     }
 
     @ButtonHandler("purgeAtokeraHero")
@@ -132,10 +129,8 @@ class OtherHeroButtonHandler {
 
         List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "vaylerianhero");
         if (!buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
-                    Msg.of("leader.otherHero.useButtonsRemoveCommandToken").build(game),
-                    buttons);
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player, Msg.of("leader.otherHero.useButtonsRemoveCommandToken"), buttons);
         }
         buttons = ButtonHelper.getGainCCButtons(player);
         String message2 =

@@ -43,31 +43,25 @@ class ArmisticeAcd2ButtonHandler {
         if (CommandCounterHelper.hasCC(target, tile)) {
             RemoveCommandCounterService.fromTile(target.getColor(), tile, game);
             target.setTacticalCC(target.getTacticalCC() + 1);
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("ac.effect.armistice")
                             .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                             .with("target", Arg.player(target, PlayerForm.FACTION_EMOJI_OR_COLOR))
-                            .with("system", tile.getRepresentationForButtons(game, player))
-                            .build(game));
+                            .with("system", tile.getRepresentationForButtons(game, player)));
         } else {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("ac.effect.noToken")
                             .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                             .with("target", Arg.player(target, PlayerForm.FACTION_EMOJI_OR_COLOR))
-                            .with("system", tile.getRepresentationForButtons(game, player))
-                            .build(game));
+                            .with("system", tile.getRepresentationForButtons(game, player)));
         }
 
         List<Button> conclusionButtons = new ArrayList<>();
         conclusionButtons.add(ButtonHelper.getEndTurnButton(game, target));
-        MessageHelper.sendMessageToChannelWithButtons(
-                target.getCorrectChannel(),
-                Msg.of("ac.effect.ended")
-                        .withPlayer(target, PlayerForm.UNFOGGED)
-                        .build(game),
-                conclusionButtons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                target, Msg.of("ac.effect.ended").withPlayer(target, PlayerForm.UNFOGGED), conclusionButtons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 }

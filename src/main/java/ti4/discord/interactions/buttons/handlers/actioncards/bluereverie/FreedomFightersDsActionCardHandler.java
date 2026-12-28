@@ -57,13 +57,12 @@ public class FreedomFightersDsActionCardHandler {
             AddUnitService.addUnits(event, tile, game, player.getColor(), infantry + " infantry " + planet.getName());
         }
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.freedomFightersDsActionCard.placedInfantryOnViaFreedomFighters")
                         .withPlayer(player)
                         .with("infantry", infantry)
-                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game)));
     }
 
     public static Button getResolveButton(Game game, Player player) {

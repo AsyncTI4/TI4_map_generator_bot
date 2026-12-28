@@ -70,12 +70,11 @@ class SacrificeAcd2ButtonHandler {
         buttons.add(Buttons.gray(
                 player.factionButtonChecker() + "sacrificeReward_ingress_" + position,
                 "Move an Ingress Token into the System"));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("ac.sacrificeAcd2.chooseWhatToGainByDestroying")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game),
+                        .with("system", tile.getRepresentationForButtons(game, player)),
                 buttons);
     }
 
@@ -102,12 +101,11 @@ class SacrificeAcd2ButtonHandler {
         }
 
         DestroyUnitService.destroyAllPlayerUnitsInSystem(event, game, player, tile, false);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.sacrificeAcd2.destroyedEachOfTheirUnitsIn")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", tile.getRepresentationForButtons(game, player)));
         ButtonHelper.deleteMessage(event);
 
         switch (reward) {
@@ -151,13 +149,12 @@ class SacrificeAcd2ButtonHandler {
         }
         fromTile.getSpaceUnitHolder().removeToken(Constants.TOKEN_INGRESS);
         toTile.addToken(Constants.TOKEN_INGRESS, "space");
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.sacrificeAcd2.movedAnIngressTokenFromTo")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("system", fromTile.getRepresentationForButtons(game, player))
-                        .with("system2", toTile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system2", toTile.getRepresentationForButtons(game, player)));
     }
 
     private static void sendIngressFromButtons(Player player, Game game, String targetPos) {

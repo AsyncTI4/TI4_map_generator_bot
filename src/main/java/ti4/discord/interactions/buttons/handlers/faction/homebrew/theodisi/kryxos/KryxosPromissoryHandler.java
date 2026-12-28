@@ -73,18 +73,14 @@ public class KryxosPromissoryHandler {
 
         Tile homeSystem = player.getHomeSystemTile();
         if (homeSystem == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Msg.of("homebrew.couldNotFindHomeSystem").build(game));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("homebrew.couldNotFindHomeSystem"));
             ButtonHelper.deleteMessage(event);
             return;
         }
 
         UnitModel unit = Mapper.getUnitModelByTechUpgrade(techID);
         if (unit == null || Helper.getProductionValue(player, game, homeSystem, false) < 1) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Msg.of("homebrew.couldNotGetUnit").build(game));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("homebrew.couldNotGetUnit"));
             ButtonHelper.deleteMessage(event);
             return;
         }

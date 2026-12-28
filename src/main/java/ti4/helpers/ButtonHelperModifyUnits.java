@@ -1763,12 +1763,11 @@ public final class ButtonHelperModifyUnits {
                             player.factionButtonChecker() + "startCombatOn_" + unitHolder.getName(),
                             Msg.of("common.engageCombat.button"),
                             Lang.of(player)));
-                    MessageHelper.sendMessageToChannelWithButtons(
-                            player.getCorrectChannel(),
+                    MessageHelper.sendMessageToCorrectChannelWithButtons(
+                            player,
                             Msg.of("common.youMayUseAllantToAllow")
                                     .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                                    .with("planet", Helper.getPlanetRepresentation(unitHolder.getName(), game))
-                                    .build(game),
+                                    .with("planet", Helper.getPlanetRepresentation(unitHolder.getName(), game)),
                             buttons);
                 } else {
                     if (game.getStoredValue("coexistFlag").isEmpty()) {
@@ -1782,14 +1781,10 @@ public final class ButtonHelperModifyUnits {
                     List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
                     Button DoneExhausting = Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game));
                     buttons.add(DoneExhausting);
-                    MessageHelper.sendMessageToChannel(
-                            player.getCorrectChannel(),
-                            TacticalActionMessages.keleresMech(player, mechCount)
-                                    .build(player));
-                    MessageHelper.sendMessageToChannelWithButtons(
-                            player.getCorrectChannel(),
-                            Msg.of("tactical.landing.choosePlanetsToExhaust").build(player),
-                            buttons);
+                    MessageHelper.sendMessageToCorrectChannel(
+                            player, TacticalActionMessages.keleresMech(player, mechCount));
+                    MessageHelper.sendMessageToCorrectChannelWithButtons(
+                            player, Msg.of("tactical.landing.choosePlanetsToExhaust"), buttons);
                 }
             }
             if (unitHolder.getUnitCount(UnitType.Fighter, player.getColor()) > 0) {
@@ -2721,24 +2716,22 @@ public final class ButtonHelperModifyUnits {
             name = Mapper.getUnit(AliasHandler.resolveUnit(unitID)).getName();
         }
         if (player.hasAbility("cloaked_fleets")) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("common.captured1NewlyProducedInUsing")
                             .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
                             .with("emoji", UnitEmojis.getUnitEmoji(name))
-                            .with("system", tile.getRepresentationForButtons(game, player))
-                            .build(game));
+                            .with("system", tile.getRepresentationForButtons(game, player)));
         } else {
             if (game.isTwilightsFallMode() && "fighter".equalsIgnoreCase(name)) {
                 CrimsonHeroFighters.recordCapturedFighter(player);
             }
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("combat.crimsonHero.captured")
                             .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
                             .with("unit", String.valueOf(UnitEmojis.getUnitEmoji(name)))
-                            .with("system", tile.getRepresentationForButtons(game, player))
-                            .build(player));
+                            .with("system", tile.getRepresentationForButtons(game, player)));
         }
         AddUnitService.addUnits(event, player.getNomboxTile(), game, player.getColor(), unitID);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
@@ -2751,13 +2744,12 @@ public final class ButtonHelperModifyUnits {
         String planet = buttonID.split("_")[1];
         Tile tile = game.getTileFromPlanet(buttonID.split("_")[1]);
         RemoveUnitService.removeUnits(event, tile, game, player.getColor(), unit + " " + planet);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("common.captured1OnUsingANightshade")
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("detail", Msg.of("common.unit.label.button").with("unit", unit))
-                        .with("planet", Helper.getPlanetRepresentation(planet, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planet, game)));
         AddUnitService.addUnits(event, player.getNomboxTile(), game, player.getColor(), unit);
         UnitHolder uh = ButtonHelper.getUnitHolderFromPlanetName(planet, game);
         if ("mech".equalsIgnoreCase(unit)) {
@@ -2813,11 +2805,8 @@ public final class ButtonHelperModifyUnits {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green("startRallyTheHorde", Msg.of("tactical.production.rallyTheHorde.button"), lang));
         buttons.add(Buttons.declineDeleteButtons(lang));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                TacticalActionMessages.representation("tactical.production.rallyTheHorde", player)
-                        .build(player),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, TacticalActionMessages.representation("tactical.production.rallyTheHorde", player), buttons);
     }
 
     private static String placeMonument(
@@ -3143,10 +3132,9 @@ public final class ButtonHelperModifyUnits {
                             "finishComponentAction_spitItOut",
                             Msg.of("tactical.production.orbitalDrop.finish.button"),
                             lang));
-                    MessageHelper.sendMessageToChannelWithButtons(
-                            player.getCorrectChannel(),
-                            TacticalActionMessages.representation("tactical.production.orbitalDrop.mech", player)
-                                    .build(player),
+                    MessageHelper.sendMessageToCorrectChannelWithButtons(
+                            player,
+                            TacticalActionMessages.representation("tactical.production.orbitalDrop.mech", player),
                             orbFollowUp);
                 } else {
                     List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
@@ -3158,11 +3146,10 @@ public final class ButtonHelperModifyUnits {
                 }
             }
             if (xxchaTEhero && player.getExhaustedPlanets().contains(planetName)) {
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
+                MessageHelper.sendMessageToCorrectChannel(
+                        player,
                         TacticalActionMessages.representation("tactical.production.planetaryDefenseNexus", player)
-                                .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                                .build(player));
+                                .with("planet", Helper.getPlanetRepresentation(planetName, game)));
                 PlanetService.refreshPlanet(player, planetName);
             }
         }

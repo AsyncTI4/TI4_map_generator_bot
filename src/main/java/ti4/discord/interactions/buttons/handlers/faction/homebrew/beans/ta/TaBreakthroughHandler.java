@@ -47,12 +47,11 @@ public class TaBreakthroughHandler {
                         "Place 1 Infantry",
                         player.getFactionEmoji()),
                 Buttons.DECLINE_DELETE_BUTTONS);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.taBreakthrough.youMayPlace1InfantryOn")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game),
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)),
                 buttons);
     }
 
@@ -75,12 +74,11 @@ public class TaBreakthroughHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 infantry " + parts[1]);
         game.setStoredValue(SAFE_HAVENS_USED + player.getFaction(), "used");
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.taBreakthrough.placed1InfantryOnWithSafe")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("planet", Helper.getPlanetRepresentation(parts[1], game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(parts[1], game)));
     }
 
     public static boolean canUseSafeHavensCoexistence(Game game, Player player, String planetName) {
@@ -112,21 +110,19 @@ public class TaBreakthroughHandler {
             return;
         }
         BreakthroughCommandHelper.exhaustBreakthrough(player, SAFE_HAVENS);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.taBreakthrough.forcedTheirGroundForcesIntoCoexistence")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
         if (game.isFowMode()) {
             for (Player other : othersOnPlanet) {
-                MessageHelper.sendMessageToChannel(
-                        other.getCorrectChannel(),
+                MessageHelper.sendMessageToCorrectChannel(
+                        other,
                         Msg.of("homebrew.taBreakthrough.forcedTheirGroundForcesIntoCoexistence2")
                                 .withPlayer(other)
                                 .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
-                                .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                                .build(game));
+                                .with("planet", Helper.getPlanetRepresentation(planetName, game)));
             }
         }
         ButtonHelper.deleteMessage(event);

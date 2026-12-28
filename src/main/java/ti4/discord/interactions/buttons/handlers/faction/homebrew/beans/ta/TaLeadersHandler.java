@@ -159,14 +159,13 @@ public class TaLeadersHandler {
         }
         TaUnitHandler.offerTaMechDeploy(event, target, game, tile, parts[0]);
         CommanderUnlockCheckService.checkPlayer(target, "ta");
-        MessageHelper.sendMessageToChannel(
-                target.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                target,
                 Msg.of("homebrew.taLeaders.attachedToWith")
                         .withPlayer(target, PlayerForm.UNFOGGED)
                         .with("name", Mapper.getAttachmentInfo(attachment).localizedName(Lang.of(game)))
                         .with("planet", Helper.getPlanetRepresentation(parts[0], game))
-                        .with("agentNameShownTo", agentNameShownTo(game, target))
-                        .build(game));
+                        .with("agentNameShownTo", agentNameShownTo(game, target)));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -289,14 +288,13 @@ public class TaLeadersHandler {
         int commoditiesBefore = player.getCommodities();
         player.gainCommodities(1);
         int commoditiesGained = player.getCommodities() - commoditiesBefore;
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.taLeaders.gainedFromExploringDueToZul")
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("commoditiesGained", commoditiesGained)
                         .with("emoji", MiscEmojis.comm)
-                        .with("planet", Helper.getPlanetRepresentationPlusEmoji(planetName))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentationPlusEmoji(planetName)));
         if (TaAbilityHandler.planetHasNonWorldshaperAttachment(tile, planetName) && commoditiesGained > 0) {
             List<Button> buttons = new ArrayList<>(List.of(Buttons.green(
                     player.factionButtonChecker() + COMMANDER_CONVERT_PREFIX + tile.getPosition() + "|" + planetName,
@@ -304,12 +302,11 @@ public class TaLeadersHandler {
                     MiscEmojis.comm)));
             buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
 
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player,
                     Msg.of("homebrew.taLeaders.becauseHasAnAttachmentYouMay")
                             .withPlayer(player, PlayerForm.UNFOGGED)
-                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                            .build(game),
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game)),
                     buttons);
         }
     }

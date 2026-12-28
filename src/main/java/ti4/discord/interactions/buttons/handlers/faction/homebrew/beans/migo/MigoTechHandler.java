@@ -37,12 +37,11 @@ public class MigoTechHandler {
                         .build(game)));
         buttons.add(Buttons.red("deleteButtons", "Decline"));
 
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.migoTech.youMayExhaustSynapticFeedbackLoop")
                         .withPlayer(player)
-                        .with("planet", Helper.getPlanetRepresentation(planet, game))
-                        .build(game),
+                        .with("planet", Helper.getPlanetRepresentation(planet, game)),
                 buttons);
     }
 
@@ -60,12 +59,11 @@ public class MigoTechHandler {
         player.refreshPlanet(planetName);
         ButtonHelper.deleteMessage(event);
 
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.migoTech.readiedUsingSynapticFeedbackLoop")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
     }
 
     public static void offerLaghMetalAttractors(Game game, Player player, Tile tile) {

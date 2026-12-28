@@ -67,12 +67,11 @@ public class NatauBreakthroughHandler {
         }
         RemoveCommandCounterService.fromTile(player.getColor(), activeTile, game);
         if (sourceTiles.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("homebrew.natauBreakthrough.removedTheirCommandTokenFromWith")
                             .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                            .with("system", activeTile.getRepresentationForButtons(game, player))
-                            .build(game));
+                            .with("system", activeTile.getRepresentationForButtons(game, player)));
             return;
         }
         List<Button> buttons = new ArrayList<>(sourceTiles.stream()
@@ -82,12 +81,11 @@ public class NatauBreakthroughHandler {
                         tile.getTileEmoji(player)))
                 .toList());
         buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.natauBreakthrough.removedTheirCommandTokenFromWith2")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("system", activeTile.getRepresentationForButtons(game, player))
-                        .build(game),
+                        .with("system", activeTile.getRepresentationForButtons(game, player)),
                 buttons);
     }
 

@@ -42,12 +42,11 @@ public class YssarilButtonHandler {
 
         String acStringID = HandCards.findCardId(player.getActionCards(), Integer.parseInt(acID));
         if (acStringID == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    player,
                     Msg.of("faction.yssaril.unableFindAcId")
                             .with("acID", String.valueOf(acID))
-                            .with("player", String.valueOf(player.getUserName()))
-                            .build(game));
+                            .with("player", String.valueOf(player.getUserName())));
             return;
         }
         String offerName = player.getRepresentationNoPing();
@@ -80,11 +79,8 @@ public class YssarilButtonHandler {
 
     @ButtonHandler("yssarilMinisterOfPolicy")
     public static void yssarilMinisterOfPolicy(ButtonInteractionEvent event, Player player, Game game) {
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
-                Msg.of("faction.yssaril.ministerOfPolicy")
-                        .with("player", player.getFactionEmoji())
-                        .build(game));
+        MessageHelper.sendMessageToCorrectChannel(
+                player, Msg.of("faction.yssaril.ministerOfPolicy").with("player", player.getFactionEmoji()));
         ActionCardHelper.drawActionCards(player, 1);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }

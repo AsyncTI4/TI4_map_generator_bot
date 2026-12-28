@@ -74,9 +74,7 @@ public final class TeHelperAbilities {
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
                 ButtonHelper.deleteMessage(event);
             } else {
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        Msg.of("faction.couldNotFindPlanetYell").build(game));
+                MessageHelper.sendMessageToCorrectChannel(player, Msg.of("faction.couldNotFindPlanetYell"));
             }
         });
     }
@@ -208,11 +206,8 @@ public final class TeHelperAbilities {
                 p.addUnitsWithStates(uk, states);
             }
         } else {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("faction.errorParsingButtonid")
-                            .with("buttonID", String.valueOf(buttonID))
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("faction.errorParsingButtonid").with("buttonID", String.valueOf(buttonID)));
         }
 
         // Update Buttons
@@ -533,12 +528,11 @@ public final class TeHelperAbilities {
                             Msg.of("faction.teAbilities.removeStructures.button")
                                     .build(player)),
                     Buttons.gray("deleteButtons", Msg.of("faction.keepThem.button"), Lang.of(game)));
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player,
                     Msg.of("faction.abilities.stranded")
                             .withPlayer(player, PlayerForm.UNFOGGED)
-                            .with("target", tile.getRepresentationForButtons(game, player))
-                            .build(game),
+                            .with("target", tile.getRepresentationForButtons(game, player)),
                     buttons);
         }
     }

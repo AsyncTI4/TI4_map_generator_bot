@@ -270,16 +270,13 @@ public final class StatusHelper {
             }
             if (player.getPromissoryNotes().containsKey("dspnuyda")
                     && !player.getPromissoryNotesOwned().contains("dspnuyda")) {
-                MessageHelper.sendMessageToChannel(
-                        player.getCardsInfoThread(),
-                        Msg.of("status.window.eerie")
-                                .withPlayer(player, PlayerForm.UNFOGGED)
-                                .build(game));
+                MessageHelper.sendMessageToPlayerCardsInfoThread(
+                        player, Msg.of("status.window.eerie").withPlayer(player, PlayerForm.UNFOGGED));
             }
             if (player.hasAbility("ignorant_discoveries") && player.getStrategicCC() > 0) {
-                MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCorrectChannel(),
-                        Msg.of("status.window.ignorant").withPlayer(player).build(game),
+                MessageHelper.sendMessageToCorrectChannelWithButtons(
+                        player,
+                        Msg.of("status.window.ignorant").withPlayer(player),
                         OblivionAbilityHandler.getIgnorantDiscoveriesButtons(event, player));
             }
         }
@@ -606,20 +603,15 @@ public final class StatusHelper {
             }
             SupportedLanguage channelLang = Lang.of(player);
             if (player.hasTech("dsauguy") && player.getTg() > 2) {
-                MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCorrectChannel(),
-                        Msg.of("status.window.datapool")
-                                .withPlayer(player, PlayerForm.UNFOGGED)
-                                .build(game),
+                MessageHelper.sendMessageToCorrectChannelWithButtons(
+                        player,
+                        Msg.of("status.window.datapool").withPlayer(player, PlayerForm.UNFOGGED),
                         List.of(Buttons.getATech(Lang.of(game)), Buttons.doneDeleteButtons(Lang.of(game))));
             }
 
             if (player.hasTech("dsaugug")) {
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        Msg.of("status.window.psychographics")
-                                .withPlayer(player, PlayerForm.UNFOGGED)
-                                .build(game));
+                MessageHelper.sendMessageToCorrectChannel(
+                        player, Msg.of("status.window.psychographics").withPlayer(player, PlayerForm.UNFOGGED));
             }
             if (player.hasTech("tf-sentientdatapool") && player.getTg() > 3) {
                 MessageHelper.sendMessageToCorrectChannelWithButtons(
@@ -640,10 +632,8 @@ public final class StatusHelper {
                 List<Button> buttons = new ArrayList<>();
                 buttons.add(Buttons.green("kyroHeroInitiation", Msg.of("status.window.kyro.button"), Lang.of(game)));
                 buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCardsInfoThread(),
-                        Msg.of("status.window.kyro").withPlayer(player).build(game),
-                        buttons);
+                MessageHelper.sendMessageToPlayerCardsInfoThread(
+                        player, Msg.of("status.window.kyro").withPlayer(player), buttons);
             }
 
             if (player.getRelics() != null && (player.hasRelic("emphidia") || player.hasRelic("absol_emphidia"))) {

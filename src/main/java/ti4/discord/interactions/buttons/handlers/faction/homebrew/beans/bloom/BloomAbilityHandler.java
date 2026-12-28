@@ -272,20 +272,18 @@ public class BloomAbilityHandler {
         ButtonHelperAbilities.oceanBoundCheck(game);
         ThurvialiAbilityHandler.checkRadiantGrafting(game);
         syncCoexistingAbilities(game, owner);
-        MessageHelper.sendMessageToChannel(
-                owner.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                owner,
                 Msg.of("homebrew.bloomAbility.placed1InfantryIntoCoexistenceOn")
                         .withPlayer(owner, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
         if (game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(
-                    resolver.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    resolver,
                     Msg.of("homebrew.bloomAbility.placed1InfantryIntoCoexistenceOn2")
                             .withPlayer(resolver)
                             .with("player2", Arg.player(owner, PlayerForm.REPRESENTATION_NO_PING))
-                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                            .build(game));
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game)));
         }
         ButtonHelper.deleteMessage(event);
     }

@@ -199,9 +199,7 @@ public class TeHelperActionCards {
         String color = buttonID.split("_")[1];
         Player target = game.getPlayerFromColorOrFaction(color);
         if (target == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("ac.resolve.te.extremeDuress.targetNotFound").build(player));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("ac.resolve.te.extremeDuress.targetNotFound"));
             return;
         }
         game.removeStoredValue(EXTREME_DURESS);
@@ -701,12 +699,8 @@ public class TeHelperActionCards {
                     player.factionButtonChecker() + "rescuePart2_" + pos + "_" + tile.getPosition(),
                     tile.getRepresentationForButtons(Lang.of(game))));
         }
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.resolve.te.rescue.chooseSystem")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(player),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("ac.resolve.te.rescue.chooseSystem").withPlayer(player, PlayerForm.UNFOGGED), buttons);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -721,7 +715,7 @@ public class TeHelperActionCards {
                 .with("from", tile.getRepresentation(Lang.of(game)))
                 .with("to", tile2.getRepresentation(Lang.of(game)));
         List<Button> buttons = ButtonHelperHeroes.getArgentHeroStep3Buttons(game, player, "spoof_" + pos2 + "_" + pos);
-        MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message.build(player), buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(player, message, buttons);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -748,10 +742,7 @@ public class TeHelperActionCards {
             List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
             Button DoneExhausting = Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game));
             buttons.add(DoneExhausting);
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
-                    Msg.of("ac.resolve.te.pirates.pay").build(player),
-                    buttons);
+            MessageHelper.sendMessageToCorrectChannelWithButtons(player, Msg.of("ac.resolve.te.pirates.pay"), buttons);
         } else if (cost == 0) {
             chooseSystem = chooseSystem.with("note", "free");
         } else if (player.getTg() < cost) {

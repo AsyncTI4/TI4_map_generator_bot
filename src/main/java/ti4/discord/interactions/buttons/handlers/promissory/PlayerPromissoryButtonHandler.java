@@ -78,10 +78,8 @@ class PlayerPromissoryButtonHandler {
                 Constants.PROMISSORY_NOTES, pnID, player.getNumberOfTurns());
         if (possibleCombatMod != null) {
             player.addNewTempCombatMod(possibleCombatMod);
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Msg.of("common.playerPromissory.combatModifierWillBeApplied")
-                            .build(game));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    player, Msg.of("common.playerPromissory.combatModifierWillBeApplied"));
         }
     }
 

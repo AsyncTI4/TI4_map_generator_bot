@@ -56,25 +56,21 @@ public class ExhaustLeaderService {
 
         if (tgCount != null) {
             leader.setTgCount(tgCount);
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("leader.tradeGoodsPlaced")
                             .with("count", tgCount)
-                            .with("agent", Arg.model(ModelType.LEADER, leaderModel.getId()))
-                            .build(game));
+                            .with("agent", Arg.model(ModelType.LEADER, leaderModel.getId())));
         }
 
         TemporaryCombatModifierModel possibleCombatMod = CombatTempModHelper.getPossibleTempModifier(
                 Constants.LEADER, leader.getId(), player.getNumberOfTurns());
         if (possibleCombatMod != null) {
             player.addNewTempCombatMod(possibleCombatMod);
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("common.combatModifierAppliedNextTime").build(game));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("common.combatModifierAppliedNextTime"));
         }
         if (game.isTwilightsFallMode()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("tf.genome.shatterNote").build(game));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("tf.genome.shatterNote"));
         }
         RevenantBreakthroughHandler.exhaustRevenantRisingForAttachedAgent(game, player, leader);
     }

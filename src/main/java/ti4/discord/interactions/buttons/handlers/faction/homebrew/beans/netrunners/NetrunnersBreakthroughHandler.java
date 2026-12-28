@@ -47,10 +47,8 @@ public class NetrunnersBreakthroughHandler {
     public static void offerEmotetTargetButtons(GenericInteractionCreateEvent event, Game game, Player player) {
         List<Button> buttons = getTargetButtons(game, player);
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("homebrew.netrunnersBreakthrough.thereNoPlayerSelectEmotet")
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("homebrew.netrunnersBreakthrough.thereNoPlayerSelectEmotet"));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
@@ -287,13 +285,12 @@ public class NetrunnersBreakthroughHandler {
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
         if (game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(
-                    target.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    target,
                     Msg.of("homebrew.bloomAbility.placed1InfantryIntoCoexistenceOn2")
                             .withPlayer(target)
                             .with("player2", Arg.player(owner, PlayerForm.REPRESENTATION_NO_PING))
-                            .with("planet", Helper.getPlanetRepresentation(planet, game))
-                            .build(game));
+                            .with("planet", Helper.getPlanetRepresentation(planet, game)));
         }
         ButtonHelper.deleteMessage(event);
     }

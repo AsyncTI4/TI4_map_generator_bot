@@ -109,10 +109,8 @@ public class DeepReachesStartingTechHandler {
     private static void sendTechChoices(Game game, Player player) {
         List<Button> buttons = getTechButtons(game, player);
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("homebrew.deepReachesStartingTech.noEligibleNetRunnersStarting")
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("homebrew.deepReachesStartingTech.noEligibleNetRunnersStarting"));
             return;
         }
         NewStuffHelper.sendPaginated(

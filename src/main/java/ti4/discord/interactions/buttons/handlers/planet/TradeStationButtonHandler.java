@@ -53,12 +53,11 @@ class TradeStationButtonHandler {
         String planet = buttonID.split("_")[1];
         player.exhaustPlanet(planet);
         CommodityConversionService.convertAllComm(event, player, game);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("planet.tradeStation.used")
                         .withPlayer(player)
                         .with("station", Helper.getPlanetRepresentation(planet, game))
-                        .with("count", player.getCommodities())
-                        .build(game));
+                        .with("count", player.getCommodities()));
     }
 }

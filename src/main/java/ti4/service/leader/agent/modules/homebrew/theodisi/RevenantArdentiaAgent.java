@@ -119,13 +119,12 @@ public final class RevenantArdentiaAgent extends AgentModule<RevenantArdentiaAge
                         .with("system", destinationTile.getRepresentationForButtons(game, agentOwner))
                         .build(game));
         if (game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(
-                    tokenOwner.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    tokenOwner,
                     Msg.of("homebrew.revenantArdentiaAgent.movedYourCommandTokenTo")
                             .withPlayer(tokenOwner)
                             .with("player2", Arg.player(agentOwner, PlayerForm.REPRESENTATION_NO_PING))
-                            .with("system", destinationTile.getRepresentationForButtons(game, tokenOwner))
-                            .build(game));
+                            .with("system", destinationTile.getRepresentationForButtons(game, tokenOwner)));
         }
         ButtonHelper.deleteMessage(event);
     }

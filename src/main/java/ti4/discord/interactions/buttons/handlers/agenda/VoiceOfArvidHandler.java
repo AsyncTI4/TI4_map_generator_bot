@@ -81,12 +81,11 @@ public class VoiceOfArvidHandler {
             return;
         }
         new ArvidPlay(game.getRound(), player.getFaction(), List.of(), "").write(game);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(),
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player,
                 Msg.of("agenda.arvid.prepared")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("relic", RELIC_NAME)
-                        .build(game),
+                        .with("relic", RELIC_NAME),
                 List.of(Buttons.red(CANCEL, Msg.of("agenda.arvid.cancel.button"), Lang.of(game))));
         ButtonHelper.deleteTheOneButton(event);
     }
@@ -144,12 +143,11 @@ public class VoiceOfArvidHandler {
             return;
         }
         play.withChosen(chosen).write(game);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(),
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player,
                 Msg.of("agenda.arvid.vote")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("agenda", agendaName(chosen))
-                        .build(game),
+                        .with("agenda", agendaName(chosen)),
                 outcomeButtons);
     }
 

@@ -458,12 +458,11 @@ public class PlayStrategyCardService {
                     continue;
                 }
                 if (IsPlayerElectedService.isPlayerElected(game, player3, "tk-endorse")) {
-                    MessageHelper.sendMessageToChannel(
-                            player3.getCardsInfoThread(),
+                    MessageHelper.sendMessageToPlayerCardsInfoThread(
+                            player3,
                             Msg.of("scs.follow.offer.endorse")
                                     .withPlayer(player3, PlayerForm.UNFOGGED)
-                                    .with("card", stratCardName)
-                                    .build(player3));
+                                    .with("card", stratCardName));
                     continue;
                 }
 
@@ -486,23 +485,21 @@ public class PlayStrategyCardService {
                 }
                 if (player3.hasTechReady("thardentiag")) {
                     empNMahButtons.addFirst(cognitiveParallax);
-                    MessageHelper.sendMessageToChannelWithButtons(
-                            player3.getCardsInfoThread(),
+                    MessageHelper.sendMessageToPlayerCardsInfoThread(
+                            player3,
                             Msg.of("scs.follow.offer.cognitive")
                                     .withPlayer(player3, PlayerForm.UNFOGGED)
-                                    .with("card", stratCardName)
-                                    .build(player3),
+                                    .with("card", stratCardName),
                             empNMahButtons);
                 }
                 if (player3.hasPlanet("alexandria")
                         && !player3.getExhaustedPlanetsAbilities().contains("alexandria")
                         && player3.getTacticalCC() + player3.getFleetCC() + player3.getStrategicCC() > 0) {
-                    MessageHelper.sendMessageToChannelWithButtons(
-                            player3.getCardsInfoThread(),
+                    MessageHelper.sendMessageToPlayerCardsInfoThread(
+                            player3,
                             Msg.of("scs.follow.offer.iterative")
                                     .withPlayer(player3, PlayerForm.UNFOGGED)
-                                    .with("card", stratCardName)
-                                    .build(player3),
+                                    .with("card", stratCardName),
                             List.of(alexandria, deleteB));
                 }
                 if (player3.hasUnexhaustedLeader("mahactagent")) {

@@ -52,12 +52,11 @@ public class MonumentsAgendaService {
 
         if (game.scorePublicObjective(
                 player.getUserID(), game.getRevealedPublicObjectives().get(objectiveName))) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("agenda.monumentsAgenda.gained1VictoryPointFromCathedral")
                             .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                            .build(game));
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game)));
             Helper.checkEndGame(game, player);
         }
     }
@@ -80,12 +79,11 @@ public class MonumentsAgendaService {
         String objectiveName = game.customPONameFor(player, "Cathedral Of Ixth");
         if (game.getCustomPublicVP().containsKey(objectiveName)
                 && game.unscorePublicObjective(player.getUserID(), objectiveName)) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("agenda.monumentsAgenda.lost1VictoryPointFromCathedral")
                             .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                            .build(game));
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game)));
         }
     }
 

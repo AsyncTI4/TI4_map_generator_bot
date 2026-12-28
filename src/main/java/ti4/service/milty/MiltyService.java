@@ -229,9 +229,9 @@ public class MiltyService {
                 for (String player : draftManager.getPlayers()) {
                     Player p = game.getPlayer(player);
                     if (p != draftManager.getCurrentDraftPlayer(game) && p.getCardsInfoThread() != null) {
-                        MessageHelper.sendMessageToChannel(
-                                p.getCardsInfoThread(),
-                                Msg.of("setup.milty.run.queue").withPlayer(p).build(game),
+                        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                                p,
+                                Msg.of("setup.milty.run.queue").withPlayer(p),
                                 draftManager.getQueueButtons(p, game));
                     }
                 }

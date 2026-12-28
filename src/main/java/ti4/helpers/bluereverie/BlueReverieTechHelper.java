@@ -341,8 +341,8 @@ public class BlueReverieTechHelper {
 
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 " + parts[2] + " " + planet.getName());
         game.removeStoredValue(NETWORKED_CONSTRUCTORS_PENDING + player.getFaction());
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.blueReverieTech.placed1OnWithNetworkedConstructors")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with(
@@ -350,8 +350,7 @@ public class BlueReverieTechHelper {
                                 (unitType == UnitType.Pds
                                         ? Msg.of("homebrew.choice.pds")
                                         : Msg.of("homebrew.choice.spaceDock")))
-                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game)));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -1388,13 +1387,12 @@ public class BlueReverieTechHelper {
         player.exhaustTech("dxa_br");
         AddUnitService.addUnits(event, tile, game, player.getColor(), "gf " + planet);
         player.setDacxiveCounter(player.getDacxiveCounter() + 1);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.blueReverieTech.exhaustedDaxciveAnimatorsAndPlaced1")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
-                        .with("player2", player.getDacxiveCounter())
-                        .build(game));
+                        .with("player2", player.getDacxiveCounter()));
         ButtonHelper.deleteMessage(event);
     }
 }

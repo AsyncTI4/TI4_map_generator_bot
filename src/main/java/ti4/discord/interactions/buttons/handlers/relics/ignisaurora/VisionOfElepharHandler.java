@@ -80,9 +80,7 @@ public class VisionOfElepharHandler {
     private static void lookAtActionCardDeck(Game game, Player player) {
         List<String> deck = game.getActionCards();
         if (deck.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Msg.of("homebrew.actionCardDeckEmpty").build(game));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("homebrew.actionCardDeckEmpty"));
             return;
         }
         List<MessageEmbed> embeds = topAndBottom(deck).stream()

@@ -76,12 +76,11 @@ public class RevenantUnitsHandler {
         planet.addDamagedUnit(mech, 1);
         AddUnitService.addUnits(
                 event, game.getTileFromPlanet(planetName), game, player.getColor(), "1 inf " + planetName);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.revenantUnits.damaged1GraveRobberAndPlaced")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
         ButtonHelper.deleteMessage(event);
     }
 

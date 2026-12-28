@@ -81,13 +81,12 @@ class ThirtyKRelicBoardButtonHandler {
         if (owner != player) {
             String actor =
                     FoWHelper.identityOrColorIfCanSeeStats(game, player, owner, player.getRepresentationNoPing());
-            MessageHelper.sendMessageToChannel(
-                    owner.getCardsInfoThread(),
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    owner,
                     Msg.of("homebrew.thirtyKRelicBoard.caught1OfYourInfantryOn")
                             .withPlayer(owner, PlayerForm.UNFOGGED)
                             .with("actor", actor)
-                            .with("planet", planetRep)
-                            .build(game));
+                            .with("planet", planetRep));
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -339,14 +338,13 @@ class ThirtyKRelicBoardButtonHandler {
         if (owner != player) {
             String actor =
                     FoWHelper.identityOrColorIfCanSeeStats(game, player, owner, player.getRepresentationNoPing());
-            MessageHelper.sendMessageToChannel(
-                    owner.getCardsInfoThread(),
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    owner,
                     Msg.of("homebrew.thirtyKRelicBoard.enemyLeafletsHaveTurnedYourTroops")
                             .withPlayer(owner, PlayerForm.UNFOGGED)
                             .with("actor", actor)
                             .with("amount", amount)
-                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                            .build(game));
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game)));
         }
         ButtonHelper.deleteMessage(event);
     }

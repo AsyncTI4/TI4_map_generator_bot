@@ -130,13 +130,12 @@ public class IronLeadersHandler {
         offerShipwrightKastelCopyProduction(game, player);
         List<Button> buttons =
                 Helper.getPlaceUnitButtons(event, player, game, tile, "ironAgent", "placeOneNDone_dontskip");
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.ironLeaders.produce1UnitInWith")
                         .withPlayer(player)
                         .with("system", tile.getRepresentationForButtons(game, player))
-                        .with("agentNameShownTo", agentNameShownTo(game, player))
-                        .build(game),
+                        .with("agentNameShownTo", agentNameShownTo(game, player)),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -183,12 +182,11 @@ public class IronLeadersHandler {
         }
 
         List<Button> buttons = Helper.getPlaceUnitButtons(event, player, game, tile, "ironHero", "place");
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.ironLeaders.resolveProductionInWithHyperForge")
                         .withPlayer(player)
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game),
+                        .with("system", tile.getRepresentationForButtons(game, player)),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }

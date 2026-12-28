@@ -391,13 +391,12 @@ public class VanguardLeadersHandler {
         if (!game.isFowMode()) return;
         for (Player other : ButtonHelper.getPlayersWithUnitsInTheSystem(game, tile)) {
             if (other == player || !other.isRealPlayer()) continue;
-            MessageHelper.sendMessageToChannel(
-                    other.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    other,
                     Msg.of("homebrew.vanguardLeaders.neutralShipsWerePlacedIn")
                             .withPlayer(other)
                             .with("shipNames", shipNames)
-                            .with("system", tile.getRepresentationForButtons(game, other))
-                            .build(game));
+                            .with("system", tile.getRepresentationForButtons(game, other)));
         }
     }
 

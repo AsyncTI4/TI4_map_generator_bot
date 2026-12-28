@@ -100,12 +100,11 @@ public class XanAbilityHandler {
         space.addDamagedUnit(key, 1);
         StonebornUnitHandler.syncMobileMountainDamage(game, player, key);
         player.increaseSpentThingCount("xanships", 4);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.xanAbility.damagedAShipInFor4")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", tile.getRepresentationForButtons(game, player)));
         List<Button> remaining = getTransformationProtocolButtons(player, game);
         if (remaining.isEmpty()) {
             ButtonHelper.deleteMessage(event);

@@ -154,9 +154,8 @@ public class ScorePublicObjectiveService {
         }
         HeroUnlockCheckService.checkIfHeroUnlocked(game, player);
         if (player.hasAbility("dark_purpose") && !poName.toLowerCase().contains("custodian")) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("status.scoringBonus.dark").withPlayer(player).build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("status.scoringBonus.dark").withPlayer(player));
             List<Button> buttons = ButtonHelper.getGainCCButtons(player);
             String message2 = Msg.of("common.currentCommandTokensGain1Command")
                     .withPlayer(player, PlayerForm.UNFOGGED)
@@ -204,9 +203,8 @@ public class ScorePublicObjectiveService {
         if (ButtonHelperHeroes.isToldarHeroObjective(game, idC)) {
             Player p2 = game.getPlayerFromColorOrFaction(game.getStoredValue("toldarHeroPlayer"));
             if (p2 != null && !p2.getFaction().equalsIgnoreCase(player.getFaction())) {
-                MessageHelper.sendMessageToChannel(
-                        p2.getCorrectChannel(),
-                        Msg.of("status.scoringBonus.draw").withPlayer(p2).build(game));
+                MessageHelper.sendMessageToCorrectChannel(
+                        p2, Msg.of("status.scoringBonus.draw").withPlayer(p2));
                 DrawSecretService.drawSO(event, game, p2);
             }
         }

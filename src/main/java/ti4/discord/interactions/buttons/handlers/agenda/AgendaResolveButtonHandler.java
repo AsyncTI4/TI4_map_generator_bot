@@ -357,17 +357,11 @@ public class AgendaResolveButtonHandler {
     private static void notifyIndoctrinationTeam(Game game, List<Player> voters) {
         for (Player voter : voters) {
             if (voter.hasTech("dskyrog")) {
-                MessageHelper.sendMessageToChannel(
-                        voter.getCorrectChannel(),
-                        Msg.of("agenda.outcome.infantry")
-                                .withPlayer(voter, PlayerForm.FACTION_EMOJI)
-                                .build(game));
+                MessageHelper.sendMessageToCorrectChannel(
+                        voter, Msg.of("agenda.outcome.infantry").withPlayer(voter, PlayerForm.FACTION_EMOJI));
                 List<Button> buttons = new ArrayList<>(
                         Helper.getPlanetPlaceUnitButtons(voter, game, "2gf", "placeOneNDone_skipbuild"));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        voter.getCorrectChannel(),
-                        Msg.of("agenda.outcome.place").build(game),
-                        buttons);
+                MessageHelper.sendMessageToCorrectChannelWithButtons(voter, Msg.of("agenda.outcome.place"), buttons);
             }
         }
     }
@@ -399,31 +393,20 @@ public class AgendaResolveButtonHandler {
                 message = Msg.of("agenda.resolve.riders.toResolve").withPlayer(rid, PlayerForm.UNFOGGED);
             }
             if (rid.hasTech("dsatokcr") && ButtonHelper.getNumberOfUnitsOnTheBoard(game, rid, "cruiser", true) < 8) {
-                MessageHelper.sendMessageToChannel(
-                        rid.getCorrectChannel(),
-                        Msg.of("agenda.outcome.cruiser")
-                                .withPlayer(rid, PlayerForm.FACTION_EMOJI)
-                                .build(game));
+                MessageHelper.sendMessageToCorrectChannel(
+                        rid, Msg.of("agenda.outcome.cruiser").withPlayer(rid, PlayerForm.FACTION_EMOJI));
                 List<Button> buttons = new ArrayList<>(
                         Helper.getTileWithShipsPlaceUnitButtons(rid, game, "cruiser", "placeOneNDone_skipbuild"));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        rid.getCorrectChannel(),
-                        Msg.of("agenda.outcome.placeCruiser").build(game),
-                        buttons);
+                MessageHelper.sendMessageToCorrectChannelWithButtons(
+                        rid, Msg.of("agenda.outcome.placeCruiser"), buttons);
             }
             if (rid.hasUnit("kaltrim_mech") && ButtonHelper.getNumberOfUnitsOnTheBoard(game, rid, "mech", true) < 4) {
-                MessageHelper.sendMessageToChannel(
-                        rid.getCorrectChannel(),
-                        Msg.of("agenda.outcome.mech")
-                                .withPlayer(rid, PlayerForm.FACTION_EMOJI)
-                                .build(game));
+                MessageHelper.sendMessageToCorrectChannel(
+                        rid, Msg.of("agenda.outcome.mech").withPlayer(rid, PlayerForm.FACTION_EMOJI));
                 List<Button> buttons =
                         new ArrayList<>(Helper.getPlanetPlaceUnitButtons(rid, game, "mech", "placeOneNDone_skipbuild"));
                 buttons.add(Buttons.red("deleteButtons", Msg.of("common.declineDropMech.button"), Lang.of(game)));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        rid.getCorrectChannel(),
-                        Msg.of("agenda.outcome.placeMech").build(game),
-                        buttons);
+                MessageHelper.sendMessageToCorrectChannelWithButtons(rid, Msg.of("agenda.outcome.placeMech"), buttons);
             }
             if (game.isFowMode()) {
                 MessageHelper.sendPrivateMessageToPlayer(rid, game, message);

@@ -162,9 +162,7 @@ public class TkHelperStarflare {
                         .filter(Predicate.not(String::isEmpty))
                         .count()
                 != 4) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("homebrew.somethingWentWrongTkStarflare").build(game));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("homebrew.somethingWentWrongTkStarflare"));
         }
 
         String position = buttonIdSplit[1];

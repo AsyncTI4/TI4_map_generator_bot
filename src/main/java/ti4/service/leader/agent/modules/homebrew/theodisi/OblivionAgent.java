@@ -57,10 +57,8 @@ public final class OblivionAgent extends AgentModule<Player> {
         if (!holder.hasUnexhaustedLeader(ID)) {
             return;
         }
-        MessageHelper.sendMessageToChannelWithButtons(
-                holder.getCardsInfoThread(),
-                Msg.of("homebrew.oblivionAgent.chooseTargetAvarisSeerOblivion").build(game),
-                targetButtons(game, holder));
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                holder, Msg.of("homebrew.oblivionAgent.chooseTargetAvarisSeerOblivion"), targetButtons(game, holder));
     }
 
     static List<Button> targetButtons(Game game, Player holder) {
@@ -140,9 +138,7 @@ public final class OblivionAgent extends AgentModule<Player> {
     private static void peekAtFrontierDeck(Player player, Game game) {
         List<String> frontierDeck = game.getExploreDeck(Constants.FRONTIER);
         if (frontierDeck.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Msg.of("homebrew.frontierDeckEmpty").build(game));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("homebrew.frontierDeckEmpty"));
             return;
         }
         String cardId = frontierDeck.getFirst();

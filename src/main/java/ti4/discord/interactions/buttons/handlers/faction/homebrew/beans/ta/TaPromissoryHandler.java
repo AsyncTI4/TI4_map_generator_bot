@@ -132,12 +132,11 @@ public class TaPromissoryHandler {
         CommanderUnlockCheckService.checkPlayer(player, "ta");
         ButtonHelper.deleteMessage(event);
 
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.taPromissory.attachedAdvancedStructuralEngineeringTo")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
     }
 
     public static boolean planetHasAdvancedStructuralEngineering(Planet planet) {

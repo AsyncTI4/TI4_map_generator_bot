@@ -732,12 +732,11 @@ public class BeansMonumentHandler {
         RemoveUnitService.removeUnit(event, activeTile, game, player, planet, UnitType.Infantry, 1);
         List<Button> exploreButtons = ButtonHelper.getPlanetExplorationButtons(game, planet, player);
         if (!exploreButtons.isEmpty()) {
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player,
                     Msg.of("homebrew.beansMonument.pleaseExploreWithTheCyst")
                             .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                            .build(game),
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game)),
                     exploreButtons);
         }
         ButtonHelper.deleteMessage(event);
@@ -1531,13 +1530,12 @@ public class BeansMonumentHandler {
             return;
         }
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 monument");
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.beansMonument.placedInTheSpaceAreaOf")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("monumentName", monumentName)
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", tile.getRepresentationForButtons(game, player)));
         ButtonHelper.deleteMessage(event);
     }
 

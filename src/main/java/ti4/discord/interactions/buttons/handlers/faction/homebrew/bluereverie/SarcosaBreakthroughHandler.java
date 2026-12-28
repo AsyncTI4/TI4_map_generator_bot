@@ -139,8 +139,8 @@ public class SarcosaBreakthroughHandler {
         }
 
         player.setBreakthroughExhausted("sarcosabt", true);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.sarcosaBreakthrough.placedANeutralIntoCoexistenceOn")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with(
@@ -148,8 +148,7 @@ public class SarcosaBreakthroughHandler {
                                 (unitType == UnitType.Pds
                                         ? Msg.of("homebrew.choice.pds")
                                         : Msg.of("homebrew.choice.spaceDock")))
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
         ButtonHelper.deleteMessage(event);
     }
 

@@ -2,7 +2,7 @@ package ti4.service.unit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -18,6 +18,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.testUtils.BaseTi4Test;
 
@@ -47,7 +48,8 @@ class PhoenixStandardButtonTest extends BaseTi4Test {
                     id.replace("FFCC_bastion_", ""));
 
             ArgumentCaptor<List<Button>> buttons = ArgumentCaptor.captor();
-            messages.verify(() -> MessageHelper.sendMessageToChannelWithButtons(any(), anyString(), buttons.capture()));
+            messages.verify(() -> MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    eq(bastion), any(Msg.class), buttons.capture()));
             assertThat(buttons.getValue())
                     .extracting(Button::getCustomId)
                     .containsExactly("FFCC_bastion_galvanize_101_ca_space", "deleteButtons");

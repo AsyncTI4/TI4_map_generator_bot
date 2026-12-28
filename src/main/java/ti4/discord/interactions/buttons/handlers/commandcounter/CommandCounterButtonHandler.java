@@ -115,9 +115,8 @@ public class CommandCounterButtonHandler {
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
 
         List<Button> buttons = ButtonHelper.getLoseCCButtons(player);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
-                Msg.of("common.tokens.lost").withPlayer(player).build(game));
+        MessageHelper.sendMessageToCorrectChannel(
+                player, Msg.of("common.tokens.lost").withPlayer(player));
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -176,11 +175,10 @@ public class CommandCounterButtonHandler {
         StatusTokenGainService.sendGainSummary(game, player);
         if ("statusHomework".equalsIgnoreCase(game.getPhaseOfGame())) {
             if (game.isCcNPlasticLimit()) {
-                MessageHelper.sendMessageToChannel(
-                        player.getCardsInfoThread(),
+                MessageHelper.sendMessageToPlayerCardsInfoThread(
+                        player,
                         Msg.of("common.tokens.fleetMinimum")
-                                .with("count", ButtonHelper.checkFleetInEveryTile(player, game))
-                                .build(game));
+                                .with("count", ButtonHelper.checkFleetInEveryTile(player, game)));
             }
         }
         if (player.hasAbility("multitasking")) {

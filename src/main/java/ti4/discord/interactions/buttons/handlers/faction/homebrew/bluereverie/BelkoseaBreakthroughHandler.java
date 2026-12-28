@@ -95,21 +95,19 @@ public class BelkoseaBreakthroughHandler {
         if (game.isFowMode()) {
             for (Player affectedPlayer : affected) {
                 if (affectedPlayer == player || !affectedPlayer.isRealPlayer()) continue;
-                MessageHelper.sendMessageToChannel(
-                        affectedPlayer.getCorrectChannel(),
+                MessageHelper.sendMessageToCorrectChannel(
+                        affectedPlayer,
                         Msg.of("homebrew.belkoseaBreakthrough.allUnitsOnWereDestroyedAnd")
                                 .withPlayer(affectedPlayer)
-                                .with("planet", Helper.getPlanetRepresentation(planet, game))
-                                .build(game));
+                                .with("planet", Helper.getPlanetRepresentation(planet, game)));
             }
         }
 
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.belkoseaBreakthrough.purged1CommandTokenFromTheir")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planet, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planet, game)));
         ButtonHelper.deleteMessage(event);
     }
 

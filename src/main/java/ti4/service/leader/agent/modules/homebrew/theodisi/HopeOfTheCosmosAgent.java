@@ -268,13 +268,12 @@ public final class HopeOfTheCosmosAgent extends AgentModule<HopeOfTheCosmosAgent
                         .with("agentNameShownTo", agentNameShownTo(game, mover))
                         .build(game));
         if (game.isFowMode() && destinationOwner != mover) {
-            MessageHelper.sendMessageToChannel(
-                    destinationOwner.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    destinationOwner,
                     Msg.of("homebrew.hopeOfTheCosmosAgent.moved1InfantryIntoCoexistenceOn")
                             .withPlayer(destinationOwner)
                             .with("player2", Arg.player(mover, PlayerForm.REPRESENTATION_NO_PING))
-                            .with("planet", Helper.getPlanetRepresentation(destination.getName(), game))
-                            .build(game));
+                            .with("planet", Helper.getPlanetRepresentation(destination.getName(), game)));
         }
         ButtonHelper.deleteMessage(event);
     }

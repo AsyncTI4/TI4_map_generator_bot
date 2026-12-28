@@ -40,12 +40,11 @@ public class ValhavnPromissoryHandler {
                         player.factionButtonChecker() + COMMIT_EINHERJAR + planetName,
                         "Commit 2 Infantry with Einherjar"),
                 Buttons.DECLINE_DELETE_BUTTONS);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(),
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player,
                 Msg.of("homebrew.valhavnPromissory.youMayUseEinherjarToCommit")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game),
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)),
                 buttons);
     }
 

@@ -87,10 +87,7 @@ public class DeorbitBarrageService {
                             Lang.of(game)))
                     .toList();
 
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
-                    Msg.of("faction.choosePlanetTarget").build(game),
-                    buttons);
+            MessageHelper.sendMessageToCorrectChannelWithButtons(player, Msg.of("faction.choosePlanetTarget"), buttons);
             ButtonHelper.deleteMessage(event);
         });
     }
@@ -162,12 +159,8 @@ public class DeorbitBarrageService {
             buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
             Button DoneExhausting = Buttons.doneExhaustingPlanetsFinishComponentAction(Lang.of(game));
             buttons.add(DoneExhausting);
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
-                    Msg.of("faction.deorbitBarrage.payOtherRolledDice")
-                            .with("count", amount)
-                            .build(game),
-                    buttons);
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player, Msg.of("faction.deorbitBarrage.payOtherRolledDice").with("count", amount), buttons);
         }
     }
 }

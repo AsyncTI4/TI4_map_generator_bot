@@ -135,12 +135,11 @@ public class JotunnLeadersHandler {
                                 + planet.getName() + "|sd",
                         "Place 1 Space Dock",
                         FactionEmojis.jotunn));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("explore.blueReverieExplore.chooseAStructureToPlaceOn")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                        .build(game),
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game)),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -162,13 +161,12 @@ public class JotunnLeadersHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 " + payload[2] + " " + planet.getName());
         CommanderUnlockCheckService.checkPlayer(player, "jotunn");
         String structure = "pds".equals(payload[2]) ? "PDS" : "space dock";
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.jotunnLeaders.placed1OnUsingRnsteinnThe")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("detail", Msg.of("common.unit.label.button").with("unit", structure))
-                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game)));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -188,8 +186,7 @@ public class JotunnLeadersHandler {
             return;
         }
         ButtonHelperStats.gainComms(event, game, player, excessHits, false);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(), Msg.of("homebrew.jotunnCommander").build(game));
+        MessageHelper.sendMessageToCorrectChannel(player, Msg.of("homebrew.jotunnCommander"));
     }
 
     public static boolean hasDeepFrostCoverage(Game game, Player player) {

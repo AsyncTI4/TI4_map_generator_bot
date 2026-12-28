@@ -207,14 +207,13 @@ public class AeternaUnitsHandler {
     private static void notifyOpponentOfMausoleumInFog(
             Game game, Player player, Player opponent, UnitModel unit, UnitHolder holder) {
         if (!game.isFowMode()) return;
-        MessageHelper.sendMessageToChannel(
-                opponent.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                opponent,
                 Msg.of("homebrew.aeternaUnits.destroyed1OfYourOnWith")
                         .withPlayer(opponent)
                         .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                         .with("name", unit.localizedName(Lang.of(game)))
-                        .with("planet", Helper.getPlanetRepresentation(holder.getName(), game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(holder.getName(), game)));
     }
 
     private static void sendMausoleumGroundForceButtons(

@@ -125,12 +125,11 @@ public class OnyxxaLeaderHandler {
         Tile tile = game.getTileByPosition(buttonID.replace("onyxxaHeroRemoveToken_", ""));
         RemoveCommandCounterService.fromTile(player.getColor(), tile, game);
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.onyxxaLeader.removedTheirCommandTokenFromWith")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", tile.getRepresentationForButtons(game, player)));
         offerHeroPlayerChoice(game, player, null);
     }
 

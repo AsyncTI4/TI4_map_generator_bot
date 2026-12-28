@@ -137,13 +137,12 @@ public class ThurvialiAbilityHandler {
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game));
         if (game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(
-                    target.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    target,
                     Msg.of("homebrew.bloomAbility.placed1InfantryIntoCoexistenceOn2")
                             .withPlayer(target)
                             .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
-                            .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                            .build(game));
+                            .with("planet", Helper.getPlanetRepresentation(planet.getName(), game)));
         }
         ButtonHelper.deleteMessage(event);
     }

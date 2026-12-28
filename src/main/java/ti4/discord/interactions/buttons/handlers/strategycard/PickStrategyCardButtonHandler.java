@@ -39,8 +39,7 @@ public class PickStrategyCardButtonHandler {
     public static void queueScPick(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         if (game.getActivePlayer() == player) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(), Msg.of("scs.queue.turn").build(game));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("scs.queue.turn"));
         }
         String num = buttonID.split("_")[1];
         game.setStoredValue(
@@ -88,12 +87,11 @@ public class PickStrategyCardButtonHandler {
         if (pdValue != null && pdValue.contains("_" + scpick)) {
             // If the player who picked is the one who set the preset, remove the preset and skip triggering
             if (pdValue.contains(player.getFaction())) {
-                MessageHelper.sendMessageToChannel(
-                        player.getCardsInfoThread(),
+                MessageHelper.sendMessageToPlayerCardsInfoThread(
+                        player,
                         Msg.of("scs.pick.disgrace.presetRemoved")
                                 .withPlayer(player, PlayerForm.UNFOGGED)
-                                .with("card", scpick)
-                                .build(player));
+                                .with("card", scpick));
                 game.setStoredValue("Public Disgrace", "");
             } else if (pdOnly.isEmpty()
                     || (pdOnly.contains("_" + player.getFaction()) || pdOnly.contains("_" + player.getColor()))) {
@@ -110,21 +108,19 @@ public class PickStrategyCardButtonHandler {
                                 .build(game);
                         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
 
-                        MessageHelper.sendMessageToChannel(
-                                player.getCorrectChannel(),
+                        MessageHelper.sendMessageToCorrectChannel(
+                                player,
                                 Msg.of("scs.pick.disgrace.hit")
                                         .withPlayer(player)
-                                        .with("card", game.getSCEmojiWordRepresentation(scpick))
-                                        .build(game));
+                                        .with("card", game.getSCEmojiWordRepresentation(scpick)));
                         return false;
                     }
                 }
             }
         }
         if (!applyDeflectionCostIfNeeded(game, player, scpick, event)) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("scs.pick.deflection.blocked").withPlayer(player).build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("scs.pick.deflection.blocked").withPlayer(player));
             return false;
         }
 
@@ -271,11 +267,8 @@ public class PickStrategyCardButtonHandler {
 
         for (Player playerStats : game.getRealPlayers()) {
             if (playerStats.getSCs().contains(scPicked)) {
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        Msg.of("scs.pick.busy")
-                                .with("card", Helper.getSCName(scPicked, game))
-                                .build(game));
+                MessageHelper.sendMessageToCorrectChannel(
+                        player, Msg.of("scs.pick.busy").with("card", Helper.getSCName(scPicked, game)));
                 return;
             }
         }
@@ -287,13 +280,12 @@ public class PickStrategyCardButtonHandler {
                 tgCount *= 3;
             }
             tg += tgCount;
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("scs.pick.gain")
                             .withPlayer(player)
                             .with("count", tgCount)
-                            .with("card", Helper.getSCName(scPicked, game))
-                            .build(game));
+                            .with("card", Helper.getSCName(scPicked, game)));
             if (game.isFowMode()) {
                 String messageToSend = Msg.of("scs.pick.gain")
                         .with("player", player.getColorEmojiWithName())
@@ -312,12 +304,8 @@ public class PickStrategyCardButtonHandler {
                 }
             }
         }
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("scs.pick.checks.chooseRecipient")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("scs.pick.checks.chooseRecipient").withPlayer(player, PlayerForm.UNFOGGED), buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 }

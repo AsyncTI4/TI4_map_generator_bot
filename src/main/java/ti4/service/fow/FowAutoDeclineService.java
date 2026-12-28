@@ -137,10 +137,8 @@ public class FowAutoDeclineService {
         StrategyCardMessageService.getStrategyCardMessage(game.getName(), game.getRound(), sc)
                 .ifPresent(scMessage ->
                         ReactionService.addReaction(player, false, null, null, scMessage.messageId(), game));
-        MessageHelper.sendMessageToChannel(
-                player.getCardsInfoThread(),
-                Msg.of("fow.fowAutoDecline.wereAutomaticallyMarkedAsNot")
-                        .with("scname", Helper.getSCName(sc, game))
-                        .build(game));
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player,
+                Msg.of("fow.fowAutoDecline.wereAutomaticallyMarkedAsNot").with("scname", Helper.getSCName(sc, game)));
     }
 }

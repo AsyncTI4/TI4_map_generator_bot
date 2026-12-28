@@ -162,12 +162,11 @@ public class ArdentiaBreakthroughHandler {
         VerydithUnitHandler.offerMechChoice(game, player, target, tile);
         tile.removeCC(Mapper.getCCID(target.getColor()));
         if (game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(
-                    target.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    target,
                     Msg.of("homebrew.ardentiaBreakthrough.yourCommandTokenInWasRemoved")
                             .withPlayer(target)
-                            .with("system", tile.getRepresentationForButtons(game, target))
-                            .build(game));
+                            .with("system", tile.getRepresentationForButtons(game, target)));
         }
         ButtonHelperTacticalAction.resetStoredValuesForTacticalAction(game);
         game.removeStoredValue("fortuneSeekers");

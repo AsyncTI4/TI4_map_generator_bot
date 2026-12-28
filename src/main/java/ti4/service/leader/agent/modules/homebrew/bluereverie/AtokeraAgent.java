@@ -139,14 +139,13 @@ public final class AtokeraAgent extends AgentModule<Player> {
         game.setStoredValue(votesKey(voter), Integer.toString(planet.getResources()));
         game.removeStoredValue(pendingKey(agentOwner));
         voter.refreshPlanet(planetId);
-        MessageHelper.sendMessageToChannel(
-                voter.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                voter,
                 Msg.of("homebrew.atokeraAgent.extraVotes")
                         .withPlayer(voter)
                         .with("planet", planet.getResources())
                         .with("agentNameShownTo", agentNameShownTo(game, voter))
-                        .with("planet2", Helper.getPlanetRepresentation(planetId, game))
-                        .build(game));
+                        .with("planet2", Helper.getPlanetRepresentation(planetId, game)));
         ButtonHelper.deleteMessage(event);
     }
 

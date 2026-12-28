@@ -35,13 +35,12 @@ public class BloomTechHandler {
             }
 
             String committerName = game.isFowMode() ? "another player" : committer.getRepresentationNoPing();
-            MessageHelper.sendMessageToChannelWithButtons(
-                    bloomPlayer.getCardsInfoThread(),
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    bloomPlayer,
                     Msg.of("homebrew.bloomTech.committedUnitsToYouMayExhaust")
                             .withPlayer(bloomPlayer, PlayerForm.REPRESENTATION_NO_PING)
                             .with("committerName", committerName)
-                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                            .build(game),
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game)),
                     List.of(
                             Buttons.green(
                                     bloomPlayer.factionButtonChecker() + "exhaustTech_" + HYPHAL_MIGRATION_TECH
@@ -88,12 +87,11 @@ public class BloomTechHandler {
         }
 
         BloomAbilityHandler.syncCoexistingAbilities(game, bloomPlayer);
-        MessageHelper.sendMessageToChannel(
-                bloomPlayer.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                bloomPlayer,
                 Msg.of("homebrew.bloomTech.placed1InfantryIntoCoexistenceOn")
                         .withPlayer(bloomPlayer, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
     }
 
     private static boolean isHyphalMigrationTarget(

@@ -377,11 +377,9 @@ public class WftvMonumentsHandler {
     @ButtonHandler(ROSTRUM_DONE)
     public static void finishRostrumOfDues(ButtonInteractionEvent event, Game game, Player player) {
         int votes = getRostrumOfDuesVotes(game, player);
-        MessageHelper.sendMessageToChannel(
-                player.getCardsInfoThread(),
-                Msg.of("homebrew.wftvMonuments.willRostrumDuesButtonOther")
-                        .with("count", votes)
-                        .build(game));
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player,
+                Msg.of("homebrew.wftvMonuments.willRostrumDuesButtonOther").with("count", votes));
         ButtonHelper.deleteMessage(event);
     }
 

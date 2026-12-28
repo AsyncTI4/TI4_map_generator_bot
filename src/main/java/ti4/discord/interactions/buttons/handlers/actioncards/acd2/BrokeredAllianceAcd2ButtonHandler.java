@@ -35,17 +35,11 @@ class BrokeredAllianceAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         List<Button> paymentButtons = ButtonHelper.getExhaustButtonsWithTG(game, player, "inf");
         paymentButtons.add(Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game)));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.effect.spend")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game),
-                paymentButtons);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.effect.reveal")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("ac.effect.spend").withPlayer(player, PlayerForm.UNFOGGED), paymentButtons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
+                Msg.of("ac.effect.reveal").withPlayer(player, PlayerForm.UNFOGGED),
                 List.of(Buttons.green(
                         player.factionButtonChecker() + "brokeredAllianceReveal",
                         Msg.of("ac.effect.reveal.button"),
@@ -153,12 +147,11 @@ class BrokeredAllianceAcd2ButtonHandler {
                 Msg.of("ac.effect.purged")
                         .with("leader", Mapper.getLeader(commander).getName())
                         .build(game));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("ac.effect.tokens")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("tokens", player.getCCRepresentation())
-                        .build(game),
+                        .with("tokens", player.getCCRepresentation()),
                 ButtonHelper.getGainCCButtons(player));
     }
 

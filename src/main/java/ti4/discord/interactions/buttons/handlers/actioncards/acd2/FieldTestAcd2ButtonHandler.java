@@ -43,12 +43,8 @@ class FieldTestAcd2ButtonHandler {
         }
         buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.effect.fieldType")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("ac.effect.fieldType").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("fieldTestType_")
@@ -63,12 +59,11 @@ class FieldTestAcd2ButtonHandler {
         List<TechnologyModel> techs = ListTechService.getAllTechOfAType(game, type.toString(), player, false, false);
         ButtonHelper.deleteMessage(event);
         if (techs.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("ac.effect.noField")
                             .withPlayer(player, PlayerForm.UNFOGGED)
-                            .with("type", type.toString())
-                            .build(game));
+                            .with("type", type.toString()));
             return;
         }
         List<Button> buttons = new ArrayList<>();
@@ -77,12 +72,8 @@ class FieldTestAcd2ButtonHandler {
                     Buttons.green(player.factionButtonChecker() + "fieldTestTech_" + tech.getAlias(), tech.getName()));
         }
         buttons.add(Buttons.red("deleteButtons", Msg.of("ac.effect.back.button"), Lang.of(game)));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("ac.effect.temporary")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("ac.effect.temporary").withPlayer(player, PlayerForm.UNFOGGED), buttons);
     }
 
     @ButtonHandler("fieldTestTech_")
@@ -96,22 +87,20 @@ class FieldTestAcd2ButtonHandler {
             return;
         }
         if (player.hasTech(techID)) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("ac.effect.owned")
                             .withPlayer(player, PlayerForm.UNFOGGED)
-                            .with("tech", tech.getName())
-                            .build(game));
+                            .with("tech", tech.getName()));
             return;
         }
 
         player.addTech(techID);
         game.setStoredValue(STORED_KEY_PREFIX + player.getFaction(), techID);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.effect.gained")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("tech", tech.getName())
-                        .build(game));
+                        .with("tech", tech.getName()));
     }
 }

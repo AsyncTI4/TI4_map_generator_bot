@@ -131,10 +131,8 @@ public class PlotCardsService {
             Button doneExhausting = Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game));
             buttons.add(doneExhausting);
             buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
-            MessageHelper.sendMessageToChannelWithButtons(
-                    obsidian.getCardsInfoThread(),
-                    Msg.of("faction.plotCards.canUseTheseButtonsPay").build(game),
-                    buttons);
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    obsidian, Msg.of("faction.plotCards.canUseTheseButtonsPay"), buttons);
         });
     }
 

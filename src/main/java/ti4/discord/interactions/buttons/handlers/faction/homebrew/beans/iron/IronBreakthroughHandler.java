@@ -60,12 +60,11 @@ public class IronBreakthroughHandler {
         }
 
         List<Button> buttons = getProducerButtons(game, player, tile);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.ironBreakthrough.choose1UnitWhoseProductionAbility")
                         .withPlayer(player)
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game),
+                        .with("system", tile.getRepresentationForButtons(game, player)),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -95,14 +94,13 @@ public class IronBreakthroughHandler {
         int discount = Math.min(3, getProductionUnitCount(player, tile));
         game.setStoredValue(PRODUCTION_DISCOUNT + player.getFaction(), Integer.toString(discount));
         List<Button> buttons = Helper.getPlaceUnitButtons(event, player, game, tile, "ironBt", "place");
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.ironBreakthrough.resolveSProductionAbilityInWith")
                         .withPlayer(player)
                         .with("name", unit.localizedName(Lang.of(game)))
                         .with("system", tile.getRepresentationForButtons(game, player))
-                        .with("discount", discount)
-                        .build(game),
+                        .with("discount", discount),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }

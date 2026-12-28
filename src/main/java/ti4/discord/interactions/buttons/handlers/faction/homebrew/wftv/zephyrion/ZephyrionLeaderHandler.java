@@ -80,9 +80,7 @@ public class ZephyrionLeaderHandler {
         UnitType unitType = ZephyrionBountyHandler.unitTypeFromName(parts[1]);
         ButtonHelper.deleteMessage(event);
         if (target == null || unitType == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("common.couldNotFindPlayerResolve").build(game));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("common.couldNotFindPlayerResolve"));
             return;
         }
         String ship = unitType.humanReadableName();
@@ -213,15 +211,11 @@ public class ZephyrionLeaderHandler {
         UnitType sourceType = fromReinforcements ? null : ZephyrionBountyHandler.unitTypeFromName(parts[3]);
         ButtonHelper.deleteMessage(event);
         if (target == null || unitType == null || (!fromReinforcements && (source == null || sourceType == null))) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("common.couldNotFindPlayerResolve").build(game));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("common.couldNotFindPlayerResolve"));
             return;
         }
         if (fromReinforcements && ZephyrionBountyHandler.totalBountyTokens(game) >= 3) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("homebrew.already3BountiesPlaced").build(game));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("homebrew.already3BountiesPlaced"));
             return;
         }
         if (!fromReinforcements) {
@@ -255,9 +249,7 @@ public class ZephyrionLeaderHandler {
         String unitTypeString = buttonID.split("_")[1].toLowerCase();
         Player p2 = game.getPlayerFromColorOrFaction(faction);
         if (p2 == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("common.couldNotFindPlayerResolve").build(game));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("common.couldNotFindPlayerResolve"));
             return;
         }
         UnitType type = Mapper.getUnitKey(AliasHandler.resolveUnit(unitTypeString), p2.getColorID())

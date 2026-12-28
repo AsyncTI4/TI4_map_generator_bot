@@ -43,11 +43,8 @@ class SendCommodities extends GameStateSubcommand {
         Game game = getGame();
         Player player = getPlayer();
         if (player.hasAbility("military_industrial_complex")) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("command.sendCommodities.prevented")
-                            .withPlayer(player, PlayerForm.UNFOGGED)
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("command.sendCommodities.prevented").withPlayer(player, PlayerForm.UNFOGGED));
             return;
         }
 

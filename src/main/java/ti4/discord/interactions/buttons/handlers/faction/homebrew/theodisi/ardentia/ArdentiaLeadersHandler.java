@@ -162,12 +162,11 @@ public class ArdentiaLeadersHandler {
         String ccId = Mapper.getCCID(target.getColor());
         VerydithUnitHandler.offerMechChoice(game, player, target, tilePos);
         tilePos.removeCC(ccId);
-        MessageHelper.sendMessageToChannel(
-                target.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                target,
                 Msg.of("homebrew.ardentiaLeaders.yourCommandTokenInWasReturned")
                         .withPlayer(target, PlayerForm.UNFOGGED)
-                        .with("system", tilePos.getRepresentationForButtons(game, target))
-                        .build(game));
+                        .with("system", tilePos.getRepresentationForButtons(game, target)));
         String tgGain = player.gainTG(1, true);
         ButtonHelperAgents.resolveArtunoCheck(player, 1);
 

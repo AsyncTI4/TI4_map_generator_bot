@@ -59,14 +59,13 @@ public class SarcosaUnitHandler {
         }
         List<Button> buttons = new ArrayList<>(ButtonHelper.getExhaustButtonsWithTG(game, endingPlayer, "inf"));
         buttons.add(Buttons.red(endingPlayer.factionButtonChecker() + "deleteButtons", "Done Spending 2 Influence"));
-        MessageHelper.sendMessageToChannelWithButtons(
-                endingPlayer.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                endingPlayer,
                 Msg.of("homebrew.sarcosaUnit.spend2InfluenceToEndCoexistence")
                         .withPlayer(endingPlayer, PlayerForm.REPRESENTATION_NO_PING)
                         .with("player2", Arg.player(defendingPlayer, PlayerForm.REPRESENTATION_NO_PING))
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                        .with("helper", Helper.buildSpentThingsMessage(endingPlayer, game, "inf"))
-                        .build(game),
+                        .with("helper", Helper.buildSpentThingsMessage(endingPlayer, game, "inf")),
                 buttons);
     }
 

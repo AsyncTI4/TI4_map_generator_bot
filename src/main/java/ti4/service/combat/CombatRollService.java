@@ -1589,8 +1589,8 @@ public class CombatRollService {
                         if (p2.hasUnlockedBreakthrough("migobt")
                                 && planet != null
                                 && !planet.getTechSpecialities().isEmpty()) {
-                            MessageHelper.sendMessageToChannel(
-                                    p2.getCorrectChannel(),
+                            MessageHelper.sendMessageToCorrectChannel(
+                                    p2,
                                     Msg.of("combat.combatRoll.yourPlanetWouldHaveBeenExhausted")
                                             .withPlayer(p2)
                                             .with("planet", Helper.getPlanetRepresentation(bombardPlanet, game))
@@ -1599,13 +1599,12 @@ public class CombatRollService {
                                                     (game.isFowMode()
                                                             ? Msg.of("fow.anotherPlayer")
                                                             : Arg.player(
-                                                                    player, Arg.PlayerForm.REPRESENTATION_NO_PING)))
-                                            .build(game));
+                                                                    player, Arg.PlayerForm.REPRESENTATION_NO_PING))));
                             continue;
                         }
                         PlanetExhaust.doAction(p2, bombardPlanet, game);
-                        MessageHelper.sendMessageToChannel(
-                                p2.getCorrectChannel(),
+                        MessageHelper.sendMessageToCorrectChannel(
+                                p2,
                                 Msg.of("combat.combatRoll.yourPlanetWasExhaustedWhenBombarded")
                                         .withPlayer(p2)
                                         .with("planet", Helper.getPlanetRepresentation(bombardPlanet, game))
@@ -1613,8 +1612,7 @@ public class CombatRollService {
                                                 "player2",
                                                 (game.isFowMode()
                                                         ? Msg.of("fow.anotherPlayer")
-                                                        : Arg.player(player, Arg.PlayerForm.REPRESENTATION_NO_PING)))
-                                        .build(game));
+                                                        : Arg.player(player, Arg.PlayerForm.REPRESENTATION_NO_PING))));
                         break;
                     }
                 }

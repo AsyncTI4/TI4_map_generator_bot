@@ -355,12 +355,11 @@ public class FowCommunicationThreadService {
                                 .with("gm", GMService.gmPing(game))
                                 .build(game)));
 
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("fow.comms.accepted")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("sender", Arg.player(inviteePlayer, PlayerForm.REPRESENTATION_NO_PING))
-                        .build(player));
+                        .with("sender", Arg.player(inviteePlayer, PlayerForm.REPRESENTATION_NO_PING)));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -378,12 +377,11 @@ public class FowCommunicationThreadService {
                     "fowCommsAccept_" + player.getColor(), Msg.of("common.accept.button"), Lang.of(targetPlayer)));
             buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(targetPlayer.getCorrectChannel(), msg, buttons);
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("fow.comms.sent")
                             .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                            .with("target", Arg.player(targetPlayer, PlayerForm.REPRESENTATION_NO_PING))
-                            .build(player));
+                            .with("target", Arg.player(targetPlayer, PlayerForm.REPRESENTATION_NO_PING)));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),

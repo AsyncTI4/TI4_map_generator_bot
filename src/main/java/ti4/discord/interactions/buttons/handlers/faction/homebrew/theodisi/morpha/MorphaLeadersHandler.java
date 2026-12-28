@@ -74,17 +74,14 @@ public class MorphaLeadersHandler {
     public static void chooseMorphaHeroPrimary(ButtonInteractionEvent event, Game game, Player player) {
         int discardCount = player.getStoredList(HERO_DISCARDS).size();
         if (!"true".equals(player.getStoredValue(HERO_PENDING)) || discardCount < 1) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Msg.of("homebrew.morphaLeaders.discardAtLeast1Action").build(game));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    player, Msg.of("homebrew.morphaLeaders.discardAtLeast1Action"));
             return;
         }
         List<Button> buttons = getHeroPrimaryButtons(game, player, discardCount);
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Msg.of("homebrew.morphaLeaders.thereNoEligibleReadiedStrategy")
-                            .build(game));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(
+                    player, Msg.of("homebrew.morphaLeaders.thereNoEligibleReadiedStrategy"));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(

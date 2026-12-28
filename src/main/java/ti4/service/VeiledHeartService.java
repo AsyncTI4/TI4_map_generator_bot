@@ -349,13 +349,12 @@ public class VeiledHeartService {
             return;
         }
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(player)));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(),
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player,
                 Msg.of("common.veiled.choose")
                         .withPlayer(player)
                         .with("type", typeArg(type))
-                        .with("action", actionArg(action))
-                        .build(player),
+                        .with("action", actionArg(action)),
                 buttons);
     }
 
@@ -495,12 +494,11 @@ public class VeiledHeartService {
                                             "deleteButtons",
                                             Msg.of("common.keepNewUnit.button"),
                                             Lang.of(player.getGame())));
-                                    MessageHelper.sendMessageToChannel(
-                                            player.getCorrectChannel(),
+                                    MessageHelper.sendMessageToCorrectChannelWithButtons(
+                                            player,
                                             Msg.of("common.veiled.lostUpgrade")
                                                     .withPlayer(player)
-                                                    .with("unit", u.getNameRepresentation())
-                                                    .build(player),
+                                                    .with("unit", u.getNameRepresentation()),
                                             buttons);
                                 }
                                 if ("tf-floatingfactory".equalsIgnoreCase(u.getAlias())) {
@@ -522,11 +520,10 @@ public class VeiledHeartService {
                                             }
                                         }
                                     }
-                                    MessageHelper.sendMessageToChannel(
-                                            player.getCorrectChannel(),
+                                    MessageHelper.sendMessageToCorrectChannel(
+                                            player,
                                             Msg.of("common.twilightsFall.floatingFactory.moved")
-                                                    .withPlayer(player)
-                                                    .build(player));
+                                                    .withPlayer(player));
                                 }
                                 player.removeOwnedUnitByID(u.getId());
                             }
@@ -583,14 +580,13 @@ public class VeiledHeartService {
     public static void doAction(
             VeiledCardAction action, VeiledCardType type, Player activePlayer, String card, Player targetPlayer) {
         doAction(action, type, targetPlayer, card);
-        MessageHelper.sendMessageToChannel(
-                activePlayer.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                activePlayer,
                 Msg.of("common.veiled.forced.public")
                         .withPlayer(activePlayer)
                         .with("target", Arg.player(targetPlayer, PlayerForm.REPRESENTATION))
                         .with("type", typeArg(type))
-                        .with("action", actionArg(action))
-                        .build(activePlayer));
+                        .with("action", actionArg(action)));
         MessageHelper.sendMessageToChannelWithEmbed(
                 targetPlayer.getCardsInfoThread(),
                 Msg.of("common.veiled.forced.private")

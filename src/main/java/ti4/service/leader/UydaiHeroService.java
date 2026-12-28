@@ -25,12 +25,11 @@ public class UydaiHeroService {
         PurgeHeroService.purgeHeroPreamble(event, player, game, "uydaihero", "Londor II, the Uydai hero");
         game.setStoredValue(HERO_PLAYER, player.getUserID());
         game.setStoredValue(HERO_SYSTEM, activeTile.getPosition());
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("leader.uydaiHero.allOfYourUnitsAreTreated")
                         .withPlayer(player)
-                        .with("system", activeTile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", activeTile.getRepresentationForButtons(game, player)));
     }
 
     public static void addAdjacencies(Game game, Player player, String position, Set<String> adjacentPositions) {

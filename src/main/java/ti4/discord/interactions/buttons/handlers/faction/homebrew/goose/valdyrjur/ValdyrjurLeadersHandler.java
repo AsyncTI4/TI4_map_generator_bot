@@ -60,12 +60,11 @@ public class ValdyrjurLeadersHandler {
             return;
         }
 
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.valdyrjurLeaders.resolveProductionInWithVelkominHeim")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game),
+                        .with("system", tile.getRepresentationForButtons(game, player)),
                 Helper.getPlaceUnitButtons(event, player, game, tile, "valdyrjurHero", "place"));
         ButtonHelper.deleteMessage(event);
     }

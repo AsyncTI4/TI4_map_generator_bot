@@ -245,12 +245,11 @@ public class LostLegciesExploreHandler {
             AddUnitService.addUnits(event, tile, game, player.getColor(), "1 infantry " + planetName);
             AddUnitService.addUnits(
                     event, tile, game, neutral.getColor(), "1 mech " + planetName + ", 2 infantry " + planetName);
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("explore.lostLegciesExplore.placed1Infantry1NeutralMech")
                             .withPlayer(player)
-                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                            .build(game));
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game)));
         }
     }
 

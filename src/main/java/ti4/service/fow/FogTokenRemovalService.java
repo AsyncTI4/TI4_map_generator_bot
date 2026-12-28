@@ -79,13 +79,12 @@ public class FogTokenRemovalService {
         buttons.add(Buttons.gray(
                 checker + NEGOTIATE + ref + "~MDL", Msg.of("fow.fogToken.negotiate.button"), Lang.of(game)));
         game.setStoredValue(offerKey(ref, remover), "open");
-        MessageHelper.sendMessageToChannelWithButtons(
-                remover.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                remover,
                 Msg.of("fow.fogToken.choose")
                         .withPlayer(remover, PlayerForm.UNFOGGED)
                         .with("owner", ownerLabel(game, kind, target))
-                        .with("effect", effectName(kind))
-                        .build(remover),
+                        .with("effect", effectName(kind)),
                 buttons);
     }
 
@@ -144,11 +143,8 @@ public class FogTokenRemovalService {
             boolean nameTileToRemover) {
         String offerKey = offerKey(kind + "~" + target, remover);
         if (game.getStoredValue(offerKey).isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    remover.getCorrectChannel(),
-                    Msg.of("fow.fogToken.alreadyResolved")
-                            .withPlayer(remover, PlayerForm.UNFOGGED)
-                            .build(remover));
+            MessageHelper.sendMessageToCorrectChannel(
+                    remover, Msg.of("fow.fogToken.alreadyResolved").withPlayer(remover, PlayerForm.UNFOGGED));
             return;
         }
         game.removeStoredValue(offerKey);
@@ -166,19 +162,17 @@ public class FogTokenRemovalService {
         if (MAHACT.equals(kind)) {
             completeMahactFollow(event, game, remover, Integer.parseInt(target), where);
         } else {
-            MessageHelper.sendMessageToChannel(
-                    remover.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    remover,
                     Msg.of("fow.fogToken.removed")
                             .withPlayer(remover, PlayerForm.UNFOGGED)
-                            .with("where", where)
-                            .build(remover));
+                            .with("where", where));
         }
-        MessageHelper.sendMessageToChannel(
-                owner.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                owner,
                 Msg.of("fow.fogToken.ownerNotice")
                         .withPlayer(owner, PlayerForm.UNFOGGED)
-                        .with("tile", tile.getRepresentationForButtons(game, owner))
-                        .build(owner));
+                        .with("tile", tile.getRepresentationForButtons(game, owner)));
     }
 
     private static void completeMahactFollow(

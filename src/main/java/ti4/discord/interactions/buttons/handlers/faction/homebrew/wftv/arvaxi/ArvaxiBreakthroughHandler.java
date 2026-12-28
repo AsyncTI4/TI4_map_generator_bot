@@ -172,20 +172,17 @@ public class ArvaxiBreakthroughHandler {
         }
 
         if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("homebrew.arvaxiEngine.noUpgrades")
-                            .withPlayer(target, PlayerForm.REPRESENTATION_NO_PING)
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
+                    Msg.of("homebrew.arvaxiEngine.noUpgrades").withPlayer(target, PlayerForm.REPRESENTATION_NO_PING));
             return;
         }
         buttons.add(Buttons.red(
                 player.factionButtonChecker() + "deleteButtons", Msg.of("common.deleteThese.button"), Lang.of(game)));
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.arvaxiBreakthrough.chooseWhichSUnitUpgrades")
-                        .with("target", target.getRepresentationNoPing())
-                        .build(game),
+                        .with("target", target.getRepresentationNoPing()),
                 buttons);
     }
 
@@ -212,11 +209,10 @@ public class ArvaxiBreakthroughHandler {
         buttons.add(Buttons.red(
                 player.factionButtonChecker() + "deleteButtons", Msg.of("common.cancel.button"), Lang.of(game)));
 
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.arvaxiBreakthrough.chooseWhichSideMobilizationEngine")
-                        .with("techName", String.valueOf(techName))
-                        .build(game),
+                        .with("techName", String.valueOf(techName)),
                 buttons);
     }
 

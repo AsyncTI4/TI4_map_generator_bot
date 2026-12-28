@@ -155,12 +155,11 @@ public class SecretObjectiveHelper {
                             .toLowerCase()
                             .contains("action")
                     && !game.isFowMode()) {
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
+                MessageHelper.sendMessageToCorrectChannel(
+                        player,
                         Msg.of("common.secretObjective.scoredNotice")
                                 .with("ping", game.getPing())
-                                .with("phase", "action")
-                                .build(game));
+                                .with("phase", "action"));
             }
             if (Mapper.getSecretObjective(entry.getKey()) != null
                     && Mapper.getSecretObjective(entry.getKey())
@@ -168,12 +167,11 @@ public class SecretObjectiveHelper {
                             .toLowerCase()
                             .contains("agenda")
                     && !game.isFowMode()) {
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
+                MessageHelper.sendMessageToCorrectChannel(
+                        player,
                         Msg.of("common.secretObjective.scoredNotice")
                                 .with("ping", game.getPing())
-                                .with("phase", "agenda")
-                                .build(game));
+                                .with("phase", "agenda"));
             }
             if ("dhw".equalsIgnoreCase(entry.getKey())) { // destroy heretical works
                 if (player.getCrf() + player.getHrf() + player.getIrf() + player.getUrf() == 2
@@ -243,11 +241,9 @@ public class SecretObjectiveHelper {
                             factionChecker + "deleteButtons", Msg.of("status.secret.finish.button"), Lang.of(game));
                     purgeFragButtons.add(transact2);
 
-                    MessageHelper.sendMessageToChannelWithButtons(
-                            player.getCorrectChannel(),
-                            Msg.of("status.secret.purge")
-                                    .withPlayer(player, PlayerForm.UNFOGGED)
-                                    .build(game),
+                    MessageHelper.sendMessageToCorrectChannelWithButtons(
+                            player,
+                            Msg.of("status.secret.purge").withPlayer(player, PlayerForm.UNFOGGED),
                             purgeFragButtons);
                 }
             } else if ("fsn".equalsIgnoreCase(entry.getKey())) { // form a spy network
@@ -284,9 +280,8 @@ public class SecretObjectiveHelper {
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
         HeroUnlockCheckService.checkIfHeroUnlocked(game, player);
         if (player.hasAbility("dark_purpose")) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("status.secret.dark").withPlayer(player).build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("status.secret.dark").withPlayer(player));
             List<Button> buttons = ButtonHelper.getGainCCButtons(player);
             String message2 = Msg.of("common.currentCommandTokensGain1Command")
                     .withPlayer(player, PlayerForm.UNFOGGED)
@@ -303,18 +298,15 @@ public class SecretObjectiveHelper {
                     Lang.of(game),
                     CardEmojis.SecretObjective));
             buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("status.secret.plausible").withPlayer(player).build(game),
-                    buttons);
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player, Msg.of("status.secret.plausible").withPlayer(player), buttons);
         }
         if (game.isMuaatManiaMode()) {
             ButtonHelper.offerMMBoon(player, game);
         }
         if (player.hasTech("tf-yinascendant")) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("status.secret.yin").withPlayer(player).build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("status.secret.yin").withPlayer(player));
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.drawOneAbility(Lang.of(game))
                     .withLabel(Msg.of("common.draw1Ability.button").build(game)));
@@ -338,12 +330,11 @@ public class SecretObjectiveHelper {
 
     public static boolean showAll(Player player, Player player2, Game game) {
         if (XinTechHandler.hasAstromanticCloakSteel(player) && player != player2) {
-            MessageHelper.sendMessageToChannel(
-                    player2.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player2,
                     Msg.of("status.secret.cloak")
                             .with("viewer", Arg.player(player2, PlayerForm.REPRESENTATION))
-                            .with("owner", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
-                            .build(game));
+                            .with("owner", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)));
             return false;
         }
         KnownCardsService.recordHandShown(player2, player, KnownCardType.SECRET_OBJECTIVE);

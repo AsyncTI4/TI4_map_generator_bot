@@ -37,12 +37,11 @@ class JRStructureButtonHandler {
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
 
         } else {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
+            MessageHelper.sendMessageToCorrectChannel(
+                    player,
                     Msg.of("explore.jrStructure.tradeGood")
                             .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
-                            .with("change", player.gainTG(1))
-                            .build(game));
+                            .with("change", player.gainTG(1)));
             ButtonHelperAbilities.pillageCheck(player, game);
             ButtonHelperAgents.resolveArtunoCheck(player, 1);
         }

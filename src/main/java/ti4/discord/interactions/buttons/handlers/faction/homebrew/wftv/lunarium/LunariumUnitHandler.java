@@ -40,12 +40,11 @@ public class LunariumUnitHandler {
         Tile tile = game.getTileFromPlanet(planet);
         if (tile == null) return;
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 mech " + planet);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.lunariumUnit.placed1MechOnUsingLunar")
                         .withPlayer(player)
-                        .with("planet", Helper.getPlanetRepresentation(planet, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planet, game)));
         ButtonHelper.deleteMessage(event);
     }
 }

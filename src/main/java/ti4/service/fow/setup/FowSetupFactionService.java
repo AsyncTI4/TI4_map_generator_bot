@@ -427,10 +427,8 @@ final class FowSetupFactionService {
                 factionButtons.add(Buttons.green(
                         "fowSetupFactionDealtPick_" + alias, faction.getFactionName(), faction.getFactionEmoji()));
             }
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
-                    Msg.of("fow.factions.pick").withPlayer(player).build(game),
-                    factionButtons);
+            MessageHelper.sendMessageToCorrectChannelWithButtons(
+                    player, Msg.of("fow.factions.pick").withPlayer(player), factionButtons);
         }
         FowSetupWizardService.saveState(game, state);
         return Msg.of("fow.factions.dealt")

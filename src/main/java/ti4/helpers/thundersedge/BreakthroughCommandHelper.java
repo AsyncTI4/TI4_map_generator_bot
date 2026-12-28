@@ -240,10 +240,8 @@ public final class BreakthroughCommandHelper {
                 player.addPlanet("grove");
                 Planet grove = game.getPlanetsInfo().get("grove");
                 if (grove != null) grove.updateGroveStats(player);
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        Msg.of("faction.breakthroughCommand.addedGrovePlanetCardPlay")
-                                .build(game));
+                MessageHelper.sendMessageToCorrectChannel(
+                        player, Msg.of("faction.breakthroughCommand.addedGrovePlanetCardPlay"));
             }
             if ("celdauribt".equalsIgnoreCase(bt.getID())) {
                 player.addOwnedUnitByID("celdauri_celagrom");
@@ -258,11 +256,8 @@ public final class BreakthroughCommandHelper {
                 if (tile != null) {
                     tile.addToken("token_nebula_async.png", "space");
                 }
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        Msg.of("faction.breakthroughCommand.nebula")
-                                .withPlayer(player)
-                                .build(game));
+                MessageHelper.sendMessageToCorrectChannel(
+                        player, Msg.of("faction.breakthroughCommand.nebula").withPlayer(player));
             }
             if ("cabalbt".equalsIgnoreCase(bt.getID())) {
                 if (btIDs.size() == 1) {
@@ -281,11 +276,10 @@ public final class BreakthroughCommandHelper {
             }
             if (OnyxxaBreakthroughHandler.entersFractureWithoutRoll(bt.getID()) && btIDs.size() == 1) {
                 if (FractureService.enterPlayOrExplain(null, game, player, bt.getID())) {
-                    MessageHelper.sendMessageToChannel(
-                            player.getCorrectChannel(),
+                    MessageHelper.sendMessageToCorrectChannel(
+                            player,
                             Msg.of("faction.breakthroughCommand.stones")
-                                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                                    .build(game));
+                                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING));
                 }
             }
             if ("firmamentbt".equalsIgnoreCase(bt.getID())) {
@@ -403,11 +397,8 @@ public final class BreakthroughCommandHelper {
                     case "nekrobt" -> {
                         Game game = player.getGame();
                         List<Button> buttons = getNekroBtFixButtons(game, player);
-                        MessageHelper.sendMessageToChannel(
-                                player.getCorrectChannel(),
-                                Msg.of("faction.breakthroughCommand.useTheseButtonsFixBreakthrough")
-                                        .build(game),
-                                buttons);
+                        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                                player, Msg.of("faction.breakthroughCommand.useTheseButtonsFixBreakthrough"), buttons);
                     }
                     default -> {
                         String msg = Msg.of("faction.breakthroughCommand.failed")

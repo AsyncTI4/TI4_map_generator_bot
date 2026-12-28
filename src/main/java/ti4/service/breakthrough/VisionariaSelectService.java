@@ -74,12 +74,11 @@ public class VisionariaSelectService {
                 game.getMainGameChannel(), message, game, player, buttons, GameMessageType.VISIONARIA);
         for (Player player_ : game.getRealPlayers()) {
             if (!player_.equals(player)) {
-                MessageHelper.sendMessageToChannel(
-                        player_.getCardsInfoThread(),
+                MessageHelper.sendMessageToPlayerCardsInfoThread(
+                        player_,
                         Msg.of("faction.visionariaSelect.notice")
                                 .withPlayer(player_, PlayerForm.UNFOGGED)
-                                .with("name", visionariaName(game))
-                                .build(player_));
+                                .with("name", visionariaName(game)));
             }
         }
     }
@@ -144,11 +143,8 @@ public class VisionariaSelectService {
             List<Button> buttons = Arrays.asList(getTactic, getFleet, getStrat, doneGainingCC, resetCC);
             MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), message, buttons);
             if (player.getTg() > 2) {
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        Msg.of("faction.visionariaSelect.spentGoods")
-                                .withPlayer(player)
-                                .build(game));
+                MessageHelper.sendMessageToCorrectChannel(
+                        player, Msg.of("faction.visionariaSelect.spentGoods").withPlayer(player));
                 player.setTg(player.getTg() - 3);
             }
             Player deepwrought = Helper.getPlayerFromUnlockedBreakthrough(game, "deepwroughtbt");

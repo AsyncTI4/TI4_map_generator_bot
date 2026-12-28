@@ -46,8 +46,7 @@ public final class IgnisAuroraHelperTechs {
                         Msg.of("homebrew.ignisAuroraHelperTechs.discardDrawSecretObjective.button"),
                         Lang.of(game),
                         CardEmojis.SecretObjective));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCorrectChannel(), Msg.of("homebrew.resolve").build(game), buttons);
+                MessageHelper.sendMessageToCorrectChannelWithButtons(player, Msg.of("homebrew.resolve"), buttons);
             }
             case "stellarcorridors" -> postStellarCorridors(event, game, player);
             default ->
@@ -89,10 +88,7 @@ public final class IgnisAuroraHelperTechs {
         };
         String action = "removeCCFromBoard_stellarcorridors";
         List<Button> buttons = ButtonHelper.getTilesWithPredicateForAction(player, game, action, pred, false);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                Msg.of("homebrew.ignisAuroraHelperTechs.useButtonsRemoveOneCommand")
-                        .build(game),
-                buttons);
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player, Msg.of("homebrew.ignisAuroraHelperTechs.useButtonsRemoveOneCommand"), buttons);
     }
 }

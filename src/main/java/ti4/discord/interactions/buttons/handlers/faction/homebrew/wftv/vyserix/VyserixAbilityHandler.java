@@ -22,12 +22,11 @@ public class VyserixAbilityHandler {
 
     public static void onGainPlanetWithTechSpec(
             Player player, Game game, GenericInteractionCreateEvent event, Tile tile, UnitHolder unitHolder) {
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.vyserixAbility.placed1PdsOnDueTo")
                         .with("faction", player.getFactionEmoji())
-                        .with("planet", Helper.getPlanetRepresentation(unitHolder.getName(), game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(unitHolder.getName(), game)));
         AddUnitService.addUnits(event, tile, game, player.getColor(), "pds " + unitHolder.getName());
     }
 

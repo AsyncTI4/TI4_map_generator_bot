@@ -531,8 +531,8 @@ public class RevenantLeadersHandler {
 
         game.setStoredValue(REVPONTHOUS_USED + player.getFaction(), "true");
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 " + unit + " " + location);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.revenantLeaders.placed1InDueToMelloh")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with(
@@ -540,8 +540,7 @@ public class RevenantLeadersHandler {
                                 ("ff".equals(unit)
                                         ? Msg.of("homebrew.choice.fighter")
                                         : Msg.of("homebrew.choice.infantry")))
-                        .with("system", tile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", tile.getRepresentationForButtons(game, player)));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -1501,18 +1500,14 @@ public class RevenantLeadersHandler {
         String targetColor = buttonID.replace(SELECT_LICH_TARGET, "");
         Player target = game.getPlayerFromColorOrFaction(targetColor);
         if (target == null) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(),
-                    Msg.of("homebrew.couldNotFindPlayer").build(game));
+            MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("homebrew.couldNotFindPlayer"));
             ButtonHelper.deleteMessage(event);
             return;
         }
 
         List<Leader> commanders = commandersOf(target);
         if (commanders.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("homebrew.playerNoCommander").build(game));
+            MessageHelper.sendMessageToCorrectChannel(player, Msg.of("homebrew.playerNoCommander"));
             ButtonHelper.deleteMessage(event);
             return;
         }

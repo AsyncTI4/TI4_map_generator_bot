@@ -96,13 +96,12 @@ public class OpaAbilitiesHandler {
         AddTileService.addTile(game, newTile);
         game.clearPlanetsCache();
 
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("homebrew.opaAbilities.replacedWithUsingOccupationalHazard")
                         .withPlayer(player)
                         .with("oldTileRepresentation", oldTileRepresentation)
-                        .with("system", newTile.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system", newTile.getRepresentationForButtons(game, player)));
         resolveBelterWay(game, player);
         ButtonHelper.deleteMessage(event);
     }

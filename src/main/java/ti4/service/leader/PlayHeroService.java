@@ -207,9 +207,8 @@ public class PlayHeroService {
                             player,
                             leaderModel.getAlias(),
                             event.getChannel().getName());
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("leader.playHero.played").withPlayer(player).build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("leader.playHero.played").withPlayer(player));
             player.getCorrectChannel()
                     .sendMessageEmbeds(FrankenAlternateTextService.getLeaderEmbed(
                             game, leaderModel, false, true, false, showFlavourText, game.isTwilightsFallMode()))
@@ -298,10 +297,8 @@ public class PlayHeroService {
                 buttons.add(Buttons.green(
                         prefix + "drawActionCards_1", Msg.of("common.draw1ActionCard.button"), Lang.of(game)));
                 buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCorrectChannel(),
-                        Msg.of("leader.playHero.useTheseButtonsGain2").build(game),
-                        buttons);
+                MessageHelper.sendMessageToCorrectChannelWithButtons(
+                        player, Msg.of("leader.playHero.useTheseButtonsGain2"), buttons);
             }
             case "obsidianhero" -> {
                 player.clearExhaustedPlanets(false);
@@ -378,10 +375,8 @@ public class PlayHeroService {
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        Msg.of("leader.playHero.willUnfortunatelyNeedUseDicecord")
-                                .build(game));
+                MessageHelper.sendMessageToCorrectChannel(
+                        player, Msg.of("leader.playHero.willUnfortunatelyNeedUseDicecord"));
             }
             case "ardentiahero" -> ArdentiaLeadersHandler.startArdentiaHero(event, game, player);
             case "revenantkairnhero" -> RevenantLeadersHandler.startRevKairnHero(event, game, player);
@@ -559,11 +554,10 @@ public class PlayHeroService {
                     List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(
                             player, game, event, "kjalHero_" + tile.getPosition());
                     if (!buttons.isEmpty()) {
-                        MessageHelper.sendMessageToChannelWithButtons(
-                                player.getCorrectChannel(),
+                        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                                player,
                                 Msg.of("leader.playHero.useButtonsRemoveCommandToken")
-                                        .with("tile", tile.getRepresentationForButtons(game, player))
-                                        .build(game),
+                                        .with("tile", tile.getRepresentationForButtons(game, player)),
                                 buttons);
                     }
                 }
@@ -580,10 +574,8 @@ public class PlayHeroService {
             case "vaylerianhero" -> {
                 List<Button> removeCCs = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "vaylerianhero");
                 if (!removeCCs.isEmpty()) {
-                    MessageHelper.sendMessageToChannelWithButtons(
-                            player.getCorrectChannel(),
-                            Msg.of("leader.playHero.useButtonsRemove1Command").build(game),
-                            removeCCs);
+                    MessageHelper.sendMessageToCorrectChannelWithButtons(
+                            player, Msg.of("leader.playHero.useButtonsRemove1Command"), removeCCs);
                 }
                 game.setStoredValue("vaylerianHeroActive", "true");
                 MessageHelper.sendMessageToChannel(
@@ -679,17 +671,13 @@ public class PlayHeroService {
 
                 boolean cabalCommander =
                         productionValue > 0 && game.playerHasLeaderUnlockedOrAlliance(player, "cabalcommander");
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
+                MessageHelper.sendMessageToCorrectChannel(
+                        player,
                         Msg.of("leader.playHero.sanction.produce")
                                 .withPlayer(player)
                                 .with("production", productionValue)
-                                .with("cabalCommander", Arg.yesNo(cabalCommander))
-                                .build(game));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCorrectChannel(),
-                        Msg.of("common.produceUnits").build(game),
-                        buttons);
+                                .with("cabalCommander", Arg.yesNo(cabalCommander)));
+                MessageHelper.sendMessageToCorrectChannelWithButtons(player, Msg.of("common.produceUnits"), buttons);
 
                 if (player.hasUnit("tf-productionbiomes")
                         && ButtonHelper.getTilesOfPlayersSpecificUnits(game, player, UnitType.Spacedock)
@@ -925,19 +913,16 @@ public class PlayHeroService {
                     }
                     pending.add(p2);
                     List<Button> buttons = getYssarilHeroActionCardButtons(player, p2);
-                    MessageHelper.sendMessageToChannelWithButtons(
-                            p2.getCardsInfoThread(),
-                            Msg.of("leader.playHero.yssaril.chooseOffer")
-                                    .withPlayer(p2, PlayerForm.UNFOGGED)
-                                    .build(p2),
+                    MessageHelper.sendMessageToPlayerCardsInfoThread(
+                            p2,
+                            Msg.of("leader.playHero.yssaril.chooseOffer").withPlayer(p2, PlayerForm.UNFOGGED),
                             buttons);
                 }
                 YssarilButtonHandler.HERO_TRACKER.start(game, player, pending);
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
+                MessageHelper.sendMessageToCorrectChannel(
+                        player,
                         Msg.of("leader.playHero.yssaril.offersRequested")
-                                .with("player", hero(player, showFlavourText))
-                                .build(game));
+                                .with("player", hero(player, showFlavourText)));
             }
             case "keleresheroharka" -> resolveKeleresHeroMentak(game, player, event);
         }

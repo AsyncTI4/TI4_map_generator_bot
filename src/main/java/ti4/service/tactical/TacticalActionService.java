@@ -173,19 +173,15 @@ public class TacticalActionService {
                 Player borrowedFrom = game.getPlayerFromColorOrFaction(borrowedAuthorityColor);
                 String borrowedFromName =
                         borrowedFrom == null ? borrowedAuthorityColor : borrowedFrom.getFactionNameOrColor();
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        Msg.of("tactical.authority.returned")
-                                .withPlayer(player)
-                                .with("owner", borrowedFromName)
-                                .build(game));
+                MessageHelper.sendMessageToCorrectChannel(
+                        player,
+                        Msg.of("tactical.authority.returned").withPlayer(player).with("owner", borrowedFromName));
                 if (borrowedFrom != null) {
-                    MessageHelper.sendMessageToChannel(
-                            borrowedFrom.getCorrectChannel(),
+                    MessageHelper.sendMessageToCorrectChannel(
+                            borrowedFrom,
                             Msg.of("tactical.authority.placed")
                                     .withPlayer(borrowedFrom, PlayerForm.UNFOGGED)
-                                    .with("system", tile.getRepresentationForButtons(game, borrowedFrom))
-                                    .build(game));
+                                    .with("system", tile.getRepresentationForButtons(game, borrowedFrom)));
                 }
                 if (game.isFowMode()) {
                     FoWHelper.pingSystem(
@@ -331,12 +327,9 @@ public class TacticalActionService {
             if (tile == player.getHomeSystemTile()
                     && game.getStoredValue("unclaimedRelicLocations").contains(player.getFaction())) {
                 Die d1 = new Die(10);
-                MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        Msg.of("tactical.travel.defense")
-                                .withPlayer(player)
-                                .with("result", d1.getResult())
-                                .build(game));
+                MessageHelper.sendMessageToCorrectChannel(
+                        player,
+                        Msg.of("tactical.travel.defense").withPlayer(player).with("result", d1.getResult()));
                 if (d1.isSuccess()) {
                     game.setStoredValue(
                             "unclaimedRelicLocations",

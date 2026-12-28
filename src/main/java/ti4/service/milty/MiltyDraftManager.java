@@ -435,10 +435,8 @@ public class MiltyDraftManager {
             if (!getQueueButtons(player, game).isEmpty()
                     && getQueuedPick(player, game) == null
                     && player != nextDrafter) {
-                MessageHelper.sendMessageToChannel(
-                        player.getCardsInfoThread(),
-                        Msg.of("setup.draft.offer").withPlayer(player).build(game),
-                        getQueueButtons(player, game));
+                MessageHelper.sendMessageToPlayerCardsInfoThread(
+                        player, Msg.of("setup.draft.offer").withPlayer(player), getQueueButtons(player, game));
             }
         } else {
             MessageHelper.sendMessageToChannel(

@@ -247,10 +247,8 @@ public class BlueReverieArtifactRelicHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(), player.getRepresentationNoPing() + " discarded _Unknown Artifact_.");
         if (player != activePlayer) {
-            MessageHelper.sendMessageToChannel(
-                    activePlayer.getCorrectChannel(),
-                    Msg.of("homebrew.blueReverieArtifactRelic.eachShipsHasMoveValue")
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    activePlayer, Msg.of("homebrew.blueReverieArtifactRelic.eachShipsHasMoveValue"));
         }
         ButtonHelper.deleteTheOneButton(event);
     }

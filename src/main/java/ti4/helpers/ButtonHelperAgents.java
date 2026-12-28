@@ -625,9 +625,8 @@ public final class ButtonHelperAgents {
         UnitHolder space = tile.getUnitHolders().get(Constants.SPACE);
         List<String> gloryTokens = getGloryTokensLeft(game);
         if (gloryTokens.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("leader.glory.limit").withPlayer(player).build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("leader.glory.limit").withPlayer(player));
             return;
         }
         space.addToken(gloryTokens.getFirst());
@@ -760,13 +759,12 @@ public final class ButtonHelperAgents {
         if ("space".equalsIgnoreCase(unitHName)) {
             unitHName = "";
         }
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("leader.jolnar.removed")
                         .with("emoji", player.getFactionEmoji())
                         .with("holder", ButtonHelper.getUnitHolderRep(unitHolder, tile, game))
-                        .with("yssaril", Arg.yesNo(player.hasUnexhaustedLeader("yssarilagent")))
-                        .build(game));
+                        .with("yssaril", Arg.yesNo(player.hasUnexhaustedLeader("yssarilagent"))));
         RemoveUnitService.removeUnits(event, tile, game, player.getColor(), "1 infantry " + unitHName);
         ButtonHelper.resolveInfantryRemoval(player, 1, tile);
         if (unitHolder.getUnitCount(UnitType.Infantry, player.getColor()) < 1) {

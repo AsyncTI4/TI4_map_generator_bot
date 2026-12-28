@@ -184,13 +184,12 @@ public class AuditBrActionCardHandler {
             }
         }
         ButtonHelperAbilities.oceanBoundCheck(game);
-        MessageHelper.sendMessageToChannel(
-                target.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                target,
                 Msg.of("ac.auditBrActionCard.placed2OfSInfantryInto")
                         .withPlayer(target, PlayerForm.REPRESENTATION_NO_PING)
                         .with("player2", Arg.player(auditPlayer, PlayerForm.REPRESENTATION_NO_PING))
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game)));
         ButtonHelper.deleteMessage(event);
     }
 

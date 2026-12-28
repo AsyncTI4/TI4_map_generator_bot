@@ -303,13 +303,12 @@ public class ThirtyKBoardAcButtonHandler {
         if (tile == null || infantry < 1) return;
         AddUnitService.addUnits(event, tile, game, player.getColor(), infantry + " inf " + planet);
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.thirtyKBoardAc.volunteersGatheredAlongTheWayRally")
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
-                        .with("infantry", infantry)
-                        .build(game));
+                        .with("infantry", infantry));
     }
 
     private static PlanetTargetSpec distantMapsSpec(Game game, Player player) {
@@ -485,13 +484,12 @@ public class ThirtyKBoardAcButtonHandler {
                     "Pay 2 Trade Goods To Explore"));
         }
         buttons.add(Buttons.red(owner.factionButtonChecker() + "deleteButtons", "Decline"));
-        MessageHelper.sendMessageToChannelWithButtons(
-                owner.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                owner,
                 Msg.of("ac.thirtyKBoardAc.youMayPay2TradeGoods")
                         .withPlayer(owner, PlayerForm.UNFOGGED)
                         .with("emoji", FoWHelper.factionEmojiOrAnon(game, player, "the player who revealed it"))
-                        .with("planetName", planetName)
-                        .build(game),
+                        .with("planetName", planetName),
                 buttons);
     }
 
@@ -514,12 +512,11 @@ public class ThirtyKBoardAcButtonHandler {
         player.setTg(player.getTg() - 2);
         ButtonHelperStats.gainTGs(event, game, actor, 2, false);
         List<Button> explore = ButtonHelper.getPlanetExplorationButtons(game, holder, player);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("ac.thirtyKBoardAc.youPaid2TradeGoodsFor")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("planet", Helper.getPlanetRepresentation(planet, game))
-                        .build(game),
+                        .with("planet", Helper.getPlanetRepresentation(planet, game)),
                 explore == null
                         ? List.of()
                         : explore.stream()
@@ -661,13 +658,12 @@ public class ThirtyKBoardAcButtonHandler {
                 game,
                 moved.stream().map(unit -> unit.onUnitHolder(to, "space")).toList());
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.thirtyKBoardAc.spaceFoldsAndYourShipsSlip")
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("system", from.getRepresentationForButtons(game, player))
-                        .with("system2", to.getRepresentationForButtons(game, player))
-                        .build(game));
+                        .with("system2", to.getRepresentationForButtons(game, player)));
     }
 
     @ButtonHandler(FOLDING_STAY)
@@ -731,28 +727,21 @@ public class ThirtyKBoardAcButtonHandler {
         AddUnitService.addUnits(event, tile, game, game.getNeutralColor(), "2 inf " + planetName);
         ButtonHelper.deleteMessage(event);
         String planetRepresentation = Helper.getPlanetRepresentation(planetName, game);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.thirtyKBoardAc.2NeutralInfantryClawTheirWay")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("planetRepresentation", planetRepresentation)
-                        .build(game));
+                        .with("planetRepresentation", planetRepresentation));
         if (onlyStructures) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("ac.effect.structures")
-                            .with("planet", planetRepresentation)
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("ac.effect.structures").with("planet", planetRepresentation));
             return;
         }
         if (defenders.isEmpty()) return;
         StartCombatService.startGroundCombat(defenders.getFirst(), game.getNeutral(), game, event, planet, tile);
         if (defenders.size() > 1) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("ac.effect.survivors")
-                            .with("planet", planetRepresentation)
-                            .build(game));
+            MessageHelper.sendMessageToCorrectChannel(
+                    player, Msg.of("ac.effect.survivors").with("planet", planetRepresentation));
         }
     }
 
@@ -855,11 +844,10 @@ public class ThirtyKBoardAcButtonHandler {
         String planet = buttonID.substring(FINAL_STAND_PLANET.length());
         ThirtyKAcState.setFinalStand(game, player, planet);
         ButtonHelper.deleteMessage(event);
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannel(
+                player,
                 Msg.of("ac.thirtyKBoardAc.makesAFinalStandOnFor")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("planet", Helper.getPlanetRepresentation(planet, game))
-                        .build(game));
+                        .with("planet", Helper.getPlanetRepresentation(planet, game)));
     }
 }

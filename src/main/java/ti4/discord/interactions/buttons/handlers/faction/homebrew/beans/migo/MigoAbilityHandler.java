@@ -307,12 +307,11 @@ public class MigoAbilityHandler {
         }
 
         game.setStoredValue(promptKey, "true");
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
+        MessageHelper.sendMessageToCorrectChannelWithButtons(
+                player,
                 Msg.of("homebrew.migoAbility.choose1HarvestCardToGain")
                         .withPlayer(player)
-                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                        .build(game),
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game)),
                 buttons);
     }
 
