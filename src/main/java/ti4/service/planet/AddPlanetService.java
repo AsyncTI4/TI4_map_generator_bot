@@ -593,7 +593,7 @@ public class AddPlanetService {
                 List<Button> buttons = ButtonHelper.getPlanetExplorationButtons(game, unitHolder, player);
                 if (buttons != null && !buttons.isEmpty()) {
                     String message = Msg.of("planet.addPlanet.explore.naaz")
-                            .with("emoji", player.getFactionEmoji())
+                            .with("emoji", Arg.player(player, PlayerForm.FACTION_EMOJI))
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game);
                     MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
@@ -674,7 +674,7 @@ public class AddPlanetService {
                 if (!containsDMZ) {
                     AddUnitService.addUnits(event, tile, game, player.getColor(), "inf " + planet);
                     message = Msg.of("planet.absol.daxcive")
-                            .with("player", player.getFactionEmoji())
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
                             .with("color", player.getColorEmojiWithName())
                             .with("infantry", UnitEmojis.infantry)
                             .with("planet", Helper.getPlanetRepresentationPlusEmoji(planet, Lang.of(game)))
@@ -822,7 +822,7 @@ public class AddPlanetService {
             List<Button> buttons = ButtonHelper.getPlanetExplorationButtons(game, unitHolder, player);
             if (buttons != null && !buttons.isEmpty()) {
                 String message = Msg.of("planet.addPlanet.explore.prompt")
-                        .with("emoji", player.getFactionEmoji())
+                        .with("emoji", Arg.player(player, PlayerForm.FACTION_EMOJI))
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);

@@ -918,7 +918,7 @@ public class ComponentActionHelper {
                     MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
                 } else if ("orbitalDrop".equalsIgnoreCase(buttonID)) {
                     String successMessage = Msg.of("turn.componentAction.orbitalDrop.spent")
-                            .with("emoji", p1.getFactionEmoji())
+                            .with("emoji", Arg.player(p1, PlayerForm.FACTION_EMOJI))
                             .with("sol", FactionEmojis.Sol)
                             .with("before", String.valueOf(p1.getStrategicCC()))
                             .with("after", String.valueOf(p1.getStrategicCC() - 1))
@@ -935,7 +935,7 @@ public class ComponentActionHelper {
                     } else {
                         p1.addExhaustedRelic("emelpar");
                         successMessage = Msg.of("turn.componentAction.orbitalDrop.scepter")
-                                .with("emoji", p1.getFactionEmoji())
+                                .with("emoji", Arg.player(p1, PlayerForm.FACTION_EMOJI))
                                 .with("relic", RelicHelper.sillySpelling())
                                 .build(game);
                     }
@@ -1278,7 +1278,7 @@ public class ComponentActionHelper {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Msg.of("turn.componentAction.atomics.removed")
-                                .with("emoji", p1.getFactionEmoji())
+                                .with("emoji", Arg.player(p1, PlayerForm.FACTION_EMOJI))
                                 .build(game));
                 List<Button> buttons = new ArrayList<>();
                 if (game.isFowMode()) {
@@ -1395,7 +1395,7 @@ public class ComponentActionHelper {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Msg.of("turn.actionMenu.claim")
-                                .with("player", p1.getFactionEmoji())
+                                .withPlayer(p1, PlayerForm.FACTION_EMOJI)
                                 .build(game));
                 List<Button> buttons = new ArrayList<>();
                 buttons.add(Buttons.blue(
@@ -1804,7 +1804,7 @@ public class ComponentActionHelper {
 
     private static String infernoSpent(Game game, Player player) {
         return Msg.of("turn.componentAction.inferno.spent")
-                .with("emoji", player.getFactionEmoji())
+                .with("emoji", Arg.player(player, PlayerForm.FACTION_EMOJI))
                 .with("muaat", FactionEmojis.Muaat)
                 .with("flagship", UnitEmojis.flagship)
                 .with("before", String.valueOf(player.getStrategicCC()))

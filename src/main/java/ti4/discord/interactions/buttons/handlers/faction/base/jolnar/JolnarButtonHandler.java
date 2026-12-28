@@ -60,7 +60,7 @@ class JolnarButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("faction.jolnar.techSwapped")
-                        .with("player", player.getFactionEmoji())
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI)
                         .with("out", techM1.localizedName(Lang.of(player)))
                         .with("in", techM2.localizedName(Lang.of(player)))
                         .build(player));

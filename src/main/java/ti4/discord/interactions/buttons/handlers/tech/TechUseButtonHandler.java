@@ -75,7 +75,7 @@ class TechUseButtonHandler {
                         ? sarweenQuip(player.getSarweenCounter(), result)
                         : Msg.EMPTY;
                 String msg = Msg.of("tech.techUse.sarween.saved")
-                        .with("faction", player.getFactionEmoji())
+                        .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
                         .with("count", player.getSarweenCounter())
                         .with("quip", quip)
                         .build(game);

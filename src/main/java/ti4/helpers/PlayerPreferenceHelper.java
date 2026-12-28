@@ -13,6 +13,7 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -377,7 +378,7 @@ public final class PlayerPreferenceHelper {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("cardsinfo.preferences.hour")
-                        .with("emoji", player.getFactionEmoji())
+                        .with("emoji", Arg.player(player, PlayerForm.FACTION_EMOJI))
                         .with("time", time),
                 player.getGame());
     }

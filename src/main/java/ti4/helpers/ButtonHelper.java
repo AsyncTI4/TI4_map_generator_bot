@@ -700,7 +700,7 @@ public class ButtonHelper {
         sendToCorrectChannel(
                 player,
                 Msg.of("combat.infantry.placedRevived")
-                        .with("player", player.getFactionEmoji())
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI)
                         .with("amount", amount)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .with("left", player.getStasisInfantry()));
@@ -2791,7 +2791,7 @@ public class ButtonHelper {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("turn.psychoarcheology.exhausted")
-                        .with("player", player.getFactionEmoji())
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .with("before", oldTg)
                         .with("after", player.getTg()),
@@ -3913,7 +3913,9 @@ public class ButtonHelper {
     public static void offerMMBoon(Player p1, Game game) {
         MessageHelper.sendMessageToChannel(
                 p1.getCorrectChannel(),
-                Msg.of("common.earnedBoon").with("player", p1.getFactionEmoji()).build(game));
+                Msg.of("common.earnedBoon")
+                        .withPlayer(p1, PlayerForm.FACTION_EMOJI)
+                        .build(game));
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.gray("redeemMMBoon_5tg", Msg.of("common.gain5Tg.button"), Lang.of(game), MiscEmojis.tg));
         buttons.add(Buttons.gray("redeemMMBoon_secondary", Msg.of("common.resolveScSecondary.button"), Lang.of(game)));
@@ -5516,7 +5518,7 @@ public class ButtonHelper {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("common.placedFrontierToken")
-                        .with("faction", player.getFactionEmoji())
+                        .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
         deleteMessage(event);
@@ -6924,7 +6926,7 @@ public class ButtonHelper {
             MessageHelper.sendMessageToChannel(
                     channel,
                     Msg.of("explore.frontier.foundOne")
-                            .with("player", player.getFactionEmoji())
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
                             .with("card", name1)
                             .with("system", tile.getRepresentation(Lang.of(game)))
                             .build(game));

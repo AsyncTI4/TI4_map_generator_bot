@@ -118,7 +118,7 @@ class StrategyCardFollowMessages {
     }
 
     static Msg autoneticMemory(Player player) {
-        return Msg.of("scs.politics.autoneticMemory").with("emoji", player.getFactionEmoji());
+        return Msg.of("scs.politics.autoneticMemory").with("emoji", Arg.player(player, PlayerForm.FACTION_EMOJI));
     }
 
     static Button exhaustPlanets(SupportedLanguage lang) {
@@ -250,7 +250,7 @@ class StrategyCardFollowMessages {
 
     static Msg constructionBuilding(Player player, String system) {
         return Msg.of("scs.construction.building")
-                .with("faction", player.getFactionEmoji())
+                .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
                 .with("system", system);
     }
 

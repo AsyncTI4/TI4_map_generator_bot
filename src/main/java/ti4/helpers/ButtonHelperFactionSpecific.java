@@ -512,7 +512,7 @@ public final class ButtonHelperFactionSpecific {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("faction.repairedAllOfTheirUnitsOn")
-                        .with("faction", player.getFactionEmoji())
+                        .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
     }
@@ -614,7 +614,7 @@ public final class ButtonHelperFactionSpecific {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("faction.placed1InfantryAtTheEnd")
-                        .with("faction", player.getFactionEmoji())
+                        .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
         player.removeDebtTokens(
@@ -2452,7 +2452,7 @@ public final class ButtonHelperFactionSpecific {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("faction.deployed1DaedalonTnelisMechOn")
-                        .with("faction", player.getFactionEmoji())
+                        .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
         List<Player> players = ButtonHelper.getPlayersWithUnitsOnAPlanet(game, game.getTileFromPlanet(planet), planet);
@@ -2482,7 +2482,7 @@ public final class ButtonHelperFactionSpecific {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("faction.deployed1MechOn")
-                            .with("faction", player.getFactionEmoji())
+                            .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game));
         } else {
@@ -2491,7 +2491,7 @@ public final class ButtonHelperFactionSpecific {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("faction.rohdhna.deployed")
-                            .with("player", player.getFactionEmoji())
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
                             .with("system", tile.getRepresentation(Lang.of(game)))
                             .build(game));
         }
@@ -3454,7 +3454,7 @@ public final class ButtonHelperFactionSpecific {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("faction.placed1InfantryOnTheyHave")
-                        .with("faction", player.getFactionEmoji())
+                        .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .with("player", player.getStasisInfantry())
                         .build(game));
@@ -4577,7 +4577,7 @@ public final class ButtonHelperFactionSpecific {
     public static void resolveScour(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         String planet = buttonID.split("_")[1];
         String msg = Msg.of("faction.usedTheScourAbilityToDiscard")
-                .with("faction", player.getFactionEmoji())
+                .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .build(game);
         player.refreshPlanet(planet);
@@ -4912,7 +4912,7 @@ public final class ButtonHelperFactionSpecific {
                     uH.addDamagedUnit(Mapper.getUnitKey(AliasHandler.resolveUnit("mech"), player.getColorID()), 1);
                     sb.append('\n')
                             .append(Msg.of("faction.nivyn.damaged")
-                                    .with("player", player.getFactionEmoji())
+                                    .withPlayer(player, PlayerForm.FACTION_EMOJI)
                                     .with("system", tile.getRepresentation(Lang.of(game)))
                                     .with(
                                             "holder",
@@ -5515,7 +5515,7 @@ public final class ButtonHelperFactionSpecific {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("faction.rohdhna.replaced")
-                        .with("player", player.getFactionEmoji())
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI)
                         .with("dock", UnitEmojis.spacedock)
                         .with("planet", Helper.getPlanetRepresentationPlusEmoji(planet, Lang.of(game)))
                         .with("sun", UnitEmojis.warsun)

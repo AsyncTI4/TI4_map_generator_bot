@@ -576,7 +576,7 @@ public class PlayerTechService {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Msg.of("tech.destroyingUnitSustainedDamageKrovoz")
-                                .with("player", player.getFactionEmoji())
+                                .withPlayer(player, PlayerForm.FACTION_EMOJI)
                                 .build(game));
             }
             case "absol_nm" -> { // Absol's Neural Motivator
@@ -878,7 +878,7 @@ public class PlayerTechService {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
                             Msg.of("tech.added1InfantryMecatolRex")
-                                    .with("player", player.getFactionEmoji())
+                                    .withPlayer(player, PlayerForm.FACTION_EMOJI)
                                     .build(game));
                     sendNextActionButtonsIfButtonEvent(event, game, player);
                 } else {
@@ -1404,7 +1404,7 @@ public class PlayerTechService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("tech.opportunityDeployIledrithIlyxumMech")
-                            .with("player", player.getFactionEmoji())
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
                             .build(game));
             String message2 = Msg.of("tech.drop1MechLegendaryPlanet")
                     .withPlayer(player, PlayerForm.UNFOGGED)

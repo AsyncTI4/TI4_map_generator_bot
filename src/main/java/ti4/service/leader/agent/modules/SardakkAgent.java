@@ -9,6 +9,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.UnitEmojis;
@@ -81,7 +82,7 @@ public final class SardakkAgent extends AgentModule<SardakkAgent.Choice> {
         return AgentOutcome.of(Message.plain(
                 user,
                 Msg.of("leader.sardakk.placed")
-                        .with("player", user.getFactionEmoji())
+                        .withPlayer(user, PlayerForm.FACTION_EMOJI)
                         .with("infantry", UnitEmojis.infantry)
                         .with("planet", Helper.getPlanetRepresentation(place.planet(), use.game()))
                         .build(user)));

@@ -1149,7 +1149,7 @@ public final class ButtonHelperAbilities {
     public static void resolveDiplomatExhaust(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
         String planet = buttonID.split("_")[1];
         String message = Msg.of("faction.exhaustedTheUnownedPlanetUsingTheir")
-                .with("faction", player.getFactionEmoji())
+                .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .build(game);
         UnitHolder unitHolder = ButtonHelper.getUnitHolderFromPlanetName(planet, game);
@@ -1166,7 +1166,7 @@ public final class ButtonHelperAbilities {
         if (PlanetTargetService.handlePlanetPage(event, game, player, buttonID, tombSpec)) return;
         String planet = buttonID.split("_")[1];
         String message = Msg.of("faction.addedATombTokenTo")
-                .with("faction", player.getFactionEmoji())
+                .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .build(game);
         UnitHolder unitHolder = ButtonHelper.getUnitHolderFromPlanetName(planet, game);
@@ -1180,7 +1180,7 @@ public final class ButtonHelperAbilities {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
                     Msg.of("faction.hadAlreadyAddedATombToken")
-                            .with("faction", player.getFactionEmoji())
+                            .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game));
 
@@ -1196,7 +1196,7 @@ public final class ButtonHelperAbilities {
     public static void addShrineToken(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
         String planet = buttonID.split("_")[1];
         String message = Msg.of("faction.addedAShrineTokenTo")
-                .with("faction", player.getFactionEmoji())
+                .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .build(game);
         UnitHolder unitHolder = ButtonHelper.getUnitHolderFromPlanetName(planet, game);
@@ -1554,7 +1554,7 @@ public final class ButtonHelperAbilities {
         MessageHelper.sendMessageToChannel(
                 belk.getCorrectChannel(),
                 Msg.of("faction.superweapon.mors")
-                        .with("player", belk.getFactionEmoji())
+                        .withPlayer(belk, PlayerForm.FACTION_EMOJI)
                         .with("system", tile.getRepresentation(Lang.of(game)))
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -1627,7 +1627,7 @@ public final class ButtonHelperAbilities {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("faction.superweapon.grom")
-                        .with("player", player.getFactionEmoji())
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI)
                         .with("system", tile.getRepresentation(Lang.of(game)))
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -1944,7 +1944,7 @@ public final class ButtonHelperAbilities {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Msg.of("faction.moved1InfantryFromToUsing")
-                        .with("faction", player.getFactionEmoji())
+                        .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
                         .with("planet", Helper.getPlanetRepresentation(planet1, game))
                         .with("planet2", Helper.getPlanetRepresentation(planet2, game))
                         .build(game));

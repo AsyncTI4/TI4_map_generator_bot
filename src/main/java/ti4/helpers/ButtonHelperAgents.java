@@ -163,7 +163,7 @@ public final class ButtonHelperAgents {
         String msg = Msg.of("leader.arborec.removed")
                 .with("damaged", Arg.yesNo(damaged))
                 .with("unit", unitKey.unitEmoji())
-                .with("emoji", player.getFactionEmoji())
+                .with("emoji", Arg.player(player, PlayerForm.FACTION_EMOJI))
                 .build(game);
 
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -445,7 +445,7 @@ public final class ButtonHelperAgents {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("leader.readiedWith")
-                        .with("faction", player.getFactionEmoji())
+                        .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .with(
                                 "agentLifecycle",
@@ -613,7 +613,7 @@ public final class ButtonHelperAgents {
         }
         spaceAS.addToken(tokenToMove);
         String msg = Msg.of("leader.glory.moved")
-                .with("player", player.getFactionEmoji())
+                .withPlayer(player, PlayerForm.FACTION_EMOJI)
                 .with("origin", tile.getRepresentation(Lang.of(game)))
                 .with("system", tileAS.getRepresentation(Lang.of(game)))
                 .build(game);
@@ -634,7 +634,7 @@ public final class ButtonHelperAgents {
         }
         space.addToken(gloryTokens.getFirst());
         String msg = Msg.of("leader.glory.added")
-                .with("player", player.getFactionEmoji())
+                .withPlayer(player, PlayerForm.FACTION_EMOJI)
                 .with("system", tile.getRepresentation(Lang.of(game)))
                 .build(game);
         ButtonHelperAbilities.oceanBoundCheck(game);
@@ -765,7 +765,7 @@ public final class ButtonHelperAgents {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("leader.jolnar.removed")
-                        .with("emoji", player.getFactionEmoji())
+                        .with("emoji", Arg.player(player, PlayerForm.FACTION_EMOJI))
                         .with("holder", ButtonHelper.getUnitHolderRep(unitHolder, tile, game))
                         .with("yssaril", Arg.yesNo(player.hasUnexhaustedLeader("yssarilagent")))
                         .build(game));

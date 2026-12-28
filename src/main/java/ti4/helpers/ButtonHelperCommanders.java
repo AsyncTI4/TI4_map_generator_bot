@@ -193,7 +193,7 @@ public class ButtonHelperCommanders {
     public static void cymiaeCommanderRes(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         String planet = buttonID.split("_")[1];
         String msg = Msg.of("leader.willDiscard1ActionCardTo")
-                .with("faction", player.getFactionEmoji())
+                .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
                 .with("emoji", UnitEmojis.mech)
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .build(game);
@@ -578,7 +578,7 @@ public class ButtonHelperCommanders {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("leader.khrask.placed")
-                        .with("player", player.getFactionEmoji())
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI)
                         .with("system", tile.getRepresentation(Lang.of(game)))
                         .build(game));
         List<Button> systemButtons = TacticalActionService.getLandingTroopsButtons(
@@ -1026,7 +1026,7 @@ public class ButtonHelperCommanders {
 
         if (player.hasUnit("tk-genesiscorps")) {
             String msg = Msg.of("leader.placed1InfantryOnUsingGenesis")
-                    .with("faction", player.getFactionEmoji())
+                    .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
                     .with("planet", Helper.getPlanetRepresentation(planet, game))
                     .with("emoji", UnitEmojis.infantry)
                     .with("emoji2", FactionEmojis.Sol)
@@ -1047,7 +1047,7 @@ public class ButtonHelperCommanders {
         String planet = buttonID.split("_")[1];
         Die d1 = new Die(7);
         Msg msg = Msg.of("leader.dreamwalkersRoll")
-                .with("faction", player.getFactionEmoji())
+                .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .with("result", d1.getResult())
                 .with("placed", Arg.yesNo(d1.isSuccess()));
@@ -1082,7 +1082,7 @@ public class ButtonHelperCommanders {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("leader.destroyed1OpposingInfantryOnUsing")
-                        .with("faction", player.getFactionEmoji())
+                        .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
     }

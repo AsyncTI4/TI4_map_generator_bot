@@ -180,7 +180,7 @@ public final class DSHelperBreakthroughs {
         String msg = Msg.of("homebrew.breakthroughs.removed")
                 .with("damaged", Arg.yesNo(damaged))
                 .with("value", unitKey.unitEmoji())
-                .with("recipient", player.getFactionEmoji())
+                .with("recipient", Arg.player(player, PlayerForm.FACTION_EMOJI))
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
         List<Button> buttons = new ArrayList<>();

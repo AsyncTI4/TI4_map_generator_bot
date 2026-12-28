@@ -56,7 +56,7 @@ public final class TeHelperTechs {
         UnitKey infKey = Units.getUnitKey(UnitType.Infantry, player.getColorID());
         String ability = bulwark ? "_Black Trench Bulwark_" : "_Magen Defense Grid_";
         StringBuilder msg = new StringBuilder(Msg.of("tech.teTechs.magen.resolved")
-                .with("player", player.getFactionEmoji())
+                .withPlayer(player, PlayerForm.FACTION_EMOJI)
                 .with("ability", ability)
                 .with("position", tile.getPosition())
                 .build(game));

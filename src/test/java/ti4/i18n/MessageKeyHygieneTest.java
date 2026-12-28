@@ -61,6 +61,9 @@ class MessageKeyHygieneTest {
     private static final Pattern CONTINUATION = Pattern.compile(
             "^(?:\\\\u0020|\\s)*(?:[,.;:!?](?!\\.\\.)|(?:and|or|but|due to|for|on|in|at|from|to|by|with|of|as"
                     + "|after|than|into)\\s)|,(?:\\\\u0020|\\s)*$");
+    // A faction's own emoji (`flavorFaction.getFactionEmoji()`) is fine; a player's names their faction in Fog of War.
+    private static final Pattern RAW_FACTION_EMOJI =
+            Pattern.compile("\\.with\\(\\s*\"\\w+\",\\s*(?!\\w*[fF]action\\.)[\\w.()]+\\.getFactionEmoji\\(\\)\\s*\\)");
     private static final Pattern RAW_PLAYER =
             Pattern.compile("\\.with\\(\\s*\"player\",\\s*(?:Arg\\.raw\\(\\s*)?\\w+\\."
                     + "getRepresentation(?:|NoPing|Unfogged|UnfoggedNoPing)\\(\\)");
@@ -112,18 +115,42 @@ class MessageKeyHygieneTest {
 
     @Test
     void playersArePassedAsPlayerArguments() throws IOException {
-        List<String> raw = new ArrayList<>();
+        assertThat(sourcesMatching(RAW_PLAYER))
+                .as("Use withPlayer(player, PlayerForm.X) or Arg.player(player, PlayerForm.X) instead of the text")
+                .isEmpty();
+    }
+
+    @Test
+    void factionEmojisArePassedFogSafe() throws IOException {
+        assertThat(sourcesMatching(RAW_FACTION_EMOJI))
+                .as(
+                        "getFactionEmoji() names the faction in Fog of War. Use withPlayer(player, PlayerForm.FACTION_EMOJI)"
+                                + " or Arg.player(player, PlayerForm.FACTION_EMOJI)")
+                .isEmpty();
+    }
+
+    @Test
+    void selfTestReportsRawFactionEmojis() {
+        assertThat(RAW_FACTION_EMOJI
+                        .matcher(".with(\"faction\", player.getFactionEmoji())")
+                        .find())
+                .isTrue();
+        assertThat(RAW_FACTION_EMOJI
+                        .matcher(".with(\"emoji\", flavorFaction.getFactionEmoji())")
+                        .find())
+                .isFalse();
+    }
+
+    private static List<String> sourcesMatching(Pattern pattern) throws IOException {
+        List<String> matching = new ArrayList<>();
         try (Stream<Path> files = Files.walk(MAIN_SOURCES)) {
             for (Path file : files.filter(p -> p.toString().endsWith(".java")).toList()) {
-                if (RAW_PLAYER.matcher(Files.readString(file)).find()) {
-                    raw.add(file.toString());
+                if (pattern.matcher(Files.readString(file)).find()) {
+                    matching.add(file.toString());
                 }
             }
         }
-
-        assertThat(raw)
-                .as("Use withPlayer(player, PlayerForm.X) or Arg.player(player, PlayerForm.X) instead of the text")
-                .isEmpty();
+        return matching;
     }
 
     @Test

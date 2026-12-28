@@ -30,6 +30,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.helpers.thundersedge.TeHelperActionCards;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -1268,7 +1269,7 @@ public class BlueReverieTechHelper {
             return;
         }
         String msg1 = Msg.of("homebrew.blueReverieTech.usedSelfAssemblyRoutinesToPlace")
-                .with("faction", player.getFactionEmoji())
+                .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .build(game);
         AddUnitService.addUnits(event, tile, game, player.getColor(), "mech " + planet);

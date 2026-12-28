@@ -3392,7 +3392,7 @@ public final class ButtonHelperModifyUnits {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("common.moved1FromToWithAn")
-                        .with("faction", player.getFactionEmoji())
+                        .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
                         .with("detail", Msg.of("common.unit.label.button").with("unit", unit))
                         .with("system", tile1.getRepresentationForButtons(game, player))
                         .with("system2", tile2.getRepresentationForButtons(game, player))

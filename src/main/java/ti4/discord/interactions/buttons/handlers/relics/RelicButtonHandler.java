@@ -47,7 +47,7 @@ class RelicButtonHandler {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Msg.of("explore.relicUse.notReady")
-                            .with("player", player.getFactionEmoji())
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
                             .with("relic", relic)
                             .build(game));
             return;
@@ -56,7 +56,7 @@ class RelicButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("explore.relicUse.exhausted")
-                        .with("player", player.getFactionEmoji())
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI)
                         .with("relic", Mapper.getRelic(relic).localizedName(Lang.of(game)))
                         .build(game));
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);

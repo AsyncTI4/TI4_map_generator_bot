@@ -5,6 +5,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 
 @UtilityClass
@@ -30,7 +31,7 @@ public class AhkSieverIncome {
 
     public static String totalNote(Game game, Player player) {
         return Msg.of("leader.teCommanders.ahkSiever.total")
-                .with("player", player.getFactionEmoji())
+                .withPlayer(player, PlayerForm.FACTION_EMOJI)
                 .with("gained", player.getAhkSieverCommoditiesGained())
                 .with("converted", player.getAhkSieverCommoditiesConverted())
                 .with("hasConverted", Arg.yesNo(player.getAhkSieverCommoditiesConverted() > 0))

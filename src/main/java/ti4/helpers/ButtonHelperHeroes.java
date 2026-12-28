@@ -1147,7 +1147,7 @@ public class ButtonHelperHeroes {
         DestroyUnitService.destroyAllUnits(event, game.getTileFromPlanet(planetName), game, unitHolder, false);
         String planetRep = Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game);
         String msg = Msg.of("leader.destroyedAllUnitsOnThePlanet")
-                .with("faction", player.getFactionEmoji())
+                .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI))
                 .with("destroyedUnits", destroyedUnits.toString())
                 .with("planetRep", planetRep)
                 .build(game);

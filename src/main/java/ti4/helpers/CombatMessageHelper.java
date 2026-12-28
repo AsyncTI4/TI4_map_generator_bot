@@ -16,6 +16,7 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.DiceHelper.Die;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -384,7 +385,7 @@ public final class CombatMessageHelper {
         SupportedLanguage lang = Lang.of(player);
         String subject = combatName(title, lang) + " " + MiscEmojis.RollDice;
         String line = Msg.of("combat.roll.heading")
-                        .with("actor", player.getFactionEmoji())
+                        .with("actor", Arg.player(player, PlayerForm.FACTION_EMOJI))
                         .with("subject", subject)
                         .build(lang)
                 + "\n";

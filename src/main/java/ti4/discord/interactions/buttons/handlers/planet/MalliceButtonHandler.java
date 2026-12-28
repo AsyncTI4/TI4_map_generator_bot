@@ -9,6 +9,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -21,7 +22,7 @@ class MalliceButtonHandler {
     public static void malliceConvertComm(ButtonInteractionEvent event, Player player, Game game) {
         int commod = player.getCommodities();
         String message = Msg.of("planet.mallice.converted")
-                .with("player", player.getFactionEmoji())
+                .withPlayer(player, PlayerForm.FACTION_EMOJI)
                 .with("count", commod)
                 .with("before", player.getTg())
                 .with("after", player.getTg() + commod)
@@ -38,7 +39,7 @@ class MalliceButtonHandler {
     @ButtonHandler("mallice_2_tg")
     public static void mallice2tg(ButtonInteractionEvent event, Player player, Game game) {
         String message = Msg.of("planet.mallice.exhausted")
-                .with("player", player.getFactionEmoji())
+                .withPlayer(player, PlayerForm.FACTION_EMOJI)
                 .with("planet", Arg.model(ModelType.PLANET, "mallice"))
                 .with("gain", player.gainTG(2))
                 .build(game);
