@@ -4600,9 +4600,8 @@ public final class ButtonHelperFactionSpecific {
                         "veldyrAttach_" + planet + "_" + pnID, Helper.getPlanetRepresentation(planet, game)));
             }
         }
-        String message = player.getRepresentationUnfogged()
-                + ", please choose which planet you wish to attach the _Branch Office_ to.";
-        MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
+        Msg message = Msg.of("homebrew.branchOffice.choosePlanet").withPlayer(player, PlayerForm.UNFOGGED);
+        MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, game, buttons);
     }
 
     public static List<Button> getButtonsToTakeSomeonesAC(Player thief, Player victim) {
