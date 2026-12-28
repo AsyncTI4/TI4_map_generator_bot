@@ -117,7 +117,7 @@ class ActionCardButtonHandler {
                 .with("card", acName)
                 .with("targetKnown", Arg.yesNo(targetPlayer != null))
                 .with("target", target)
-                .with("player", Arg.player(player, PlayerForm.UNFOGGED))
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("exhaust", "none")
                 .with("method", "none");
         GameMessageManager.remove(game.getName(), event.getMessageId());

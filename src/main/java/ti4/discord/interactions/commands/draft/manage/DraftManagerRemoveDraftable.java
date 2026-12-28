@@ -31,13 +31,13 @@ class DraftManagerRemoveDraftable extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Msg.of("setup.draftManagerRemoveDraftable.removedDraftableType")
-                            .with("draftableTypeStr", String.valueOf(draftableTypeStr))
+                            .with("type", String.valueOf(draftableTypeStr))
                             .build(game));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Msg.of("setup.draftManagerRemoveDraftable.noDraftableTypeFoundRemove")
-                            .with("draftableTypeStr", String.valueOf(draftableTypeStr))
+                            .with("type", String.valueOf(draftableTypeStr))
                             .build(game));
         }
     }

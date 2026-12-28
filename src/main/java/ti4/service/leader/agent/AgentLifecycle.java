@@ -21,6 +21,7 @@ import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -204,7 +205,7 @@ public class AgentLifecycle {
             MessageHelper.sendMessageToChannel(
                     channel.get(),
                     announcement
-                            .with("player", use.user().getRepresentationNoPing())
+                            .withPlayer(use.user(), PlayerForm.REPRESENTATION_NO_PING)
                             .build(use.game()));
             return;
         }

@@ -622,8 +622,8 @@ public class AddPlanetService {
                     player.getCorrectChannel(),
                     Msg.of("planet.addPlanet.scavenge")
                             .with("emoji", fac)
-                            .with("before", String.valueOf(player.getTg()))
-                            .with("after", String.valueOf(player.getTg() + 1))
+                            .with("before", player.getTg())
+                            .with("after", player.getTg() + 1)
                             .build(game));
             player.setTg(player.getTg() + 1);
             ButtonHelperAbilities.pillageCheck(player, game);
@@ -805,8 +805,8 @@ public class AddPlanetService {
                     player.getCorrectChannel(),
                     Msg.of("planet.addPlanet.ministerExploration")
                             .with("emoji", fac)
-                            .with("before", String.valueOf(player.getTg()))
-                            .with("after", String.valueOf(player.getTg() + 1))
+                            .with("before", player.getTg())
+                            .with("after", player.getTg() + 1)
                             .build(game));
             player.setTg(player.getTg() + 1);
             ButtonHelperAbilities.pillageCheck(player, game);

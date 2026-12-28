@@ -146,7 +146,7 @@ class HijackedSignalAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 affected.owner().getCorrectChannel(),
                 Msg.of("ac.effect.affected")
-                        .with("player", affected.owner().getRepresentationUnfogged())
+                        .withPlayer(affected.owner(), PlayerForm.UNFOGGED)
                         .with("origin", affected.tile().getRepresentationForButtons(game, affected.owner()))
                         .with("destination", other.tile().getRepresentationForButtons(game, affected.owner()))
                         .with("card", CARD)

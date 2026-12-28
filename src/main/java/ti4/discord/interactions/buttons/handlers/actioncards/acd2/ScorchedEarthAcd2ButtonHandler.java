@@ -137,7 +137,7 @@ class ScorchedEarthAcd2ButtonHandler {
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .with("remaining", remaining)
-                        .with("mAX", MAX_UNITS_DESTROYED)
+                        .with("max", MAX_UNITS_DESTROYED)
                         .build(game),
                 buttons);
     }

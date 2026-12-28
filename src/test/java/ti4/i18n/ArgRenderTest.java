@@ -205,9 +205,9 @@ class ArgRenderTest extends BaseTi4Test {
     void numberFormatsDecimalsForEnglish() {
         Texts texts = texts();
 
-        assertThat(texts.build(Msg.of("sample.decimal").with("d", Arg.number(1.5)), SupportedLanguage.EN))
+        assertThat(texts.build(Msg.of("sample.decimal").with("d", 1.5), SupportedLanguage.EN))
                 .isEqualTo("Value 1.5");
-        assertThat(texts.build(Msg.of("sample.count").with("n", Arg.count(1)), SupportedLanguage.EN))
+        assertThat(texts.build(Msg.of("sample.count").with("n", 1), SupportedLanguage.EN))
                 .isEqualTo("1 item");
     }
 

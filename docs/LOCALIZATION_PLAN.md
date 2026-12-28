@@ -555,7 +555,7 @@ Tasks:
    10. transactions (`TransactionHelper`);
    11. cards-info thread headers (for the thread names see §3.9).
 2. Start with the files that build the most buttons: `ButtonHelper.java` 282, `ActionCardHelper.java` 250, `StartCombatService.java` 182, `ButtonHelperFactionSpecific.java` 142, `PlayStrategyCardService.java` 124, `TransactionHelper.java` 111.
-3. Turn the static `Buttons` constants these flows use into factory methods. Replace `pluralize` with `Plural`, and `%.Nf` with `Arg.number`, in migrated files. Add a localized FoW placeholder.
+3. Turn the static `Buttons` constants these flows use into factory methods. Replace `pluralize` with `Plural`, and pass `%.Nf` values as plain numbers, in migrated files. Add a localized FoW placeholder.
 4. Translate the `common.*` keys (Done, Decline, Yes/No, pagination, errors) and the `image.*` labels.
 5. Add a Russian appendix to `BOT_MESSAGE_STYLING.md` and `docs/i18n/GLOSSARY_ru.md` (§7).
 6. Re-measure the AI branch's English label dependencies. Players can select Russian on any server. Games with AI seats are forced to `en`.
@@ -625,7 +625,7 @@ Exit criteria:
 
 1. Add the English sentence to the area bundle, e.g. `i18n/messages/ac.properties`: `ac.played={player} played the action card _{card}_.` Use named arguments and ICU plurals for counts. **Write apostrophes as `''`.**
 2. Send it with `MessageHelper.sendMessageToChannel(channel, Msg.of("ac.played").with(...), game)`. Use `Msg` with a `Player` destination for private surfaces.
-3. Pass players only as `Arg.player(...)`, components only as `Arg.model(...)`, and decimals only as `Arg.number(...)`.
+3. Pass players only as `Arg.player(...)`, components only as `Arg.model(...)`, and decimals as plain numbers.
 4. **Do not edit `*_ru.properties`.** A missing Russian key falls back to English and appears in the coverage report. It does not fail the build.
 5. Outside migrated packages, plain English literals are still allowed. Inside a migrated package (listed in `src/test/resources/i18n-ratchet.txt`), the ratchet fails if you add a literal argument to `MessageHelper.send*` or `Buttons.*`.
 6. Rules for everyone, to be added to AGENTS.md:

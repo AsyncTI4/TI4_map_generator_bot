@@ -23,7 +23,6 @@ import ti4.helpers.DiceHelper.Die;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -146,9 +145,7 @@ public class IxthianArtifactService {
             String rolled = HEADING_PREFIX_PATTERN
                     .matcher(resultMessage(game, result, false, lang))
                     .replaceFirst("");
-            Msg msg = Msg.of("agenda.ixthian.heartOffer")
-                    .with("result", rolled)
-                    .with("player", Arg.player(heartPlayer, PlayerForm.REPRESENTATION));
+            Msg msg = Msg.of("agenda.ixthian.heartOffer").with("result", rolled).withPlayer(heartPlayer);
             MessageHelper.sendMessageToCorrectChannelWithButtons(heartPlayer, msg, buttons);
 
             if (game.isFowMode()) {
@@ -207,9 +204,7 @@ public class IxthianArtifactService {
         List<Button> buttons = ButtonHelper.getGainCCButtons(player);
         MessageHelper.sendMessageToCorrectChannelWithButtons(
                 player,
-                Msg.of("agenda.ixthian.propagation")
-                        .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                        .with("tokens", player.getCCRepresentation()),
+                Msg.of("agenda.ixthian.propagation").withPlayer(player).with("tokens", player.getCCRepresentation()),
                 buttons);
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
     }

@@ -57,9 +57,7 @@ public record MegagameGroupsView(
     }
 
     private static String round(int round, SupportedLanguage language) {
-        return Msg.of("image.megagame.round")
-                .with("round", String.valueOf(round))
-                .build(language);
+        return Msg.of("image.megagame.round").with("round", round).build(language);
     }
 
     @Nullable

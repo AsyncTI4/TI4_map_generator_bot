@@ -787,7 +787,7 @@ public class XytherisAbilityHandler {
                 .map(tile -> Msg.of("homebrew.xytherisAbility.mines")
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .with("position", tile.getPosition())
-                        .with("getStingOfTheHiveMineCount", getStingOfTheHiveMineCount(game, tile))
+                        .with("count", getStingOfTheHiveMineCount(game, tile))
                         .build(game))
                 .toList();
         String message = mineSystems.isEmpty()

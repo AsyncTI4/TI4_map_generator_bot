@@ -27,7 +27,7 @@ class StarBalanceCount extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Msg.of("homebrew.starBalanceCount.setStarBalanceCount")
-                        .with("count", String.valueOf(count))
+                        .with("count", count)
                         .build(getGame()));
     }
 }

@@ -117,8 +117,8 @@ public class ThirtyKIndustrialExploreHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("explore.thirtyKIndustrialExplore.followingManualLetterRefits1")
-                        .with("player", String.valueOf(player.getRepresentationNoPing()))
-                        .with("planet", String.valueOf(Helper.getPlanetRepresentation(planetID, game)))
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planetID, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);
     }

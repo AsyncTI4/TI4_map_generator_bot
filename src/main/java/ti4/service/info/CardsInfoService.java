@@ -48,7 +48,6 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.bluereverie.BlueReverieTechHelper;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -122,7 +121,7 @@ public class CardsInfoService {
     }
 
     static Msg header(Player player, GenericInteractionCreateEvent event) {
-        Msg header = Msg.of("cardsinfo.header").with("player", Arg.player(player, PlayerForm.REPRESENTATION));
+        Msg header = Msg.of("cardsinfo.header").withPlayer(player);
         if (event instanceof SlashCommandInteractionEvent slash) {
             return header.with("kind", "slash").with("command", Arg.command(slash.getCommandString()));
         }
@@ -850,9 +849,7 @@ public class CardsInfoService {
         MessageHelper.sendMessageToChannelWithButtons(playerCardsInfoThread, message, buttons);
         if (game.isTwilightsFallMode() && game.isFowMode()) {
             MessageHelper.sendMessageToCorrectChannel(
-                    player,
-                    Msg.of("cardsinfo.genomeShatterReminder")
-                            .with("player", Arg.player(player, PlayerForm.REPRESENTATION)));
+                    player, Msg.of("cardsinfo.genomeShatterReminder").withPlayer(player));
         }
     }
 

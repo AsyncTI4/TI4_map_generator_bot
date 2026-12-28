@@ -164,9 +164,7 @@ class StatusPhaseButtonHandler {
         game.setStoredValue(player.getFaction() + "round" + game.getRound() + "SO", "None");
         FowScoringStatusService.refresh(game, player);
         MessageHelper.sendMessageToCorrectChannel(
-                player,
-                Msg.of("status.scoring.notScoringSecret")
-                        .with("player", Arg.player(player, PlayerForm.REPRESENTATION)));
+                player, Msg.of("status.scoring.notScoringSecret").withPlayer(player));
         String key2 = "queueToScoreSOs";
         String key3 = "potentialScoreSOBlockers";
         if (game.getStoredValue(key2).contains(player.getFaction() + "*")) {
@@ -190,10 +188,7 @@ class StatusPhaseButtonHandler {
         // AFTER THE LAST PLAYER PASS COMMAND, FOR SCORING
         if (!game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Msg.of("status.scoring.optedOutPublic")
-                            .with("player", Arg.player(player, PlayerForm.REPRESENTATION)),
-                    game);
+                    event.getChannel(), Msg.of("status.scoring.optedOutPublic").withPlayer(player), game);
         }
         game.setStoredValue(player.getFaction() + "round" + game.getRound() + "PO", "None");
         FowScoringStatusService.refresh(game, player);

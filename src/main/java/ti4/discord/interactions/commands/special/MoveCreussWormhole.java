@@ -49,7 +49,7 @@ class MoveCreussWormhole extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Msg.of("command.moveCoatl.couldNotResolveTileidTile")
-                            .with("tileName", String.valueOf(tileName))
+                            .with("tileName", tileName)
                             .build(game));
             return;
         }

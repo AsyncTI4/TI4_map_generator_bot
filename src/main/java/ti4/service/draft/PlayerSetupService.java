@@ -430,7 +430,7 @@ public class PlayerSetupService {
                     player.getCorrectChannel(),
                     Msg.of("setup.playerSetup.setUpFreePeopleAbility")
                             .with("ability", Arg.model(ModelType.ABILITY, "free_people"))
-                            .with("player", String.valueOf(player.getRepresentationUnfogged()))
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .build(game));
         }
         if (player.hasAbility("ancient_empire")) {
@@ -452,7 +452,7 @@ public class PlayerSetupService {
                     player.getCorrectChannel(),
                     Msg.of("setup.playerSetup.setDestroyerMax12Due")
                             .with("ability", Arg.model(ModelType.ABILITY, "private_fleet"))
-                            .with("player", String.valueOf(player.getRepresentation()))
+                            .withPlayer(player)
                             .build(game));
         }
         if (player.hasAbility("industrialists")) {
@@ -462,7 +462,7 @@ public class PlayerSetupService {
                     player.getCorrectChannel(),
                     Msg.of("setup.playerSetup.setSpaceDockMax4")
                             .with("ability", Arg.model(ModelType.ABILITY, "industrialists"))
-                            .with("player", String.valueOf(player.getRepresentation()))
+                            .withPlayer(player)
                             .build(game));
         }
         if (player.hasAbility("teeming")) {
@@ -474,7 +474,7 @@ public class PlayerSetupService {
                     player.getCorrectChannel(),
                     Msg.of("setup.playerSetup.setDreadnoughtUnitMax7")
                             .with("ability", Arg.model(ModelType.ABILITY, "teeming"))
-                            .with("player", String.valueOf(player.getRepresentation()))
+                            .withPlayer(player)
                             .build(game));
         }
         if (player.hasAbility("occupational_hazard")) {
@@ -578,7 +578,7 @@ public class PlayerSetupService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("setup.playerSetup.setMechUnitMaximum6")
-                            .with("player", String.valueOf(player.getRepresentation()))
+                            .withPlayer(player)
                             .build(game));
         }
         if (player.hasAbility("primordial_secrets")) {
@@ -682,7 +682,7 @@ public class PlayerSetupService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("setup.playerSetup.setFleetPoolContain2")
-                            .with("player", String.valueOf(player.getRepresentation()))
+                            .withPlayer(player)
                             .build(game));
         }
 

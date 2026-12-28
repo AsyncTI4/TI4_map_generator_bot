@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.draft.AndcatReferenceCardsMessageHelper;
@@ -50,7 +51,7 @@ class AndcatDraftableClearPlayerChoices extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Msg.of("setup.andcatDraftableClearPlayerChoices.couldNotFindPackagePlayer")
-                            .with("player", String.valueOf(player.getRepresentationNoPing()))
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .build(getGame()));
             return;
         }
@@ -61,7 +62,7 @@ class AndcatDraftableClearPlayerChoices extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Msg.of("setup.andcatDraftableClearPlayerChoices.clearedChoicesPlayerPackage")
-                        .with("player", String.valueOf(player.getRepresentationNoPing()))
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("refPackage", String.valueOf(refPackage.key()))
                         .build(getGame()));
 

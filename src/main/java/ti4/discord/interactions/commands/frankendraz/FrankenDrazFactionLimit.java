@@ -39,7 +39,7 @@ class FrankenDrazFactionLimit extends GameStateSubcommand {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("setup.frankenDrazFactionLimit.frankendrazFactionDraftLimitSet")
-                        .with("limit", String.valueOf(limit))
+                        .with("limit", limit)
                         .build(game));
     }
 }

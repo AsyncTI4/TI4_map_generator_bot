@@ -57,9 +57,7 @@ final class StrategyCardRow {
     }
 
     private static String tradeGoodsText(RenderContext ctx, int count) {
-        return Msg.of("image.header.tradeGoods")
-                .with("count", String.valueOf(count))
-                .build(ctx.language());
+        return Msg.of("image.header.tradeGoods").with("count", count).build(ctx.language());
     }
 
     private static void drawLabel(RenderContext ctx, Graphics2D g2, Label label, int x, int baseline) {

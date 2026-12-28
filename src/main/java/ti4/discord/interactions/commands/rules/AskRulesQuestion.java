@@ -39,7 +39,7 @@ class AskRulesQuestion extends Subcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Msg.of("command.askRulesQuestion.couldNotFindChannel")
-                            .with("rULES", String.valueOf(RULES_CHANNEL_NAME))
+                            .with("rULES", RULES_CHANNEL_NAME)
                             .build(Lang.of(event, null)));
             return;
         }
@@ -57,7 +57,7 @@ class AskRulesQuestion extends Subcommand {
                         sentMessage -> MessageHelper.sendMessageToEventChannel(
                                 event,
                                 Msg.of("command.askRulesQuestion.questionHasBeenSentChannel")
-                                        .with("rulesChannel", String.valueOf(rulesChannel.getJumpUrl()))
+                                        .with("rulesChannel", rulesChannel.getJumpUrl())
                                         .build(Lang.of(event, null))),
                         throwable -> {
                             BotLogger.catchRestError(throwable);

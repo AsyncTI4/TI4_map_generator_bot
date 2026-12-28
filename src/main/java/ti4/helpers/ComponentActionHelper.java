@@ -920,8 +920,8 @@ public class ComponentActionHelper {
                     String successMessage = Msg.of("turn.componentAction.orbitalDrop.spent")
                             .with("emoji", p1.getFactionEmoji())
                             .with("sol", FactionEmojis.Sol)
-                            .with("before", String.valueOf(p1.getStrategicCC()))
-                            .with("after", String.valueOf(p1.getStrategicCC() - 1))
+                            .with("before", p1.getStrategicCC())
+                            .with("after", p1.getStrategicCC() - 1)
                             .build(game);
                     if (!p1.hasRelicReady("emelpar")) {
                         p1.setStrategicCC(p1.getStrategicCC() - 1);
@@ -1755,8 +1755,8 @@ public class ComponentActionHelper {
                 }
                 message = Msg.of("turn.componentAction.dynamisCore")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("before", String.valueOf(oldTg))
-                        .with("after", String.valueOf(player.getTg()))
+                        .with("before", oldTg)
+                        .with("after", player.getTg())
                         .build(game);
                 MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
                 ButtonHelperAbilities.pillageCheck(player, game);
@@ -1807,8 +1807,8 @@ public class ComponentActionHelper {
                 .with("emoji", player.getFactionEmoji())
                 .with("muaat", FactionEmojis.Muaat)
                 .with("flagship", UnitEmojis.flagship)
-                .with("before", String.valueOf(player.getStrategicCC()))
-                .with("after", String.valueOf(player.getStrategicCC() - 1))
+                .with("before", player.getStrategicCC())
+                .with("after", player.getStrategicCC() - 1)
                 .build(game);
     }
 }

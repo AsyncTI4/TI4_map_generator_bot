@@ -63,7 +63,7 @@ public class MahactTokenService {
                 String color = player.getMahactCC().getFirst();
                 Player p2 = game.getPlayerFromColorOrFaction(color);
                 Msg message = Msg.of("faction.mahactTokens.fleetPool.forcedLoss")
-                        .with("player", Arg.player(player, Arg.PlayerForm.REPRESENTATION))
+                        .withPlayer(player)
                         .with("emoji", Arg.player(p2, PlayerForm.FACTION_EMOJI))
                         .with("reason", reason);
                 removeMahactToken(player, color);
@@ -71,7 +71,7 @@ public class MahactTokenService {
                 ButtonHelper.checkFleetInEveryTile(player, game);
             } else {
                 Msg message = Msg.of("faction.mahactTokens.fleetPool.mustLose")
-                        .with("player", Arg.player(player, Arg.PlayerForm.REPRESENTATION))
+                        .withPlayer(player)
                         .with("reason", reason);
                 List<Button> options = removeFleetTokenOptions(game, player, true, false);
                 MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
@@ -79,7 +79,7 @@ public class MahactTokenService {
             }
         } else {
             Msg message = Msg.of("faction.mahactTokens.fleetPool.removed")
-                    .with("player", Arg.player(player, Arg.PlayerForm.REPRESENTATION))
+                    .withPlayer(player)
                     .with("reason", reason)
                     .with("change", player.gainFleetCC(-1));
             MessageHelper.sendMessageToCorrectChannel(player, message);

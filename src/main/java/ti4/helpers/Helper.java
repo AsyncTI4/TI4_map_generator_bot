@@ -2113,12 +2113,12 @@ public final class Helper {
             }
             if (solBtLimit > 0) {
                 msg.append(productionTotal("tactical.production.summary.totalBellumLimit", unitCount, cost)
-                        .with("limit", String.valueOf(solBtLimit))
+                        .with("limit", solBtLimit)
                         .build(lang));
                 if (solBtLimit < unitCount) {
                     msg.append('\n')
                             .append(Msg.of("tactical.production.summary.overBellumLimit")
-                                    .with("limit", String.valueOf(solBtLimit))
+                                    .with("limit", solBtLimit)
                                     .build(lang));
                 }
             } else if (activeSystem != null
@@ -2152,12 +2152,12 @@ public final class Helper {
                         productionLimit += 2;
                     }
                     msg.append(productionTotal("tactical.production.summary.totalProductionLimit", unitCount, cost)
-                            .with("limit", String.valueOf(productionLimit))
+                            .with("limit", productionLimit)
                             .build(lang));
                     if (productionLimit < productionCount) {
                         msg.append('\n')
                                 .append(Msg.of("tactical.production.summary.overProductionLimit")
-                                        .with("limit", String.valueOf(productionLimit))
+                                        .with("limit", productionLimit)
                                         .build(lang));
                     }
                 }
@@ -2224,7 +2224,7 @@ public final class Helper {
             key = inSpace ? "tactical.production.summary.nextSpace" : "tactical.production.summary.nextPlanet";
         }
         Msg header = Msg.of(key)
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("system", system);
         if (inSpace) {
             return header;
@@ -3394,7 +3394,7 @@ public final class Helper {
                 MessageHelper.sendMessageToChannel(
                         player.getCardsInfoThread(),
                         Msg.of("tactical.production.warMachine")
-                                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                                .withPlayer(player)
                                 .build(player));
             }
             AxisPromissoryHandler.offerDuringProduction(player);
@@ -3611,7 +3611,7 @@ public final class Helper {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
                         Msg.of("tactical.production.yinSpinner")
-                                .with("player", Arg.player(player, PlayerForm.UNFOGGED))
+                                .withPlayer(player, PlayerForm.UNFOGGED)
                                 .build(lang),
                         unitButtons2);
             } else {
@@ -3660,8 +3660,8 @@ public final class Helper {
             TI4Emoji emoji,
             SupportedLanguage lang) {
         UnitKey unitKey = Mapper.getUnitKey(AliasHandler.resolveUnit(unitAlias), player.getColorID());
-        Msg labelWithRemaining = label.with(
-                "remaining", String.valueOf(ButtonHelperFactionSpecific.remainingUnitsOfType(game, unitKey)));
+        Msg labelWithRemaining =
+                label.with("remaining", ButtonHelperFactionSpecific.remainingUnitsOfType(game, unitKey));
         if (ButtonHelperFactionSpecific.vortexButtonAvailable(game, unitKey)) {
             return Buttons.green(buttonId, labelWithRemaining, lang, emoji);
         }

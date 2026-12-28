@@ -31,8 +31,8 @@ class PromissoryNoteTextTest extends BaseTi4Test {
                         + "). Please follow up with the player if this number seems off.";
                 assertThat(en(Msg.of("transaction.pn.tradeAgreement.gainedFog")
                                 .with("player", Arg.raw(P))
-                                .with("oldTg", Arg.count(oldTGs))
-                                .with("newTg", Arg.count(oldTGs + comms))))
+                                .with("oldTg", oldTGs)
+                                .with("newTg", oldTGs + comms)))
                         .isEqualTo(oldFog);
 
                 String old = P + " played the _Trade Agreement_ belonging to " + O + ", taking their " + comms
@@ -41,9 +41,9 @@ class PromissoryNoteTextTest extends BaseTi4Test {
                 assertThat(en(Msg.of("transaction.pn.tradeAgreement.gained")
                                 .with("player", Arg.raw(P))
                                 .with("owner", Arg.raw(O))
-                                .with("commodities", Arg.count(comms))
-                                .with("oldTg", Arg.count(oldTGs))
-                                .with("newTg", Arg.count(oldTGs + comms))))
+                                .with("commodities", comms)
+                                .with("oldTg", oldTGs)
+                                .with("newTg", oldTGs + comms)))
                         .isEqualTo(old);
             }
         }

@@ -309,7 +309,7 @@ public class OblivionAbilityHandler {
                 .map(tile -> Msg.of("homebrew.oblivionAbility.reflectionTokens")
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .with("position", tile.getPosition())
-                        .with("getReflectionCount", getReflectionCount(game, tile))
+                        .with("count", getReflectionCount(game, tile))
                         .build(game))
                 .toList();
         String message = reflectedSystems.isEmpty()

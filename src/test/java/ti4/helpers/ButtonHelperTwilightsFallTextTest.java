@@ -22,11 +22,9 @@ class ButtonHelperTwilightsFallTextTest extends BaseTi4Test {
     private static String en(String key, Map<String, Object> args) {
         Msg msg = Msg.of(key).with("player", Arg.raw(P));
         for (Map.Entry<String, Object> arg : args.entrySet()) {
-            msg = msg.with(
-                    arg.getKey(),
-                    arg.getValue() instanceof Integer n
-                            ? Arg.count(n)
-                            : Arg.raw(arg.getValue().toString()));
+            msg = arg.getValue() instanceof Integer n
+                    ? msg.with(arg.getKey(), n)
+                    : msg.with(arg.getKey(), arg.getValue().toString());
         }
         return Texts.getBean().build(msg, SupportedLanguage.EN);
     }

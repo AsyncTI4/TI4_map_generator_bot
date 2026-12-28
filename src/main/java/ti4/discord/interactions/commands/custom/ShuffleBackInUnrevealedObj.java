@@ -49,7 +49,7 @@ class ShuffleBackInUnrevealedObj extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Msg.of("status.shuffleBackInUnrevealedObj.stageObjectiveDeckEmptyNothing")
-                            .with("stage", String.valueOf(stage))
+                            .with("stage", stage)
                             .build(game));
             return;
         }
@@ -58,7 +58,7 @@ class ShuffleBackInUnrevealedObj extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Msg.of("status.shuffleBackInUnrevealedObj.shuffleObjectiveAtPositionBack")
-                        .with("location", String.valueOf(location))
+                        .with("location", location)
                         .build(game));
     }
 

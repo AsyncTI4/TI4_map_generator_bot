@@ -311,7 +311,7 @@ public class PlanetTargetService {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
                 Msg.of("fow.planetTarget.chooseTargetPage")
-                        .with("page", String.valueOf((page + 1)))
+                        .with("page", (page + 1))
                         .build(game),
                 pageButtons);
         return true;
@@ -550,7 +550,7 @@ public class PlanetTargetService {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
                 Msg.of("fow.planetTarget.chooseTargetPage")
-                        .with("page", String.valueOf((page + 1)))
+                        .with("page", (page + 1))
                         .build(game),
                 targetButtonsPage(game, actor, spec, page));
         return true;

@@ -92,7 +92,7 @@ public class BlueReverieExploreHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("common.fracture.ingress.placed")
-                            .with("tile", String.valueOf(tile.getRepresentationForButtons()))
+                            .with("tile", tile.getRepresentationForButtons())
                             .build(game));
         }
         ButtonHelper.deleteMessage(event);
@@ -693,7 +693,7 @@ public class BlueReverieExploreHandler {
                 game,
                 target.owner(),
                 Msg.of("explore.blueReverieExplore.anotherPlayerPlaced1InfantryInto")
-                        .with("player", target.owner().getRepresentation())
+                        .withPlayer(target.owner())
                         .with("planet", Helper.getPlanetRepresentation(target.planetId(), game))
                         .build(game));
     }

@@ -160,8 +160,8 @@ final class HexTileStats {
         Point point;
         g2.setFont(Fonts.ti(32));
         String vpCount = Msg.of("image.stats.vpOfGoal")
-                .with("vp", String.valueOf(player.getTotalVictoryPoints()))
-                .with("goal", String.valueOf(game.getVp()))
+                .with("vp", player.getTotalVictoryPoints())
+                .with("goal", game.getVp())
                 .build(ctx.language());
         point = MapPositionMapper.getPlayerStats("newvp");
         point.translate(statTileMid.x, statTileMid.y);

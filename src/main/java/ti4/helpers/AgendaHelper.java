@@ -3931,7 +3931,7 @@ public final class AgendaHelper {
                 Msg.of("agenda.vote.forcefullyAbstained")
                         .with("fog", Arg.yesNo(game.isFowMode()))
                         .with("target", game.isFowMode() ? "" : p2.getRepresentation())
-                        .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .build(game));
         resolvingAnAgendaVote("resolveAgendaVote_0", event, game, p2, AgendaEvents.FORCED_ABSTENTION);
     }

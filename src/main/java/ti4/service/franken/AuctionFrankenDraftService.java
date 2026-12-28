@@ -115,7 +115,7 @@ public class AuctionFrankenDraftService {
         MessageHelper.sendMessageToChannel(
                 auctionChannel(game),
                 Msg.of("setup.auctionFrankenDraft.firstNominator")
-                        .with("player", players.getFirst().getRepresentationNoPing())
+                        .withPlayer(players.getFirst(), PlayerForm.REPRESENTATION_NO_PING)
                         .build(game));
         replaceAuctionCardsInfoForPlayers(game, () -> {
             sendDraftStartWarnings(game);
@@ -273,7 +273,7 @@ public class AuctionFrankenDraftService {
         MessageHelper.sendEphemeralMessageToEventChannel(
                 event,
                 Msg.of("setup.auctionFrankenDraft.finalBid.locked")
-                        .with("votes", String.valueOf(votes))
+                        .with("votes", votes)
                         .build(game));
         sendBidSubmissionStatus(game);
         if (locked(game).containsAll(playerIds(game))) resolveBids(game);
@@ -345,7 +345,7 @@ public class AuctionFrankenDraftService {
             respondToBidSubmission(
                     event,
                     Msg.of("setup.auctionFrankenDraft.bidOutOfRange")
-                            .with("votes", String.valueOf(votes))
+                            .with("votes", votes)
                             .build(player));
             return;
         }
@@ -427,7 +427,7 @@ public class AuctionFrankenDraftService {
     private TextInput bidInput(Player player, String id, int votes) {
         return TextInput.create(id, TextInputStyle.SHORT)
                 .setPlaceholder(Msg.of("setup.auctionFrankenDraft.bidModal.placeholder")
-                        .with("votes", String.valueOf(votes))
+                        .with("votes", votes)
                         .build(player))
                 .setRequired(true)
                 .setMaxLength(String.valueOf(votes).length())
@@ -437,7 +437,7 @@ public class AuctionFrankenDraftService {
     private TextInput optionalBidInput(Player player, String id, int votes) {
         return TextInput.create(id, TextInputStyle.SHORT)
                 .setPlaceholder(Msg.of("setup.auctionFrankenDraft.bidModal.optionalPlaceholder")
-                        .with("votes", String.valueOf(votes))
+                        .with("votes", votes)
                         .build(player))
                 .setRequired(false)
                 .setMaxLength(String.valueOf(votes).length())
@@ -499,7 +499,7 @@ public class AuctionFrankenDraftService {
                         player.getCardsInfoThread(),
                         Msg.of("setup.auctionFrankenDraft.finalBid.prompt")
                                 .with("player", player.getPing())
-                                .with("votes", String.valueOf(votes))
+                                .with("votes", votes)
                                 .build(game),
                         List.of(
                                 Buttons.green(
@@ -526,7 +526,7 @@ public class AuctionFrankenDraftService {
                         Msg.of("setup.auctionFrankenDraft.submitBids")
                                 .with("player", player.getPing())
                                 .with("category", auctionCategoryTitle(game))
-                                .with("votes", String.valueOf(number(game, playerKey("votes", player))))
+                                .with("votes", number(game, playerKey("votes", player)))
                                 .build(player),
                         Buttons.green(
                                 player.factionButtonChecker() + ACTION_PREFIX + "~MDL;bid;" + nomination,
@@ -627,7 +627,7 @@ public class AuctionFrankenDraftService {
             Integer group = tieGroups.get(tied.getFirst());
             if (group == null || tied.stream().anyMatch(player -> !group.equals(tieGroups.get(player)))) {
                 tieRolls.append(Msg.of("setup.auctionFrankenDraft.tie.header")
-                                .with("pick", String.valueOf(order.size() + 1))
+                                .with("pick", order.size() + 1)
                                 .build(game))
                         .append('\n');
                 List<Player> rolledOrder = rollTieOrder(game, tied, tieRolls);
@@ -657,7 +657,7 @@ public class AuctionFrankenDraftService {
         List<DiceHelper.Die> dice = DiceHelper.rollDice(1, tied.size());
         Map<Integer, List<Player>> results = new TreeMap<>(Comparator.reverseOrder());
         output.append(Msg.of("setup.auctionFrankenDraft.tie.rolling")
-                        .with("count", String.valueOf(tied.size()))
+                        .with("count", tied.size())
                         .build(game))
                 .append('\n');
         for (int i = 0; i < tied.size(); i++) {
@@ -727,7 +727,7 @@ public class AuctionFrankenDraftService {
                         .with("player", picker.getPing())
                         .with("category", auctionCategoryTitle(game))
                         .with("cost", number(game, "price." + picker.getFaction()))
-                        .with("votes", String.valueOf(number(game, playerKey("votes", picker))))
+                        .with("votes", number(game, playerKey("votes", picker)))
                         .build(picker),
                 buttons);
         sendDraftedComponentsButton(picker);
@@ -862,8 +862,8 @@ public class AuctionFrankenDraftService {
                 nominator.getCardsInfoThread(),
                 poolDescription(game) + "\n"
                         + Msg.of("setup.auctionFrankenDraft.reviewPool")
-                                .with("bans", String.valueOf(number(game, playerKey("bans", nominator))))
-                                .with("mulligans", String.valueOf(number(game, playerKey("mulligans", nominator))))
+                                .with("bans", number(game, playerKey("bans", nominator)))
+                                .with("mulligans", number(game, playerKey("mulligans", nominator)))
                                 .build(nominator),
                 buttons);
         sendComponentDisplays(nominator.getCardsInfoThread(), game, nominator, pool(game));
@@ -1466,7 +1466,7 @@ public class AuctionFrankenDraftService {
     private String nominationCategoryLabel(Game game, DraftCategory category) {
         return Msg.of("setup.auctionFrankenDraft.nominate.button")
                 .with("category", categoryLabel(category))
-                .with("remaining", String.valueOf(remainingNominations(game, category)))
+                .with("remaining", remainingNominations(game, category))
                 .build(game);
     }
 
@@ -1478,7 +1478,7 @@ public class AuctionFrankenDraftService {
             if (remaining == 0) continue;
             summary.append(Msg.of("setup.auctionFrankenDraft.remainingAuctions.line")
                             .with("category", categoryLabel(category))
-                            .with("remaining", String.valueOf(remaining))
+                            .with("remaining", remaining)
                             .with("current", Arg.yesNo(category == nominated))
                             .build(game))
                     .append('\n');

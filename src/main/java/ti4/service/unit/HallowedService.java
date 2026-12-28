@@ -206,7 +206,7 @@ public class HallowedService {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("common.hallowed.hallowedTokenWasRemovedFrom")
-                            .with("unit", String.valueOf(unit.unitName().toLowerCase()))
+                            .with("unit", unit.unitName().toLowerCase())
                             .build(game));
             game.getRealPlayers()
                     .forEach(player -> ValdyrjurBreakthroughHandler.offerSejdFateWeaving(event, game, player));

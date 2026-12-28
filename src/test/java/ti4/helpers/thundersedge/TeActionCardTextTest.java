@@ -43,9 +43,9 @@ class TeActionCardTextTest extends BaseTi4Test {
                             + OTHER + ", and showed their "
                             + StringHelper.pluralize(so, "unscored secret objective") + " to them as well.";
                     assertThat(en(player("ac.resolve.te.extremeDuress.conceded")
-                                    .with("acs", Arg.count(ac))
-                                    .with("tgs", Arg.count(tg))
-                                    .with("secrets", Arg.count(so))
+                                    .with("acs", ac)
+                                    .with("tgs", tg)
+                                    .with("secrets", so)
                                     .with("target", Arg.raw(OTHER))))
                             .isEqualTo(old);
                 }
@@ -129,7 +129,7 @@ class TeActionCardTextTest extends BaseTi4Test {
                 .isEqualTo("Unlock Valefar");
         for (int count : new int[] {2, 3}) {
             assertThat(en(Msg.of("ac.resolve.te.brilliance.unlockMany.button")
-                            .with("count", Arg.count(count))
+                            .with("count", count)
                             .with("name", Arg.raw("Sol"))))
                     .isEqualTo("Unlock " + count + " Sol Breakthroughs");
         }
@@ -140,7 +140,7 @@ class TeActionCardTextTest extends BaseTi4Test {
     private static Msg pirates(String note, int cost, int tg) {
         return player("ac.resolve.te.pirates.chooseSystem")
                 .with("note", note)
-                .with("cost", Arg.count(cost))
+                .with("cost", cost)
                 .with("old", Arg.raw(String.valueOf(tg)))
                 .with("new", Arg.raw(String.valueOf(tg - cost)));
     }

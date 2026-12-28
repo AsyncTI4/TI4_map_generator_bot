@@ -83,7 +83,7 @@ final class ConnectionStripSection {
                 drawConnection(ctx, tileLayers, g2, drawn.get(index), cell);
             } else {
                 String more = Msg.of("image.connections.more")
-                        .with("count", String.valueOf(connections.size() - drawn.size()))
+                        .with("count", connections.size() - drawn.size())
                         .build(ctx.language());
                 drawLabel(g2, more, cell, ROW_HEIGHT / 2, Fonts.ti(28));
             }

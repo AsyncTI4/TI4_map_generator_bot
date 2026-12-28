@@ -76,7 +76,7 @@ class ExecuteSpin extends GameStateSubcommand {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
                             Msg.of("command.executeSpin.invalidCustomSettings")
-                                    .with("customString", String.valueOf(customString))
+                                    .with("settings", String.valueOf(customString))
                                     .build(game));
                     return;
                 }

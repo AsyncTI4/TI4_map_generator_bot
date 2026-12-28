@@ -38,7 +38,7 @@ public class TyrisLeaderHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("homebrew.tyrisLeader.choosePlanetWishPlace1")
-                        .with("unitEmojis", String.valueOf(UnitEmojis.mech))
+                        .with("unitEmojis", UnitEmojis.mech)
                         .build(game),
                 buttons);
     }

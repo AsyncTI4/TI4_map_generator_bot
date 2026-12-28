@@ -11,7 +11,6 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -55,7 +54,7 @@ class RelicPurge extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     getGame().isFowMode() ? player.getCorrectChannel() : event.getMessageChannel(),
                     Msg.of("explore.relic.command.purged")
-                            .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                            .withPlayer(player)
                             .with("discarded", Arg.yesNo(discardedArtifact || discardedSalvage))
                             .with("relic", relicData.getName())
                             .with("text", relicData.getText()),

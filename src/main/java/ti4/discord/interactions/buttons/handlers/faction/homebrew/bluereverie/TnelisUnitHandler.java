@@ -90,7 +90,7 @@ public class TnelisUnitHandler {
                     target.getCorrectChannel(),
                     Msg.of("homebrew.tnelisUnit.oneWasDestroyedByOther")
                             .with("unit", unitTypeName(unit))
-                            .with("planet", String.valueOf(Helper.getPlanetRepresentation(planet.getName(), game)))
+                            .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                             .with("fog", Arg.yesNo(game.isFowMode()))
                             .build(game));
         }

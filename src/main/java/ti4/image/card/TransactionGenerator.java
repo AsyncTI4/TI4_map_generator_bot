@@ -313,7 +313,7 @@ public final class TransactionGenerator {
                     y += drawMemeText(
                             g2,
                             Msg.of("image.offer.sendDebt")
-                                    .with("count", String.valueOf(Integer.parseInt(item.detail())))
+                                    .with("count", Integer.parseInt(item.detail()))
                                     .build(language),
                             x,
                             y,
@@ -322,7 +322,7 @@ public final class TransactionGenerator {
                     y += drawMemeText(
                             g2,
                             Msg.of("image.offer.clearDebt")
-                                    .with("count", String.valueOf(Integer.parseInt(item.detail())))
+                                    .with("count", Integer.parseInt(item.detail()))
                                     .build(language),
                             x,
                             y,

@@ -435,14 +435,14 @@ class I18nGoldenSendsTest extends BaseTi4Test {
                             + ".",
                     Msg.of("golden.drewActionCards")
                             .with("player", Arg.playerPing(player))
-                            .with("count", Arg.count(count))));
+                            .with("count", count)));
         }
         // ActionCardHelper: plural with ::group-off so 1000 matches StringHelper.pluralize
         for (int count : new int[] {1, 2, 1000}) {
             cases.add(new Case(
                     "addedFighters" + count,
                     () -> "Added " + StringHelper.pluralize(count, "fighter") + ".",
-                    Msg.of("golden.addedFighters").with("count", Arg.count(count))));
+                    Msg.of("golden.addedFighters").with("count", count)));
         }
         // SliceDraftableSettings placeholder text: literal braces
         cases.add(new Case(

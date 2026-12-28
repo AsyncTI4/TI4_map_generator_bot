@@ -40,9 +40,7 @@ class BuildMap extends GameStateSubcommand {
                 MessageHelper.sendMessageToEventChannel(
                         event,
                         Msg.of("setup.buildMap.noMapTemplateSetAnd")
-                                .with(
-                                        "game",
-                                        String.valueOf(game.getRealPlayers().size()))
+                                .with("game", game.getRealPlayers().size())
                                 .build(game));
                 return;
             }

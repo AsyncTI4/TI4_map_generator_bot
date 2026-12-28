@@ -542,8 +542,8 @@ public class AnonymousCommsService {
 
     private static String inboxIntro(Game game) {
         return Msg.of("fow.conversation.inbox")
-                .with("hide", String.valueOf(hideHours(game)))
-                .with("ping", String.valueOf(REPING_HOURS))
+                .with("hide", hideHours(game))
+                .with("ping", REPING_HOURS)
                 .build(game);
     }
 
@@ -908,7 +908,7 @@ public class AnonymousCommsService {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Msg.of("fow.anonymousComms.anonymousCommsConversationThreadsNow")
-                        .with("hours", String.valueOf(hours))
+                        .with("hours", hours)
                         .build(game));
     }
 }

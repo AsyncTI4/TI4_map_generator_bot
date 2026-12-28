@@ -276,9 +276,7 @@ public class CreateFoWGameService {
                 memberChannel,
                 Msg.of("fow.createFoWGame.privateChannelN")
                         .with("member", member.getAsMention())
-                        .with(
-                                "getInfoTextFromFile",
-                                getInfoTextFromFile("FoWPrivateChannelIntro.txt", Lang.of(player_)))
+                        .with("info", getInfoTextFromFile("FoWPrivateChannelIntro.txt", Lang.of(player_)))
                         .build(player_));
     }
 

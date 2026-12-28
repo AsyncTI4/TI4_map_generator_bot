@@ -69,7 +69,7 @@ class TacticalActionMessages {
     }
 
     static Msg tilesAwayButton(int distance) {
-        return Msg.of("tactical.start.tilesAway.button").with("distance", String.valueOf(distance));
+        return Msg.of("tactical.start.tilesAway.button").with("distance", distance);
     }
 
     static Msg activated(Player player, String system) {
@@ -139,7 +139,7 @@ class TacticalActionMessages {
 
     static Msg infiltrated(Player player, int pds, int docks, String planet) {
         return noPing("tactical.infiltrate.replaced", player)
-                .with("pds", String.valueOf(pds))
+                .with("pds", pds)
                 .with("docks", docks)
                 .with("total", pds + docks)
                 .with("planet", planet);
@@ -166,7 +166,7 @@ class TacticalActionMessages {
     static Msg retreatedGround(Player player, int count, String unitType, String planet, String system) {
         return Msg.of("tactical.retreat.groundUnits")
                 .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
-                .with("count", String.valueOf(count))
+                .with("count", count)
                 .with("unitType", unitType)
                 .with("planet", planet)
                 .with("system", system);
@@ -174,7 +174,7 @@ class TacticalActionMessages {
 
     static Msg retreatedGroundMirror(Player player, int count, String unitType, String planet) {
         return noPing("tactical.retreat.groundUnitsMirror", player)
-                .with("count", String.valueOf(count))
+                .with("count", count)
                 .with("unitType", unitType)
                 .with("planet", planet);
     }
