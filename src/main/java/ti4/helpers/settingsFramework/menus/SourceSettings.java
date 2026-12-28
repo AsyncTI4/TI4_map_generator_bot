@@ -27,6 +27,9 @@ import tools.jackson.databind.JsonNode;
 @JsonIgnoreProperties("messageId")
 public class SourceSettings extends SettingsMenu {
     private static final Pattern TOG = Pattern.compile("tog");
+    // Old JSON key for the Thunder's Edge toggle. Only read, so drafts saved before the rename keep their setting.
+    @Deprecated
+    private static final String LEGACY_THUNDERS_EDGE_KEY = "teDemo";
     // ---------------------------------------------------------------------------------------------------------------------------------
     // Settings & Submenus
     // ---------------------------------------------------------------------------------------------------------------------------------
@@ -42,7 +45,7 @@ public class SourceSettings extends SettingsMenu {
     private final BooleanSetting ignis;
     private final BooleanSetting eronous;
     private final BooleanSetting actionCardDeck2;
-    private final BooleanSetting teDemo;
+    private final BooleanSetting thundersEdge;
     private final BooleanSetting whispers;
     private final BooleanSetting deepreaches;
     private final BooleanSetting lostLegacies;
@@ -68,7 +71,8 @@ public class SourceSettings extends SettingsMenu {
         betaTestMode = new BooleanSetting("Beta", draftText("setup.setting.Beta"), game.isTestBetaFeaturesMode());
         discoStars =
                 new BooleanSetting("DiscoStars", draftText("setup.setting.DiscoStars"), game.isDiscordantStarsMode());
-        teDemo = new BooleanSetting("ThundersEdge", draftText("setup.setting.ThundersEdge"), game.isThundersEdge());
+        thundersEdge =
+                new BooleanSetting("ThundersEdge", draftText("setup.setting.ThundersEdge"), game.isThundersEdge());
         unchartedSpace = new BooleanSetting("UnchartSpace", "Uncharted Space", game.isUnchartedSpaceStuff());
         lostLegaciesTiles = new BooleanSetting(
                 "LostLegaciesTiles", draftText("setup.setting.LostLegaciesTiles"), game.isLostLegaciesTiles());
@@ -128,7 +132,8 @@ public class SourceSettings extends SettingsMenu {
             pok.initialize(json.get("pok"));
             codexes.initialize(json.get("codexes"));
             discoStars.initialize(json.get("discoStars"));
-            teDemo.initialize(json.get("teDemo"));
+            thundersEdge.initialize(
+                    json.has("thundersEdge") ? json.get("thundersEdge") : json.get(LEGACY_THUNDERS_EDGE_KEY));
             unchartedSpace.initialize(json.get("unchartedSpace"));
             lostLegaciesTiles.initialize(json.get("lostLegaciesTiles"));
             blueReverie.initialize(json.get("blueReverie"));
@@ -156,7 +161,7 @@ public class SourceSettings extends SettingsMenu {
         ls.add(base);
         ls.add(pok);
         ls.add(codexes);
-        ls.add(teDemo);
+        ls.add(thundersEdge);
         ls.add(discoStars);
         ls.add(blueReverie);
         ls.add(unchartedSpace);
@@ -191,7 +196,7 @@ public class SourceSettings extends SettingsMenu {
         List<ComponentSource> sources = new ArrayList<>();
         if (base.isVal()) sources.add(ComponentSource.base);
         if (pok.isVal()) sources.add(ComponentSource.pok);
-        if (teDemo.isVal()) sources.add(ComponentSource.thunders_edge);
+        if (thundersEdge.isVal()) sources.add(ComponentSource.thunders_edge);
         if (codexes.isVal())
             sources.addAll(List.of(
                     ComponentSource.codex1, ComponentSource.codex2, ComponentSource.codex3, ComponentSource.codex4));
@@ -214,7 +219,7 @@ public class SourceSettings extends SettingsMenu {
         if (discoStars.isVal()) sources.add(ComponentSource.ds);
         if (blueReverie.isVal()) sources.add(ComponentSource.blue_reverie);
         if (absol.isVal()) sources.add(ComponentSource.absol);
-        if (teDemo.isVal()) sources.add(ComponentSource.thunders_edge);
+        if (thundersEdge.isVal()) sources.add(ComponentSource.thunders_edge);
         if (eronous.isVal()) sources.add(ComponentSource.eronous);
         if (ignis.isVal()) sources.add(ComponentSource.ignis_aurora);
         if (whispers.isVal()) sources.add(ComponentSource.wftv);
@@ -257,7 +262,7 @@ public class SourceSettings extends SettingsMenu {
                         .setEphemeral(true)
                         .queue(Consumers.nop(), BotLogger::catchRestError);
             case "ThundersEdge" -> {
-                game.setThundersEdge(teDemo.isVal());
+                game.setThundersEdge(thundersEdge.isVal());
                 matchActionDeck2ToExpansions(decks);
             }
             case "ActionCardDeck2" -> {
@@ -345,8 +350,8 @@ public class SourceSettings extends SettingsMenu {
     }
 
     private String actionCardDeckAlias() {
-        if (actionCardDeck2.isVal()) return ActionCardDeckAliases.actionDeck2(pok.isVal(), teDemo.isVal());
+        if (actionCardDeck2.isVal()) return ActionCardDeckAliases.actionDeck2(pok.isVal(), thundersEdge.isVal());
         if (unchartedSpace.isVal()) return "action_cards_ds";
-        return ActionCardDeckAliases.standard(pok.isVal(), teDemo.isVal());
+        return ActionCardDeckAliases.standard(pok.isVal(), thundersEdge.isVal());
     }
 }

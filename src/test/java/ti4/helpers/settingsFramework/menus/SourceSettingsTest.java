@@ -10,9 +10,13 @@ import java.util.stream.Stream;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import ti4.game.Game;
 import ti4.helpers.settingsFramework.settings.ChoiceSetting;
+import ti4.json.JsonMapperManager;
 import ti4.testUtils.BaseTi4Test;
+import tools.jackson.databind.JsonNode;
 
 class SourceSettingsTest extends BaseTi4Test {
 
@@ -88,6 +92,20 @@ class SourceSettingsTest extends BaseTi4Test {
 
         toggle("ThundersEdge");
         assertThat(game.isThundersEdge()).isTrue();
+    }
+
+    // Drafts saved before the rename stored this setting as "teDemo".
+    @ParameterizedTest
+    @ValueSource(strings = {"thundersEdge", "teDemo"})
+    void savedSettingsKeepThundersEdgeOff(String savedKey) {
+        settings.getSourceSettings().getThundersEdge().setVal(false);
+        String saved = settings.json();
+        assertThat(saved).contains("\"thundersEdge\":");
+
+        JsonNode json = JsonMapperManager.basic().readTree(saved.replace("\"thundersEdge\":", "\"" + savedKey + "\":"));
+        MiltySettings loaded = new MiltySettings(new Game(), json);
+
+        assertThat(loaded.getSourceSettings().getThundersEdge().isVal()).isFalse();
     }
 
     private void toggle(String setting) {
