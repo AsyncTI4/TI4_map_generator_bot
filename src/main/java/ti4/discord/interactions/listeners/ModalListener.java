@@ -7,6 +7,7 @@ import org.apache.commons.lang3.function.Consumers;
 import ti4.contest.replay.core.CombatContestSettings;
 import ti4.contest.replay.service.CombatReplayService;
 import ti4.discord.JdaService;
+import ti4.discord.interactions.InteractionContext;
 import ti4.discord.interactions.listeners.context.ModalContext;
 import ti4.discord.interactions.routing.AnnotationHandler;
 import ti4.discord.interactions.routing.HandlerRegistry;
@@ -62,12 +63,15 @@ public final class ModalListener extends ListenerAdapter {
         String gameName = GameNameService.getGameNameFromChannel(event);
         HandlerRegistry.Route<ModalContext> route = registry.resolve(event.getModalId());
         ExecutionLockType lockType = route.shouldSave() ? ExecutionLockType.WRITE : ExecutionLockType.READ;
-        ExecutorServiceManager.runAsyncWithLock(
-                "ModalListener task for  `" + gameName + "`",
+        InteractionContext.run(
+                event,
                 gameName,
-                event.getMessageChannel(),
-                () -> handleModal(event, route),
-                lockType);
+                () -> ExecutorServiceManager.runAsyncWithLock(
+                        "ModalListener task for  `" + gameName + "`",
+                        gameName,
+                        event.getMessageChannel(),
+                        () -> handleModal(event, route),
+                        lockType));
     }
 
     private void handleModal(ModalInteractionEvent event, HandlerRegistry.Route<ModalContext> route) {

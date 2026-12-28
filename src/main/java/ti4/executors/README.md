@@ -127,6 +127,10 @@ any `Throwable` escaping the timed runnable and logs an unhandled-task error;
 there is no automatic retry. Executor submission failures occur outside that
 wrapper and can propagate to the submitter.
 
+It also carries the current [`InteractionContext`](../discord/interactions/InteractionContext.java)
+(the Discord event and game name) from the submitting thread to the worker, so
+warnings and errors logged there name the press or command that caused them.
+
 [`LongExecutionHistoryCron`](../cron/LongExecutionHistoryCron.java) schedules a
 check every minute, gated by whether the process should run scheduled work:
 

@@ -11,6 +11,7 @@ import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.contest.replay.core.CombatContestSettings;
 import ti4.contest.replay.service.CombatReplayService;
+import ti4.discord.interactions.InteractionContext;
 import ti4.discord.interactions.commands.Command;
 import ti4.discord.interactions.commands.GameStateContainer;
 import ti4.discord.interactions.commands.ParentCommand;
@@ -49,7 +50,7 @@ class SlashCommandListener extends ListenerAdapter implements CommandListener {
                     .queue(Consumers.nop(), BotLogger::catchRestError);
         }
 
-        queue(event);
+        InteractionContext.run(event, GameNameService.getGameName(event), () -> queue(event));
     }
 
     private void queue(SlashCommandInteractionEvent event) {

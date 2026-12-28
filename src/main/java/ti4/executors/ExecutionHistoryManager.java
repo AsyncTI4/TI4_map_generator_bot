@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicInteger;
+import ti4.discord.interactions.InteractionContext;
 import ti4.helpers.TimedRunnable;
 import ti4.logging.BotLogger;
 
@@ -17,7 +18,7 @@ public final class ExecutionHistoryManager {
     private ExecutionHistoryManager() {}
 
     public static void runWithExecutionHistory(Executor executorService, TimedRunnable timedRunnable) {
-        var executionHistoryRunnable = wrapWithExecutionHistory(timedRunnable);
+        var executionHistoryRunnable = InteractionContext.carry(wrapWithExecutionHistory(timedRunnable));
         executorService.execute(executionHistoryRunnable);
     }
 

@@ -10,6 +10,7 @@ import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.JdaService;
+import ti4.discord.interactions.InteractionContext;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.MiscEmojis;
@@ -47,13 +48,13 @@ public class DrumrollService {
                 .queueAfter(
                         2,
                         TimeUnit.SECONDS,
-                        success -> {
+                        InteractionContext.carry(_ -> {
                             for (Message bonus : bonusMessages) {
                                 bonus.editMessage(drumroll).queue(Consumers.nop(), BotLogger::catchRestError);
                             }
                             drumrollStep(msg, bonusMessages, message, onCompletion, iteration + 1, endTime);
-                        },
-                        failure -> finishDrumroll(msg, bonusMessages, onCompletion));
+                        }),
+                        InteractionContext.carry(_ -> finishDrumroll(msg, bonusMessages, onCompletion)));
     }
 
     private static void finishDrumroll(Message msg, List<Message> bonusMessages, Runnable onCompletion) {

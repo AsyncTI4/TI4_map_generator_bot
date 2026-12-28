@@ -9,6 +9,7 @@ import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.requests.restaction.ThreadChannelAction;
+import ti4.discord.interactions.InteractionContext;
 import ti4.discord.utility.DiscordThreadUtility;
 import ti4.logging.BotLogger;
 
@@ -95,7 +96,7 @@ public class ThreadGetter {
             boolean createAsPrivate,
             @Nonnull Consumer<ThreadChannel> consumer) {
         // First: Check private archived threads
-        channel.retrieveArchivedPrivateThreadChannels().queue(privateThreads -> {
+        channel.retrieveArchivedPrivateThreadChannels().queue(InteractionContext.carry(privateThreads -> {
             Optional<ThreadChannel> privateMatch = privateThreads.stream()
                     .filter(thread -> thread.getName().equals(threadName))
                     .findFirst();
@@ -105,7 +106,7 @@ public class ThreadGetter {
                         privateMatch.get(), channel, threadName, createIfDoesntExist, createAsPrivate, consumer);
             } else {
                 // Then: Check public archived threads
-                channel.retrieveArchivedPublicThreadChannels().queue(publicThreads -> {
+                channel.retrieveArchivedPublicThreadChannels().queue(InteractionContext.carry(publicThreads -> {
                     Optional<ThreadChannel> publicMatch = publicThreads.stream()
                             .filter(thread -> thread.getName().equals(threadName))
                             .findFirst();
@@ -116,9 +117,9 @@ public class ThreadGetter {
                     } else if (createIfDoesntExist) {
                         createNewThreadChannel(channel, threadName, createAsPrivate, consumer);
                     }
-                });
+                }));
             }
-        });
+        }));
     }
 
     private static void reopenIfNeededOrPass(
@@ -129,16 +130,18 @@ public class ThreadGetter {
             boolean createAsPrivate,
             @Nonnull Consumer<ThreadChannel> consumer) {
         if (thread.isArchived()) {
-            thread.getManager().setArchived(false).queue(success -> consumer.accept(thread), error -> {
-                BotLogger.error(
-                        String.format(
-                                "Could not find existing thread in channel %s using name: %s",
-                                channel.getJumpUrl(), threadName),
-                        error);
-                if (createIfDoesntExist) {
-                    createNewThreadChannel(channel, threadName, createAsPrivate, consumer);
-                }
-            });
+            thread.getManager()
+                    .setArchived(false)
+                    .queue(InteractionContext.carry(_ -> consumer.accept(thread)), InteractionContext.carry(error -> {
+                        BotLogger.error(
+                                String.format(
+                                        "Could not find existing thread in channel %s using name: %s",
+                                        channel.getJumpUrl(), threadName),
+                                error);
+                        if (createIfDoesntExist) {
+                            createNewThreadChannel(channel, threadName, createAsPrivate, consumer);
+                        }
+                    }));
         } else {
             consumer.accept(thread);
         }
@@ -160,6 +163,6 @@ public class ThreadGetter {
         if (createAsPrivate) {
             threadAction = threadAction.setInvitable(false);
         }
-        threadAction.queue(consumer);
+        threadAction.queue(InteractionContext.carry(consumer));
     }
 }

@@ -52,6 +52,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
 import org.jetbrains.annotations.NotNull;
 import ti4.discord.JdaService;
+import ti4.discord.interactions.InteractionContext;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.utility.DiscordThreadUtility;
 import ti4.executors.CircuitBreaker;
@@ -85,10 +86,10 @@ public class MessageHelper {
     static final int MAX_MESSAGES_PER_SEND = 20;
 
     public static Consumer<Message> pin() {
-        return msg -> msg.pin().queue(Consumers.nop(), error -> {
+        return msg -> msg.pin().queue(Consumers.nop(), InteractionContext.carry(error -> {
             String err = getRestActionFailureMessage(msg.getChannel(), "Failed to pin message", null, error);
             BotLogger.error(err, error);
-        });
+        }));
     }
 
     public static void sendMessageToChannel(MessageChannel channel, String messageText) {
@@ -321,7 +322,7 @@ public class MessageHelper {
         message.addReaction(reactionEmoji)
                 .queue(
                         _ -> GameMessageManager.addReaction(game.getName(), player.getFaction(), message.getId()),
-                        error -> handleFailedReaction(game, player, message, error));
+                        InteractionContext.carry(error -> handleFailedReaction(game, player, message, error)));
     }
 
     private static void handleFailedReaction(Game game, Player player, Message message, Throwable error) {
@@ -538,10 +539,10 @@ public class MessageHelper {
         }
         channel.sendFiles(fileUpload)
                 .queue(
-                        onSuccess,
-                        error -> BotLogger.error(
+                        InteractionContext.carry(onSuccess),
+                        InteractionContext.carry(error -> BotLogger.error(
                                 getRestActionFailureMessage(channel, "Failed to send File to Channel", null, error),
-                                error));
+                                error)));
     }
 
     public static void sendEphemeralFileInResponseToButtonPress(
@@ -623,7 +624,7 @@ public class MessageHelper {
         List<Button> realButtons = new ArrayList<>();
         channel.sendFiles(fileUpload)
                 .queue(
-                        msg -> {
+                        InteractionContext.carry(msg -> {
                             if (onSuccess != null) {
                                 onSuccess.accept(msg);
                             }
@@ -633,7 +634,7 @@ public class MessageHelper {
                                     Msg.of("common.mapImage.browser.button").build(language)));
                             realButtons.addAll(buttons);
                             splitAndSent(message, channel, null, realButtons);
-                        },
+                        }),
                         BotLogger::catchRestError);
     }
 
@@ -916,8 +917,8 @@ public class MessageHelper {
                 thread.getManager()
                         .setArchived(false)
                         .queue(
-                                (v) -> splitAndSentWithAction(
-                                        txt, channel, restAction, sanitizedEmbeds, butts, managedType),
+                                InteractionContext.carry(_ -> splitAndSentWithAction(
+                                        txt, channel, restAction, sanitizedEmbeds, butts, managedType)),
                                 BotLogger::catchRestError);
                 return;
             } else if (thread.isLocked()) {
@@ -1098,13 +1099,13 @@ public class MessageHelper {
         channel.sendMessage(messageCreateData)
                 .timeout(timeoutSeconds, TimeUnit.SECONDS)
                 .queue(
-                        message -> {
+                        InteractionContext.carry(message -> {
                             releaseBacklogSlot(channel, backlogAware);
                             if (successAction != null) {
                                 successAction.accept(message);
                             }
-                        },
-                        error -> {
+                        }),
+                        InteractionContext.carry(error -> {
                             releaseBacklogSlot(channel, backlogAware);
                             if (isIgnorableError(error)) {
                                 return;
@@ -1158,7 +1159,7 @@ public class MessageHelper {
                                         getRestActionFailureMessage(channel, errorHeader, messageCreateData, error),
                                         error);
                             }
-                        });
+                        }));
     }
 
     public static String getRestActionFailureMessage(
@@ -1270,12 +1271,15 @@ public class MessageHelper {
         if (user == null) {
             return;
         }
-        user.openPrivateChannel().queue(channel -> splitAndSent(messageText, channel), error -> {
-            BotLogger.warning("Failed to DM user " + user.getId(), error);
-            if (failureChannel != null && failText != null) {
-                sendMessageToChannel(failureChannel, failText);
-            }
-        });
+        user.openPrivateChannel()
+                .queue(
+                        InteractionContext.carry(channel -> splitAndSent(messageText, channel)),
+                        InteractionContext.carry(error -> {
+                            BotLogger.warning("Failed to DM user " + user.getId(), error);
+                            if (failureChannel != null && failText != null) {
+                                sendMessageToChannel(failureChannel, failText);
+                            }
+                        }));
     }
 
     /**

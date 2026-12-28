@@ -11,6 +11,7 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.component.StringSelectInteractionEvent;
 import org.jetbrains.annotations.NotNull;
+import ti4.discord.interactions.InteractionContext;
 import ti4.discord.interactions.listeners.context.ListenerContext;
 import ti4.discord.interactions.selections.SelectionMenuProcessor;
 import ti4.game.Game;
@@ -29,6 +30,22 @@ public class LogOrigin {
     private final String gameInfo;
 
     private final String originTime = DateTimeHelper.getCurrentTimestamp();
+
+    private LogOrigin(@Nullable String eventString, @Nullable String gameInfo) {
+        this.eventString = eventString;
+        this.gameInfo = gameInfo;
+    }
+
+    @Nullable
+    static LogOrigin attributeToCurrentInteraction(@Nullable LogOrigin origin) {
+        InteractionContext context = InteractionContext.current();
+        if (context == null) return origin;
+        if (origin == null) {
+            return new LogOrigin(buildEventString(context.event()), buildGameNameInfo(context.gameName()));
+        }
+        if (origin.eventString != null) return origin;
+        return new LogOrigin(buildEventString(context.event()), origin.gameInfo);
+    }
 
     public LogOrigin() {
         eventString = null;
@@ -80,6 +97,11 @@ public class LogOrigin {
     private static String buildGameInfo(@Nullable Game game) {
         if (game == null) return null;
         return "\nGame info: " + game.gameJumpLinks();
+    }
+
+    @Nullable
+    private static String buildGameNameInfo(@Nullable String gameName) {
+        return gameName == null ? null : "\nGame info: " + gameName + "\n";
     }
 
     @NotNull

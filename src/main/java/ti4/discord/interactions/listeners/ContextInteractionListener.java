@@ -7,10 +7,12 @@ import net.dv8tion.jda.api.events.interaction.command.UserContextInteractionEven
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import org.apache.commons.lang3.function.Consumers;
 import org.jspecify.annotations.NonNull;
+import ti4.discord.interactions.InteractionContext;
 import ti4.discord.interactions.context.ContextCommand;
 import ti4.discord.interactions.context.ContextCommandManager;
 import ti4.executors.ExecutorServiceManager;
 import ti4.logging.BotLogger;
+import ti4.service.game.GameNameService;
 
 class ContextInteractionListener extends ListenerAdapter implements CommandListener {
 
@@ -27,7 +29,10 @@ class ContextInteractionListener extends ListenerAdapter implements CommandListe
     private void onContextInteraction(GenericContextInteractionEvent<?> event) {
         if (!canReceiveCommands(event)) return;
         event.getInteraction().deferReply(true).queue(Consumers.nop(), BotLogger::catchRestError);
-        ExecutorServiceManager.runAsync(eventToString(event), () -> process(event));
+        InteractionContext.run(
+                event,
+                GameNameService.getGameName(event),
+                () -> ExecutorServiceManager.runAsync(eventToString(event), () -> process(event)));
     }
 
     public String eventToString(GenericCommandInteractionEvent event) {

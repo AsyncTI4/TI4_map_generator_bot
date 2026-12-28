@@ -5,6 +5,7 @@ import net.dv8tion.jda.api.events.interaction.component.StringSelectInteractionE
 import org.apache.commons.lang3.function.Consumers;
 import ti4.contest.replay.core.CombatContestSettings;
 import ti4.contest.replay.service.CombatReplayService;
+import ti4.discord.interactions.InteractionContext;
 import ti4.discord.interactions.listeners.context.SelectionMenuContext;
 import ti4.discord.interactions.routing.AnnotationHandler;
 import ti4.discord.interactions.routing.HandlerRegistry;
@@ -39,12 +40,15 @@ public final class SelectionMenuProcessor {
         HandlerRegistry.Route<SelectionMenuContext> route =
                 registry.resolve(event.getSelectMenu().getCustomId());
         ExecutionLockType lockType = route.shouldSave() ? ExecutionLockType.WRITE : ExecutionLockType.READ;
-        ExecutorServiceManager.runAsyncWithLock(
-                "SelectionMenuProcessor task for `" + gameName + "`",
+        InteractionContext.run(
+                event,
                 gameName,
-                event.getMessageChannel(),
-                () -> process(event, route),
-                lockType);
+                () -> ExecutorServiceManager.runAsyncWithLock(
+                        "SelectionMenuProcessor task for `" + gameName + "`",
+                        gameName,
+                        event.getMessageChannel(),
+                        () -> process(event, route),
+                        lockType));
     }
 
     private static void process(StringSelectInteractionEvent event, HandlerRegistry.Route<SelectionMenuContext> route) {

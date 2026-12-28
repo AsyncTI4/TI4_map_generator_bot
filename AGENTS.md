@@ -136,6 +136,10 @@ A single action row can hold **either** up to 5 buttons **or** one select menu â
   `public static MyService getBean() { return SpringContext.getBean(MyService.class); }`
   (see `SavedBotMessagesService.getBean()` or `GameMessageService.getBean()`). Use this for
   new code and when touching existing call sites.
+- **`InteractionContext` is for logs only.** It holds the Discord event and game name of the press or command being
+  handled, and `BotLogger` adds them to warnings and errors. Tasks started through `ExecutionHistoryManager` inherit it;
+  a `.queue(...)` callback that logs or sends messages needs `InteractionContext.carry(callback)`. Never read it to decide
+  game logic, and never put a `Game` or `Player` in it: each request loads its own `Game`, so pass those as parameters.
 - **Draw game randomness from `RandomHelper.current()`.** Dice, deck shuffles, random picks
   and every other random outcome go through
   [RandomHelper](src/main/java/ti4/helpers/RandomHelper.java): `RandomHelper.current()`

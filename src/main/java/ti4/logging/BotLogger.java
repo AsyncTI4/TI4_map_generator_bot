@@ -238,6 +238,10 @@ public class BotLogger {
             SREStats.incrementErrorCount();
         }
 
+        if (severity != LogSeverity.Info) {
+            origin = LogOrigin.attributeToCurrentInteraction(origin);
+        }
+
         TextChannel channel;
         StringBuilder msg = new StringBuilder();
 

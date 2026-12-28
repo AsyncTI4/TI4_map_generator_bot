@@ -7,6 +7,7 @@ import ti4.contest.replay.buttons.CombatDoubleOrBustButtonIds;
 import ti4.contest.replay.buttons.CombatSideBetButtonIds;
 import ti4.contest.replay.core.CombatContestSettings;
 import ti4.contest.replay.service.CombatReplayService;
+import ti4.discord.interactions.InteractionContext;
 import ti4.discord.interactions.listeners.context.ButtonContext;
 import ti4.discord.interactions.routing.AnnotationHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
@@ -46,19 +47,26 @@ public class ButtonProcessor {
         HandlerRegistry.Route<ButtonContext> route =
                 registry.resolve(event.getButton().getCustomId());
         ExecutionLockType lockType = route.shouldSave() ? ExecutionLockType.WRITE : ExecutionLockType.READ;
-        ExecutorServiceManager.runAsyncWithLock(
-                eventToString(event, gameName),
+        InteractionContext.run(
+                event,
                 gameName,
-                event.getMessageChannel(),
-                () -> process(event, route, timeline),
-                lockType);
+                () -> ExecutorServiceManager.runAsyncWithLock(
+                        eventToString(event, gameName),
+                        gameName,
+                        event.getMessageChannel(),
+                        () -> process(event, route, timeline),
+                        lockType));
     }
 
     public static void processNow(ButtonInteractionEvent event) {
+        String gameName = GameNameService.getGameNameFromChannel(event);
+        InteractionContext.run(event, gameName, () -> processNow(event, gameName));
+    }
+
+    private static void processNow(ButtonInteractionEvent event, String gameName) {
         long now = System.currentTimeMillis();
         ButtonPressTimeline timeline = ButtonPressTimeline.received(now, now);
         runtimeMonitor.recordQueued();
-        String gameName = GameNameService.getGameNameFromChannel(event);
         HandlerRegistry.Route<ButtonContext> route =
                 registry.resolve(event.getButton().getCustomId());
         if (gameName == null) {
