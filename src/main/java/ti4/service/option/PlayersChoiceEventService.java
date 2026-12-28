@@ -148,6 +148,12 @@ public class PlayersChoiceEventService {
         return header + model.localizedText(language).replace("For:", "**For:**") + "\n";
     }
 
+    private static String flavorQuote(PoolEvent event, SupportedLanguage language) {
+        GalacticEventModel model = Mapper.getGalacticEvent(event.id());
+        String quote = model == null ? "" : model.flavorQuote(language).strip();
+        return quote.isEmpty() ? "" : quote + "\n";
+    }
+
     private static void sendInOrder(
             MessageChannel thread, List<String> messages, int index, SupportedLanguage language) {
         if (index >= messages.size()) {
@@ -268,6 +274,7 @@ public class PlayersChoiceEventService {
         drawn.forEach(id -> findEvent(id)
                 .ifPresent(event -> message.append(cardText(
                                 event, language, CardEmojis.Event + "**__" + event.displayName(language) + "__**"))
+                        .append(flavorQuote(event, language))
                         .append("\n")));
         if (pickers(game).stream().anyMatch(PlayersChoiceEventService::hasFaction)) {
             message.append(Msg.of("setup.choice.manual").build(game));
