@@ -1,23 +1,22 @@
 package ti4.website.model;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Data;
 import ti4.game.Expeditions;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.service.game.ArtificialGodsService;
 
 @Data
 public class WebExpeditions {
 
-    /**
-     * @param completedBy Player color (null if incomplete)
-     */
-    public record ExpeditionInfo(String completedBy) {}
+    public record ExpeditionInfo(String expedition, String completedBy) {}
 
-    private Map<String, ExpeditionInfo> expeditions;
+    private String planet;
+    private List<ExpeditionInfo> expeditions;
 
-    public static WebExpeditions fromGame(Game game) {
+    public static List<WebExpeditions> fromGame(Game game) {
         if (!game.isThundersEdge()) {
             return null;
         }
@@ -27,28 +26,54 @@ public class WebExpeditions {
             return null;
         }
 
-        WebExpeditions web = new WebExpeditions();
-        Expeditions exp = game.getExpeditions();
+        if (game.isArtificialGodsMode()) {
+            return fromArtificialGodsGame(game);
+        }
 
-        web.expeditions = new HashMap<>();
-        web.expeditions.put("techSkip", createExpeditionInfo(exp.getTechSkip(), game));
-        web.expeditions.put("tradeGoods", createExpeditionInfo(exp.getTradeGoods(), game));
-        web.expeditions.put("fiveRes", createExpeditionInfo(exp.getFiveRes(), game));
-        web.expeditions.put("fiveInf", createExpeditionInfo(exp.getFiveInf(), game));
-        web.expeditions.put("secret", createExpeditionInfo(exp.getSecret(), game));
-        web.expeditions.put("actionCards", createExpeditionInfo(exp.getActionCards(), game));
-
-        return web;
+        return fromThunderEdgeGame(game);
     }
 
-    private static ExpeditionInfo createExpeditionInfo(String completedByFaction, Game game) {
-        String color = null;
-        if (completedByFaction != null) {
-            Player player = game.getPlayerFromColorOrFaction(completedByFaction);
-            if (player != null) {
-                color = player.getColor();
+    private static List<WebExpeditions> fromThunderEdgeGame(Game game) {
+        Expeditions expeditions = game.getExpeditions();
+        return List.of(createPlanetExpeditions(
+                "thundersedge",
+                List.of(
+                        createExpeditionInfo("techSkip", expeditions.getTechSkip(), game),
+                        createExpeditionInfo("tradeGoods", expeditions.getTradeGoods(), game),
+                        createExpeditionInfo("fiveRes", expeditions.getFiveRes(), game),
+                        createExpeditionInfo("fiveInf", expeditions.getFiveInf(), game),
+                        createExpeditionInfo("secret", expeditions.getSecret(), game),
+                        createExpeditionInfo("actionCards", expeditions.getActionCards(), game))));
+    }
+
+    private static List<WebExpeditions> fromArtificialGodsGame(Game game) {
+        List<WebExpeditions> webExpeditions = new ArrayList<>();
+        for (String planet : ArtificialGodsService.getPlanetNames()) {
+            List<String> expeditionCosts = ArtificialGodsService.getExpeditionCosts(planet);
+            List<ExpeditionInfo> expeditions = new ArrayList<>();
+            for (int index = 0; index < expeditionCosts.size(); index++) {
+                expeditions.add(createExpeditionInfo(
+                        expeditionCosts.get(index), ArtificialGodsService.claimant(game, planet, index), game));
             }
+            webExpeditions.add(createPlanetExpeditions(planet, expeditions));
         }
-        return new ExpeditionInfo(color);
+        return webExpeditions;
+    }
+
+    private static WebExpeditions createPlanetExpeditions(String planet, List<ExpeditionInfo> expeditions) {
+        WebExpeditions webExpeditions = new WebExpeditions();
+        webExpeditions.planet = planet;
+        webExpeditions.expeditions = expeditions;
+        return webExpeditions;
+    }
+
+    private static ExpeditionInfo createExpeditionInfo(String expedition, String completedByFaction, Game game) {
+        return new ExpeditionInfo(expedition, playerColor(completedByFaction, game));
+    }
+
+    private static String playerColor(String completedByFaction, Game game) {
+        if (completedByFaction == null || completedByFaction.isBlank()) return null;
+        Player player = game.getPlayerFromColorOrFaction(completedByFaction);
+        return player == null ? null : player.getColor();
     }
 }

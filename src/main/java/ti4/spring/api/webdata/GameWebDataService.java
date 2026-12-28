@@ -88,7 +88,7 @@ public class GameWebDataService {
         WebStatTilePositions webStatTilePositions = WebStatTilePositions.fromGame(game);
         WebObjectives webObjectives = WebObjectives.fromGame(game);
         WebCardPool webCardPool = WebCardPool.fromGame(game);
-        WebExpeditions webExpeditions = WebExpeditions.fromGame(game);
+        List<WebExpeditions> webExpeditions = WebExpeditions.fromGame(game);
         WebBorderAnomalies webBorderAnomalies = WebBorderAnomalies.fromGame(game);
 
         Map<String, WebScoreBreakdown> playerScoreBreakdowns = new HashMap<>();
@@ -116,7 +116,7 @@ public class GameWebDataService {
         }
 
         Map<String, Object> webData = new LinkedHashMap<>();
-        webData.put("versionSchema", 7);
+        webData.put("versionSchema", 8);
         webData.put("gameState", WebGameState.fromGame(game));
         webData.put("objectives", webObjectives);
         webData.put("playerData", playerDataList);
@@ -137,7 +137,7 @@ public class GameWebDataService {
         webData.put("gameCustomName", game.getCustomName());
         webData.put("tableTalkJumpLink", game.getTabletalkJumpLink());
         webData.put("actionsJumpLink", game.getActionsJumpLink());
-        webData.put("expeditions", webExpeditions != null ? webExpeditions.getExpeditions() : null);
+        webData.put("expeditions", webExpeditions);
         webData.put(
                 "borderAnomalies",
                 webBorderAnomalies.getBorderAnomalies() != null

@@ -38,12 +38,20 @@ public class ArtificialGodsService {
             "apollo", List.of("Spend 5 Resources", "Exhaust Planets of 2 Different Traits", "Discard 2 Action Cards"),
             "terminus", List.of("Spend 3 Trade Goods", "Exhaust a Legendary Planet", "Discard 1 Secret Objective"));
 
+    public static List<String> getPlanetNames() {
+        return PLANETS;
+    }
+
+    public static List<String> getExpeditionCosts(String planet) {
+        return COSTS.getOrDefault(planet, List.of());
+    }
+
     public static String claimant(Game game, String planet, int index) {
         return game.getStoredValue(CLAIM + planet + index);
     }
 
     public static boolean allPlanetsPlaced(Game game) {
-        return PLANETS.stream().allMatch(p -> game.getTileFromPlanet(p) != null);
+        return getPlanetNames().stream().allMatch(p -> game.getTileFromPlanet(p) != null);
     }
 
     public static Button expeditionButton(Player player) {
@@ -55,12 +63,13 @@ public class ArtificialGodsService {
 
     public static List<Button> freeExpeditionButtons(Game game, Player player, String prefix) {
         List<Button> buttons = new ArrayList<>();
-        for (String planet : PLANETS) {
-            for (int i = 0; i < 3; i++) {
+        for (String planet : getPlanetNames()) {
+            List<String> expeditions = getExpeditionCosts(planet);
+            for (int i = 0; i < expeditions.size(); i++) {
                 if (game.getStoredValue(CLAIM + planet + i).isBlank()) {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + prefix + planet + "_" + i,
-                            capitalize(planet) + ": " + COSTS.get(planet).get(i)));
+                            capitalize(planet) + ": " + expeditions.get(i)));
                 }
             }
         }
@@ -77,11 +86,12 @@ public class ArtificialGodsService {
 
     private static String expeditionStatus(Game game, Player player) {
         StringBuilder status = new StringBuilder("**Age of Artificial Gods expeditions**");
-        for (String planet : PLANETS) {
+        for (String planet : getPlanetNames()) {
+            List<String> expeditions = getExpeditionCosts(planet);
             status.append("\n__").append(capitalize(planet)).append("__");
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < expeditions.size(); i++) {
                 String owner = game.getStoredValue(CLAIM + planet + i);
-                status.append("\n> ").append(COSTS.get(planet).get(i)).append(": ");
+                status.append("\n> ").append(expeditions.get(i)).append(": ");
                 Player claimant = game.getPlayerFromColorOrFaction(owner);
                 status.append(
                         claimant == null
@@ -96,13 +106,14 @@ public class ArtificialGodsService {
 
     private static List<Button> expeditionButtons(Game game, Player player) {
         List<Button> buttons = new ArrayList<>();
-        for (String planet : PLANETS) {
-            for (int i = 0; i < 3; i++) {
+        for (String planet : getPlanetNames()) {
+            List<String> expeditions = getExpeditionCosts(planet);
+            for (int i = 0; i < expeditions.size(); i++) {
                 String owner = game.getStoredValue(CLAIM + planet + i);
                 if (owner.isBlank())
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "artificialGodsClaim_" + planet + "_" + i,
-                            capitalize(planet) + ": " + COSTS.get(planet).get(i)));
+                            capitalize(planet) + ": " + expeditions.get(i)));
             }
         }
         return buttons;
@@ -116,7 +127,10 @@ public class ArtificialGodsService {
     public static void resolveExpedition(
             Game game, Player player, ButtonInteractionEvent event, String expedition, boolean free) {
         String[] parts = expedition.split("_");
-        if (!game.isArtificialGodsMode() || parts.length != 2 || !PLANETS.contains(parts[0])) return;
+        if (!game.isArtificialGodsMode()
+                || parts.length != 2
+                || !getPlanetNames().contains(parts[0])) return;
+        List<String> expeditions = getExpeditionCosts(parts[0]);
         int index;
         try {
             index = Integer.parseInt(parts[1]);
@@ -124,10 +138,10 @@ public class ArtificialGodsService {
             return;
         }
         if (index < 0
-                || index > 2
+                || index >= expeditions.size()
                 || !game.getStoredValue(CLAIM + parts[0] + index).isBlank()) return;
         String planet = parts[0];
-        String cost = COSTS.get(planet).get(index);
+        String cost = expeditions.get(index);
         game.setStoredValue(CLAIM + planet + index, player.getFaction());
         String breakthroughKey = "artificialGodsFirstExpedition_" + player.getFaction();
         if (game.getStoredValue(breakthroughKey).isBlank()) {
@@ -139,7 +153,7 @@ public class ArtificialGodsService {
                 player.getRepresentationNoPing() + " completed the **" + capitalize(planet) + "** expedition"
                         + (free ? " without paying its cost." : ": " + cost + "."));
         if (!free) offerCost(game, player, event, planet, index);
-        if (completed(game, planet) == 3) {
+        if (completed(game, planet) == expeditions.size()) {
             game.setStoredValue("artificialGodsPlacer_" + planet, player.getFaction());
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
@@ -162,7 +176,8 @@ public class ArtificialGodsService {
 
     private static void offerCost(Game game, Player player, ButtonInteractionEvent event, String planet, int index) {
         List<Button> buttons = new ArrayList<>();
-        String prompt = "Please pay the expedition cost: " + COSTS.get(planet).get(index) + ".";
+        String prompt =
+                "Please pay the expedition cost: " + getExpeditionCosts(planet).get(index) + ".";
         if ("apollo".equals(planet) && index == 1) {
             prompt += " One planet can count for both traits.";
         }
@@ -217,7 +232,9 @@ public class ArtificialGodsService {
     @ButtonHandler("artificialGodsPlace_")
     public static void place(Game game, Player player, ButtonInteractionEvent event, String buttonID) {
         String[] parts = buttonID.substring("artificialGodsPlace_".length()).split("_");
-        if (!game.isArtificialGodsMode() || parts.length < 1 || !PLANETS.contains(parts[0])) return;
+        if (!game.isArtificialGodsMode()
+                || parts.length < 1
+                || !getPlanetNames().contains(parts[0])) return;
         String planet = parts[0];
         if (!player.getFaction().equals(game.getStoredValue("artificialGodsPlacer_" + planet))
                 || game.getTileFromPlanet(planet) != null) return;
@@ -252,7 +269,7 @@ public class ArtificialGodsService {
                         .with("capitalize", capitalize(planet))
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
-        Map<String, Long> counts = IntStream.range(0, 3)
+        Map<String, Long> counts = IntStream.range(0, getExpeditionCosts(planet).size())
                 .mapToObj(i -> game.getStoredValue(CLAIM + planet + i))
                 .filter(s -> !s.isBlank())
                 .collect(Collectors.groupingBy(s -> s, Collectors.counting()));
@@ -283,11 +300,13 @@ public class ArtificialGodsService {
     @ButtonHandler("artificialGodsChoose_")
     public static void choose(Game game, Player player, ButtonInteractionEvent event, String buttonID) {
         String[] parts = buttonID.substring("artificialGodsChoose_".length()).split("_", 2);
-        if (!game.isArtificialGodsMode() || parts.length != 2 || !PLANETS.contains(parts[0])) return;
+        if (!game.isArtificialGodsMode()
+                || parts.length != 2
+                || !getPlanetNames().contains(parts[0])) return;
         Player target = game.getPlayerFromColorOrFaction(parts[1]);
         Tile tile = game.getTileFromPlanet(parts[0]);
         if (target == null || tile == null) return;
-        int count = (int) IntStream.range(0, 3)
+        int count = (int) IntStream.range(0, getExpeditionCosts(parts[0]).size())
                 .filter(i -> target.getFaction().equals(game.getStoredValue(CLAIM + parts[0] + i)))
                 .count();
         List<Button> buttons = new ArrayList<>();
@@ -307,7 +326,9 @@ public class ArtificialGodsService {
     @ButtonHandler("artificialGodsInf_")
     public static void infantry(Game game, Player player, ButtonInteractionEvent event, String buttonID) {
         String[] parts = buttonID.substring("artificialGodsInf_".length()).split("_", 2);
-        if (!game.isArtificialGodsMode() || parts.length != 2 || !PLANETS.contains(parts[0])) return;
+        if (!game.isArtificialGodsMode()
+                || parts.length != 2
+                || !getPlanetNames().contains(parts[0])) return;
         Tile tile = game.getTileFromPlanet(parts[0]);
         int amount;
         try {
@@ -315,7 +336,7 @@ public class ArtificialGodsService {
         } catch (NumberFormatException e) {
             return;
         }
-        if (tile == null || amount < 1 || amount > 3) return;
+        if (tile == null || amount < 1 || amount > getExpeditionCosts(parts[0]).size()) return;
         AddUnitService.addUnits(event, tile, game, player.getColor(), amount + " infantry " + parts[0]);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
@@ -333,7 +354,7 @@ public class ArtificialGodsService {
     }
 
     private static int completed(Game game, String planet) {
-        return (int) IntStream.range(0, 3)
+        return (int) IntStream.range(0, getExpeditionCosts(planet).size())
                 .filter(i -> !game.getStoredValue(CLAIM + planet + i).isBlank())
                 .count();
     }
