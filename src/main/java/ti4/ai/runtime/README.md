@@ -1247,8 +1247,8 @@ performs at most one action for the whole game.
   (step 9) unless step 7's `StrategyCardTurn.playIfDue` said the card is due first; with no tactical plan the card is
   played, and with neither the pre-pass plays run before passing.
 - **Fallback:** `TacticalRules` returns `Unsure` when it has a system picker but no plan ("it found no system worth
-  activating"), when it cannot navigate to its target ("it could not find system …"), and when its units share the
-  active system with another player's units and no combat thread appeared within its own grace period ("its units
+  activating"), when it cannot navigate to its target ("it could not find system …"), and when its ships share the
+  active system with another player's ships and no combat thread appeared within its own grace period ("its units
   share a system with another player's units"). `SpaceCannonWait` returns `Unsure` when players with space cannon
   cover neither fired nor declined within its grace period. Each `Unsure` is handed over immediately.
 

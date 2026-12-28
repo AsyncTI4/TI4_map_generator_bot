@@ -1,11 +1,13 @@
 package ti4.ai.nomad;
 
+import java.util.ArrayList;
 import java.util.List;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.component.ButtonChoice;
 import ti4.ai.component.Common;
 import ti4.ai.component.ComponentAbility;
 import ti4.ai.component.FactionKit;
+import ti4.ai.component.KitLeaders;
 import ti4.ai.component.Worth;
 
 public final class NomadKit implements FactionKit {
@@ -17,7 +19,9 @@ public final class NomadKit implements FactionKit {
 
     @Override
     public List<ButtonChoice> choices() {
-        return List.of(
+        List<ButtonChoice> choices = new ArrayList<>(KitLeaders.whenOn(FieldMarshalMercer.choices()));
+        choices.add(KitLeaders.whenOn(TheThundarian.choice()));
+        choices.addAll(List.of(
                 ButtonChoice.of("store trade goods with Artuno the Betrayer", "exhaustAgent_nomadagentartuno_")
                         .when(Common.agentHolder("nomadagentartuno"))
                         .scoredBy((context, amount) -> Worth.number(amount, 0) >= ARTUNO_GOODS ? 1 : 0),
@@ -35,12 +39,13 @@ public final class NomadKit implements FactionKit {
                 ButtonChoice.of("ready Artuno the Betrayer", "useThundersParadox_step4_")
                         .scoredBy((context, argument) -> argument.endsWith(ARTUNO) ? 1 : 0),
                 ButtonChoice.of("ready Artuno with Temporal Command Suite", "exhaustTCS_")
-                        .scoredBy((context, argument) -> argument.equals(ARTUNO + "_" + context.faction()) ? 1 : 0));
+                        .scoredBy((context, argument) -> argument.equals(ARTUNO + "_" + context.faction()) ? 1 : 0)));
+        return choices;
     }
 
     @Override
     public List<ComponentAbility> abilities() {
-        return List.of();
+        return List.of(KitLeaders.whenOn(AhkSylSiven.ability()));
     }
 
     private static boolean isExhausted(AiTurnContext context, String agent) {

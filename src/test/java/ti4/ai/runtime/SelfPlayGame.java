@@ -846,6 +846,16 @@ final class SelfPlayGame {
         }
     }
 
+    // Points are listed under the faction a seat ends with, and Firmament may end as Obsidian, so the control half is
+    // read back from the seats instead of from the factions they started with.
+    private java.util.Set<String> controlSeatsAtEnd(Game game) {
+        if (controlSeats.isEmpty()) return java.util.Set.of();
+        return game.getRealPlayers().stream()
+                .filter(ti4.ai.AiExperiments::isControlSeat)
+                .map(Player::getFaction)
+                .collect(java.util.stream.Collectors.toUnmodifiableSet());
+    }
+
     private static Map<String, Integer> victoryPoints(Game game) {
         Map<String, Integer> points = new LinkedHashMap<>();
         for (Player player : game.getRealPlayers()) points.put(player.getFaction(), player.getTotalVictoryPoints());
@@ -948,7 +958,7 @@ final class SelfPlayGame {
                 report(ending, game, ticks),
                 (System.nanoTime() - wallStart) / 1_000_000_000L,
                 slot,
-                java.util.Set.copyOf(controlSeats),
+                controlSeatsAtEnd(game),
                 agendaSummary(game),
                 FractureTracker.StyxAtEnd.of(game));
     }

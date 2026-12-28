@@ -3,6 +3,8 @@ package ti4.ai.eval;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
+import ti4.ai.AiExperiments;
+import ti4.ai.AiExperiments.Experiment;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.model.ActionCardModel;
@@ -12,7 +14,12 @@ public enum MovementCard {
     FLANK_SPEED(MoveBoost.FLANK_SPEED, null),
     LOST_STAR_CHART("lost_star", MoveEnablers.Enabler.LOST_STAR_CHART),
     NAV_SUITE("nav_suite", MoveEnablers.Enabler.NAV_SUITE),
-    SILENCE_OF_SPACE("silence_space", MoveEnablers.Enabler.SILENCE_OF_SPACE);
+    SILENCE_OF_SPACE("silence_space", MoveEnablers.Enabler.SILENCE_OF_SPACE),
+    TAIVRA("taivra", MoveEnablers.Enabler.TAIVRA),
+    MENDOSA("mendosa", MoveEnablers.Enabler.MENDOSA);
+
+    private static final double CARD_COST = 1.5;
+    private static final double AGENT_COST = 0.5;
 
     private final String automationId;
     private final MoveEnablers.Enabler enabler;
@@ -20,6 +27,14 @@ public enum MovementCard {
     MovementCard(String automationId, MoveEnablers.Enabler enabler) {
         this.automationId = automationId;
         this.enabler = enabler;
+    }
+
+    public Optional<String> agent() {
+        return enabler == null ? Optional.empty() : enabler.agent();
+    }
+
+    public double cost() {
+        return agent().isPresent() ? AGENT_COST : CARD_COST;
     }
 
     public String automationId() {
@@ -39,6 +54,11 @@ public enum MovementCard {
     }
 
     public Optional<String> held(Player seat) {
+        if (agent().isPresent()) {
+            return agent().filter(seat::hasUnexhaustedLeader)
+                    .filter(agent -> AiExperiments.enabled(seat, Experiment.KIT_LEADERS))
+                    .filter(agent -> !EnemyShortcuts.imagined(seat.getGame(), seat));
+        }
         if (this == SILENCE_OF_SPACE && !ShipPassage.on(seat)) return Optional.empty();
         return ImaginedTurn.actionCards(seat).keySet().stream()
                 .filter(this::isCard)

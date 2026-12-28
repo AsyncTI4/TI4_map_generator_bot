@@ -3448,6 +3448,7 @@ public class CombatRollService {
                 .map(game::getPlayerByColorID)
                 .filter(Optional::isPresent)
                 .map(Optional::get)
+                .sorted(Comparator.comparing(candidate -> !hasShipsToFight(candidate, unitHolders.getFirst())))
                 .toList();
 
         if (!opponents.isEmpty()) {
@@ -3489,11 +3490,19 @@ public class CombatRollService {
                 for (Player p2 : opponents) {
                     if (p2 != player && !player.getAllianceMembers().contains(p2.getFaction())) {
                         opponent = p2;
+                        break;
                     }
                 }
             }
         }
         return opponent;
+    }
+
+    private static boolean hasShipsToFight(Player candidate, UnitHolder holder) {
+        if (holder instanceof Planet) return true;
+        return holder.getUnitKeysForPlayer(candidate).stream()
+                .map(key -> candidate.getUnitFromAsyncID(key.asyncID()))
+                .anyMatch(unit -> unit != null && unit.getIsShip());
     }
 
     public static Map<Pair<UnitModel, UnitHolder>, Integer> getUnitsInCombatByHolder(

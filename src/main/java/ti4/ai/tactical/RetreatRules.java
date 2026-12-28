@@ -42,7 +42,6 @@ public class RetreatRules {
     private static final String DESTINATION_PREFIX = "retreatUnitsFrom_";
     private static final String GROUND_PREFIX = "retreatGroundUnits_";
     private static final String DONE = "deleteButtons";
-    private static final String DONE_RETREATING = "Done Retreating troops";
     private static final String MECH = "mech";
     private static final String INFANTRY = "infantry";
     private static final String DARK_ENERGY_TAP = "det";
@@ -94,20 +93,34 @@ public class RetreatRules {
                     .filter(button -> button.isOwnedBy(context.faction())
                             && button.handlerId().startsWith(GROUND_PREFIX))
                     .toList();
-            if (moves.isEmpty()) continue;
+            if (moves.isEmpty()) {
+                if (onlyDoneIsLeft(context, prompt)) {
+                    return Optional.of(AiDecision.press(
+                            prompt, prompt.enabledButtons().getFirst(), "no ground forces left to carry away"));
+                }
+                continue;
+            }
             Optional<PromptButton> evacuate = evacuation(context.game(), context.seat(), moves);
             if (evacuate.isPresent()) {
                 return Optional.of(AiDecision.press(
                         prompt, evacuate.get(), "carry ground forces away from a planet they cannot hold"));
             }
-            Optional<PromptButton> done = prompt.firstEnabled(button -> button.isOwnedBy(context.faction())
-                    && DONE.equals(button.handlerId())
-                    && DONE_RETREATING.equals(button.label()));
+            Optional<PromptButton> done = prompt.firstEnabled(button -> closes(context, button));
             if (done.isPresent()) {
                 return Optional.of(AiDecision.press(prompt, done.get(), "leave the remaining ground forces"));
             }
         }
         return Optional.empty();
+    }
+
+    private static boolean onlyDoneIsLeft(AiTurnContext context, AiPrompt prompt) {
+        return prompt.source() == PromptSource.COMBAT_THREAD
+                && prompt.enabledButtons().size() == 1
+                && closes(context, prompt.enabledButtons().getFirst());
+    }
+
+    private static boolean closes(AiTurnContext context, PromptButton button) {
+        return button.isOwnedBy(context.faction()) && DONE.equals(button.handlerId());
     }
 
     private static Optional<PromptButton> evacuation(Game game, Player seat, List<PromptButton> moves) {

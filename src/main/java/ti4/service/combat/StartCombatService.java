@@ -166,6 +166,7 @@ import ti4.service.planet.JotunheimLegendaryService;
 import ti4.service.tech.BastionTechService;
 import ti4.service.turn.StartTurnService;
 import ti4.service.unit.CheckUnitContainmentService;
+import ti4.service.unit.GalvanizeService;
 import ti4.service.unit.HallowedService;
 import ti4.spring.context.SpringContext;
 import ti4.spring.service.gameevent.GameEventDraft;
@@ -230,9 +231,13 @@ public class StartCombatService {
         Player player = playersWithShipsInSystem.contains(game.getActivePlayer())
                 ? game.getActivePlayer()
                 : playersWithShipsInSystem.getFirst();
-        playersWithShipsInSystem.stream()
+        List<Player> enemies = playersWithShipsInSystem.stream()
                 .filter(p -> player != p && !player.isPlayerMemberOfAlliance(p))
+                .toList();
+        enemies.stream()
+                .filter(enemy -> FoWHelper.playerHasActualShipsInSystem(enemy, tile))
                 .findFirst()
+                .or(() -> enemies.stream().findFirst())
                 .ifPresent(enemyPlayer -> startSpaceCombat(game, player, enemyPlayer, tile, event));
     }
 
@@ -1396,10 +1401,11 @@ public class StartCombatService {
                 GheminaTechHandler.offerWarSong(player);
             }
             if (player.hasAbility("phoenixstandard")) {
-                MessageHelper.sendMessageToChannel(
+                MessageHelper.sendMessageToChannelWithButton(
                         player.getCardsInfoThread(),
                         representation("combat.reminder.phoenixStandard", player)
-                                .build(lang));
+                                .build(lang),
+                        GalvanizeService.phoenixStandardButton(player, tile, unitHolderName));
             }
             if (player.getSecretsUnscored().containsKey("sar")
                     && otherPlayer.getTotalVictoryPoints() == game.getHighestScore()) {

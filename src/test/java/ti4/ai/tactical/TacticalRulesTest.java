@@ -22,10 +22,12 @@ import ti4.ai.perception.AiPrompt.PromptSource;
 import ti4.ai.tactical.TacticalPlan.Kind;
 import ti4.ai.tactical.TacticalPlan.UnitMove;
 import ti4.game.Tile;
+import ti4.helpers.ButtonHelper;
 import ti4.helpers.CheckDistanceHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.model.Mapper;
 import ti4.testUtils.BaseTi4Test;
 
 // Each test sets up the game state the bot would be in at one step of a tactical action and checks the single
@@ -91,6 +93,23 @@ class TacticalRulesTest extends BaseTi4Test {
 
         assertThat(pressedId(TacticalRules.start(test.context(picker)).orElseThrow()))
                 .isEqualTo("ringTile_" + target);
+        assertThat(TacticalRules.rememberedPlan(test.context()).map(TacticalPlan::target))
+                .contains(target);
+    }
+
+    // Its command token already lies in the remembered system, so no picker will ever offer it. The AI plans again
+    // instead of looking for that system (four self-play games of 2026-12-27 lost time to the fallback this way).
+    @Test
+    void plansAgainWhenTheRememberedSystemCanNoLongerBeActivated() {
+        String locked = "201";
+        test.place("46", locked).addCC(Mapper.getCCID(test.nekro.getColor()));
+        assertThat(ButtonHelper.canActivateTile(test.game, test.nekro, test.game.getTileByPosition(locked)))
+                .isFalse();
+        TacticalRules.remember(test.context(), new TacticalPlan(Kind.EXPAND, locked, List.of(), Map.of(), 2.0));
+        AiPrompt picker = prompt("picker", PromptSource.PUBLIC, NOW, "getTilesThisFarAway_1");
+
+        assertThat(pressedId(TacticalRules.start(test.context(picker)).orElseThrow()))
+                .isEqualTo("getTilesThisFarAway_1");
         assertThat(TacticalRules.rememberedPlan(test.context()).map(TacticalPlan::target))
                 .contains(target);
     }
@@ -636,9 +655,11 @@ class TacticalRulesTest extends BaseTi4Test {
     }
 
     // Ground forces of two players on one planet mean a ground combat. If no combat thread shows up within the
-    // grace period, the AI stops guessing and asks for help instead of concluding the action.
+    // grace period and the bot asks nothing, the forces coexist there, and the AI finishes its action. It used to hand
+    // the
+    // turn to the fallback, which concluded the action without building.
     @Test
-    void waitsForTheGroundCombatThreadThenGivesUp() {
+    void finishesTheActionWhenNoGroundCombatStarts() {
         activateWithGroundCombat();
         AiPrompt conclude = prompt("conclude", PromptSource.PUBLIC, NOW, "FFCC_nekro_doneWithTacticalAction");
 
@@ -652,8 +673,7 @@ class TacticalRulesTest extends BaseTi4Test {
                 .isInstanceOf(AiDecision.Wait.class);
         AiDecision later = TacticalRules.continueAction(test.contextAt(graceEnds, conclude))
                 .orElseThrow();
-        assertThat(later).isInstanceOf(AiDecision.Unsure.class);
-        assertThat(((AiDecision.Unsure) later).prompt()).isEqualTo(conclude);
+        assertThat(pressedId(later)).isEqualTo("FFCC_nekro_doneWithTacticalAction");
     }
 
     // Ground forces left coexisting on a planet make the bot ask the active player whether to fight. Waiting for a
@@ -673,12 +693,42 @@ class TacticalRulesTest extends BaseTi4Test {
     void keepsWaitingWhileTheCombatThreadIsOpen() {
         activateWithGroundCombat();
         AiPrompt conclude = prompt("conclude", PromptSource.PUBLIC, NOW, "FFCC_nekro_doneWithTacticalAction");
-        AiPrompt thread = new AiPrompt("combat", "combat-message", PromptSource.COMBAT_THREAD, "", List.of(), NOW);
+        AiPrompt thread =
+                prompt("combat", PromptSource.COMBAT_THREAD, NOW, "getDamageButtons_" + target + "_groundcombat");
 
         AiDecision decision = TacticalRules.continueAction(test.contextAt(NOW + 3_600_000L, conclude, thread))
                 .orElseThrow();
 
         assertThat(decision).isInstanceOf(AiDecision.Wait.class);
+    }
+
+    // The thread of a space combat, or of an earlier turn's invasion, says nothing about a ground combat now. A
+    // self-play game (2026-12-27) hung on Mecatol Rex because the AI coexisted there and kept waiting for that thread.
+    @Test
+    void doesNotWaitForAGroundCombatBecauseOfTheSpaceCombatThread() {
+        activateWithGroundCombat();
+        AiPrompt conclude = prompt("conclude", PromptSource.PUBLIC, NOW, "FFCC_nekro_doneWithTacticalAction");
+        AiPrompt space =
+                prompt("combat", PromptSource.COMBAT_THREAD, NOW, "getDamageButtons_" + target + "_spacecombat");
+
+        AiDecision first =
+                TacticalRules.continueAction(test.context(conclude, space)).orElseThrow();
+        long graceEnds = ((AiDecision.Wait) first).untilMillis();
+
+        assertThat(pressedId(TacticalRules.continueAction(test.contextAt(graceEnds, conclude, space))
+                        .orElseThrow()))
+                .isEqualTo("FFCC_nekro_doneWithTacticalAction");
+    }
+
+    @Test
+    void goesOnAtOnceWhereItChoseToCoexist() {
+        activateWithGroundCombat();
+        AiPrompt conclude = prompt("conclude", PromptSource.PUBLIC, NOW, "FFCC_nekro_doneWithTacticalAction");
+        TacticalRules.chooseCoexistence(test.context(conclude), "lodor");
+
+        assertThat(pressedId(
+                        TacticalRules.continueAction(test.context(conclude)).orElseThrow()))
+                .isEqualTo("FFCC_nekro_doneWithTacticalAction");
     }
 
     private void activateWithGroundCombat() {

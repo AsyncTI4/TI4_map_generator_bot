@@ -20,6 +20,7 @@ import ti4.ai.agenda.AgendaQueue;
 import ti4.ai.agenda.AgendaVoting;
 import ti4.ai.agenda.BoatFloat;
 import ti4.ai.agenda.GalacticThreatRules;
+import ti4.ai.agenda.OdlynnMyrrRules;
 import ti4.ai.agenda.RiderPayouts;
 import ti4.ai.agenda.ShenanigansRules;
 import ti4.ai.component.ComponentAbilityRules;
@@ -32,6 +33,7 @@ import ti4.ai.explore.CrownOfEmphidiaRules;
 import ti4.ai.explore.ExplorationRules;
 import ti4.ai.explore.MawOfWorldsRules;
 import ti4.ai.explore.RelicActionRules;
+import ti4.ai.firmament.VosHollow;
 import ti4.ai.hacan.CarthAgentRules;
 import ti4.ai.hacan.DatahubRules;
 import ti4.ai.hacan.WrathOfKenaraRules;
@@ -92,6 +94,7 @@ import ti4.ai.tactical.CombatMoment;
 import ti4.ai.tactical.CombatRules;
 import ti4.ai.tactical.FleetSupplyRules;
 import ti4.ai.tactical.IntegratedEconomyRules;
+import ti4.ai.tactical.MovementAgentRules;
 import ti4.ai.tactical.SingularityRules;
 import ti4.ai.tactical.SlayIntent;
 import ti4.ai.tactical.SlingRelayRules;
@@ -293,6 +296,7 @@ public class StandardBrain implements FactionBrain {
             ActionCardRules::continuePlay,
             ActionCardRules::afterActivation,
             ActionCardRules::movementCard,
+            MovementAgentRules::next,
             FreeTokens::next,
             FreeTechnology::next,
             FactionKits::choose,
@@ -339,6 +343,7 @@ public class StandardBrain implements FactionBrain {
             ViscountUnlennSale::offer,
             CombatNoteSale::offer,
             MatriarchRules::continueHits,
+            VosHollow::obey,
             context -> CombatRules.next(context, StandardBrain::atRoundStart),
             ActionSecretRules::next,
             SecretRules::scoreAgendaSecret,
@@ -346,6 +351,7 @@ public class StandardBrain implements FactionBrain {
             BoatFloat::arrange,
             this::declineWhens,
             GalacticThreatRules::next,
+            OdlynnMyrrRules::next,
             AgendaCardRules::riders,
             this::declineAfters,
             TradeRules::payTheAnswerer,

@@ -16,6 +16,7 @@ import java.util.Set;
 import lombok.experimental.UtilityClass;
 import ti4.ai.AiExperiments;
 import ti4.ai.eval.BoardView;
+import ti4.ai.eval.CommanderGoals;
 import ti4.ai.eval.FractureCampaign;
 import ti4.ai.eval.FracturePrize;
 import ti4.ai.explore.ExploreSite;
@@ -110,6 +111,18 @@ public class StructurePolicy {
         return pds(game, seat);
     }
 
+    private static boolean hasFloatingFactories(Player seat) {
+        return seat.hasUnit(SAAR_DOCK) || seat.hasUnit(SAAR_DOCK_II);
+    }
+
+    private static boolean hasFactoryInSystem(Game game, Player seat, Planet planet) {
+        Tile tile = game.getTileFromPlanet(planet.getName());
+        return CommanderGoals.on(seat)
+                && hasFloatingFactories(seat)
+                && tile != null
+                && BoardView.countInTile(tile, seat, UnitType.Spacedock) > 0;
+    }
+
     static Optional<String> secondary(Game game, Player seat) {
         return buildsPerimeter(game, seat) ? pds(game, seat) : next(game, seat);
     }
@@ -192,6 +205,7 @@ public class StructurePolicy {
 
     private static boolean dockLegal(Game game, Player seat, Planet planet) {
         return BoardView.count(planet, seat, UnitType.Spacedock) == 0
+                && !hasFactoryInSystem(game, seat, planet)
                 && !planet.isSpaceStation(game)
                 && !ExploreSite.isDemilitarized(planet);
     }
@@ -220,6 +234,7 @@ public class StructurePolicy {
 
     static boolean isDockSite(Game game, Player seat, Planet planet) {
         if (!dockLegal(game, seat, planet)) return false;
+        if (CommanderGoals.on(seat) && hasFloatingFactories(seat)) return true;
         if (!isHome(game, seat, planet)) return isForwardDockSite(game, seat, planet);
         return secondHomeDockWanted(game, seat, planet);
     }
@@ -379,7 +394,8 @@ public class StructurePolicy {
         Optional<Planet> planet = bestPlanet(game, seat, SPACE_DOCK, ownedPlanets(game, seat));
         if (planet.isEmpty()) return Optional.empty();
         double base = isDockSite(game, seat, planet.get()) ? dockBaseValue(game, seat) : 0;
-        double value = base + objectiveGain(game, seat, SPACE_DOCK, planet.get());
+        double value =
+                base + objectiveGain(game, seat, SPACE_DOCK, planet.get()) + CommanderGoals.dockValue(game, seat);
         return value > 0 ? Optional.of(new Placement(SPACE_DOCK, planet.get().getName(), value)) : Optional.empty();
     }
 
@@ -391,13 +407,14 @@ public class StructurePolicy {
         double value = CardValueScale.PDS
                 + (sites.threatened(planet.get()) ? CardValueScale.THREATENED_PDS : 0)
                 + (sites.frontier(planet.get()) ? CardValueScale.FRONTIER_PDS : 0)
-                + objectiveGain(game, seat, PDS, planet.get());
+                + objectiveGain(game, seat, PDS, planet.get())
+                + CommanderGoals.structureValue(game, seat);
         return Optional.of(new Placement(PDS, planet.get().getName(), value));
     }
 
     private static boolean canBuildDock(Game game, Player seat) {
-        boolean floatingFactory = seat.hasUnit(SAAR_DOCK) || seat.hasUnit(SAAR_DOCK_II);
-        return !floatingFactory && underCap(game, seat, "sd");
+        boolean placeable = !hasFloatingFactories(seat) || CommanderGoals.on(seat);
+        return placeable && underCap(game, seat, "sd");
     }
 
     private static double dockBaseValue(Game game, Player seat) {

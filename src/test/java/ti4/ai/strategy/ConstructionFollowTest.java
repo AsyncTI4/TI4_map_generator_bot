@@ -8,6 +8,7 @@ import static ti4.ai.AiTestGame.prompt;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import ti4.ai.AiExperiments;
 import ti4.ai.AiTestGame;
 import ti4.ai.brain.StrategyCard;
 import ti4.ai.perception.AiPrompt;
@@ -213,14 +214,19 @@ class ConstructionFollowTest extends BaseTi4Test {
         assertThat(follow()).isEmpty();
     }
 
-    // Saar's Floating Factory goes into the space area, so the planet-based follow never offers a dock for it.
+    // The bot puts Saar's Floating Factory into the space area of the chosen planet's system, and it produces 5 there
+    // whatever the planet is worth, so the Saar follow for a dock like everyone else. FACTION_GOALS switches it.
     @Test
-    void offersNoDockToTheSaar() {
+    void offersAFloatingFactoryToTheSaar() {
         Player saar = test.addSeat("200000000000000009", "saar", "green");
         test.place("26", "101");
         saar.addPlanet("lodor");
         saar.setStrategicCC(2);
 
+        assertThat(StructurePolicy.bestSecondary(test.game, saar))
+                .hasValueSatisfying(best -> assertThat(best.unit()).isEqualTo(StructurePolicy.SPACE_DOCK));
+
+        saar.setStoredValue(AiExperiments.DISABLED_KEY, AiExperiments.Experiment.FACTION_GOALS.name());
         assertThat(StructurePolicy.bestSecondary(test.game, saar))
                 .hasValueSatisfying(best -> assertThat(best.unit()).isEqualTo(StructurePolicy.PDS));
     }

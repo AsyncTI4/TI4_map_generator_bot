@@ -7,6 +7,7 @@ import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.Prompts;
 import ti4.ai.brain.Prompts.Match;
 import ti4.ai.brain.StrategyCard;
+import ti4.ai.mahact.JaeMirKan;
 import ti4.ai.winnu.Acquiescence;
 import ti4.game.Game;
 
@@ -28,6 +29,7 @@ class ScepterFollow {
         return game.getPlayedSCs().stream()
                 .filter(initiative -> StrategyCard.of(game, initiative) == card)
                 .anyMatch(initiative -> pending(context, initiative)
+                        || JaeMirKan.playButton(context, initiative).isPresent()
                         || Acquiescence.playButton(context, initiative).isPresent());
     }
 
@@ -37,6 +39,11 @@ class ScepterFollow {
 
     static Optional<AiDecision> exhaustFirst(AiTurnContext context, int initiative, AiDecision decision) {
         if (!(decision instanceof AiDecision.Press) || pending(context, initiative)) return Optional.empty();
+        Optional<Match> jaeMirKan = JaeMirKan.playButton(context, initiative);
+        if (jaeMirKan.isPresent()) {
+            remember(context, initiative);
+            return jaeMirKan.map(match -> match.press("follow with Jae Mir Kan instead of a strategy token"));
+        }
         Optional<Match> acquiescence = Acquiescence.playButton(context, initiative);
         if (acquiescence.isPresent()) {
             remember(context, initiative);

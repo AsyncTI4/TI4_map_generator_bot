@@ -129,6 +129,7 @@ Every `*Uses` class is an evaluator called from `StrategyCardPlanner.evaluate`. 
 - `POLITICS_AGENDA` = 0.5 once custodians are scored.
 
 #### ConstructionUses
+- With `FACTION_GOALS`, `CommanderGoals` (package `eval`) adds value to structures that unlock a commander (Titans' fifth structure, Saar's third dock), and every system without a Floating Factory is a dock site for Saar.
 - The structures list comes from `StructurePolicy.primaryFirst`:
   - If the first structure is a dock: `CONSTRUCTION_DOCK` is 4.0 in rounds ≤ 3, else 2.0, with the target planet from `StructurePolicy.planetFor`.
   - If it is a PDS: +1.0 to the PDS benefit.
@@ -464,7 +465,9 @@ flowchart TD
 ### ResearchPrior
 
 - **Role:** evaluates (a nudge).
-- **Algorithm:** for the 11 AI factions (Sol, Hacan, Xxcha, Sardakk, Letnev, L1Z1X, Naalu, Jol-Nar, Yin, Winnu, Nekro), `clamp(2 × (count/games − 0.25), −1, 1)`, using static per-tech research counts from human games on the bot (685 to 1194 games per faction). Every other faction gets 0.
+- **Algorithm:** for the 11 AI factions (Sol, Hacan, Xxcha, Sardakk, Letnev, L1Z1X, Naalu, Jol-Nar, Yin, Winnu, Nekro), `clamp(2 × (count/games − 0.25), −1, 1)`, using static per-tech research counts from human games on the bot (685 to 1194 games per faction).
+- With `HUMAN_RESEARCH`, the other official factions use `HumanResearch`: [human_research.json](/src/main/resources/data/ai/human_research.json), techs owned at the end of 4,495 finished human games (`scripts/human-faction-stats.mjs`). All Keleres share one table, and Firmament uses Obsidian's.
+- **Signature techs** (`isSignature`): a faction's own tech that people own in 70% of games or more is worth at least 4.0 TG, and `ResearchPlan` routes to it like Yin Spinner. Executive Order and Aetherstream are left out because no rule uses them.
 - For Nekro the counts are the techs it ends games holding, since it cannot research. `CopiedTechPolicy.choiceValue` (used by `best` and the Technological Singularity pick) adds the nudge, so it steers which tech Nekro copies. `CopiedTechPolicy.value`, which combat and attack planning read, leaves it out.
 
 ### PrerequisiteSkips, CopiedTechPolicy, TechnologyFollowReserve, ReadyingValue, ScarToken, MassProduction, ReachLever
@@ -954,7 +957,7 @@ Each item cites the code that shows it.
 - **The Politics first-pick model** assumes earlier pickers choose uniformly at random among the remaining cards (`PoliticsUses.expectedBestLeft`). It also uses the seat's own card values for next round, computed on the current board.
 - **Pick and research priors** are static tables:
   - `PickPrior` has tables for Hacan, Xxcha, Sardakk, Letnev and Sol. All other factions use the table named `NEKRO_PICKS_BY_ROUND`.
-  - `ResearchPrior` covers the 11 AI factions and is 0 for all others. Its counts are research totals from human games on the bot.
+  - `ResearchPrior` has hand-copied tables for the first 11 AI factions and reads `human_research.json` for the rest. Its counts are research totals from human games on the bot.
   - `PickPrior` does not record where its counts came from.
 - **Hand-set base values.** `ResearchPolicy.GENERIC_VALUE` (34 entries) and `FACTION_VALUE` (56 entries) are hand-set. Unlisted techs get 1.5 (generic) or 2.0 (faction).
 - **Objective progress in research** is modelled only for:

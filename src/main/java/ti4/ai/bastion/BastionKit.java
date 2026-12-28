@@ -1,11 +1,13 @@
 package ti4.ai.bastion;
 
+import java.util.ArrayList;
 import java.util.List;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.component.ButtonChoice;
 import ti4.ai.component.Common;
 import ti4.ai.component.ComponentAbility;
 import ti4.ai.component.FactionKit;
+import ti4.ai.component.KitLeaders;
 import ti4.ai.component.Worth;
 import ti4.ai.eval.BoardView;
 import ti4.game.Player;
@@ -15,9 +17,13 @@ public final class BastionKit implements FactionKit {
 
     @Override
     public List<ButtonChoice> choices() {
-        return List.of(
+        List<ButtonChoice> choices = new ArrayList<>(KitLeaders.whenOn(LyraKeen.choices()));
+        choices.addAll(KitLeaders.whenOn(DameBriar.choices()));
+        choices.addAll(PhoenixStandard.choices());
+        choices.addAll(List.of(
                 ButtonChoice.of("resolve Liberate", "liberate_").when(Common.ability("liberate")),
-                ButtonChoice.of("galvanize the strongest unit", "galvanize_").scoredBy(BastionKit::galvanizeValue));
+                ButtonChoice.of("galvanize the strongest unit", "galvanize_").scoredBy(BastionKit::galvanizeValue)));
+        return choices;
     }
 
     @Override

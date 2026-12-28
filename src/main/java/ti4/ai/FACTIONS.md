@@ -1195,33 +1195,62 @@ Kits check for the component, not the faction, so a stolen or shared component w
 | Kit | Used | Not used |
 | --- | --- | --- |
 | `ArborecKit` | Mitosis, Letani Ospha, Dirzuga Rophal, Letani Miasmiala, Psychospore | Bioplasmosis moves |
-| `CreussKit` | Sai Seravus, Riftwalker Meian, Wormhole Generator | Emissary Taivra, Dimensional Splicer |
+| `CreussKit` | Sai Seravus, Riftwalker Meian, Wormhole Generator, Emissary Taivra | Dimensional Splicer |
 | `MentakKit` | Pillage, Ambush, Suffi An, S'ula Mentarion, Ipswitch | |
 | `MuaatKit` | Star Forge, The Inferno, Umbat, Magmus, Nova Seed, Stellar Genesis | |
-| `SaarKit` | Chaos Mapping, mech deploy, Gurno Aggero, Deorbit Barrage | Captain Mendosa |
+| `SaarKit` | Chaos Mapping, mech deploy, Gurno Aggero, Deorbit Barrage, Captain Mendosa | |
 | `YssarilKit` | Scheming, Stall Tactics, Mageon Implants, Kyver | Ssruu beyond the agent prompts other kits answer, So Ata, Deepgloom Executable |
-| `ArgentKit` | Trillossa Aun Mirik | Mirik Aun Sissiri (hero), Wing Transfer |
+| `ArgentKit` | Trillossa Aun Mirik, Mirik Aun Sissiri (fleets to its own tokens) | Wing Transfer |
 | `CabalKit` | The Stillness of Stars, It Feeds on Carrion, Vortex, moving the ingress token | releasing captured units on purpose |
 | `EmpyreanKit` | Acamar on its own turn, Conservator Procyon, void tethers | Acamar for others, flagship ability, Aetherstream |
-| `MahactKit` | Edict, mech, Airo Shir Aur (never with its own fleet), Vaults of the Heir | Jae Mir Kan, Il Na Viroset, Genetic Recombination |
-| `NomadKit` | Artuno, Thunder's Paradox and Temporal Command Suite to ready Artuno, the free flagship of Navarch Feng (`ProductionPlanner`) | The Thundarian, Field Marshal Mercer, Ahk-Syl Siven |
+| `MahactKit` | Edict, mech, Airo Shir Aur (never with its own fleet), Vaults of the Heir, Jae Mir Kan (its own follows) | Il Na Viroset, Genetic Recombination |
+| `NomadKit` | Artuno, Thunder's Paradox and Temporal Command Suite to ready Artuno, the free flagship of Navarch Feng (`ProductionPlanner`), The Thundarian (space combat), Field Marshal Mercer, Ahk-Syl Siven | |
 | `NaazKit` | Distant Suns, Fabrication for a token, Garv and Gunn, Hesh and Prit | Supercharge |
-| `TitansKit` | sleepers, flagship, Ul the Progenitor | Tellurian, Hecatoncheires |
-| `BastionKit` | Liberate, Galvanize | Dame Briar, Lyra Keen, The Icon |
-| `DeepwroughtKit` | two starting technologies, coexistence when outnumbered, Visionaria Select (and every seat's answer to it) | Doctor Carrina on other players, Ta Zern, the Aello discount |
-| `FirmamentKit` | plotting with others' status-phase secrets, Black Ops and hero plots, The Sowing, Puppets of the Blade | Myru Vos, buying Extract technologies |
-| `ObsidianKit` | Seethe, Extract, The Reaping, Planesplitter, Sharsiss Hollow | Vos Hollow |
-| `CrimsonKit` | breaches, Resonance Generator, bringing in stored ships | Ahk Ravin, storing ships for the hero |
+| `TitansKit` | sleepers, flagship, Ul the Progenitor, Tellurian | Hecatoncheires |
+| `BastionKit` | Liberate, Galvanize, Phoenix Standard, Dame Briar, Lyra Keen | The Icon |
+| `DeepwroughtKit` | two starting technologies, coexistence when outnumbered, Visionaria Select (and every seat's answer to it), Ta Zern, Doctor Carrina for AI researchers | Doctor Carrina for people, the Aello discount |
+| `FirmamentKit` | plotting with others' status-phase secrets, Black Ops and hero plots, The Sowing, Puppets of the Blade, Myru Vos (against space cannon) | buying Extract technologies |
+| `ObsidianKit` | Seethe, Extract, The Reaping, Planesplitter, Sharsiss Hollow, Vos Hollow | |
+| `CrimsonKit` | breaches, Resonance Generator, Homesick Phantom (storing new warships and releasing them), Ahk Ravin, the Rebellion commander's full wash with another AI seat (partner's commodities at most twice its own; declined otherwise) | |
 | `RalnelKit` | Kan Kip Rel, Director Nel, structure landings, Nanomachines (PDS), Data Skimmer | Survival Instinct, Watchful Ojz |
-| `KeleresKit` | starting technologies after everyone else, the commander unlock, Harka Leeds, Kuuasi Aun Jalatai | Law's Order, the agent, Odlynn Myrr |
+| `KeleresKit` | starting technologies after everyone else, the commander unlock, Harka Leeds, Kuuasi Aun Jalatai, Odlynn Myrr, Xander Alexin Victori III (its own payments), Agency Supply Network | Law's Order, Executive Order |
 
+- **When the later heroes and agents are spent.** An agent helps only its owner unless the line says otherwise.
+  All of them sit behind the experiment `KIT_LEADERS` (`KitLeaders`), on by default.
+  - *Emissary Taivra, Captain Mendosa*: `MovementCard` entries at a cost of 0.5, so the planner also ranks the strikes
+    they make possible. `MovementAgentRules` exhausts one after the activation, only when the plan cannot be moved
+    without it. Taivra links the active system to every wormhole system (`TaivraLink`); Mendosa raises one ship to the
+    fastest printed speed on the board.
+  - *Myru Vos*: exhausted before moving when a rival's space cannon covers the target. AI rivals then decline to fire.
+  - *Dame Briar, Vos Hollow, Lyra Keen* react to a lost unit. `CombatLosses` compares the most units seen this turn with
+    the board, and a unit that only retreated does not count. Vos Hollow needs an enemy ship of the lost type worth 1.5
+    or more. An AI opponent destroys it itself (`VosHollow.obey`); a person has to do it by hand. Lyra Keen needs an
+    expected 4 in destroyed units.
+  - *Tellurian* cancels a hit that costs a ship worth 1 or more, or any hit in a fight lost 20-80% of the time.
+  - *The Thundarian* voids a space combat round when the hits taken cost 1.5 more than the hits dealt and the opponent
+    has not assigned any. AI seats ignore the voided hits (`VoidedRound`); a person has to ignore them too.
+  - *Field Marshal Mercer* moves up to two ground forces from planets that keep at least one.
+  - *Ahk Ravin* swaps two of its own ships when that lowers the expected losses by 1 (`ShipSwap`).
+  - *Jae Mir Kan* replaces the strategy token of a follow (`ScepterFollow`) and removes the token that reopens the least.
+  - *Doctor Carrina*: an AI researcher one prerequisite short of a technology worth 1.5 more opens the full list and asks
+    for the agent (`CarrinaResearch`).
+  - *Xander Alexin Victori III* pays two commodities in place of two trade goods.
+  - *Odlynn Myrr* predicts the outcome the fewest players are expected to vote for, since it is paid per player who votes
+    otherwise or abstains.
+- **Unlocking commanders.** `CommanderGoals` (experiment `FACTION_GOALS`) values the pieces that unlock Rowl Sarrig
+  (Saar), Tungstantus (Titans) and Sai Seravus (Creuss): the commander's worth per round, times the rounds before the
+  end, divided by the pieces still missing.
 - **Firmament turning Obsidian** is priced as the plots in play (Enervate 5, Siphon 4, Extract 3.5, Assail 2,
   Seethe 1.5) plus the goods on The Sowing, against 2.5 for every round left before round 5.
 - **The numbers are estimates.** Unlike the older packages, none of the kits has been measured in an A/B run or against
-  human games.
+  human games. The [component audit](/docs/ai/FACTION_USAGE_REPORT.md) compares how often people and AI seats use each one.
 - **Tested by** [ChoiceRulesTest](/src/test/java/ti4/ai/component/ChoiceRulesTest.java),
   [FreeGainsTest](/src/test/java/ti4/ai/component/FreeGainsTest.java),
-  [FactionKitChoicesTest](/src/test/java/ti4/ai/component/FactionKitChoicesTest.java) and
+  [FactionKitChoicesTest](/src/test/java/ti4/ai/component/FactionKitChoicesTest.java),
+  [HeroAndAgentChoicesTest](/src/test/java/ti4/ai/component/HeroAndAgentChoicesTest.java),
+  [MovementAgentRulesTest](/src/test/java/ti4/ai/tactical/MovementAgentRulesTest.java),
+  [OdlynnMyrrRulesTest](/src/test/java/ti4/ai/agenda/OdlynnMyrrRulesTest.java),
+  [CarrinaResearchTest](/src/test/java/ti4/ai/strategy/CarrinaResearchTest.java) and
   [OfficialFactionsSelfPlayTest](/src/test/java/ti4/ai/runtime/OfficialFactionsSelfPlayTest.java), which seats every
   official faction and lists the buttons nobody pressed.
 

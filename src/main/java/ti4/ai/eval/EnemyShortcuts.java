@@ -107,7 +107,15 @@ public class EnemyShortcuts {
     }
 
     public static int mendosaLift(Game game, Player seat) {
-        if (!imagined(game, seat) || !seat.hasUnexhaustedLeader(MENDOSA)) return 0;
+        if (!imagined(game, seat) || !seat.hasUnexhaustedLeader(MENDOSA)) return playedMendosaLift(game, seat);
+        return fastestShip(game);
+    }
+
+    static int playedMendosaLift(Game game, Player seat) {
+        return MoveEnablers.active(game, seat, MoveEnablers.Enabler.MENDOSA) ? fastestShip(game) : 0;
+    }
+
+    private static int fastestShip(Game game) {
         Map<String, Integer> memo = TickMemo.mapFor(game, FASTEST_MEMO);
         return memo.computeIfAbsent("all", ignored -> fastestOnBoard(game));
     }

@@ -16,6 +16,8 @@ public record ButtonChoice(
         @Nullable String decline,
         int presses,
         boolean open,
+        boolean sameAgain,
+        boolean lasting,
         BiConsumer<AiTurnContext, String> effect) {
 
     public static final String DELETE = "deleteButtons";
@@ -30,23 +32,27 @@ public record ButtonChoice(
                 null,
                 1,
                 false,
+                false,
+                false,
                 (context, argument) -> {});
     }
 
     public ButtonChoice when(Predicate<AiTurnContext> condition) {
-        return new ButtonChoice(reason, prefixes, gate.and(condition), score, decline, presses, open, effect);
+        return new ButtonChoice(
+                reason, prefixes, gate.and(condition), score, decline, presses, open, sameAgain, lasting, effect);
     }
 
     public ButtonChoice scoredBy(ToDoubleBiFunction<AiTurnContext, String> value) {
-        return new ButtonChoice(reason, prefixes, gate, value, decline, presses, open, effect);
+        return new ButtonChoice(reason, prefixes, gate, value, decline, presses, open, sameAgain, lasting, effect);
     }
 
     public ButtonChoice otherwise(String declineHandler) {
-        return new ButtonChoice(reason, prefixes, gate, score, declineHandler, presses, open, effect);
+        return new ButtonChoice(
+                reason, prefixes, gate, score, declineHandler, presses, open, sameAgain, lasting, effect);
     }
 
     public ButtonChoice upTo(int count) {
-        return new ButtonChoice(reason, prefixes, gate, score, decline, count, open, effect);
+        return new ButtonChoice(reason, prefixes, gate, score, decline, count, open, sameAgain, lasting, effect);
     }
 
     public ButtonChoice repeated() {
@@ -54,11 +60,19 @@ public record ButtonChoice(
     }
 
     public ButtonChoice openToAnyone() {
-        return new ButtonChoice(reason, prefixes, gate, score, decline, presses, true, effect);
+        return new ButtonChoice(reason, prefixes, gate, score, decline, presses, true, sameAgain, lasting, effect);
+    }
+
+    public ButtonChoice sameButtonAgain() {
+        return new ButtonChoice(reason, prefixes, gate, score, decline, UNLIMITED, open, true, lasting, effect);
+    }
+
+    public ButtonChoice wholeTurn() {
+        return new ButtonChoice(reason, prefixes, gate, score, decline, presses, open, sameAgain, true, effect);
     }
 
     public ButtonChoice then(BiConsumer<AiTurnContext, String> followUp) {
-        return new ButtonChoice(reason, prefixes, gate, score, decline, presses, open, followUp);
+        return new ButtonChoice(reason, prefixes, gate, score, decline, presses, open, sameAgain, lasting, followUp);
     }
 
     boolean covers(String handler) {

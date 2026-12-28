@@ -142,6 +142,18 @@ class AiStallDetectorTest extends BaseTi4Test {
                 .isEmpty();
     }
 
+    // The private "Pass On" buttons outlive the agenda phase. An Obsidian AI timed out on one in the next action phase
+    // (seed 20261248) and passed on an agenda nobody had revealed.
+    @Test
+    void anOldPassButtonDoesNotCountOutsideTheAgendaPhase() {
+        AiPrompt passOnAfters = prompt("afters", PromptSource.AI_THREAD, NOW, "declineToQueueAnAfter");
+        game.setPhaseOfGame("action");
+
+        assertThat(AiStallDetector.waitReasons(game, nekro, List.of(passOnAfters)))
+                .extracting(WaitReason::description)
+                .doesNotContain("a \"when\"/\"after\" decision");
+    }
+
     // A seat that already passed is waiting on the others, even if an older "Pass On" prompt is still showing. A
     // Letnev AI once timed out here while a human decided on an "after" and pressed Pass a second time.
     @Test

@@ -714,13 +714,23 @@ public class StrategyCardRules {
                 options.putIfAbsent(alias, new Match(prompt, button));
             }
         }
-        if (options.isEmpty()) return chooseResearchType(context, since);
+        Optional<String> lent = CarrinaResearch.target(context);
+        if (options.isEmpty()
+                || lent.filter(alias -> !options.containsKey(alias)).isPresent()) {
+            return chooseResearchType(context, since);
+        }
         Game game = context.game();
         Player seat = context.seat();
+        if (lent.isEmpty()) {
+            Optional<AiDecision> fullList = ResearchPolicy.best(game, seat, options.keySet())
+                    .flatMap(best -> CarrinaResearch.openFullList(context, options.get(best), best));
+            if (fullList.isPresent()) return fullList;
+        }
         context.memory().remove(requestKey(context, RESEARCH_KEY));
         context.memory().remove(requestKey(context, RESEARCH_EXCLUDED_KEY));
-        Optional<String> best = ResearchPolicy.best(game, seat, options.keySet());
+        Optional<String> best = lent.or(() -> ResearchPolicy.best(game, seat, options.keySet()));
         if (best.isEmpty()) return Optional.empty();
+        CarrinaResearch.finish(context);
         PrerequisiteSkips.Plan skips = PrerequisiteSkips.of(game, seat, Mapper.getTech(best.get()));
         if (skips.aiDevelopment()) context.memory().put(AIDA_RESEARCH_KEY + game.getRound(), "skip");
         if (skips.returnsInfantry()) BrotherOmarRules.expect(context);
@@ -751,7 +761,8 @@ public class StrategyCardRules {
             }
         }
         if (types.isEmpty()) return Optional.empty();
-        Optional<String> wanted = ResearchPolicy.bestResearchable(context.game(), context.seat())
+        Optional<String> wanted = CarrinaResearch.target(context)
+                .or(() -> ResearchPolicy.bestResearchable(context.game(), context.seat()))
                 .map(Mapper::getTech)
                 .map(tech -> TECH_TYPE + tech.getFirstType());
         Match chosen = types.stream()

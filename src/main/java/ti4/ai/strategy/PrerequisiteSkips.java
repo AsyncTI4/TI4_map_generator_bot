@@ -2,9 +2,11 @@ package ti4.ai.strategy;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import lombok.experimental.UtilityClass;
 import ti4.ai.eval.BoardView;
 import ti4.ai.eval.ValueScale;
@@ -14,6 +16,7 @@ import ti4.ai.yin.BrotherOmar;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
+import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
 import ti4.model.TechnologyModel.TechnologyType;
 
@@ -99,6 +102,21 @@ public class PrerequisiteSkips {
         List<String> kept =
                 planets.stream().filter(planet -> !planet.equals(dearest)).toList();
         return new Plan(kept, true, lost - spendValue(game, dearest) + aidaCost);
+    }
+
+    static boolean oneShort(Game game, Player seat, String alias) {
+        TechnologyModel tech = Mapper.getTech(alias);
+        Set<String> used = new HashSet<>();
+        int shortfall = 0;
+        for (Map.Entry<TechnologyType, Integer> colour : missing(seat, tech).entrySet()) {
+            List<String> skips = seat.getReadiedPlanets().stream()
+                    .filter(planet -> !used.contains(planet) && hasSpecialty(game, seat, planet, colour.getKey()))
+                    .limit(colour.getValue())
+                    .toList();
+            used.addAll(skips);
+            shortfall += colour.getValue() - skips.size();
+        }
+        return shortfall == 1;
     }
 
     static Map<TechnologyType, Integer> missing(Player seat, TechnologyModel tech) {

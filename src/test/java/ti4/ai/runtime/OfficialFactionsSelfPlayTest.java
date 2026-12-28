@@ -20,7 +20,8 @@ import ti4.testUtils.discord.FakeChannel;
 import ti4.testUtils.discord.FakeMessage;
 
 // Seats every official faction outside the six default ones at tables that play a few rounds in-process, with all
-// leaders and breakthroughs unlocked from the first turn, so the prompts of each faction's components turn up early.
+// leaders, breakthroughs and faction technologies unlocked from the first turn, so the prompts of each faction's
+// components turn up early.
 // A game must reach its stop round without a seat getting stuck.
 //
 // For looking at one table: -Dai.selfplay.lineup=saar,muaat,... with -Dai.selfplay.lineup.rounds=N. The output lists,
@@ -90,6 +91,9 @@ class OfficialFactionsSelfPlayTest extends BaseTi4Test {
                     if (leader.isLocked()) UnlockLeaderService.unlockLeader(leader.getId(), game, player);
                 }
                 BreakthroughCommandHelper.unlockAllBreakthroughs(game, player);
+                List.copyOf(player.getFactionTechs()).stream()
+                        .filter(tech -> !player.hasTech(tech))
+                        .forEach(player::addTech);
             }
         }
     }

@@ -69,6 +69,9 @@ public class TacticalRules {
     static final String WAR_MACHINE_KEY = "warMachineBase|";
     static final String PICKER_PRESSES_KEY = "pickerPresses|";
     static final String EXHAUSTED_ORIGIN_KEY = "exhaustedOrigin|";
+    private static final String GROUND_COMBAT_EXPECTED_KEY = "groundCombatExpectedSince|";
+    private static final String GROUND_COMBAT_KEY = "groundCombatStarted|";
+    private static final String COEXISTING_KEY = "coexisting|";
     static final String COMBAT_EXPECTED_KEY = "combatExpectedSince|";
     static final String SECOND_ACTION_KEY = "secondAction|";
     private static final String EXTRA_ACTION_KEY = "extraAction|";
@@ -229,7 +232,9 @@ public class TacticalRules {
         List<AiPrompt> pickers = pickers(context, turn);
         Optional<AiPrompt> picker = pickers.stream().findFirst();
         List<SetupHint> hints = setupHints(context);
-        Optional<TacticalPlan> plan = rememberedPlan(context).or(() -> {
+        Optional<TacticalPlan> remembered =
+                rememberedPlan(context).filter(found -> picker.isEmpty() || activatable(context, found.target()));
+        Optional<TacticalPlan> plan = remembered.or(() -> {
             Optional<TacticalPlan> computed = planner.apply(hints);
             computed.ifPresent(found -> remember(context, found));
             return computed;
@@ -242,6 +247,11 @@ public class TacticalRules {
                 .filter(match -> !context.alreadyPressed(match.prompt(), match.button()))
                 .map(match -> match.press("start a tactical action: " + describe(plan.get())
                         + (SetupHint.bonusFor(hints, plan.get()) > 0 ? " (sets up a strategy card)" : "")));
+    }
+
+    private static boolean activatable(AiTurnContext context, String target) {
+        return ButtonHelper.canActivateTile(
+                context.game(), context.seat(), context.game().getTileByPosition(target));
     }
 
     private static List<SetupHint> setupHints(AiTurnContext context) {
@@ -287,8 +297,10 @@ public class TacticalRules {
         }
         Optional<AiDecision> landing = landing(context, turn, tile, plan);
         if (landing.isPresent()) return landing;
-        if (groundCombatOngoing(game, seat, tile)) {
-            return engageCoexisting(context, turn, tile).or(() -> waitForCombat(context, turn));
+        if (groundCombatOngoing(context, tile)) {
+            Optional<AiDecision> combat =
+                    engageCoexisting(context, turn, tile).or(() -> awaitGroundCombat(context, turn, tile));
+            if (combat.isPresent()) return combat;
         }
         Optional<AiDecision> explore = ExplorationRules.explore(context, turn);
         if (explore.isPresent()) return explore;
@@ -730,28 +742,58 @@ public class TacticalRules {
         return Optional.empty();
     }
 
-    private static boolean groundCombatOngoing(Game game, Player seat, Tile tile) {
+    private static boolean groundCombatOngoing(AiTurnContext context, Tile tile) {
         return tile.getPlanetUnitHolders().stream()
-                .anyMatch(planet ->
-                        BoardView.groundForces(planet, seat) > 0 && BoardView.enemyGroundForcesOn(game, seat, planet));
+                .filter(planet -> !context.memory().has(coexistingKey(context, planet.getName())))
+                .anyMatch(planet -> BoardView.groundForces(planet, context.seat()) > 0
+                        && BoardView.enemyGroundForcesOn(context.game(), context.seat(), planet));
+    }
+
+    public static void chooseCoexistence(AiTurnContext context, String planet) {
+        context.memory().put(coexistingKey(context, planet), "");
+    }
+
+    private static String coexistingKey(AiTurnContext context, String planet) {
+        return COEXISTING_KEY + actionKey(context) + "|" + planet;
+    }
+
+    private static Optional<AiDecision> awaitGroundCombat(AiTurnContext context, List<AiPrompt> turn, Tile tile) {
+        String startedKey = GROUND_COMBAT_KEY + actionKey(context);
+        if (groundCombatOpened(turn, tile)) context.memory().put(startedKey, "");
+        return awaitCombat(context, context.memory().has(startedKey), GROUND_COMBAT_EXPECTED_KEY);
+    }
+
+    private static boolean groundCombatOpened(List<AiPrompt> turn, Tile tile) {
+        String combatButton = "getDamageButtons_" + tile.getPosition() + "_groundcombat";
+        return turn.stream()
+                .filter(prompt -> prompt.source() == PromptSource.COMBAT_THREAD)
+                .flatMap(prompt -> prompt.buttons().stream())
+                .anyMatch(button -> combatButton.equals(button.handlerId()));
     }
 
     private static Optional<AiDecision> waitForCombat(AiTurnContext context, List<AiPrompt> turn) {
         boolean combatThread =
                 context.prompts().stream().anyMatch(prompt -> prompt.source() == PromptSource.COMBAT_THREAD);
-        if (combatThread) {
+        return awaitCombat(context, combatThread, COMBAT_EXPECTED_KEY)
+                .or(() -> turn.stream()
+                        .filter(prompt ->
+                                prompt.buttons().stream().anyMatch(button -> button.isOwnedBy(context.faction())))
+                        .findFirst()
+                        .map(prompt ->
+                                new AiDecision.Unsure(prompt, "its units share a system with another player's units")));
+    }
+
+    private static Optional<AiDecision> awaitCombat(AiTurnContext context, boolean started, String expectedKey) {
+        if (started) {
             return Optional.of(new AiDecision.Wait(context.now() + COMBAT_WAIT_MILLIS, "combat in the active system"));
         }
-        String key = COMBAT_EXPECTED_KEY + actionKey(context);
+        String key = expectedKey + actionKey(context);
         long since = context.memory().get(key).map(Long::parseLong).orElse(context.now());
         if (!context.memory().has(key)) context.memory().put(key, String.valueOf(since));
         if (context.now() - since < COMBAT_THREAD_GRACE_MILLIS) {
             return Optional.of(new AiDecision.Wait(since + COMBAT_THREAD_GRACE_MILLIS, "a combat to start"));
         }
-        return turn.stream()
-                .filter(prompt -> prompt.buttons().stream().anyMatch(button -> button.isOwnedBy(context.faction())))
-                .findFirst()
-                .map(prompt -> new AiDecision.Unsure(prompt, "its units share a system with another player's units"));
+        return Optional.empty();
     }
 
     private static Optional<AiDecision> build(AiTurnContext context, List<AiPrompt> turn, Tile tile) {

@@ -39,6 +39,7 @@ public class Adjacency {
     private static Set<String> movementLinks(Game game, Player player, String position) {
         Set<String> adjacent = new HashSet<>(FoWHelper.getAdjacentTiles(game, position, player, false, false, true));
         adjacent.addAll(LazaxGateFolding.movementLinks(game, player, position));
+        adjacent.addAll(TaivraLink.links(game, player, position));
         if (MoveEnablers.active(game, player, MoveEnablers.Enabler.LOST_STAR_CHART)) {
             Set<String> charted = lostStarSystems(game, player);
             if (charted.contains(position)) adjacent.addAll(charted);

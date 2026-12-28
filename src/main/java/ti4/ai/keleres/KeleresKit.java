@@ -1,5 +1,6 @@
 package ti4.ai.keleres;
 
+import java.util.ArrayList;
 import java.util.List;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.component.ButtonChoice;
@@ -20,7 +21,8 @@ public final class KeleresKit implements FactionKit {
 
     @Override
     public List<ButtonChoice> choices() {
-        return List.of(
+        List<ButtonChoice> choices = new ArrayList<>(AgencySupplyNetwork.choices());
+        choices.addAll(List.of(
                 ButtonChoice.of("choose starting technologies", "getKeleresTechOptions")
                         .when(KeleresKit::othersHaveTechnologies)
                         .then((context, argument) -> {
@@ -32,7 +34,8 @@ public final class KeleresKit implements FactionKit {
                                 context.seat().getTg() > 0 && !context.seat().hasLeaderUnlocked("kelerescommander")),
                 ButtonChoice.of("bring in reinforcements with Kuuasi Aun Jalatai", "purgeKeleresAHero")
                         .when(Common.unlocked("keleresherokuuasi"))
-                        .scoredBy(KeleresKit::reinforcements));
+                        .scoredBy(KeleresKit::reinforcements)));
+        return choices;
     }
 
     @Override

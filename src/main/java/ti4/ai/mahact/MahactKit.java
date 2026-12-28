@@ -7,6 +7,7 @@ import ti4.ai.component.Common;
 import ti4.ai.component.ComponentAbility;
 import ti4.ai.component.ComponentAbility.Net;
 import ti4.ai.component.FactionKit;
+import ti4.ai.component.KitLeaders;
 import ti4.ai.component.Worth;
 import ti4.ai.eval.BoardView;
 import ti4.ai.eval.RelicValue;
@@ -22,6 +23,7 @@ public final class MahactKit implements FactionKit {
     @Override
     public List<ButtonChoice> choices() {
         return List.of(
+                KitLeaders.whenOn(JaeMirKan.removeToken()),
                 ButtonChoice.of("take the loser's command token with Edict", "mahactStealCC_")
                         .when(Common.ability("edict")),
                 ButtonChoice.of("end the attack with the mech", "mahactMechHit_")

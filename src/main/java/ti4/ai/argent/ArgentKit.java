@@ -1,5 +1,6 @@
 package ti4.ai.argent;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 import ti4.ai.brain.AiTurnContext;
@@ -7,6 +8,7 @@ import ti4.ai.component.ButtonChoice;
 import ti4.ai.component.Common;
 import ti4.ai.component.ComponentAbility;
 import ti4.ai.component.FactionKit;
+import ti4.ai.component.KitLeaders;
 
 public final class ArgentKit implements FactionKit {
 
@@ -16,7 +18,8 @@ public final class ArgentKit implements FactionKit {
 
     @Override
     public List<ButtonChoice> choices() {
-        return List.of(
+        List<ButtonChoice> choices = new ArrayList<>(KitLeaders.whenOn(MirikAunSissiri.choices()));
+        choices.addAll(List.of(
                 ButtonChoice.of("place ground forces with Trillossa Aun Mirik", "exhaustAgent_argentagent_")
                         .when(Common.agentHolder("argentagent"))
                         .scoredBy((context, argument) -> 1)
@@ -24,12 +27,13 @@ public final class ArgentKit implements FactionKit {
                 ButtonChoice.of("reinforce the planet that needs it most", "place_infantry_", "place_mech_")
                         .when(placingWithAgent())
                         .scoredBy((context, argument) -> Common.groundDrop(context, argument))
-                        .upTo(AGENT_UNITS));
+                        .upTo(AGENT_UNITS)));
+        return choices;
     }
 
     @Override
     public List<ComponentAbility> abilities() {
-        return List.of();
+        return List.of(KitLeaders.whenOn(MirikAunSissiri.ability()));
     }
 
     private static Predicate<AiTurnContext> placingWithAgent() {

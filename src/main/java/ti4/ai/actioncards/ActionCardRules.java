@@ -120,7 +120,7 @@ public class ActionCardRules {
                 .filter(remembered -> remembered.target().equals(game.getActiveSystem()));
         Optional<MovementCard> card =
                 plan.flatMap(remembered -> TacticalPlanner.nextMovementCard(game, seat, remembered));
-        if (card.isEmpty()) return Optional.empty();
+        if (card.isEmpty() || card.get().agent().isPresent()) return Optional.empty();
         String key = PlayMemory.movementKey(context, card.get());
         Optional<String> alias = card.get().held(seat);
         if (context.memory().has(key) || alias.isEmpty()) return Optional.empty();

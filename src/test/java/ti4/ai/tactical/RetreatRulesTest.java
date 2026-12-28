@@ -133,6 +133,20 @@ class RetreatRulesTest extends BaseTi4Test {
         assertThat(pressedId(next(groundChoice(2)).orElseThrow())).isEqualTo("FFCC_nekro_deleteButtons");
     }
 
+    // Once the last ground force has left, the prompt holds nothing but its closing button, whose label depends on the
+    // game's language. The AI presses it; five self-play games waited minutes on the fallback here.
+    @Test
+    void closesTheGroundChoiceWhenNothingIsLeftToCarry() {
+        AiPrompt empty = prompt(
+                "ground",
+                PromptSource.COMBAT_THREAD,
+                NOW + 20,
+                List.of("FFCC_nekro_deleteButtons"),
+                List.of("Завершить отвод войск"));
+
+        assertThat(pressedId(next(empty).orElseThrow())).isEqualTo("FFCC_nekro_deleteButtons");
+    }
+
     // Gravity rift note V: retreating ships roll before they leave, so the rolls come before the destination. Each
     // retreating ship rolls once; the button that rolls every unit (structures too) is never pressed.
     @Test

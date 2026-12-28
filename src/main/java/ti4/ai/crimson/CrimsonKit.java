@@ -1,5 +1,6 @@
 package ti4.ai.crimson;
 
+import java.util.ArrayList;
 import java.util.List;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.component.ButtonChoice;
@@ -7,8 +8,10 @@ import ti4.ai.component.Common;
 import ti4.ai.component.ComponentAbility;
 import ti4.ai.component.ComponentAbility.Net;
 import ti4.ai.component.FactionKit;
+import ti4.ai.component.KitLeaders;
 import ti4.ai.component.Worth;
 import ti4.ai.eval.BoardView;
+import ti4.ai.tactical.HomesickPhantom;
 import ti4.game.Tile;
 import ti4.helpers.Constants;
 
@@ -18,7 +21,8 @@ public final class CrimsonKit implements FactionKit {
 
     @Override
     public List<ButtonChoice> choices() {
-        return List.of(
+        List<ButtonChoice> choices = new ArrayList<>(KitLeaders.whenOn(AhkRavin.choices()));
+        choices.addAll(List.of(
                 ButtonChoice.of("remove the active breach", "statusRemoveBreach_")
                         .when(Common.ability("incursion").negate()),
                 ButtonChoice.of("place an active breach", "placeBreach_").scoredBy(CrimsonKit::breachSite),
@@ -26,23 +30,25 @@ public final class CrimsonKit implements FactionKit {
                         .scoredBy((context, argument) ->
                                 hasInactiveBreach(context, argument) ? 2 + breachSite(context, argument) : 0),
                 ButtonChoice.of("place an inactive breach", "placeInactiveBreach_")
-                        .scoredBy(CrimsonKit::breachSite),
-                ButtonChoice.of("bring the stored ships into the battle", "purgeRedCreussHero_")
-                        .when(Common.unlocked("crimsonhero"))
-                        .scoredBy((context, argument) ->
-                                BoardView.shipCost(context.seat().getNombox(), context.seat())));
+                        .scoredBy(CrimsonKit::breachSite)));
+        choices.addAll(HomesickPhantom.choices());
+        choices.addAll(RebellionWash.choices());
+        return choices;
     }
 
     @Override
     public List<ComponentAbility> abilities() {
-        return List.of(ComponentAbility.breakthrough(
-                "Resonance Generator",
-                "crimsonbt",
-                context -> Net.free(
-                        Worth.ownTiles(context.game(), context.seat()).stream()
-                                        .anyMatch(tile -> !tile.isHomeSystem(context.game()) && !isBreached(tile))
-                                ? BREACH_VALUE
-                                : 0)));
+        return List.of(
+                KitLeaders.whenOn(AhkRavin.ability()),
+                ComponentAbility.breakthrough(
+                        "Resonance Generator",
+                        "crimsonbt",
+                        context -> Net.free(
+                                Worth.ownTiles(context.game(), context.seat()).stream()
+                                                .anyMatch(
+                                                        tile -> !tile.isHomeSystem(context.game()) && !isBreached(tile))
+                                        ? BREACH_VALUE
+                                        : 0)));
     }
 
     private static double breachSite(AiTurnContext context, String argument) {

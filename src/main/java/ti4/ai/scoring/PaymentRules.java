@@ -8,6 +8,7 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.Prompts;
+import ti4.ai.component.KitLeaders;
 import ti4.ai.perception.AiPrompt;
 import ti4.ai.perception.PromptButton;
 import ti4.game.Player;
@@ -21,6 +22,9 @@ public class PaymentRules {
     private static final String DONE_EXHAUSTING = "Done Exhausting Planets";
     private static final String SPEND_PREFIX = "spend_";
     private static final String ONE_TRADE_GOOD_PREFIX = "reduceTG_1_";
+    private static final String COMMODITIES_PREFIX = "reduceComm_2_";
+    private static final String XANDER = "keleresagent";
+    private static final int COMMODITIES = 2;
     private static final String FIELD = "~";
     private static final String ITEM = ";";
     private static final long CLOCK_SKEW_MILLIS = 5_000L;
@@ -46,6 +50,11 @@ public class PaymentRules {
                     String.valueOf(since),
                     doneHandler,
                     lastsThePhase ? "1" : "0");
+        }
+
+        PendingPayment sparing(int tradeGoods) {
+            return new PendingPayment(
+                    purpose, planets, tradeGoodsAfter + tradeGoods, since, doneHandler, lastsThePhase);
         }
 
         static Optional<PendingPayment> decode(String encoded) {
@@ -136,6 +145,13 @@ public class PaymentRules {
                 return Optional.of(AiDecision.press(payment, spend.get(), "exhaust " + planet + " for " + purpose));
             }
         }
+        Optional<PromptButton> commodities = commoditiesInstead(seat, pending.get(), payment);
+        if (commodities.isPresent()) {
+            context.memory()
+                    .put(key(context), pending.get().sparing(COMMODITIES).encode());
+            return Optional.of(AiDecision.press(
+                    payment, commodities.get(), "spend commodities with Xander Alexin Victori III for " + purpose));
+        }
         if (seat.getTg() > pending.get().tradeGoodsAfter()) {
             Optional<PromptButton> tradeGood = payment.enabledHandlerPrefix(ONE_TRADE_GOOD_PREFIX);
             if (tradeGood.isPresent()) {
@@ -147,6 +163,16 @@ public class PaymentRules {
             context.memory().put(PAID_KEY + pending.get().since(), "paid");
         return payment.firstEnabled(button -> isDone(button, doneHandler))
                 .map(button -> AiDecision.press(payment, button, "finish paying for " + purpose));
+    }
+
+    private static Optional<PromptButton> commoditiesInstead(Player seat, PendingPayment pending, AiPrompt payment) {
+        if (!seat.hasUnexhaustedLeader(XANDER)
+                || !KitLeaders.on(seat)
+                || seat.getCommodities() < COMMODITIES
+                || seat.getTg() - pending.tradeGoodsAfter() < COMMODITIES) {
+            return Optional.empty();
+        }
+        return payment.enabledHandlerPrefix(COMMODITIES_PREFIX);
     }
 
     private static boolean isSettled(AiTurnContext context, Player seat, PendingPayment pending) {

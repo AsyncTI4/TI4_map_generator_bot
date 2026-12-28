@@ -548,3 +548,97 @@ STYX_FLEET_BY_ODDS + YIN_STYX run. Record: `docs/ai/experiments/runs/20261206-23
 * Other factions (average VP treatment / control): Letnev 8.72 / 8.61, Sol 8.12 / 7.89, Hacan 7.61 / 7.71,
   Xxcha 7.44 / 7.12, Nekro 7.06 / 7.44, L1Z1X 6.94 / 6.88, Sardakk 6.82 / 7.11.
 * Verdict: inconclusive, kept on. Yin's lean is small and the sides are fixed by faction.
+
+## Audit: the factions added in December (2026-12-27)
+
+* **Human numbers:** `node scripts/human-faction-stats.mjs <maps folder> <out.json>` over the bot's own saves: 4,495
+  finished 6-player, 10-point Thunder's Edge games without homebrew. Techs are those owned at the end of the game, so
+  starting techs are included. The research part is kept in `src/main/resources/data/ai/human_research.json`.
+* **AI numbers:** run `20261227-0808-kit-leaders-48`, 48 games, 24 to 28 per faction. It had Argent, Last Bastion,
+  Crimson, Deepwrought, Firmament, Creuss, Keleres (Xxcha), Mahact, Nomad, Saar and Titans in its pool. The other new
+  factions have no AI numbers yet.
+
+### Human play, all factions without an older table (% of games)
+
+| Faction | Games | Won | Commander unlocked | Hero used | Breakthrough | Docks / PDS at the end | Most owned techs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Arborec | 887 | 15 | 99 | 55 | 89 | 1.3 / 2.2 | md 100, st 65, lw2 49, x89c4 47, gd 45, cv2 31, amd 28, hm 21, det 21, aida 21 |
+| Argent | 665 | 7 | 99 | 33 | 68 | 1.9 / 2.8 | st 93, swa2 89, ps 86, ah 58, pds2 57, gd 47, md 44, aida 38, amd 26, nm 26 |
+| Last Bastion | 950 | 14 | 82 | 28 | 79 | 2.5 / 0.8 | helios2 84, gd 79, dn2 47, det 45, st 44, amd 44, aida 39, cv2 39, proxima 35, sdn 30 |
+| Vuil'raith | 1007 | 15 | 95 | 70 | 85 | 2.5 / 0.6 | sar 96, vtx 81, dn2 56, x89c4 44, cv2 40, asc 32, gd 23, amd 22, da 21, bs 20 |
+| Crimson Rebellion | 1114 | 22 | 99 | 46 | 89 | 2.1 / 1.6 | exile2 92, gd 78, det 77, lwd 63, cv2 54, sr 45, asc 39, fl 34, aida 32, amd 32 |
+| Deepwrought | 992 | 25 | 99 | 67 | 86 | 2.1 / 1.0 | gd 98, lwd 81, x89c4 74, sr 73, fl 66, dn2 65, hm 64, cv2 63, det 62, amd 59 |
+| Empyrean | 881 | 17 | 97 | 90 | 83 | 2.0 / 0.8 | det 97, as 84, gd 80, lwd 72, cv2 53, vw 46, x89c4 43, amd 41, ff2 40, sr 32 |
+| Creuss | 894 | 17 | 87 | 53 | 88 | 1.9 / 0.7 | gd 100, wg 73, sr 71, cv2 61, lwd 56, det 46, dn2 43, ds 35, fl 30, aida 21 |
+| Keleres (Xxcha) | 110 | 13 | 75 | 65 | 87 | 2.3 / 0.7 | asn 87, executiveorder 82, gd 81, st 74, amd 48, bs 47, x89c4 46, dn2 41, cv2 41, det 35 |
+| Keleres (Mentak) | 568 | 18 | 80 | 85 | 90 | 2.3 / 0.7 | asn 86, executiveorder 84, gd 82, st 75, x89c4 56, bs 51, amd 48, cv2 48, dn2 44, det 33 |
+| Keleres (Argent) | 70 | 9 | 83 | 27 | 87 | 2.5 / 0.7 | st 86, asn 84, gd 81, executiveorder 79, bs 49, x89c4 47, amd 44, cv2 40, dn2 33, det 23 |
+| Mahact | 969 | 24 | 87 | 55 | 89 | 2.1 / 1.0 | pi 99, bs 98, gd 80, det 51, cl2 49, x89c4 46, dn2 40, amd 38, cv2 37, hm 32 |
+| Mentak | 723 | 16 | 99 | 39 | 84 | 1.9 / 1.6 | cr2 98, st 97, ps 97, mc 93, so 65, ws 40, x89c4 40, aida 37, gd 34, amd 28 |
+| Muaat | 997 | 19 | 96 | 37 | 89 | 1.9 / 0.8 | ps 99, pws2 95, gd 56, aida 51, mr 47, det 34, dd2 34, lwd 32, amd 31, asc 31 |
+| Naaz-Rokha | 1094 | 17 | 92 | 87 | 74 | 2.3 / 0.9 | aida 98, pa 97, pfa 72, gd 71, sdn 62, cv2 50, lwd 44, x89c4 43, dn2 32, cr2 30 |
+| Nomad | 816 | 13 | 93 | 17 | 81 | 2.0 / 0.8 | sr 99, gd 91, m2 83, dn2 46, lwd 44, cv2 41, tcs 36, fl 29, bs 28, x89c4 26 |
+| Obsidian (flipped) | 652 | 10 | 47 | 66 | 67 | 2.2 / 0.8 | gd 85, parasite-obs 57, x89c4 53, lwd 47, dn2 47, st 47, cv2 46, planesplitter-obs 45, sr 40, amd 37 |
+| Firmament (not flipped) | 43 | 2 | 91 | 40 | 63 | 2.2 / 0.6 | parasite-firm 53, gd 51, nm 44, sdn 37, det 37, pa 35, st 33, planesplitter-firm 30, cv2 28, hm 26 |
+| Ral Nel | 920 | 20 | 94 | 56 | 83 | 2.1 / 4.8 | nanomachines 94, linkship2 86, pds2 67, gd 65, aida 58, ps 42, amd 34, md 32, det 27, gls 27 |
+| Saar | 955 | 16 | 87 | 43 | 66 | 2.3 / 0.5 | amd 99, cm 93, gd 65, lwd 50, cv2 49, ffac2 33, st 32, dn2 26, det 25, asc 23 |
+| Titans | 1044 | 18 | 95 | 92 | 69 | 1.5 / 4.4 | sdn 99, amd 98, se2 95, ht2 78, aida 59, gd 43, md 36, lwd 29, ps 27, x89c4 25 |
+| Yssaril | 811 | 25 | 99 | 86 | 64 | 2.1 / 1.6 | nm 94, mi 93, bs 83, gd 65, x89c4 46, tp 38, det 36, cv2 35, amd 31, hm 30 |
+
+### Leaders: AI against people
+
+| Faction | Commander unlocked, AI | People | Hero used, AI | People | Agent used, AI |
+| --- | --- | --- | --- | --- | --- |
+| Argent | 21/26 | 99% | 4/26 | 33% | 26/26 |
+| Last Bastion | **1/28** | 82% | **1/28** | 28% | 12/28 |
+| Crimson | 25/26 | 99% | **0/26** | 46% | 5/26 |
+| Deepwrought | 19/26 | 99% | 13/26 | 67% | **0/26** |
+| Firmament, Obsidian | 25/26, 4/25 | 91%, 47% | 14/26, 25/25 | 40%, 66% | 2/26, **0/25** |
+| Creuss | **1/24** | 87% | 8/24 | 53% | 11/24 |
+| Keleres (Xxcha) | 20/26 | 75% | 13/26 | 65% | 6/26 |
+| Mahact | 22/28 | 87% | 26/28 | 55% | 14/28 |
+| Nomad | 25/26 | 93% | 3/26 | 17% | Artuno 20/26, Mercer 19/26, Thundarian 11/26 |
+| Saar | **4/24** | 87% | 8/24 | 43% | 6/24 |
+| Titans | 17/28 | 95% | 27/28 | 92% | 11/28 |
+
+### Faction techs owned: AI games against people
+
+| Faction | Tech | AI | People |
+| --- | --- | --- | --- |
+| Argent | Strike Wing Alpha II / Aerie Hololattice | 0/26, 2/26 | 89%, 58% |
+| Last Bastion | 4X41C "Helios" V2 / Proxima Targeting VI | 7/28, 2/28 | 84%, 35% |
+| Crimson | Exile II / Subatomic Splicer | 8/26, 0/26 | 92%, 26% |
+| Deepwrought | Hydrothermal Mining / Radical Advancement | 1/26, 0/26 | 51%, 30% |
+| Creuss | Wormhole Generator / Dimensional Splicer | 2/24, 1/24 | 73%, 35% |
+| Keleres | Agency Supply Network / Executive Order | 0/26, 0/26 | 87%, 82% |
+| Mahact | Crimson Legionnaire II / Genetic Recombination | 3/28, 2/28 | 49%, 27% |
+| Nomad | Memoria II / Temporal Command Suite | 2/26, 3/26 | 83%, 36% |
+| Saar | Chaos Mapping / Floating Factory II | 1/24, 1/24 | 93%, 33% |
+| Titans | Saturn Engine II / Hel-Titan II | 2/28, 1/28 | 95%, 78% |
+| Obsidian | Neural Parasite / Planesplitter | 3/25, 1/25 | 57%, 45% |
+
+### Why, and what changed
+
+Everything here is behind `FACTION_GOALS` or `HUMAN_RESEARCH` (both on by default). **Not measured in self-play yet.**
+
+| Component | Use case | What was wrong | Now |
+| --- | --- | --- | --- |
+| Phoenix Standard (Last Bastion) | After every combat a surviving unit is galvanized: one more die, and three on the board unlock Nip and Tuck | The bot only sent a text reminder, with no button | The reminder has a Galvanize button (people too). The AI presses it once per combat, after the enemy is gone, up to 7 tokens. Combat odds count the extra die |
+| Rowl Sarrig, Floating Factory (Saar) | Docks produce 5 on any planet and can move; three unlock the commander | The AI refused docks on Construction's secondary and wanted a rich planet on the primary | Every system without a factory is a site, one per system, worth more until the commander is unlocked |
+| Tungstantus (Titans) | 1 trade good for each production, from the fifth structure on | Structures were priced without the commander | Docks and PDS are worth more the closer the fifth is |
+| Sai Seravus (Creuss) | Free fighters on wormhole moves, from units in three alpha or beta systems | The planner did not know the condition | Entering a new alpha or beta system is worth a share of the unlock |
+| Homesick Phantom (Crimson) | Hold new warships, then drop them all into one battle | The AI never stored a ship, so the hero was never offered. Once offered, it would have used it in the first combat | Stores destroyers, cruisers, dreadnoughts and war suns while another ship stays behind, up to a cost of 12; releases them where they raise the chance to win by 25 points |
+| Signature techs | The techs people own in 70% of games or more | Priced at 1 to 3 TG with no route, below Gravity Drive | Worth at least 4 TG, with a planned route like Yin Spinner |
+| Other research | | No table for these factions | `human_research.json`, same nudge as the older tables |
+| Agency Supply Network (Keleres) | A second production in another system each action | No rule | Produces in the other system with the most valuable build plan, or declines |
+
+### Gaps left, biggest first
+
+1. **Executive Order** (Keleres, 82% of people) and **Aetherstream** (Empyrean, 84%) have no rule of their own, so they
+   are deliberately not routed.
+2. **Deepwrought and Obsidian agents** are never used. Doctor Carrina is only asked for by AI researchers who are one
+   prerequisite short; Vos Hollow needs a lost ship type the enemy also has.
+3. **Notes.** People leave Terraform with another player in 87% of Titans games, Malevolency in 66%, Raise the Standard,
+   Ambuscade and Sever in about 30%, Share Knowledge and The Cavalry in 29%. The AI gave none of them.
+4. **Argent and Nomad heroes** are used half as often as by people.
+5. **Obsidian's commander** needs units in The Fracture (AI 4/25, people 47%).

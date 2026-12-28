@@ -61,10 +61,12 @@ class CombatForces {
             int hurt = damaged.getOrDefault(type, 0);
             int dice = SalaiSaiCorian.dice(model, profile.diceCount(), opponent);
             int extraHits = extraHitsOnNineOrTen(game, player, type);
+            int galvanized = holder.getGalvanizedUnitCount(type, player.getColorID());
             for (int i = 0; i < count; i++) {
                 boolean sustain = model.getSustainDamage() && i >= hurt;
-                Combatant combatant =
-                        new Combatant(hitsOn, dice, sustain, model.getCost(), type).addingHitsOnNineOrTen(extraHits);
+                Combatant combatant = new Combatant(
+                                hitsOn, i < galvanized ? dice + 1 : dice, sustain, model.getCost(), type)
+                        .addingHitsOnNineOrTen(extraHits);
                 combatants.add(
                         sustain && retaliatesOnSustain(game, model) ? combatant.retaliatingOnSustain() : combatant);
             }

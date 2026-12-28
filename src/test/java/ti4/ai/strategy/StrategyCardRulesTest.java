@@ -515,6 +515,8 @@ class StrategyCardRulesTest extends BaseTi4Test {
         assertThat(StrategyCardRules.resolvePrimary(test.context(card, begin)).map(AiTestGame::pressedId))
                 .contains("FFCC_nekro_beginTacticalTeWarfare");
 
+        // What the button's handler does: this action may activate a system that holds the seat's own token.
+        test.game.setWarfareAction(true);
         AiPrompt picker =
                 prompt("picker", PromptSource.PUBLIC, NOW, "ringTile_" + AiTestGame.HOME, "getTilesThisFarAway_1");
         assertThat(StrategyCardRules.resolvePrimary(test.context(card, picker)).map(AiTestGame::pressedId))

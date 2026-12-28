@@ -8,6 +8,7 @@ import ti4.ai.eval.Adjacency;
 import ti4.ai.eval.MoveBudget;
 import ti4.ai.eval.MovementCard;
 import ti4.ai.eval.MovementGraph;
+import ti4.ai.eval.TaivraLink;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
@@ -21,7 +22,22 @@ class MovementCardGates {
             case LOST_STAR_CHART -> chartOpensALink(game, seat, origins);
             case NAV_SUITE -> anomalyInTheWay(game, seat, origins);
             case SILENCE_OF_SPACE -> shipsInTheWay(game, seat, origins);
+            case TAIVRA -> Adjacency.wormholeSystems(game).size() > 1;
+            case MENDOSA -> true;
         };
+    }
+
+    static boolean taivraShortens(Game game, Player seat, String target, List<Tile> origins) {
+        for (Tile origin : origins) {
+            int now = reachable(game, seat, origin, false).getOrDefault(target, Integer.MAX_VALUE);
+            int linked = MovementCard.TAIVRA.assuming(
+                    seat,
+                    () -> TaivraLink.aimedAt(
+                            target,
+                            () -> reachable(game, seat, origin, false).getOrDefault(target, Integer.MAX_VALUE)));
+            if (linked < now) return true;
+        }
+        return false;
     }
 
     private static boolean chartOpensALink(Game game, Player seat, List<Tile> origins) {

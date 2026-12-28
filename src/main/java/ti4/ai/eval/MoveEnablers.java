@@ -1,6 +1,7 @@
 package ti4.ai.eval;
 
 import java.util.EnumSet;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
@@ -21,14 +22,28 @@ public class MoveEnablers {
     public enum Enabler {
         LOST_STAR_CHART(LOST_STAR_CHART_PLAYED, "L"),
         NAV_SUITE(NAV_SUITE_PLAYED, "N"),
-        SILENCE_OF_SPACE(SILENCE_OF_SPACE_PLAYED, "S");
+        SILENCE_OF_SPACE(SILENCE_OF_SPACE_PLAYED, "S"),
+        TAIVRA("taivraLink", "T", "ghostagent"),
+        MENDOSA("mendosaLift", "M", "saaragent");
 
         private final String storedKey;
         private final String letter;
 
+        @Nullable
+        private final String agent;
+
         Enabler(String storedKey, String letter) {
+            this(storedKey, letter, null);
+        }
+
+        Enabler(String storedKey, String letter, @Nullable String agent) {
             this.storedKey = storedKey;
             this.letter = letter;
+            this.agent = agent;
+        }
+
+        public Optional<String> agent() {
+            return Optional.ofNullable(agent);
         }
 
         public String storedKey() {
@@ -82,7 +97,20 @@ public class MoveEnablers {
         return assumed(seat, enabler) || played(game, seat, enabler);
     }
 
+    public static void markAgent(Game game, Player seat, Enabler enabler) {
+        game.setStoredValue(enabler.storedKey(), activation(game, seat));
+    }
+
+    private static String activation(Game game, Player seat) {
+        return String.join("|", seat.getFaction(), String.valueOf(game.getRound()), game.getActiveSystem());
+    }
+
     public static boolean played(Game game, Player seat, Enabler enabler) {
+        if (enabler.agent != null) {
+            return activation(game, seat).equals(game.getStoredValue(enabler.storedKey()))
+                    && !seat.hasUnexhaustedLeader(enabler.agent)
+                    && TurnState.isActive(game, seat);
+        }
         return seat.getFaction().equals(game.getStoredValue(enabler.storedKey()))
                 && TurnState.isActive(game, seat)
                 && TurnState.activatedThisTurn(game, seat);
@@ -93,6 +121,7 @@ public class MoveEnablers {
         for (Enabler enabler : Enabler.values()) {
             if (active(game, seat, enabler)) key.append(enabler.letter);
         }
+        if (active(game, seat, Enabler.TAIVRA)) key.append(TaivraLink.aim());
         return key.toString();
     }
 
@@ -101,6 +130,7 @@ public class MoveEnablers {
         if (assumed == null || inLaterActivation()) return "";
         StringBuilder key = new StringBuilder(assumed.seat().getFaction());
         assumed.enablers().forEach(enabler -> key.append(enabler.letter));
+        if (assumed.enablers().contains(Enabler.TAIVRA)) key.append(TaivraLink.aim());
         return key.toString();
     }
 }

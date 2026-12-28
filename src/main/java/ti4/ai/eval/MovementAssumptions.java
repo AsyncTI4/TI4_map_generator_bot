@@ -7,6 +7,6 @@ public class MovementAssumptions {
 
     public static String key() {
         return MoveBoost.boostedFaction() + "/" + FleetLimit.unlimitedFaction() + "/" + MovementGraph.assumesAntimass()
-                + "/" + MoveEnablers.assumedKey();
+                + "/" + MoveEnablers.assumedKey() + "/" + FlagshipRelease.key();
     }
 }

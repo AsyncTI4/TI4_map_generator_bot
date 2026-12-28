@@ -2,6 +2,7 @@ package ti4.ai.runtime;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Predicate;
 import lombok.experimental.UtilityClass;
 import ti4.ai.actioncards.AgendaCardRules;
@@ -79,7 +80,8 @@ class AiStallDetector {
         boolean waitingInTheQueue = AgendaQueue.holdsQueuedWhen(game, seat)
                 || AgendaQueue.holdsQueuedAfter(game, seat)
                 || AgendaCardRules.vetoPlayedAndPending(game, seat);
-        if (!waitingInTheQueue && prompts.stream().anyMatch(agendaQueue))
+        boolean agendaPhase = phase != null && phase.toLowerCase(Locale.ROOT).startsWith("agenda");
+        if (agendaPhase && !waitingInTheQueue && prompts.stream().anyMatch(agendaQueue))
             reasons.add(new WaitReason("a \"when\"/\"after\" decision", agendaQueue));
         return reasons;
     }

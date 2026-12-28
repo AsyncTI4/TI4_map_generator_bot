@@ -1040,7 +1040,8 @@ which component actions such as The Helmsman post beside the picker; an `Unsure`
 `StrategyCardRules` (Warfare), `BellumGloriosumRules`, `PlannedPrimaries`, `IntegratedEconomyRules`
 (`placeUnits`/`payForUnits`).
 
-**Algorithm (start):** reuse `rememberedPlan` (memory `tacticalPlan|<actionKey>`) or compute and `remember` it (also
+**Algorithm (start):** reuse `rememberedPlan` (memory `tacticalPlan|<actionKey>`), unless a picker is visible and its
+target can no longer be activated (`activatable`, `ButtonHelper.canActivateTile`), or compute and `remember` it (also
 records the Fracture march). If a system picker is visible (buttons `ringTile_`, `getTilesThisFarAway_`, `ring_`
 created after the second-action mark): press `ringTile_<target>` if present in any picker part; otherwise press a ring
 button (`ringButtons`: `ring_<n>`, or `ring_<n>_right/_left` for rings ≥ 5, `ring_corners` for non-numeric positions)
@@ -1386,7 +1387,8 @@ destination, and carry ground forces away from a planet that would fall.
   when its count fits that room, it moves mechs or infantry from a planet, and
   `garrisonHoldChance < garrison / (garrison + PlanetStake)` (garrison = cost of the seat's ground forces on the
   planet; hold chance = defender-win probability against the invader's ground forces in space, from `CombatOdds`).
-  Mechs first, then the larger count. Otherwise it presses "Done Retreating ground forces".
+  Mechs first, then the larger count. Otherwise it presses the prompt's done button, also when that is the
+  only button left because every ground force is gone (`onlyDoneIsLeft`). It is recognised by its id, never by its label.
 - `skilledDestinationValue` = `0.1 * destinationValue - CommandTokenValue.lockLoss`; Skilled Retreat destinations are
   frontier tiles, tiles with planets or tiles with exactly 2 unit holders, not nebulae, and retreat-legal.
 
@@ -2747,7 +2749,8 @@ variant uses `ScoringReserve.planAfterReserve`. Trade goods are pressed only aft
 | Tempesta move boost | `TempestaRules.boost` | tried on the movement prompt before any unit is picked |
 | Production finished | `placeUnits` | after the planned orders, Yin Spinner and Self-Assembly prompts (`TechRules`) are handled before `done building` |
 | Combat thread open | `waitForCombat` | `Wait` 60 s, repeated indefinitely while the thread exists (`keepsWaitingWhileTheCombatThreadIsOpen`, read) |
-| Ground forces on a planet with enemy ground forces | `groundCombatOngoing` | same wait logic |
+| Ground forces on a planet with enemy ground forces | `groundCombatOngoing` | `awaitGroundCombat`: waits while a ground combat opened in this system this turn (`getDamageButtons_<pos>_groundcombat`; the space combat's thread or an earlier turn's does not count). When none opens within 90 s (coexistence) the action goes on to build and conclude instead of `Unsure`. A planet where the seat chose coexistence itself (`chooseCoexistence`) is not waited for at all |
+| Remembered system can no longer be activated | `start` | the plan is dropped and made again |
 | Coexisting ground forces, the bot asks whether to fight (`startCombatOn_<planet>`, unowned or owned) | `engageCoexisting` | presses it for a planet where the seat and an enemy both have ground forces, before waiting for the combat thread |
 | Landing on custodians without payment | `landing` | the landing is filtered out; if it is the first missing planet in the plan, no other planet of that plan is landed either and `doneLanding` follows |
 | Landing button missing | `landButton` | tries 2 then 1 per type; none → Matriarch check → `doneLanding` |

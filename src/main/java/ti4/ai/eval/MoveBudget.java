@@ -137,6 +137,7 @@ public class MoveBudget {
                 .max()
                 .orElse(0);
         if (fastest == 0) return 0;
+        fastest = Math.max(fastest, EnemyShortcuts.playedMendosaLift(game, seat));
         return fastest + ShipSpeed.fleetBonusCeiling(game, seat, origin) + oneShipCeiling(game, seat);
     }
 
@@ -232,7 +233,29 @@ public class MoveBudget {
     }
 
     public static boolean feasible(Game game, Player seat, Tile target, List<Departure> moves) {
-        return boostsNeeded(game, seat, target, moves) <= oneShip(game, seat, target);
+        int needed = boostsNeeded(game, seat, target, moves);
+        return needed != Integer.MAX_VALUE
+                && needed - mendosaRelief(game, seat, target, moves) <= oneShip(game, seat, target);
+    }
+
+    private static int mendosaRelief(Game game, Player seat, Tile target, List<Departure> moves) {
+        int lift = EnemyShortcuts.playedMendosaLift(game, seat);
+        if (lift == 0) return 0;
+        int relief = 0;
+        for (Map.Entry<String, List<Departure>> group :
+                departingGroups(game, seat, target, moves).entrySet()) {
+            Tile origin = game.getTileByPosition(group.getKey());
+            if (origin == null) continue;
+            MovementGraph.Route shared = groupRoute(game, seat, origin, target, group.getValue());
+            for (Departure ship : nonFighterShips(group.getValue())) {
+                MovementGraph.Route route = typeRoute(game, seat, origin, target, shared, ship.type());
+                if (route == null || route.rifting() == MovementGraph.NONE) continue;
+                int shortfall = route.rifting() - ShipSpeed.of(game, seat, ship.type(), origin, target);
+                int raise = lift - ShipSpeed.base(game, seat, ship.type(), origin);
+                relief = Math.max(relief, Math.min(shortfall, raise));
+            }
+        }
+        return relief;
     }
 
     private record RiftOption(int rolls, int boosts) {}
@@ -504,7 +527,9 @@ public class MoveBudget {
                 ? leashedSpeed(game, seat, origin, target, type)
                 : ShipSpeed.of(game, seat, type, origin, target);
         if (speed == 0) return false;
-        int budget = speed + oneShip(game, seat, target);
+        int raise =
+                Math.max(0, EnemyShortcuts.playedMendosaLift(game, seat) - ShipSpeed.base(game, seat, type, origin));
+        int budget = speed + raise + oneShip(game, seat, target);
         return distance(game, seat, origin, target, budget) != null
                 || passingDistance(game, seat, origin, target, type, budget) != null;
     }
@@ -534,13 +559,14 @@ public class MoveBudget {
             ToDoubleFunction<UnitType> value,
             int supplySlots) {
         int shared = oneShip(game, seat, target);
+        int lift = EnemyShortcuts.playedMendosaLift(game, seat);
         List<MoveAllocation.Stock> stocks = new ArrayList<>();
         available.forEach((position, ships) -> {
             Tile origin = game.getTileByPosition(position);
             if (origin == null || position.equals(target.getPosition())) return;
             Map<UnitType, Integer> speeds = new EnumMap<>(UnitType.class);
             ships.keySet().forEach(type -> speeds.put(type, ShipSpeed.of(game, seat, type, origin, target)));
-            stock(game, seat, origin, target, ships, speeds, 0, shared, Set.of(), Set.of(), 0)
+            stock(game, seat, origin, target, ships, speeds, 0, shared, Set.of(), Set.of(), lift)
                     .ifPresent(stocks::add);
         });
         return new MoveAllocation(game, seat, value, supplySlots, shared, stocks, dockRoom(game, seat, target)).best();
@@ -624,7 +650,7 @@ public class MoveBudget {
     }
 
     private static boolean firstLegCanStart(Game game, Player seat, Tile origin, Tile target, Journey journey) {
-        if (origin.hasPlayerCC(seat)) return false;
+        if (origin.hasPlayerCC(seat) && !FlagshipRelease.frees(seat, origin)) return false;
         if (journey.legs() == 1) return TurnState.canActivate(game, seat, target);
         return TurnState.canActivateAnotherSystem(game, seat)
                 || TurnState.inOwnActivation(game, seat, journey.staging());

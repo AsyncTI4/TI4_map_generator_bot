@@ -17,6 +17,7 @@ import ti4.ai.empyrean.EmpyreanKit;
 import ti4.ai.firmament.FirmamentKit;
 import ti4.ai.firmament.ObsidianKit;
 import ti4.ai.ghost.CreussKit;
+import ti4.ai.keleres.AgencySupplyNetwork;
 import ti4.ai.keleres.KeleresKit;
 import ti4.ai.mahact.MahactKit;
 import ti4.ai.mentak.MentakKit;
@@ -58,7 +59,7 @@ public class FactionKits {
             KITS.stream().flatMap(kit -> kit.choices().stream()).toList();
     private static final List<ComponentAbility> ABILITIES =
             KITS.stream().flatMap(kit -> kit.abilities().stream()).toList();
-    private static final List<String> PRODUCTION_SOURCES = List.of("arboHeroBuild", "muaatagent", "tacticalasn");
+    private static final List<String> PRODUCTION_SOURCES = List.of("arboHeroBuild", "muaatagent");
     private static final List<ButtonChoice> PLACEMENTS = List.of(
             ButtonChoice.of(
                             "place the structure where it helps most",
@@ -77,7 +78,7 @@ public class FactionKits {
     }
 
     public static Optional<AiDecision> produce(AiTurnContext context) {
-        return ProductionPrompts.next(context, PRODUCTION_SOURCES);
+        return AgencySupplyNetwork.produce(context).or(() -> ProductionPrompts.next(context, PRODUCTION_SOURCES));
     }
 
     public static List<ComponentChoice> options(AiTurnContext context, List<AiPrompt> thisTurn) {

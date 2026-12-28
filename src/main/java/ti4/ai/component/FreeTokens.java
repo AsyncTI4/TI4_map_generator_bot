@@ -20,7 +20,11 @@ public class FreeTokens {
     private static final long CLOCK_SKEW_MILLIS = 5_000L;
 
     public static void expect(AiTurnContext context, int count) {
-        context.memory().put(KEY, context.now() + FIELD + count);
+        expectSince(context, context.now(), count);
+    }
+
+    public static void expectSince(AiTurnContext context, long since, int count) {
+        context.memory().put(KEY, since + FIELD + count);
     }
 
     public static Optional<AiDecision> next(AiTurnContext context) {

@@ -40,7 +40,7 @@ public class ShipSpeed {
 
     public static int base(Game game, Player seat, UnitType type, Tile origin) {
         int printed = printed(game, seat, type);
-        if (printed == 0) return 0;
+        if (printed == 0 || FlagshipRelease.leavesBehind(seat, origin, type)) return 0;
         return AnomalyRules.startsCapped(game, seat, origin) ? Math.min(printed, NEBULA_MOVE) : printed;
     }
 

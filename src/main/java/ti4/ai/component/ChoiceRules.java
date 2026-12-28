@@ -7,6 +7,7 @@ import ti4.ai.brain.AiDecision;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.brain.Prompts;
 import ti4.ai.perception.AiPrompt;
+import ti4.ai.perception.AiPrompt.PromptSource;
 import ti4.ai.perception.PromptButton;
 
 @UtilityClass
@@ -22,8 +23,8 @@ public class ChoiceRules {
                 choices.stream().filter(choice -> choice.gate().test(context)).toList();
         if (open.isEmpty()) return Optional.empty();
         for (AiPrompt prompt : Prompts.newestFirst(context.prompts())) {
-            if (context.now() - prompt.createdAtMillis() > FRESH_MILLIS) continue;
             for (ButtonChoice choice : open) {
+                if (!isFresh(context, prompt, choice)) continue;
                 Optional<AiDecision> answer = answer(context, prompt, choice);
                 if (answer.isPresent()) return answer;
             }
@@ -31,11 +32,17 @@ public class ChoiceRules {
         return Optional.empty();
     }
 
+    private static boolean isFresh(AiTurnContext context, AiPrompt prompt, ButtonChoice choice) {
+        if (context.now() - prompt.createdAtMillis() <= FRESH_MILLIS) return true;
+        return (choice.lasting() || prompt.source() == PromptSource.COMBAT_THREAD)
+                && prompt.createdAtMillis() >= Prompts.turnStart(context);
+    }
+
     private static Optional<AiDecision> answer(AiTurnContext context, AiPrompt prompt, ButtonChoice choice) {
         List<PromptButton> candidates = prompt.enabledButtons().stream()
                 .filter(button ->
                         choice.covers(button.handlerId()) && (choice.open() || isForSeat(context, prompt, button)))
-                .filter(button -> !context.alreadyPressed(prompt, button))
+                .filter(button -> choice.sameAgain() || !context.alreadyPressed(prompt, button))
                 .toList();
         String key = KEY + choice.prefixes().getFirst() + "|" + prompt.key();
         int pressed = context.memory().get(key).map(Integer::parseInt).orElse(0);

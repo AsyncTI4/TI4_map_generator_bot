@@ -45,6 +45,7 @@ class SpaceCannonWait {
     }
 
     static List<Player> pending(Game game, Player seat, Tile tile) {
+        if (MyruVos.protects(game, seat, tile.getPosition())) return List.of();
         if (game.isL1Hero() || tile.isScar(game) || !BoardView.hasOwnShips(seat, tile)) return List.of();
         Set<String> resolved = SpaceCannonOffenceWindow.resolvedBy(game, tile.getPosition());
         return OffenceCover.of(game, seat, tile.getPosition()).stream()

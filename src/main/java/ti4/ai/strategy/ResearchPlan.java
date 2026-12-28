@@ -281,9 +281,8 @@ public record ResearchPlan(
 
     private static void addFactionTechnologies(
             Game game, Player seat, int left, List<Goal> goals, List<Candidate> candidates) {
-        for (String alias : ROUTED_FACTION_TECHS) {
-            if (!seat.getNotResearchedFactionTechs().contains(alias)
-                    || seat.getPurgedTechs().contains(alias)) continue;
+        for (String alias : routedFactionTechs(seat)) {
+            if (seat.getPurgedTechs().contains(alias)) continue;
             TechnologyModel tech = Mapper.getTech(alias);
             if (tech == null) continue;
             Optional<TechPath.Route> route = TechPath.routeTo(game, seat, tech);
@@ -301,6 +300,12 @@ public record ResearchPlan(
             double value = ResearchPolicy.baseValue(tech) + ResearchPrior.nudge(seat, alias);
             candidates.add(new Candidate(reason, value, route.get(), true));
         }
+    }
+
+    private static List<String> routedFactionTechs(Player seat) {
+        return seat.getNotResearchedFactionTechs().stream()
+                .filter(alias -> ROUTED_FACTION_TECHS.contains(alias) || ResearchPrior.isSignature(seat, alias))
+                .toList();
     }
 
     private static String carrierUpgrade(Player seat) {

@@ -1,11 +1,14 @@
 package ti4.ai.strategy;
 
 import java.util.Map;
+import java.util.OptionalDouble;
 import java.util.Set;
 import lombok.experimental.UtilityClass;
 import ti4.ai.AiExperiments;
 import ti4.ai.AiExperiments.Experiment;
 import ti4.game.Player;
+import ti4.model.Mapper;
+import ti4.model.TechnologyModel;
 
 @UtilityClass
 class ResearchPrior {
@@ -13,6 +16,9 @@ class ResearchPrior {
     static final double WEIGHT = 1.0;
     private static final double TYPICAL_RATE = 0.25;
     private static final double RATE_SCALE = 2;
+    private static final double SIGNATURE_RATE = 0.7;
+    private static final double SIGNATURE_VALUE = 4.0;
+    private static final Set<String> WITHOUT_RULES = Set.of("executiveorder", "as");
     private static final Set<String> FACTIONS_UNDER_TEST = Set.of("l1z1x", "naalu", "jolnar", "yin", "winnu", "nekro");
     private static final int HACAN_GAMES = 993;
     private static final int XXCHA_GAMES = 791;
@@ -455,7 +461,22 @@ class ResearchPrior {
 
     static double nudge(Player seat, String alias) {
         if (FACTIONS_UNDER_TEST.contains(seat.getFaction()) && !testedPriorsOn(seat)) return 0;
-        return nudge(seat.getFaction(), alias);
+        if (!AiExperiments.enabled(seat, Experiment.HUMAN_RESEARCH)) return nudge(seat.getFaction(), alias);
+        OptionalDouble rate = HumanResearch.rate(seat.getFaction(), alias);
+        if (rate.isEmpty()) return nudge(seat.getFaction(), alias);
+        return isSignature(seat, alias) ? signatureNudge(alias, nudge(rate.getAsDouble())) : nudge(rate.getAsDouble());
+    }
+
+    static boolean isSignature(Player seat, String alias) {
+        return AiExperiments.enabled(seat, Experiment.HUMAN_RESEARCH)
+                && seat.getFactionTechs().contains(alias)
+                && !WITHOUT_RULES.contains(alias)
+                && HumanResearch.rate(seat.getFaction(), alias).orElse(0) >= SIGNATURE_RATE;
+    }
+
+    private static double signatureNudge(String alias, double nudge) {
+        TechnologyModel tech = Mapper.getTech(alias);
+        return tech == null ? nudge : Math.max(nudge, SIGNATURE_VALUE - ResearchPolicy.baseValue(tech));
     }
 
     static double copyNudge(Player seat, String alias) {
@@ -486,7 +507,10 @@ class ResearchPrior {
     private static double nudge(Map<String, Integer> researched, int games, String alias) {
         Integer count = researched.get(alias);
         if (count == null) return 0;
-        double rate = (double) count / games;
+        return nudge((double) count / games);
+    }
+
+    private static double nudge(double rate) {
         return WEIGHT * Math.clamp(RATE_SCALE * (rate - TYPICAL_RATE), -WEIGHT, WEIGHT);
     }
 }

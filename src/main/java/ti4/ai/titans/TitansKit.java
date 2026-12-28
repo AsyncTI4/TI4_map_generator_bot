@@ -1,11 +1,13 @@
 package ti4.ai.titans;
 
+import java.util.ArrayList;
 import java.util.List;
 import ti4.ai.brain.AiTurnContext;
 import ti4.ai.component.ButtonChoice;
 import ti4.ai.component.Common;
 import ti4.ai.component.ComponentAbility;
 import ti4.ai.component.FactionKit;
+import ti4.ai.component.KitLeaders;
 import ti4.ai.component.Worth;
 import ti4.ai.eval.BoardView;
 import ti4.game.Tile;
@@ -16,7 +18,8 @@ public final class TitansKit implements FactionKit {
 
     @Override
     public List<ButtonChoice> choices() {
-        return List.of(
+        List<ButtonChoice> choices = new ArrayList<>(KitLeaders.whenOn(Tellurian.choices()));
+        choices.addAll(List.of(
                 ButtonChoice.of("put a sleeper on the planet", "putSleeperOnPlanet_")
                         .when(Common.ability("terragenesis")),
                 ButtonChoice.of("wake the sleeper", "replaceSleeperWith_")
@@ -28,7 +31,8 @@ public final class TitansKit implements FactionKit {
                         .scoredBy(
                                 (context, planet) -> context.seat().getPlanets().contains(planet)
                                         ? Common.structureSite(context, planet)
-                                        : 0));
+                                        : 0)));
+        return choices;
     }
 
     @Override

@@ -35,19 +35,31 @@ public class ProductionPrompts {
     private record Offer(PromptButton button, BuildOrder order) {}
 
     public static Optional<AiDecision> next(AiTurnContext context, List<String> sources) {
-        List<AiPrompt> fresh = Prompts.newestFirst(context.prompts()).stream()
-                .filter(prompt -> context.now() - prompt.createdAtMillis() <= FRESH_MILLIS)
-                .toList();
+        List<AiPrompt> fresh = fresh(context);
         for (String source : sources) {
-            Optional<AiDecision> built = build(context, fresh, source);
+            Optional<AiDecision> built = build(context, fresh, source, "");
             if (built.isPresent()) return built;
         }
         return produceOne(context, fresh);
     }
 
-    private static Optional<AiDecision> build(AiTurnContext context, List<AiPrompt> prompts, String source) {
-        Optional<Match> done = Prompts.owned(prompts, context.faction(), id -> isDone(context.game(), id, source));
-        if (done.isEmpty()) return TacticalRules.payForUnits(context, prompts, source);
+    public static Optional<AiDecision> nextAt(AiTurnContext context, String source, String position) {
+        return build(context, fresh(context), source, position);
+    }
+
+    private static List<AiPrompt> fresh(AiTurnContext context) {
+        return Prompts.newestFirst(context.prompts()).stream()
+                .filter(prompt -> context.now() - prompt.createdAtMillis() <= FRESH_MILLIS)
+                .toList();
+    }
+
+    private static Optional<AiDecision> build(
+            AiTurnContext context, List<AiPrompt> prompts, String source, String only) {
+        Optional<Match> done = Prompts.owned(
+                prompts,
+                context.faction(),
+                id -> isDone(context.game(), id, source) && (only.isEmpty() || only.equals(positionOf(id, source))));
+        if (done.isEmpty()) return TacticalRules.payForUnits(context, ownThisTurn(context, prompts), source);
         String position = positionOf(done.get().button().handlerId(), source);
         String key = PLAN_KEY + source + "|" + position + "|" + context.turnKey();
         if (!context.memory().has(key)) {
@@ -60,6 +72,18 @@ public class ProductionPrompts {
         }
         Optional<BuildPlan> plan = context.memory().get(key).flatMap(BuildPlan::decode);
         return TacticalRules.placeUnits(context, prompts, source, position, plan);
+    }
+
+    private static List<AiPrompt> ownThisTurn(AiTurnContext context, List<AiPrompt> prompts) {
+        return prompts.stream()
+                .filter(prompt -> Prompts.createdThisTurn(context, prompt))
+                .filter(prompt -> !isAddressedToAnother(context, prompt))
+                .toList();
+    }
+
+    private static boolean isAddressedToAnother(AiTurnContext context, AiPrompt prompt) {
+        return !Prompts.mentions(prompt, context.seat())
+                && context.game().getRealPlayers().stream().anyMatch(player -> Prompts.mentions(prompt, player));
     }
 
     private static boolean isDone(Game game, String handler, String source) {

@@ -33,9 +33,11 @@ import ti4.ai.eval.AnomalyRules;
 import ti4.ai.eval.BoardView;
 import ti4.ai.eval.CannonDice;
 import ti4.ai.eval.CombatModifiers.Side;
+import ti4.ai.eval.CommanderGoals;
 import ti4.ai.eval.CustodiansRace;
 import ti4.ai.eval.DecidingSeat;
 import ti4.ai.eval.FighterWings;
+import ti4.ai.eval.FlagshipRelease;
 import ti4.ai.eval.FleetLimit;
 import ti4.ai.eval.FractureCampaign;
 import ti4.ai.eval.FracturePrize;
@@ -52,6 +54,7 @@ import ti4.ai.eval.MovementCard;
 import ti4.ai.eval.MovementGraph;
 import ti4.ai.eval.RiftRisk;
 import ti4.ai.eval.ShipSpeed;
+import ti4.ai.eval.TaivraLink;
 import ti4.ai.eval.Territory;
 import ti4.ai.explore.ExploreDeck;
 import ti4.ai.explore.ExploreOutlook;
@@ -125,7 +128,6 @@ public class TacticalPlanner {
     static final int STYX_MARCH_HORIZON = 10;
     private static final double ACTIVATION_SLACK = 1e-9;
     private static final double MARCH_RELEASE_SHARE = 0.5;
-    private static final double MOVEMENT_CARD_COST = 1.5;
     private static final int STAGING_CANDIDATES = 4;
     private static final int STAGING_TILES_PER_TARGET = 2;
     private static final int STYX_GATHERINGS_RANKED = 8;
@@ -3084,12 +3086,33 @@ public class TacticalPlanner {
                     || !MovementCardGates.worthAPass(context.game, context.seat, card, context.origins())) {
                 continue;
             }
-            card.assuming(context.seat, () -> passPlans(context, activatable)).stream()
+            plansWith(context, card, activatable).stream()
                     .filter(plan -> cardFits(card, plan) && needsCard(context.game, context.seat, plan, card))
-                    .map(plan -> plan.withScore(plan.score() - MOVEMENT_CARD_COST))
+                    .map(plan -> plan.withScore(plan.score() - card.cost()))
                     .forEach(found::add);
         }
         return found;
+    }
+
+    private static List<TacticalPlan> plansWith(Context context, MovementCard card, Predicate<Tile> activatable) {
+        if (card != MovementCard.TAIVRA) {
+            return card.assuming(context.seat, () -> passPlans(context, activatable));
+        }
+        List<TacticalPlan> plans = new ArrayList<>();
+        context.game.getTileMap().values().stream()
+                .filter(activatable)
+                .filter(tile -> TaivraLink.canAimAt(context.game, tile.getPosition()))
+                .filter(tile -> MovementCardGates.taivraShortens(
+                        context.game, context.seat, tile.getPosition(), context.origins()))
+                .forEach(tile -> card.assuming(
+                                context.seat,
+                                () -> TaivraLink.aimedAt(tile.getPosition(), () -> aimedPlan(context, tile)))
+                        .ifPresent(plans::add));
+        return plans;
+    }
+
+    private static Optional<TacticalPlan> aimedPlan(Context context, Tile tile) {
+        return bestFor(new Context(context.game, context.seat, context.freed, context.hints), tile);
     }
 
     private static List<TacticalPlan> passPlans(Context context, Predicate<Tile> activatable) {
@@ -3131,7 +3154,9 @@ public class TacticalPlanner {
         if (target == null) return false;
         List<ti4.ai.eval.Departure> departing = departuresOf(plan.moves());
         if (MoveBudget.feasible(game, seat, target, departing)) return false;
-        return card.assuming(seat, () -> MoveBudget.feasible(game, seat, target, departing));
+        return card.assuming(
+                seat,
+                () -> TaivraLink.aimedAt(plan.target(), () -> MoveBudget.feasible(game, seat, target, departing)));
     }
 
     public static Optional<MovementCard> nextMovementCard(Game game, Player seat, TacticalPlan plan) {
@@ -3143,7 +3168,8 @@ public class TacticalPlanner {
         for (MovementCard card : MovementCard.values()) {
             if (card.held(seat).isPresent() && !card.played(game, seat) && cardFits(card, plan)) needed.add(card);
         }
-        Supplier<Boolean> reaches = () -> MoveBudget.feasible(game, seat, target, departing);
+        Supplier<Boolean> reaches =
+                () -> TaivraLink.aimedAt(plan.target(), () -> MoveBudget.feasible(game, seat, target, departing));
         if (needed.isEmpty() || !MovementCard.assumingAll(seat, needed, reaches)) return Optional.empty();
         for (MovementCard card : List.copyOf(needed)) {
             List<MovementCard> without = new ArrayList<>(needed);
@@ -5818,7 +5844,9 @@ public class TacticalPlanner {
         }
 
         double objectiveGain(Tile target, List<UnitMove> moves, Collection<String> gainedPlanets) {
-            return objectives().gain(footprintAfter(target, moves, gainedPlanets), pointsReturned(target));
+            double entering =
+                    moves.isEmpty() && gainedPlanets.isEmpty() ? 0 : CommanderGoals.enteringValue(game, seat, target);
+            return entering + objectives().gain(footprintAfter(target, moves, gainedPlanets), pointsReturned(target));
         }
 
         boolean winAwarePoints() {
@@ -5946,7 +5974,7 @@ public class TacticalPlanner {
         }
 
         boolean offers(Tile tile) {
-            if (tokenFree || !freed.isEmpty()) return true;
+            if (tokenFree || !freed.isEmpty() || FlagshipRelease.isAssumed(seat)) return true;
             if (offered == null) {
                 offered = CheckDistanceHelper.getTileDistancesRelativeToAllYourUnlockedTiles(game, seat)
                         .keySet();
@@ -5957,7 +5985,9 @@ public class TacticalPlanner {
         List<Tile> origins() {
             if (origins == null) {
                 origins = game.getTileMap().values().stream()
-                        .filter(tile -> !tile.hasPlayerCC(seat) || freed.contains(tile.getPosition()))
+                        .filter(tile -> !tile.hasPlayerCC(seat)
+                                || freed.contains(tile.getPosition())
+                                || FlagshipRelease.frees(seat, tile))
                         .filter(tile -> BoardView.hasOwnShips(seat, tile))
                         .toList();
             }

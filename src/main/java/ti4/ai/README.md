@@ -1329,6 +1329,7 @@ with triggers, choices, selection logic and fallbacks, are in the subsystem sect
 |  | Censured / over the limit / passed vs Transparasteel | [Action cards](/src/main/java/ti4/ai/actioncards/README.md) | `ActionCardRules.mayPlay` |
 |  | Another player activates a system with the seat's units | [Action cards](/src/main/java/ti4/ai/actioncards/README.md) | `ActionCardRules.afterActivation` |
 |  | Flank Speed | [Action cards](/src/main/java/ti4/ai/actioncards/README.md) | `ActionCardRules.flankSpeed` |
+|  | Movement agents (Taivra, Mendosa, Myru Vos) | [Factions](/src/main/java/ti4/ai/FACTIONS.md) | `MovementAgentRules.next` |
 |  | Master Plan | [Action cards](/src/main/java/ti4/ai/actioncards/README.md) | `ActionCardRules.masterPlan` (from `StandardBrain.takeTurn`) |
 |  | Summit drawn | [Action cards](/src/main/java/ti4/ai/actioncards/README.md) | `ActionCardRules.presetSummit` |
 |  | War Machine at production | [Action cards](/src/main/java/ti4/ai/actioncards/README.md) | `TacticalRules.warMachine` → `ProductionCards.playWarMachine` |
@@ -1486,6 +1487,7 @@ with triggers, choices, selection logic and fallbacks, are in the subsystem sect
 |  | Rider in hand | [Agenda phase](/src/main/java/ti4/ai/agenda/README.md) | `AgendaCardRules.queueRider` / `placeRider` (out of scope) |
 |  | Galactic Threat queue | [Agenda phase](/src/main/java/ti4/ai/agenda/README.md) | `GalacticThreatRules.next` |
 |  | Galactic Threat prediction | [Agenda phase](/src/main/java/ti4/ai/agenda/README.md) | `GalacticThreatRules.predict` |
+|  | Odlynn Myrr (Keleres hero) queue and prediction | [Factions](/src/main/java/ti4/ai/FACTIONS.md) | `OdlynnMyrrRules.next` |
 |  | Galactic Threat copy | [Agenda phase](/src/main/java/ti4/ai/agenda/README.md) | `GalacticThreatRules.chooseTechnology` |
 |  | Rider pays out: Technology / Leadership | [Agenda phase](/src/main/java/ti4/ai/agenda/README.md) | `RiderPayouts.technology` / `leadership` (Leadership suspected never to fire, 10.8) |
 |  | End-of-agenda shenanigans | [Agenda phase](/src/main/java/ti4/ai/agenda/README.md) | `ShenanigansRules.react` |
@@ -2510,7 +2512,10 @@ are JSON data and 2,500 are test code. 113 production Java files change.
 #### Data and tooling
 - [data/ai/action_card_stats.json](/src/main/resources/data/ai/action_card_stats.json) (read by `ActionCardStats`),
   [data/ai/action_card_expert_tiers.json](/src/main/resources/data/ai/action_card_expert_tiers.json) (`ExpertTiers`),
-  [data/ai/expedition_stats.json](/src/main/resources/data/ai/expedition_stats.json) (`ExpeditionStats`).
+  [data/ai/expedition_stats.json](/src/main/resources/data/ai/expedition_stats.json) (`ExpeditionStats`),
+  [data/ai/human_research.json](/src/main/resources/data/ai/human_research.json) (`HumanResearch`).
+- [scripts/human-faction-stats.mjs](/scripts/human-faction-stats.mjs): counts how people play each faction (leaders, techs,
+  breakthroughs, units, notes) from the bot's save files. Read-only.
 - [scripts/ai-action-card-stats.mjs](/scripts/ai-action-card-stats.mjs): turns the bot's action card statistics text into
   `action_card_stats.json` (Node, `node scripts/ai-action-card-stats.mjs <stats.txt> <repo root> <out.json>`).
 

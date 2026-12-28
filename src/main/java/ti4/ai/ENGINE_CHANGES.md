@@ -381,6 +381,15 @@ From commit `6f65eca854` ("Halve AI self-play CPU per decision"); results are un
   it, and `quash` refuses a stale button. The no-commander message now names the full restriction. Elder Qanoj restores
   voting only. Test: `PoliticalSecretQuashTest`.
 
+### Opponent choice beside a lone Floating Factory, and the Phoenix Standard button
+
+- `StartCombatService.spaceCombatCheck` and `CombatRollService.getOpponent` prefer a player with real ships over one
+  whose only unit in the space area is a Floating Factory. Before, the combat could open against Saar, or open against the
+  right player while the dice and the anti-fighter barrage sent their hits to Saar, and the real enemy never assigned
+  them (`SpaceCombatOpponentTest`).
+- The Phoenix Standard reminder carries a button (`GalvanizeService.phoenixStandardButton`) that offers only the units
+  where the combat was fought (`PhoenixStandardButtonTest`).
+
 ### TODO comments added to engine code
 
 **Role:** none (documentation of suspected bugs).
@@ -399,6 +408,7 @@ From commit `6f65eca854` ("Halve AI self-play CPU per decision"); results are un
 | [action_card_stats.json](/src/main/resources/data/ai/action_card_stats.json) | [ActionCardStats](/src/main/java/ti4/ai/actioncards/ActionCardStats.java) | `estimatedDrawsPerCopy`, `replayGames`, `average.{impact, cancelRateWeighted, playRate, baselineWinRate}`, per card `name, copies, impact, thin, winRate, playRate, cancelRate, wins, plays, cancels, replays, gamesReplayed` | `ActionCardPrior` |
 | [action_card_expert_tiers.json](/src/main/resources/data/ai/action_card_expert_tiers.json) | [ExpertTiers](/src/main/java/ti4/ai/actioncards/ExpertTiers.java) | `cards[].{name, tier, rankInTier}` | `ActionCardPrior.strength`, `ExpertElectionValues` |
 | [expedition_stats.json](/src/main/resources/data/ai/expedition_stats.json) | [ExpeditionStats](/src/main/java/ti4/ai/expedition/ExpeditionStats.java) | `factions.<faction>.<kind or none/any> = [wins, games]` | `BreakthroughValue` (`breakthroughLiftPoints`), `ExpeditionOutlook` (`kindNudge`) |
+| [human_research.json](/src/main/resources/data/ai/human_research.json) | [HumanResearch](/src/main/java/ti4/ai/strategy/HumanResearch.java) | `factions.<faction> = {games, techs.<alias> = games owned}` | `ResearchPrior`, `ResearchPlan` |
 
 Unused by code (ignored through `@JsonIgnoreProperties(ignoreUnknown = true)`): `deck`, `sample`, `overruleTargets`,
 `average.winRate`/`cancelRate`, per-card `firstPlayWins`, `firstPlaysUncanceled`, `replayWins`, `replaysUncanceled`

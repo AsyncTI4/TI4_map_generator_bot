@@ -70,7 +70,8 @@ public class CombatRules {
     }
 
     public static Optional<AiDecision> next(AiTurnContext context, CombatCardHook hook) {
-        List<AiPrompt> prompts = Prompts.newestFirst(context.prompts()).stream()
+        List<AiPrompt> counting = VoidedRound.stillCounting(context.game(), context.prompts());
+        List<AiPrompt> prompts = Prompts.newestFirst(counting).stream()
                 .filter(prompt -> !prompt.isHidden())
                 .toList();
         Optional<AiDecision> spaceCannonDefence = spaceCannonDefence(context, prompts);
@@ -128,10 +129,12 @@ public class CombatRules {
 
     public static boolean awaitsSeat(Game game, Player seat, List<AiPrompt> prompts, AiPrompt prompt) {
         if (prompt.source() != PromptSource.COMBAT_THREAD) return false;
+        List<AiPrompt> counting = VoidedRound.stillCounting(game, prompts);
+        if (!counting.contains(prompt)) return false;
         List<PromptButton> enabled = prompt.enabledButtons();
         boolean rollDue = enabled.stream()
                 .anyMatch(button ->
-                        isRoundRoll(button) && rollAllowed(game, seat, prompts, button) != RollTiming.NOT_NOW);
+                        isRoundRoll(button) && rollAllowed(game, seat, counting, button) != RollTiming.NOT_NOW);
         if (rollDue) return true;
         return enabled.stream().anyMatch(button -> button.isOwnedBy(seat.getFaction()))
                 && combatLive(game, seat, enabled);
@@ -154,7 +157,8 @@ public class CombatRules {
 
     public static boolean isRollFor(Game game, Player seat, List<AiPrompt> prompts, PromptButton button) {
         if (!button.isUnowned() || !button.handlerId().startsWith(ROLL_PREFIX)) return false;
-        return isRoundRoll(button) && rollAllowed(game, seat, prompts, button) != RollTiming.NOT_NOW;
+        List<AiPrompt> counting = VoidedRound.stillCounting(game, prompts);
+        return isRoundRoll(button) && rollAllowed(game, seat, counting, button) != RollTiming.NOT_NOW;
     }
 
     private static Optional<AiDecision> assignHits(AiTurnContext context, List<AiPrompt> prompts) {
@@ -222,13 +226,18 @@ public class CombatRules {
                 if (context.memory().has(key)) continue;
                 if (attacking && !position.equals(game.getActiveSystem())) continue;
                 if (!OffenceCover.of(game, active, position).contains(context.seat())) continue;
-                if (!attacking && !BoardView.hasOwnShips(active, game.getTileByPosition(position))) {
+                boolean silenced = !attacking && MyruVos.protects(game, active, position);
+                if (silenced || (!attacking && !BoardView.hasOwnShips(active, game.getTileByPosition(position)))) {
                     context.memory().put(key, "declined");
                     Optional<PromptButton> decline =
                             prompt.firstEnabled(button -> button.handlerId().startsWith(DECLINE_SPACE_CANNON));
                     if (decline.isEmpty()) continue;
-                    return Optional.of(
-                            AiDecision.press(prompt, decline.get(), "decline space cannon: no ships to hit"));
+                    return Optional.of(AiDecision.press(
+                            prompt,
+                            decline.get(),
+                            silenced
+                                    ? "decline space cannon: Myru Vos protects the ships"
+                                    : "decline space cannon: no ships to hit"));
                 }
                 Optional<PromptButton> graviton = graviton(context, prompt, game.getTileByPosition(position));
                 if (graviton.isPresent()) {

@@ -87,7 +87,10 @@ public class AiExperiments {
         SPINNER_STYX,
         DANNEL_STRUCTURE_LANDINGS,
         DURABLE_OBJECTIVES_LATER,
-        FAILED_STRIKE_COSTS
+        FAILED_STRIKE_COSTS,
+        KIT_LEADERS,
+        FACTION_GOALS,
+        HUMAN_RESEARCH
     }
 
     public static final String OFF_PROPERTY = "ai.experiments.off";
