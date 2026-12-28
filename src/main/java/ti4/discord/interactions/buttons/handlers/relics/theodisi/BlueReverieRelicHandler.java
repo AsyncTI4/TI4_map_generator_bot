@@ -298,7 +298,7 @@ public class BlueReverieRelicHandler {
                         game,
                         captured,
                         Msg.of("homebrew.blueReverieRelic.yourUnitsOnWereDestroyedAnd")
-                                .withPlayer(captured, PlayerForm.REPRESENTATION)
+                                .withPlayer(captured)
                                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                                 .build(game)));
         ButtonHelper.deleteMessage(event);

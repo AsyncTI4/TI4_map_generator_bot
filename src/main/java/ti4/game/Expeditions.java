@@ -20,7 +20,6 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -187,7 +186,7 @@ public class Expeditions {
         return Msg.of("common.expeditions.last")
                 .with("fog", Arg.yesNo(game.isFowMode()))
                 .with("ping", game.getPing())
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .build(game);
     }
 
@@ -207,7 +206,7 @@ public class Expeditions {
         String output;
         boolean success = false;
         String completed = Msg.of("common.expeditions.completed")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("expedition", expeditionType)
                 .build(game);
         switch (expeditionType) {
@@ -235,7 +234,7 @@ public class Expeditions {
                 } else {
                     player.setTg(player.getTg() - 3);
                     output = Msg.of("common.expeditions.goodsDeducted")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .with("old", oldTg)
                             .with("new", player.getTg())
                             .build(game);
@@ -286,7 +285,7 @@ public class Expeditions {
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCardsInfoThread(),
                             Msg.of("common.expeditions.actionCards.discard")
-                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                    .withPlayer(player)
                                     .build(game),
                             acButtons);
                 } else {

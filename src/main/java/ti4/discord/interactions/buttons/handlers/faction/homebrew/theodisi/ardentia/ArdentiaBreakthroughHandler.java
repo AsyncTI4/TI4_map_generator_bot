@@ -16,7 +16,6 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperTacticalAction;
 import ti4.helpers.FoWHelper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -166,7 +165,7 @@ public class ArdentiaBreakthroughHandler {
             MessageHelper.sendMessageToChannel(
                     target.getCorrectChannel(),
                     Msg.of("homebrew.ardentiaBreakthrough.yourCommandTokenInWasRemoved")
-                            .withPlayer(target, PlayerForm.REPRESENTATION)
+                            .withPlayer(target)
                             .with("system", tile.getRepresentationForButtons(game, target))
                             .build(game));
         }

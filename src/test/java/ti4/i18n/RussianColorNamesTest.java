@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.AliasHandler;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.model.ColorModel;
 import ti4.model.Mapper;
 import ti4.service.emoji.ColorEmojis;
@@ -59,7 +58,7 @@ class RussianColorNamesTest extends BaseTi4Test {
         assertThat(player.getFactionNameOrColor()).isEqualTo("Изумрудно-серый");
         assertThat(player.getFactionEmojiOrColor()).endsWith("**Изумрудно-серый**");
         assertThat(Msg.of("fow.conversation.intro")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("color", Arg.color(player.getColor()))
                         .build(game))
                 .contains("Изумрудно-серый");

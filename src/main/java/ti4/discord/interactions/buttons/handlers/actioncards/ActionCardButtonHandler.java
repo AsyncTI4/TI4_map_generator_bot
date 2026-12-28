@@ -90,9 +90,7 @@ class ActionCardButtonHandler {
         if (player.equals(targetPlayer)) {
             MessageHelper.sendMessageToPlayerCardsInfoThread(
                     player,
-                    Msg.of("ac.sabotage.cannotCancelOwn")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .with("card", Arg.raw(acName)));
+                    Msg.of("ac.sabotage.cannotCancelOwn").withPlayer(player).with("card", Arg.raw(acName)));
             return;
         }
         if (SabotageService.isShameixBaneCancellationBlocked(player, targetPlayer)) {
@@ -107,9 +105,7 @@ class ActionCardButtonHandler {
                 && SabotageService.wasWindowCanceled(game, event.getMessageId())) {
             MessageHelper.sendMessageToPlayerCardsInfoThread(
                     player,
-                    Msg.of("ac.sabotage.alreadyCanceled")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .with("card", Arg.raw(acName)));
+                    Msg.of("ac.sabotage.alreadyCanceled").withPlayer(player).with("card", Arg.raw(acName)));
             return;
         }
 
@@ -193,7 +189,7 @@ class ActionCardButtonHandler {
             } else {
                 sendReact = false;
                 MessageHelper.sendMessageToPlayerCardsInfoThread(
-                        player, Msg.of("ac.sabotage.noneInHand").withPlayer(player, PlayerForm.REPRESENTATION));
+                        player, Msg.of("ac.sabotage.noneInHand").withPlayer(player));
             }
         } else if ("netrunners".equalsIgnoreCase(type)) {
             if (targetPlayer == null

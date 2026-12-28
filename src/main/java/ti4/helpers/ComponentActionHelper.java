@@ -901,9 +901,8 @@ public class ComponentActionHelper {
                     ArdentiaAbilityHandler.startBorrowedAuthority(event, p1, game);
                 } else if ("classifiedDevelopments".equalsIgnoreCase(buttonID)) {
                     List<Button> buttons = ButtonHelperAbilities.getSuperWeaponButtonsPart1(p1, game);
-                    String message = Msg.of("turn.actionMenu.place")
-                            .withPlayer(p1, PlayerForm.REPRESENTATION)
-                            .build(game);
+                    String message =
+                            Msg.of("turn.actionMenu.place").withPlayer(p1).build(game);
                     MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
                 } else if ("Contraband".equalsIgnoreCase(buttonID)) {
                     String message = Msg.of("turn.actionMenu.auction").build(game);
@@ -1104,9 +1103,7 @@ public class ComponentActionHelper {
                     if (!acButtons.isEmpty()) {
                         MessageHelper.sendMessageToChannel(
                                 p1.getCorrectChannel(),
-                                Msg.of("turn.actionMenu.stall")
-                                        .withPlayer(p1, PlayerForm.REPRESENTATION)
-                                        .build(game));
+                                Msg.of("turn.actionMenu.stall").withPlayer(p1).build(game));
                         MessageHelper.sendMessageToChannelWithButtons(
                                 p1.getCardsInfoThread(),
                                 Msg.of("turn.actionMenu.discard")
@@ -1116,9 +1113,7 @@ public class ComponentActionHelper {
                     } else {
                         MessageHelper.sendMessageToChannel(
                                 p1.getCardsInfoThread(),
-                                Msg.of("turn.actionMenu.noCard")
-                                        .withPlayer(p1, PlayerForm.REPRESENTATION)
-                                        .build(game));
+                                Msg.of("turn.actionMenu.noCard").withPlayer(p1).build(game));
                     }
                 } else if ("mantlecracking".equalsIgnoreCase(buttonID)) {
                     List<Button> buttons = ButtonHelperAbilities.getMantleCrackingButtons(p1, game);
@@ -1331,7 +1326,7 @@ public class ComponentActionHelper {
                     MessageHelper.sendMessageToChannel(
                             p1.getCorrectChannel(),
                             Msg.of("turn.mercenaries.hired")
-                                    .withPlayer(p1, PlayerForm.REPRESENTATION)
+                                    .withPlayer(p1)
                                     .with("name", Mapper.getLeader(leaderID).localizedName(Lang.of(game)))
                                     .build(game));
                     UnlockLeaderService.unlockLeader(leaderID, game, p1);
@@ -1354,9 +1349,7 @@ public class ComponentActionHelper {
                 } else {
                     MessageHelper.sendMessageToChannel(
                             p1.getCorrectChannel(),
-                            Msg.of("common.yinAscendant.none")
-                                    .withPlayer(p1, PlayerForm.REPRESENTATION)
-                                    .build(game));
+                            Msg.of("common.yinAscendant.none").withPlayer(p1).build(game));
                 }
             }
             case "exhaustBT" -> {
@@ -1410,9 +1403,7 @@ public class ComponentActionHelper {
                 buttons.add(Buttons.green("redeemBounty_vp", Msg.of("turn.actionMenu.point.button"), Lang.of(game)));
                 MessageHelper.sendMessageToChannel(
                         p1.getCorrectChannel(),
-                        Msg.of("common.actionMenu.reward")
-                                .withPlayer(p1, PlayerForm.REPRESENTATION)
-                                .build(game),
+                        Msg.of("common.actionMenu.reward").withPlayer(p1).build(game),
                         buttons);
                 Tile tile = getTilePlayerCanTurnInBounty(game, p1);
                 tile.getSpaceUnitHolder().removeAllGalvanize();
@@ -1725,7 +1716,7 @@ public class ComponentActionHelper {
                     if (buttons.isEmpty()) {
                         buttons = ButtonHelper.getGainCCButtons(player);
                         String message2 = Msg.of("turn.componentAction.enigmatic.bothTechs")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .withPlayer(player)
                                 .with("tokens", player.getCCRepresentation())
                                 .build(game);
                         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message2, buttons);
@@ -1750,9 +1741,7 @@ public class ComponentActionHelper {
                 buttons.add(Buttons.green("drawRelic", Msg.of("turn.actionMenu.draw.button"), Lang.of(game)));
                 buttons.add(Buttons.blue("thronePoint", Msg.of("turn.actionMenu.scoreOther.button"), Lang.of(game)));
                 buttons.add(Buttons.red("deleteButtons", Msg.of("turn.actionMenu.scoreOwn.button"), Lang.of(game)));
-                message = Msg.of("turn.actionMenu.throne")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .build(game);
+                message = Msg.of("turn.actionMenu.throne").withPlayer(player).build(game);
                 MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
             }
             case "hamitstreasure" -> BeansRelicHandler.resolveHamitsTreasure(game, player, event);

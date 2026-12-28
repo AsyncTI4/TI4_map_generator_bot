@@ -149,7 +149,7 @@ public final class MahactAgent extends AgentModule<Integer> {
 
         String colorName = constructionPlayer.getColorDisplayName();
         String message = Msg.of("leader.mahact.construction")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("color", colorName)
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .with("agent", AgentLifecycle.agentNameForHolder(game, player, ID))

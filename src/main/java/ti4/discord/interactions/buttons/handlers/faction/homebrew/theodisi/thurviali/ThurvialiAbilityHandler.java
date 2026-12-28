@@ -140,7 +140,7 @@ public class ThurvialiAbilityHandler {
             MessageHelper.sendMessageToChannel(
                     target.getCorrectChannel(),
                     Msg.of("homebrew.bloomAbility.placed1InfantryIntoCoexistenceOn2")
-                            .withPlayer(target, PlayerForm.REPRESENTATION)
+                            .withPlayer(target)
                             .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                             .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                             .build(game));

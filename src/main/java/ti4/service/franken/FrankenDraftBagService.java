@@ -144,9 +144,7 @@ public class FrankenDraftBagService {
                 embeds.add(Mapper.getTech("wavelength").getRepresentationEmbed(false, false, Lang.of(game)));
                 embeds.add(Mapper.getTech("antimatter").getRepresentationEmbed(false, false, Lang.of(game)));
 
-                String msg = Msg.of("setup.bag.keep")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .build(game);
+                String msg = Msg.of("setup.bag.keep").withPlayer(player).build(game);
                 MessageHelper.sendMessageToChannelWithEmbeds(cardsInfoThread, msg, embeds);
                 buttons.add(Buttons.green(
                         "getTech_wavelength__noPay__comp", Msg.of("setup.bag.wavelength.button"), Lang.of(game)));

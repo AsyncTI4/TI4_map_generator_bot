@@ -1224,7 +1224,7 @@ public class CombatRollService {
                         MessageHelper.sendMessageToChannel(
                                 event.getMessageChannel(),
                                 Msg.of("combat.hits.sufferedValkyrieParticleWeave")
-                                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                                        .withPlayer(player)
                                         .build(rollLang));
                     }
                 } else {
@@ -1315,7 +1315,7 @@ public class CombatRollService {
             }
             if (rollType == CombatRollType.AFB && h > 0) {
                 String msg2 = Msg.of("combat.hits.mayAutomaticallyAssignAfb")
-                                .withPlayer(opponent, PlayerForm.REPRESENTATION)
+                                .withPlayer(opponent)
                                 .with("count", Arg.count(h))
                                 .build(rollLang)
                         + BlueReverieTechHelper.getStasisFieldGeneratorsHitAssignmentReminder(game, player, rollType);
@@ -1431,7 +1431,7 @@ public class CombatRollService {
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
                         Msg.of("combat.rollNote.hive")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .withPlayer(player)
                                 .with("opponent", Arg.player(opponent, PlayerForm.REPRESENTATION_NO_PING))
                                 .build(game),
                         stingOfTheHiveButtons);
@@ -1451,9 +1451,7 @@ public class CombatRollService {
         if (rollType != CombatRollType.combatround && h >= 1 && player.hasTech("thxytherisr")) {
             MessageHelper.sendMessageToChannelWithButton(
                     event.getMessageChannel(),
-                    Msg.of("combat.rollNote.nutrients")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game),
+                    Msg.of("combat.rollNote.nutrients").withPlayer(player).build(game),
                     XytherisTechHandler.getBiomechanicalButton(event, game, player, h));
         }
 
@@ -1516,7 +1514,7 @@ public class CombatRollService {
                                     targetButtons.addAll(stingOfTheHiveButtons);
                                 }
                                 String assignmentMessage = Msg.of("combat.hits.assignBombardment")
-                                                .withPlayer(p2, PlayerForm.REPRESENTATION)
+                                                .withPlayer(p2)
                                                 .with("count", Arg.count(h))
                                                 .build(rollLang)
                                         + BlueReverieTechHelper.getStasisFieldGeneratorsHitAssignmentReminder(
@@ -1549,7 +1547,7 @@ public class CombatRollService {
                                     buttons2.addAll(stingOfTheHiveButtons);
                                 }
                                 String assignmentMessage = Msg.of("combat.hits.assignBombardmentForDummy")
-                                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                                .withPlayer(player)
                                                 .with("count", Arg.count(h))
                                                 .build(rollLang)
                                         + BlueReverieTechHelper.getStasisFieldGeneratorsHitAssignmentReminder(
@@ -1580,7 +1578,7 @@ public class CombatRollService {
                     KhraskBreakthroughService.addMendedGroveButton(buttons, game, player, planet, h);
                     buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
                     String msg2 = Msg.of("combat.rollNote.bombard")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .with("count", h)
                             .build(game);
                     MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg2, buttons);
@@ -1599,7 +1597,7 @@ public class CombatRollService {
                             MessageHelper.sendMessageToChannel(
                                     p2.getCorrectChannel(),
                                     Msg.of("combat.combatRoll.yourPlanetWouldHaveBeenExhausted")
-                                            .withPlayer(p2, PlayerForm.REPRESENTATION)
+                                            .withPlayer(p2)
                                             .with("planet", Helper.getPlanetRepresentation(bombardPlanet, game))
                                             .with(
                                                     "player2",
@@ -1614,7 +1612,7 @@ public class CombatRollService {
                         MessageHelper.sendMessageToChannel(
                                 p2.getCorrectChannel(),
                                 Msg.of("combat.combatRoll.yourPlanetWasExhaustedWhenBombarded")
-                                        .withPlayer(p2, PlayerForm.REPRESENTATION)
+                                        .withPlayer(p2)
                                         .with("planet", Helper.getPlanetRepresentation(bombardPlanet, game))
                                         .with(
                                                 "player2",
@@ -1769,10 +1767,7 @@ public class CombatRollService {
 
     private static String dragonBombardment(
             String key, Player player, int hits, String planet, SupportedLanguage lang) {
-        Msg msg = Msg.of(key)
-                .withPlayer(player, PlayerForm.REPRESENTATION)
-                .with("count", Arg.count(hits))
-                .with("planet", Arg.raw(planet));
+        Msg msg = Msg.of(key).withPlayer(player).with("count", Arg.count(hits)).with("planet", Arg.raw(planet));
         return msg.build(lang);
     }
 

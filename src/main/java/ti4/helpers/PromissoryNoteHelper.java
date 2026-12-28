@@ -357,9 +357,8 @@ public class PromissoryNoteHelper {
         }
 
         String emojiToUse = game.isFowMode() ? "" : owner.getFactionEmoji();
-        Msg played = Msg.of("transaction.pn.played")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
-                .with("pn", Arg.model(ModelType.PROMISSORY_NOTE, id));
+        Msg played =
+                Msg.of("transaction.pn.played").withPlayer(player).with("pn", Arg.model(ModelType.PROMISSORY_NOTE, id));
         SupportedLanguage language = Lang.of(player);
         MessageEmbed pnEmbed = pn.getRepresentationEmbed(language);
 
@@ -412,7 +411,7 @@ public class PromissoryNoteHelper {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     Msg.of("homebrew.broadcastTeams.produceShips")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .build(game),
                     buttons);
         }
@@ -561,7 +560,7 @@ public class PromissoryNoteHelper {
             MessageHelper.sendMessageToChannel(
                     owner.getCardsInfoThread(),
                     Msg.of("transaction.pn.blackOps.ownerPlot")
-                            .withPlayer(owner, PlayerForm.REPRESENTATION)
+                            .withPlayer(owner)
                             .with("actor", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)),
                     Lang.of(owner));
             owner.removeOwnedPromissoryNoteByID(id);
@@ -715,7 +714,7 @@ public class PromissoryNoteHelper {
             MessageHelper.sendMessageToChannelWithFactionReact(
                     player.getCorrectChannel(),
                     Msg.of("transaction.pn.keleresRider.prompt")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .build(Lang.of(player)),
                     game,
                     player,
@@ -998,20 +997,16 @@ public class PromissoryNoteHelper {
     }
 
     public static Msg lostMessage(Player player, String pnName) {
-        return Msg.of("transaction.pn.lost")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
-                .with("pn", Arg.raw(pnName));
+        return Msg.of("transaction.pn.lost").withPlayer(player).with("pn", Arg.raw(pnName));
     }
 
     public static Msg gainedMessage(Player player, String pnName) {
-        return Msg.of("transaction.pn.gained")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
-                .with("pn", Arg.raw(pnName));
+        return Msg.of("transaction.pn.gained").withPlayer(player).with("pn", Arg.raw(pnName));
     }
 
     private static Msg noOwnerMessage(Player player, Map.Entry<String, Integer> pn) {
         return Msg.of("transaction.pn.info.noOwner")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("id", Arg.raw(pn.getKey()))
                 .with("number", Arg.raw(String.valueOf(pn.getValue())));
     }

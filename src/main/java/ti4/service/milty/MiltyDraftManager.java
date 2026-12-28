@@ -25,7 +25,6 @@ import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.StringHelper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -438,9 +437,7 @@ public class MiltyDraftManager {
                     && player != nextDrafter) {
                 MessageHelper.sendMessageToChannel(
                         player.getCardsInfoThread(),
-                        Msg.of("setup.draft.offer")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
-                                .build(game),
+                        Msg.of("setup.draft.offer").withPlayer(player).build(game),
                         getQueueButtons(player, game));
             }
         } else {

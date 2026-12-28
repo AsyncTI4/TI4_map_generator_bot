@@ -1257,13 +1257,13 @@ public class TransactionHelper {
         if (hiddenAgendaBlocksTransactions(game)) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Msg.of("transaction.start.hiddenAgenda").withPlayer(player, PlayerForm.REPRESENTATION),
+                    Msg.of("transaction.start.hiddenAgenda").withPlayer(player),
                     lang);
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Msg.of("transaction.start.choosePlayer").withPlayer(player, PlayerForm.REPRESENTATION),
+                Msg.of("transaction.start.choosePlayer").withPlayer(player),
                 lang,
                 buttons);
     }
@@ -1594,7 +1594,7 @@ public class TransactionHelper {
                             MessageHelper.sendMessageToChannel(
                                     player.getCorrectChannel(),
                                     Msg.of("transaction.new.promissoryNotes.nullOwner")
-                                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                                            .withPlayer(player)
                                             .with(
                                                     "number",
                                                     String.valueOf(p1.getPromissoryNotes()
@@ -2069,7 +2069,7 @@ public class TransactionHelper {
     private static String receivedOffer(
             Game game, Player p1, Player p2, PillageNotice pillageNotice, SupportedLanguage lang) {
         return Msg.of("transaction.send.received")
-                .withPlayer(p2, PlayerForm.REPRESENTATION)
+                .withPlayer(p2)
                 .with("sender", Arg.player(p1, PlayerForm.REPRESENTATION_NO_PING))
                 .with("offer", Arg.raw(buildTradeOfferText(p1, p2, game, false, pillageNotice, lang)))
                 .build(lang);
@@ -2310,9 +2310,8 @@ public class TransactionHelper {
                         ButtonHelper.getTradePlanetsWithAlliancePartnerButtons(p1, p2, game));
             }
             case "ACs" -> {
-                String message = Msg.of("transaction.old.actionCards")
-                        .withPlayer(p1, PlayerForm.REPRESENTATION)
-                        .build(lang);
+                String message =
+                        Msg.of("transaction.old.actionCards").withPlayer(p1).build(lang);
                 for (String acShortHand : p1.getActionCards().keySet()) {
                     Button transact = Buttons.green(
                             factionChecker + "send_ACs_" + FoWHelper.factionOrColorForButtonId(p2) + "_"
@@ -2390,7 +2389,7 @@ public class TransactionHelper {
             }
             case "SOs" -> {
                 String message = Msg.of("transaction.old.secretObjectives")
-                        .withPlayer(p1, PlayerForm.REPRESENTATION)
+                        .withPlayer(p1)
                         .build(lang);
 
                 String prefix = factionChecker + "send_SOs_" + FoWHelper.factionOrColorForButtonId(p2) + "_";
@@ -2714,8 +2713,7 @@ public class TransactionHelper {
                     pnIndex = Integer.parseInt(amountToTrans);
                 } catch (NumberFormatException e) {
                     MessageHelper.sendMessageToCorrectChannel(
-                            p1,
-                            Msg.of("transaction.sent.promissoryNoteFailed").withPlayer(p1, PlayerForm.REPRESENTATION));
+                            p1, Msg.of("transaction.sent.promissoryNoteFailed").withPlayer(p1));
                     return;
                 }
                 for (Map.Entry<String, Integer> pn : p1.getPromissoryNotes().entrySet()) {
@@ -2812,7 +2810,7 @@ public class TransactionHelper {
                 MessageHelper.sendMessageToCorrectChannel(
                         p2,
                         Msg.of("transaction.sent.technologyReceived")
-                                .withPlayer(p2, PlayerForm.REPRESENTATION)
+                                .withPlayer(p2)
                                 .with("technology", Arg.raw(String.valueOf(Mapper.getTech(amountToTrans)))));
             }
             case "EntanglementAgent", "EntanglementCommander" -> {
@@ -2878,7 +2876,7 @@ public class TransactionHelper {
         if (oldWay) {
             MessageHelper.sendMessageToChannelWithButtons(
                     p1.getCardsInfoThread(),
-                    Msg.of("transaction.sent.complete").withPlayer(p1, PlayerForm.REPRESENTATION),
+                    Msg.of("transaction.sent.complete").withPlayer(p1),
                     p1Lang,
                     goAgainButtons);
         }
@@ -2915,13 +2913,12 @@ public class TransactionHelper {
     }
 
     private static Msg sentLine(Msg msg, Player sender, Player receiver) {
-        return msg.withPlayer(sender, PlayerForm.REPRESENTATION)
-                .with("target", Arg.player(receiver, PlayerForm.REPRESENTATION));
+        return msg.withPlayer(sender).with("target", Arg.player(receiver, PlayerForm.REPRESENTATION));
     }
 
     private static Msg washLine(Player washer, Player partner, int washed, int tradeGoodsBefore) {
         return Msg.of("transaction.sent.wash")
-                .withPlayer(washer, PlayerForm.REPRESENTATION)
+                .withPlayer(washer)
                 .with("count", washed)
                 .with("partner", Arg.player(partner, PlayerForm.FACTION_EMOJI_OR_COLOR))
                 .with("self", Arg.player(washer, PlayerForm.FACTION_EMOJI_OR_COLOR))
@@ -3331,7 +3328,7 @@ public class TransactionHelper {
             PromissoryNoteHelper.sendPromissoryNoteInfo(game, p1, false);
             PromissoryNoteHelper.sendPromissoryNoteInfo(game, p2, false);
             Msg message2 = Msg.of("transaction.returnNote.returned")
-                    .withPlayer(p1, PlayerForm.REPRESENTATION)
+                    .withPlayer(p1)
                     .with("note", Arg.raw(Mapper.getPromissoryNote(id).getName()))
                     .with("owner", Arg.player(p2, PlayerForm.REPRESENTATION));
             MessageHelper.sendMessageToCorrectChannel(p2, message2);
@@ -3521,12 +3518,12 @@ public class TransactionHelper {
         MessageHelper.sendMessageToPlayerCardsInfoThread(
                 receiver,
                 Msg.of("transaction.rescind.received")
-                        .withPlayer(receiver, PlayerForm.REPRESENTATION)
+                        .withPlayer(receiver)
                         .with("sender", Arg.player(offerer, PlayerForm.REPRESENTATION_NO_PING)));
         MessageHelper.sendMessageToPlayerCardsInfoThread(
                 offerer,
                 Msg.of("transaction.rescind.sent")
-                        .withPlayer(offerer, PlayerForm.REPRESENTATION)
+                        .withPlayer(offerer)
                         .with("target", Arg.raw(receiver.getRepresentation(false, false))));
     }
 
@@ -3572,7 +3569,7 @@ public class TransactionHelper {
             MessageHelper.sendMessageToPlayerCardsInfoThread(
                     p1,
                     Msg.of("transaction.reject.notice")
-                            .withPlayer(p1, PlayerForm.REPRESENTATION)
+                            .withPlayer(p1)
                             .with("target", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)));
             clearEntanglement(game, p1, player);
         }

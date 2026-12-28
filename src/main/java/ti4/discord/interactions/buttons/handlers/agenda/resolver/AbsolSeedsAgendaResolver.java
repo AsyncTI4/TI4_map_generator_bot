@@ -29,16 +29,12 @@ public class AbsolSeedsAgendaResolver implements ForAgainstAgendaResolver {
             game.scorePublicObjective(playerWL.getUserID(), poIndex);
             MessageHelper.sendMessageToChannel(
                     playerWL.getCorrectChannel(),
-                    Msg.of("agenda.ballot.seedScored")
-                            .withPlayer(playerWL, PlayerForm.REPRESENTATION)
-                            .build(game));
+                    Msg.of("agenda.ballot.seedScored").withPlayer(playerWL).build(game));
             Helper.checkEndGame(game, playerWL);
             game.setSpeakerUserID(playerWL.getUserID());
             MessageHelper.sendMessageToChannel(
                     playerWL.getCorrectChannel(),
-                    Msg.of("agenda.ballot.speaker")
-                            .withPlayer(playerWL, PlayerForm.REPRESENTATION)
-                            .build(game));
+                    Msg.of("agenda.ballot.speaker").withPlayer(playerWL).build(game));
             for (Player p2 : AgendaHelper.getWinningVoters("for", game)) {
                 if (p2 != playerWL) {
                     MessageHelper.sendMessageToChannelWithButtons(
@@ -63,9 +59,7 @@ public class AbsolSeedsAgendaResolver implements ForAgainstAgendaResolver {
             game.scorePublicObjective(playerWL.getUserID(), poIndex);
             MessageHelper.sendMessageToChannel(
                     playerWL.getCorrectChannel(),
-                    Msg.of("agenda.ballot.seedScored")
-                            .withPlayer(playerWL, PlayerForm.REPRESENTATION)
-                            .build(game));
+                    Msg.of("agenda.ballot.seedScored").withPlayer(playerWL).build(game));
             Helper.checkEndGame(game, playerWL);
             ActionCardHelper.drawActionCards(playerWL, 3);
             playerWL.setFleetCC(playerWL.getFleetCC() + 1);
@@ -73,9 +67,7 @@ public class AbsolSeedsAgendaResolver implements ForAgainstAgendaResolver {
             playerWL.setStrategicCC(playerWL.getStrategicCC() + 1);
             MessageHelper.sendMessageToChannel(
                     playerWL.getCorrectChannel(),
-                    Msg.of("agenda.ballot.draw")
-                            .withPlayer(playerWL, PlayerForm.REPRESENTATION)
-                            .build(game));
+                    Msg.of("agenda.ballot.draw").withPlayer(playerWL).build(game));
         }
     }
 }

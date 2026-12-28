@@ -1147,7 +1147,7 @@ public final class ButtonHelperFactionSpecific {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("faction.placed1KaltrimInfantryOnAnd")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .with("decision", decision)
                         .build(game));
@@ -1484,7 +1484,7 @@ public final class ButtonHelperFactionSpecific {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("faction.dueToYourMechAbilityYou")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
         MessageHelper.sendMessageToChannelWithButtons(
@@ -4901,7 +4901,7 @@ public final class ButtonHelperFactionSpecific {
             }
         }
         StringBuilder sb = new StringBuilder(Msg.of("faction.nivyn.moved")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("system", tile.getRepresentationForButtons(game, player))
                 .with("from", Arg.yesNo(!origin.isEmpty()))
                 .with("origin", origin)
@@ -4953,9 +4953,7 @@ public final class ButtonHelperFactionSpecific {
                 token = true;
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Msg.of("faction.flagship.magistrate")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
-                                .build(game));
+                        Msg.of("faction.flagship.magistrate").withPlayer(player).build(game));
                 List<Button> buttons = ButtonHelper.getGainCCButtons(player);
                 String message2 = Msg.of("common.currentCommandTokensGain1Command")
                         .withPlayer(player, PlayerForm.UNFOGGED)
@@ -4967,7 +4965,7 @@ public final class ButtonHelperFactionSpecific {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("faction.flagship.selfDamage")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("unit", unit)
                         .with("system", tile.getRepresentation(Lang.of(game)))
                         .with("hits", Arg.yesNo(hits))

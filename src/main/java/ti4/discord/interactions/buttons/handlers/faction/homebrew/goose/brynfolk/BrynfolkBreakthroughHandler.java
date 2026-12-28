@@ -120,7 +120,7 @@ public class BrynfolkBreakthroughHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("homebrew.brynfolkBreakthrough.bombardmentHits")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("hits", hits)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game),

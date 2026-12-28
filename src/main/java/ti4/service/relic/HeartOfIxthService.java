@@ -90,7 +90,7 @@ public class HeartOfIxthService {
                     MessageHelper.sendMessageToCorrectChannel(
                             rollingPlayer,
                             Msg.of("explore.relic.heartOfIxth.warning")
-                                    .withPlayer(rollingPlayer, PlayerForm.REPRESENTATION)
+                                    .withPlayer(rollingPlayer)
                                     .with("heart", Arg.player(heart, PlayerForm.REPRESENTATION)));
                 }
             }
@@ -110,7 +110,7 @@ public class HeartOfIxthService {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("explore.relic.heartOfIxth.stillDeciding")
-                            .withPlayer(heart, PlayerForm.REPRESENTATION)
+                            .withPlayer(heart)
                             .with("relic", rep()),
                     Lang.of(player));
             return true;
@@ -147,7 +147,7 @@ public class HeartOfIxthService {
     public void exhaustHeartOfIxth(Game game, Player player, Boolean plus) {
         String use = plus == null ? "none" : plus ? "plus" : "minus";
         String msg = Msg.of("explore.relic.heartOfIxth.exhausted")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("relic", rep())
                 .with("use", use)
                 .build(player);
@@ -159,9 +159,7 @@ public class HeartOfIxthService {
     private void declineHeartOfIxth(ButtonInteractionEvent event, Game game, Player player) {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("explore.relic.heartOfIxth.declined")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .with("relic", rep()),
+                Msg.of("explore.relic.heartOfIxth.declined").withPlayer(player).with("relic", rep()),
                 Lang.of(player));
         MessageHelper.editMessageButtons(event, getButtonsAfterUsingHeart(event, false));
     }

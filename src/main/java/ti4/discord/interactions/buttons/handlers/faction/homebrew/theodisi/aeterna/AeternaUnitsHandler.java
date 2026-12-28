@@ -210,7 +210,7 @@ public class AeternaUnitsHandler {
         MessageHelper.sendMessageToChannel(
                 opponent.getCorrectChannel(),
                 Msg.of("homebrew.aeternaUnits.destroyed1OfYourOnWith")
-                        .withPlayer(opponent, PlayerForm.REPRESENTATION)
+                        .withPlayer(opponent)
                         .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                         .with("name", unit.localizedName(Lang.of(game)))
                         .with("planet", Helper.getPlanetRepresentation(holder.getName(), game))

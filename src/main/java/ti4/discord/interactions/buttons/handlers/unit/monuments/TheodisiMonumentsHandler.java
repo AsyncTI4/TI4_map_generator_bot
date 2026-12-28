@@ -183,7 +183,7 @@ public class TheodisiMonumentsHandler {
                     game,
                     controller,
                     Msg.of("homebrew.theodisiMonuments.anotherPlayerMoved1InfantryInto")
-                            .withPlayer(controller, PlayerForm.REPRESENTATION)
+                            .withPlayer(controller)
                             .with("planet", Helper.getPlanetRepresentation(parts[1], game))
                             .build(game));
         }
@@ -1240,7 +1240,7 @@ public class TheodisiMonumentsHandler {
                 game,
                 activePlayer,
                 Msg.of("homebrew.theodisiMonuments.yourCommandTokenInWasMoved")
-                        .withPlayer(activePlayer, PlayerForm.REPRESENTATION)
+                        .withPlayer(activePlayer)
                         .with("system", origin.getRepresentationForButtons(game, activePlayer))
                         .build(game));
         ButtonHelper.deleteMessage(event);

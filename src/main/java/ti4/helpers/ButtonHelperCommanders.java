@@ -166,7 +166,7 @@ public class ButtonHelperCommanders {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("leader.qhet.removed")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("system", tile.getRepresentationForButtons(Lang.of(game)))
                         .build(game));
     }
@@ -352,7 +352,7 @@ public class ButtonHelperCommanders {
         } else if ((matcher = Pattern.compile(part2).matcher(buttonID)).matches()) {
             Tile from = game.getTileByPosition(matcher.group("posfrom"));
             newMessage = Msg.of("leader.youAreMigratingFromPleaseChoose")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .with("system", from.getRepresentationForButtons(game, player))
                     .build(game);
             for (UnitHolder uh : from.getUnitHolders().values()) {
@@ -387,7 +387,7 @@ public class ButtonHelperCommanders {
             String suffix = ship ? "_space" : "";
 
             newMessage = Msg.of("leader.youAreMigratingAFromIn")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .with(
                             "unit",
                             Msg.of("common.unitType.name")
@@ -417,7 +417,7 @@ public class ButtonHelperCommanders {
                     + unitHolderFrom + "_" + unitType.value + "_" + to.getPosition() + "_";
 
             newMessage = Msg.of("leader.youAreMigratingAFromIn")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .with(
                             "unit",
                             Msg.of("common.unitType.name")
@@ -455,7 +455,7 @@ public class ButtonHelperCommanders {
             boolean fromSpace = "space".equals(planetName);
             boolean toSpace = "space".equals(planetNameTo);
             String message = Msg.of("leader.yourSuccessfullyMigratedAndHasLanded")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .with(
                             "unit",
                             Msg.of("common.unitType.name")
@@ -852,7 +852,7 @@ public class ButtonHelperCommanders {
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
                                 Msg.of("leader.repairedDamagedMechSpendingStrategy")
-                                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                                        .withPlayer(player)
                                         .with("system", tile.getRepresentation(Lang.of(game)))
                                         .build(game));
                     }
@@ -1007,7 +1007,7 @@ public class ButtonHelperCommanders {
             String buttonID, ButtonInteractionEvent event, Game game, Player player) {
         String planet = buttonID.split("_")[1];
         String message = Msg.of("leader.choseToDestroy2InfantryOn")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);

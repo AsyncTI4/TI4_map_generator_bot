@@ -383,7 +383,7 @@ public class VoiceOfArvidHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("agenda.arvid.purge")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("relic", RELIC_NAME)
                         .build(player.getGame()));
         RelicInfoService.sendRelicInfo(player);

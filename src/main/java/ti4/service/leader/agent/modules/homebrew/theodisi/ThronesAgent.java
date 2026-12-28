@@ -202,7 +202,7 @@ public final class ThronesAgent extends AgentModule<ThronesAgent.Placement> {
                 target.getColor(),
                 "1 " + placement.ship().getAsyncId());
         String message = Msg.of("homebrew.ashenAgent.exhaustedToPlaceSIn")
-                .withPlayer(owner, PlayerForm.REPRESENTATION)
+                .withPlayer(owner)
                 .with("use", use.agentNameFor(target))
                 .with("player2", Arg.player(target, PlayerForm.REPRESENTATION))
                 .with("name", placement.ship().localizedName(Lang.of(game)))

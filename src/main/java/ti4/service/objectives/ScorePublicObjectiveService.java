@@ -156,9 +156,7 @@ public class ScorePublicObjectiveService {
         if (player.hasAbility("dark_purpose") && !poName.toLowerCase().contains("custodian")) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("status.scoringBonus.dark")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game));
+                    Msg.of("status.scoringBonus.dark").withPlayer(player).build(game));
             List<Button> buttons = ButtonHelper.getGainCCButtons(player);
             String message2 = Msg.of("common.currentCommandTokensGain1Command")
                     .withPlayer(player, PlayerForm.UNFOGGED)
@@ -209,9 +207,7 @@ public class ScorePublicObjectiveService {
             if (p2 != null && !p2.getFaction().equalsIgnoreCase(player.getFaction())) {
                 MessageHelper.sendMessageToChannel(
                         p2.getCorrectChannel(),
-                        Msg.of("status.scoringBonus.draw")
-                                .withPlayer(p2, PlayerForm.REPRESENTATION)
-                                .build(game));
+                        Msg.of("status.scoringBonus.draw").withPlayer(p2).build(game));
                 DrawSecretService.drawSO(event, game, p2);
             }
         }
@@ -288,7 +284,7 @@ public class ScorePublicObjectiveService {
                     MessageHelper.sendMessageToCorrectChannel(
                             player,
                             Msg.of("status.score.galvanize.fromStrategy")
-                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                    .withPlayer(player)
                                     .with("before", Arg.raw(String.valueOf(currentStrat)))
                                     .with("after", Arg.raw(String.valueOf(player.getStrategicCC()))));
                 } else {
@@ -309,14 +305,14 @@ public class ScorePublicObjectiveService {
                         MessageHelper.sendMessageToCorrectChannel(
                                 player,
                                 Msg.of("status.score.galvanize.fromTactic")
-                                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                                        .withPlayer(player)
                                         .with("before", Arg.raw(currentCC))
                                         .with("after", Arg.raw(player.getCCRepresentation())));
                     } else {
                         MessageHelper.sendMessageToCorrectChannel(
                                 player,
                                 Msg.of("status.score.galvanize.fromBoth")
-                                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                                        .withPlayer(player)
                                         .with("tactic", Arg.raw(String.valueOf(subtract)))
                                         .with("strategy", Arg.raw(String.valueOf(currentStrat)))
                                         .with("before", Arg.raw(currentCC))
@@ -327,7 +323,7 @@ public class ScorePublicObjectiveService {
                 MessageHelper.sendMessageToCorrectChannel(
                         player,
                         Msg.of("status.score.commandTokensShort")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .withPlayer(player)
                                 .with("amount", Arg.raw("6")));
             }
         }
@@ -344,7 +340,7 @@ public class ScorePublicObjectiveService {
             MessageHelper.sendMessageToCorrectChannel(
                     player,
                     Msg.of("status.score.commandTokensShort")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .with("amount", Arg.raw(String.valueOf(requiredSpend))));
             return;
         }
@@ -367,7 +363,7 @@ public class ScorePublicObjectiveService {
         MessageHelper.sendMessageToCorrectChannel(
                 player,
                 Msg.of("status.score.leadFromTheFront.spent")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("strategy", Arg.count(spentFromStrat))
                         .with("tactic", Arg.count(spentFromTactics))
                         .with("emelpar", Arg.yesNo(hasReadiedEmelpar)));
@@ -390,7 +386,7 @@ public class ScorePublicObjectiveService {
         MessageHelper.sendMessageToCorrectChannel(
                 player,
                 Msg.of("status.score.tradeGoodsDeducted")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("amount", Arg.raw(String.valueOf(amount)))
                         .with("before", Arg.raw(String.valueOf(oldtg)))
                         .with("after", Arg.raw(String.valueOf(player.getTg()))));

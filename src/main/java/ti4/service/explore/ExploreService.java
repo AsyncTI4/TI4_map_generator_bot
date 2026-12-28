@@ -321,9 +321,7 @@ public class ExploreService {
             List<MessageEmbed> embeds = List.of(
                     exploreModel1.getRepresentationEmbed(Lang.of(player)),
                     exploreModel2.getRepresentationEmbed(Lang.of(player)));
-            String message = Msg.of("explore.chooseOne")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
-                    .build(player);
+            String message = Msg.of("explore.chooseOne").withPlayer(player).build(player);
             MessageHelper.sendMessageToChannelWithEmbedsAndButtons(event.getMessageChannel(), message, embeds, buttons);
             return;
         }
@@ -358,7 +356,7 @@ public class ExploreService {
         }
         String position_ = tile == null ? "none" : tile.getPosition();
         String messageText = Msg.of("explore.exploredPlanet")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("traitEmoji", raw(ExploreEmojis.getTraitEmoji(drawColor)))
                 .with("planet", raw(Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game)))
                 .with("tile", raw(position_))
@@ -503,9 +501,7 @@ public class ExploreService {
                 List<MessageEmbed> embeds = List.of(Mapper.getExplore(cardID).getRepresentationEmbed(Lang.of(player)));
                 MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                         event.getMessageChannel(),
-                        Msg.of("explore.chooseResolution")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
-                                .build(player),
+                        Msg.of("explore.chooseResolution").withPlayer(player).build(player),
                         embeds,
                         buttons);
                 return;
@@ -562,9 +558,7 @@ public class ExploreService {
             player.setAtsCount(player.getAtsCount() + numExplores);
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("explore.choices.ats")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game));
+                    Msg.of("explore.choices.ats").withPlayer(player).build(game));
         }
         if (game.playerHasLeaderUnlockedOrAlliance(player, "tacommander")) {
             TaLeadersHandler.resolveTaCommander(player, tile, game, planetName);
@@ -816,7 +810,7 @@ public class ExploreService {
                     } else {
                         if ("ionalpha".equalsIgnoreCase(token)) {
                             message = new StringBuilder(Msg.of("explore.ionStorm.choose")
-                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                    .withPlayer(player)
                                     .build(player));
                             List<Button> buttonIon = new ArrayList<>();
                             buttonIon.add(Buttons.gray(
@@ -1076,7 +1070,7 @@ public class ExploreService {
                 }
 
                 String exploredMessage = Msg.of("explore.mirage.explored")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("cultural", raw(ExploreEmojis.Cultural))
                         .with(
                                 "planet",
@@ -1107,9 +1101,7 @@ public class ExploreService {
                 game.setComponentAction(true);
                 MessageHelper.sendMessageToChannelWithButton(
                         event.getMessageChannel(),
-                        Msg.of("explore.choices.research")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
-                                .build(game),
+                        Msg.of("explore.choices.research").withPlayer(player).build(game),
                         Buttons.getAFreeTech(Lang.of(game))
                                 .withLabel(Msg.of("common.getTechnology.button").build(game)));
             }
@@ -1193,9 +1185,8 @@ public class ExploreService {
                         Lang.of(game),
                         ExploreEmojis.Frontier));
                 discardButtons.add(Buttons.doneRedDeleteButtons(Lang.of(player)));
-                message = new StringBuilder(Msg.of("explore.choices.discard")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .build(game));
+                message = new StringBuilder(
+                        Msg.of("explore.choices.discard").withPlayer(player).build(game));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(), message.toString(), discardButtons);
                 List<Button> explorePlanets = new ArrayList<>();
@@ -1221,7 +1212,7 @@ public class ExploreService {
             }
             case "lf1", "lf2", "lf3", "lf4" -> {
                 message = new StringBuilder(Msg.of("explore.localFabricators.resolve")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("tg", Arg.count(player.getTg()))
                         .with("commodities", raw(player.getCommoditiesRepresentation()))
                         .with("comm", Arg.count(player.getCommodities()))
@@ -1305,7 +1296,7 @@ public class ExploreService {
             case "folderspace", "folderspace2" -> {
                 player.setFleetCC(player.getFleetCC() + 1);
                 message = new StringBuilder(Msg.of("explore.choices.foldedGain")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("tokens", player.getCCRepresentation())
                         .build(game));
                 MessageHelper.sendMessageToChannel(event.getMessageChannel(), message.toString());
@@ -1354,7 +1345,7 @@ public class ExploreService {
             }
             case "frln1", "frln2", "frln3" -> {
                 message = new StringBuilder(Msg.of("explore.freelancers.resolve")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("spend", raw(ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile)))
                         .build(player));
                 Button gainTG = Buttons.green(
@@ -1385,7 +1376,7 @@ public class ExploreService {
             }
             case "vfs1", "vfs2", "vfs3" -> {
                 message = new StringBuilder(Msg.of("explore.volatileFuelSource.resolve")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("tokens", raw(player.getCCRepresentation()))
                         .with(
                                 "units",
@@ -1590,9 +1581,8 @@ public class ExploreService {
                         "FFCC_" + player.getFaction() + "_deleteButtons",
                         Msg.of("common.deleteTheseButtons.button"),
                         Lang.of(game));
-                String message2 = Msg.of("explore.choices.cc")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .build(game);
+                String message2 =
+                        Msg.of("explore.choices.cc").withPlayer(player).build(game);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
                         message2,
@@ -1653,7 +1643,7 @@ public class ExploreService {
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
                         Msg.of("explore.choices.balance")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .withPlayer(player)
                                 .with("card", "Objective Deliberations")
                                 .with("count", player.getTg())
                                 .build(game),
@@ -1662,7 +1652,7 @@ public class ExploreService {
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
                         Msg.of("explore.choices.balance")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .withPlayer(player)
                                 .with("card", "Exploration Enclave")
                                 .with("count", player.getTg())
                                 .build(game),
@@ -1688,14 +1678,14 @@ public class ExploreService {
                     MessageHelper.sendMessageToChannelWithButtons(
                             event.getMessageChannel(),
                             Msg.of("explore.choices.chooseTech")
-                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                    .withPlayer(player)
                                     .build(game),
                             buttons);
                 } else {
                     MessageHelper.sendMessageToChannelWithButtons(
                             event.getMessageChannel(),
                             Msg.of("explore.choices.noSynergy")
-                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                    .withPlayer(player)
                                     .build(game),
                             ButtonHelper.getGainCCButtons(player));
                 }
@@ -1708,7 +1698,7 @@ public class ExploreService {
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
                         Msg.of("explore.choices.resolve")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .withPlayer(player)
                                 .with("card", "Disruptive Forces")
                                 .build(game),
                         LostLegciesExploreHandler.getDisruptiveForcesButtons(event, game, player, tile));
@@ -1751,7 +1741,7 @@ public class ExploreService {
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
                         Msg.of("explore.choices.resolve")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .withPlayer(player)
                                 .with("card", "Nomadic Traders")
                                 .build(game),
                         buttons);
@@ -1784,9 +1774,7 @@ public class ExploreService {
                 if (planet == null) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            Msg.of("explore.choices.planet")
-                                    .withPlayer(player, PlayerForm.REPRESENTATION)
-                                    .build(game));
+                            Msg.of("explore.choices.planet").withPlayer(player).build(game));
                     break;
                 }
 
@@ -1808,7 +1796,7 @@ public class ExploreService {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
                             Msg.of("explore.youHaveNoPlanetsWithA")
-                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                    .withPlayer(player)
                                     .with("planet", Helper.getPlanetRepresentation(planetID, game))
                                     .build(game));
                 } else {
@@ -1817,7 +1805,7 @@ public class ExploreService {
                     MessageHelper.sendMessageToChannelWithButtons(
                             event.getMessageChannel(),
                             Msg.of("explore.choices.greatWork")
-                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                    .withPlayer(player)
                                     .build(game),
                             buttons);
                 }
@@ -1866,7 +1854,7 @@ public class ExploreService {
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
                         Msg.of("explore.choices.resolve")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .withPlayer(player)
                                 .with("card", "Extraction Run")
                                 .build(game),
                         buttons);
@@ -1889,7 +1877,7 @@ public class ExploreService {
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
                         Msg.of("explore.choices.resolve")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .withPlayer(player)
                                 .with("card", "Local Instability")
                                 .build(game),
                         buttons);
@@ -1902,7 +1890,7 @@ public class ExploreService {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
                             Msg.of("explore.choices.automatic")
-                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                    .withPlayer(player)
                                     .build(game));
                 } else {
                     buttons.add(Buttons.green(
@@ -1928,7 +1916,7 @@ public class ExploreService {
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
                         Msg.of("explore.choices.structure")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .withPlayer(player)
                                 .with("planet", Helper.getPlanetRepresentation(planetID, game))
                                 .build(game),
                         buttons);
@@ -1951,7 +1939,7 @@ public class ExploreService {
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
                         Msg.of("explore.choices.resolve")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .withPlayer(player)
                                 .with("card", "Material Cache")
                                 .build(game),
                         buttons);
@@ -1972,14 +1960,14 @@ public class ExploreService {
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
                         Msg.of("common.chooseHowExplore")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .withPlayer(player)
                                 .with("planet", planetRepresentation)
                                 .build(game),
                         buttons);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
                         Msg.of("common.chooseHowExplore")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .withPlayer(player)
                                 .with("planet", planetRepresentation)
                                 .build(game),
                         buttons);
@@ -1991,14 +1979,12 @@ public class ExploreService {
                 if (buttons.isEmpty()) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            Msg.of("explore.choices.retired")
-                                    .withPlayer(player, PlayerForm.REPRESENTATION)
-                                    .build(game));
+                            Msg.of("explore.choices.retired").withPlayer(player).build(game));
                 } else {
                     MessageHelper.sendMessageToChannelWithButtons(
                             event.getMessageChannel(),
                             Msg.of("explore.choices.resolve")
-                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                    .withPlayer(player)
                                     .with("card", "Retired Adventurers")
                                     .build(game),
                             buttons);
@@ -2010,7 +1996,7 @@ public class ExploreService {
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
                         Msg.of("explore.choices.resolve")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .withPlayer(player)
                                 .with("card", "Recovered Memory Core")
                                 .build(game),
                         BlueReverieExploreHandler.getRecoveredMemoryCoreButtons(game, player));
@@ -2024,9 +2010,7 @@ public class ExploreService {
             case "decodedbriefings" -> {
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getMessageChannel(),
-                        Msg.of("explore.choices.secondary")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
-                                .build(game),
+                        Msg.of("explore.choices.secondary").withPlayer(player).build(game),
                         ButtonHelperHeroes.getSecondaryButtons(game));
             }
             case "anomalousenergy" -> {
@@ -2130,7 +2114,7 @@ public class ExploreService {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     Msg.of("explore.choices.vaults")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .with("planet", Helper.getPlanetRepresentation(planetID, game))
                             .build(game),
                     buttons);
@@ -2405,7 +2389,7 @@ public class ExploreService {
 
     private static String hazardousResolve(Player player, Game game, String card, String planetID) {
         return Msg.of("explore.hazardous.resolve")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("card", raw(card))
                 .with(
                         "units",

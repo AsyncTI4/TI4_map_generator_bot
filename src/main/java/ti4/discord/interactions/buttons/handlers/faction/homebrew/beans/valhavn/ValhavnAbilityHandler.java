@@ -337,7 +337,7 @@ public class ValhavnAbilityHandler {
         MessageHelper.sendMessageToChannel(
                 controller.getCorrectChannel(),
                 Msg.of("homebrew.valhavnAbility.destroyedTheirUnitsOnTheGround")
-                        .withPlayer(controller, PlayerForm.REPRESENTATION)
+                        .withPlayer(controller)
                         .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));

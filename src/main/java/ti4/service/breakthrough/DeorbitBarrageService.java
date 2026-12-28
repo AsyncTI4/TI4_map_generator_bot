@@ -65,7 +65,7 @@ public class DeorbitBarrageService {
             buttons.add(Buttons.red("deorbitBarrageTarget_" + p2.getFaction(), null, p2.fogSafeEmoji()));
         }
         String msg = Msg.of("faction.deorbitBarrage.choosePlayer")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("name", deorbitRep(true))
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
@@ -154,7 +154,7 @@ public class DeorbitBarrageService {
                 MessageHelper.sendMessageToChannelWithButtons(
                         game.isFowMode() ? p2.getCorrectChannel() : event.getMessageChannel(),
                         Msg.of("faction.deorbitBarrage.assign")
-                                .withPlayer(p2, PlayerForm.REPRESENTATION)
+                                .withPlayer(p2)
                                 .with("hits", hits)
                                 .build(game),
                         buttons);

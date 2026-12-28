@@ -61,7 +61,7 @@ class ClearDebt extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 clearingPlayer.getCorrectChannel(),
                 Msg.of("command.clearDebt.clear")
-                        .withPlayer(clearingPlayer, PlayerForm.REPRESENTATION)
+                        .withPlayer(clearingPlayer)
                         .with("count", debtCountToClear)
                         .with("recipient", Arg.player(clearedPlayer, PlayerForm.REPRESENTATION))
                         .with("pool", pool)

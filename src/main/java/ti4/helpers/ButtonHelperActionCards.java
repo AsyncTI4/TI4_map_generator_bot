@@ -560,7 +560,7 @@ public final class ButtonHelperActionCards {
     public static void resolveSummit(Game game, Player player, ButtonInteractionEvent event) {
         List<Button> buttons = ButtonHelper.getGainCCButtons(player);
         String message2 = Msg.of("common.currentCommandTokensGainCommandTokens")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("tokens", raw(player.getCCRepresentation()))
                 .build(player);
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message2, buttons);
@@ -612,7 +612,7 @@ public final class ButtonHelperActionCards {
         if (game.getLaws().containsKey("regulations") && player.getEffectiveFleetCC() > 4) {
             var buttons = ButtonHelper.getLoseFleetCCButtons(player);
             String msg = Msg.of("common.reminderFleetRegulationsLawPlayLimiting")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .build(player);
             MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg, buttons);
         }
@@ -820,7 +820,7 @@ public final class ButtonHelperActionCards {
                         MessageHelper.sendMessageToChannelWithButtons(
                                 p2.getCorrectChannel(),
                                 Msg.of("ac.resolve.courageous.destroyYourUnits")
-                                        .withPlayer(p2, PlayerForm.REPRESENTATION)
+                                        .withPlayer(p2)
                                         .build(p2),
                                 buttons);
                     }
@@ -1049,7 +1049,7 @@ public final class ButtonHelperActionCards {
         if (game.isTwilightsFallMode()) {
             List<Button> buttons = ButtonHelperModifyUnits.getOpposingUnitsToHit(player, game, tile, true);
             String msg = Msg.of("ac.resolve.parley.chooseUnitToDestroy")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .build(player);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
         }
@@ -1646,9 +1646,7 @@ public final class ButtonHelperActionCards {
         buttons.add(Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
-                Msg.of("ac.resolve.impersonation.pay")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .build(player),
+                Msg.of("ac.resolve.impersonation.pay").withPlayer(player).build(player),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -2015,7 +2013,7 @@ public final class ButtonHelperActionCards {
             MessageHelper.sendMessageToChannel(
                     p2.getCorrectChannel(),
                     Msg.of("ac.resolve.seizeArtifact.seekerDrones")
-                            .withPlayer(p2, PlayerForm.REPRESENTATION)
+                            .withPlayer(p2)
                             .build(p2));
         }
     }
@@ -2384,9 +2382,8 @@ public final class ButtonHelperActionCards {
         }
         if (player.getPlayableActionCards().contains("coup")) {
             game.setStoredValue("Coup", "");
-            String msg = Msg.of("ac.resolve.coup.preAssignOffer")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
-                    .build(player);
+            String msg =
+                    Msg.of("ac.resolve.coup.preAssignOffer").withPlayer(player).build(player);
             List<Button> scButtons = new ArrayList<>();
             for (Integer sc : game.getSCList()) {
                 if (sc <= 0) continue; // some older games have a 0 in the list of SCs
@@ -2416,7 +2413,7 @@ public final class ButtonHelperActionCards {
         if (player.getPlayableActionCards().contains("extremeduress")) {
             game.setStoredValue("ExtremeDuress", "");
             String msg = Msg.of("ac.resolve.extremeDuress.preAssignOffer")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .build(player);
             List<Button> scButtons = new ArrayList<>();
             for (Player p2 : game.getRealPlayersExcludingThis(player)) {
@@ -2443,7 +2440,7 @@ public final class ButtonHelperActionCards {
         if (player.getPlayableActionCards().contains("crisis")) {
             game.setStoredValue("Crisis Target", "");
             String msg = Msg.of("ac.resolve.crisis.preAssignOffer")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .build(player);
             List<Button> scButtons = new ArrayList<>();
             for (Player p2 : game.getRealPlayers()) {
@@ -2467,7 +2464,7 @@ public final class ButtonHelperActionCards {
         if (player.getPlayableActionCards().contains("tf-stasis")) {
             game.setStoredValue("Stasis Target", "");
             String msg = Msg.of("ac.resolve.stasis.preAssignOffer")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .build(player);
             List<Button> scButtons = new ArrayList<>();
             for (Player p2 : game.getRealPlayersExcludingThis(player)) {
@@ -2501,9 +2498,8 @@ public final class ButtonHelperActionCards {
             return;
         }
         Integer handIndex = player.getActionCards().get("strategic_focus");
-        String msg = Msg.of("ac.resolve.strategicFocus.window")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
-                .build(player);
+        String msg =
+                Msg.of("ac.resolve.strategicFocus.window").withPlayer(player).build(player);
         List<Button> buttons = new ArrayList<>();
         if (handIndex != null) {
             buttons.add(Buttons.green(
@@ -2591,7 +2587,7 @@ public final class ButtonHelperActionCards {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("ac.resolve.professionalArcheologists.prompt")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .build(player),
                 buttons);
     }
@@ -2603,7 +2599,7 @@ public final class ButtonHelperActionCards {
         }
         if (player.findPlayableActionCard("disgrace").isPresent()) {
             String msg = Msg.of("ac.resolve.publicDisgrace.preAssignOffer")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .build(player);
             List<Button> scButtons = new ArrayList<>();
             for (Integer sc : game.getSCList()) {
@@ -2702,7 +2698,7 @@ public final class ButtonHelperActionCards {
                         MessageHelper.sendMessageToChannel(
                                 p2.getCorrectChannel(),
                                 Msg.of("ac.resolve.tacticalBombardment.yoursExhausted")
-                                        .withPlayer(p2, PlayerForm.REPRESENTATION)
+                                        .withPlayer(p2)
                                         .with("system", raw(tile.getRepresentation(Lang.of(game))))
                                         .build(p2));
                         exhaustCount++;
@@ -3267,7 +3263,7 @@ public final class ButtonHelperActionCards {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("ac.resolve.focusedResearch.cannotAfford")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .build(player));
             return;
         } else {
@@ -3710,7 +3706,7 @@ public final class ButtonHelperActionCards {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("ac.resolve.explorationRider.noPlanets")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .build(player));
             return;
         }
@@ -3811,7 +3807,7 @@ public final class ButtonHelperActionCards {
 
     private static String propagationInstead(Player player, Game game) {
         return Msg.of("common.wouldResearchTechnologyButPropagationInstead")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("tokens", raw(player.getCCRepresentation()))
                 .build(player);
     }
@@ -3834,7 +3830,7 @@ public final class ButtonHelperActionCards {
 
     private static void offerPrePlay(Game game, Player player, String card, String window, String buttonId) {
         String msg = Msg.of("ac.resolve.prePlay.offer")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("card", raw(card))
                 .with("window", window)
                 .build(player);

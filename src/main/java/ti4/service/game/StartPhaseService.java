@@ -254,7 +254,7 @@ public class StartPhaseService {
             numQueued = 0;
         }
         Msg prompt = game.isFowMode()
-                ? Msg.of("status.queue.fog").withPlayer(player, PlayerForm.REPRESENTATION)
+                ? Msg.of("status.queue.fog").withPlayer(player)
                 : Msg.of("status.queue.normal")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("number", number);
@@ -1035,9 +1035,7 @@ public class StartPhaseService {
                 && !MonumentsService.isMonumentOnBoard(game, player, "winnu_monument")) {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCardsInfoThread(),
-                    Msg.of("status.window.vault")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game),
+                    Msg.of("status.window.vault").withPlayer(player).build(game),
                     List.of(
                             Buttons.green(
                                     player.factionButtonChecker() + "winnuMonumentSpendResources",
@@ -1126,9 +1124,7 @@ public class StartPhaseService {
                         Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Msg.of("status.window.minister")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
-                                .build(game),
+                        Msg.of("status.window.minister").withPlayer(player).build(game),
                         absButtons);
             }
         }

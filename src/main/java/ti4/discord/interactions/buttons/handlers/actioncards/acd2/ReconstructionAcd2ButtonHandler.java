@@ -18,7 +18,6 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -56,7 +55,7 @@ class ReconstructionAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("ac.reconstructionAcd2.chooseAPlanetYouControlIn")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("system", activeSystem.getRepresentationForButtons(game, player))
                         .build(game),
                 buttons);
@@ -81,7 +80,7 @@ class ReconstructionAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("ac.reconstructionAcd2.readiedWithReconstructionItHasNo")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game))
                             .build(game));
             return;
@@ -90,7 +89,7 @@ class ReconstructionAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("ac.reconstructionAcd2.readiedWithReconstructionChooseTheMatching")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game))
                         .build(game),
                 buttons);
@@ -118,7 +117,7 @@ class ReconstructionAcd2ButtonHandler {
         }
 
         StringBuilder sb = new StringBuilder(Msg.of("ac.reconstruction.reveal")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("trait", Msg.of("homebrew.planet.traitName.button").with("trait", StringUtils.capitalize(trait)))
                 .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game))
                 .build(game));
@@ -143,7 +142,7 @@ class ReconstructionAcd2ButtonHandler {
                         .build(game));
                 attachmentsResolved++;
                 String messageText = Msg.of("ac.reconstructionAcd2.resolvedAnAttachmentWithReconstructionOn")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game))
                         .build(game);
                 ExploreService.resolveExplore(event, cardId, tile, planet, messageText, player, game);

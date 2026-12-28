@@ -122,7 +122,7 @@ class ArbitrationAcd2ButtonHandler {
         placeInfantryIntoCoexistence(game, event, tile, infantryPlayer, planetName);
 
         String message = Msg.of("ac.arbitrationAcd2.usedArbitrationToPlace1Infantry")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("player2", Arg.player(infantryPlayer, PlayerForm.REPRESENTATION_NO_PING))
                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                 .build(game);

@@ -3,7 +3,6 @@ package ti4.service.franken;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.game.Player;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -17,7 +16,7 @@ public class FrankenPlotService {
         player.setPlotCard(itemID);
         GenericCardModel model = Mapper.getPlot(itemID);
         String msg = Msg.of("setup.frankenPlot.addedPlotCard")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("name", model.getNameRepresentation(Lang.of(player)))
                 .build(player);
         MessageHelper.sendEphemeralMessageToEventChannel(event, msg);
@@ -28,7 +27,7 @@ public class FrankenPlotService {
         player.removePlotCardFaction(itemID);
         GenericCardModel model = Mapper.getPlot(itemID);
         String msg = Msg.of("setup.frankenPlot.removedPlotCard")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("name", model.getNameRepresentation(Lang.of(player)))
                 .build(player);
         MessageHelper.sendEphemeralMessageToEventChannel(event, msg);

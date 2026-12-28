@@ -310,7 +310,7 @@ public class MigoAbilityHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.migoAbility.choose1HarvestCardToGain")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game),
                 buttons);

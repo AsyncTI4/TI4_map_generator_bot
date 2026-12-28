@@ -69,7 +69,7 @@ public class MindsieveService {
 
         SupportedLanguage lang = Lang.of(game);
         StringBuilder msg = new StringBuilder(Msg.of("faction.mindsieve.offer")
-                .withPlayer(naalu, PlayerForm.REPRESENTATION)
+                .withPlayer(naalu)
                 .with("mindsieve", mindsieve(lang))
                 .with("target", Arg.raw(primary.getColorIfCanSeeStats(naalu)))
                 .with("strategyCard", Arg.raw(scModel.localizedName(lang)))

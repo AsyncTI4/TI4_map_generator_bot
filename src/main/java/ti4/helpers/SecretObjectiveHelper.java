@@ -73,9 +73,7 @@ public class SecretObjectiveHelper {
         }
 
         StringBuilder message = new StringBuilder(
-                Msg.of("status.secret.scored")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
-                                .build(game) + " ");
+                Msg.of("status.secret.scored").withPlayer(player).build(game) + " ");
         for (Map.Entry<String, Integer> entry : player.getSecretsScored().entrySet()) {
             if (alreadyScoredSO.contains(entry.getKey())) {
                 continue;
@@ -104,9 +102,7 @@ public class SecretObjectiveHelper {
                 game.scorePublicObjective(player.getUserID(), poIndex);
                 MessageHelper.sendMessageToChannel(
                         game.getActionsChannel(),
-                        Msg.of("status.secret.zealous")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
-                                .build(game));
+                        Msg.of("status.secret.zealous").withPlayer(player).build(game));
                 for (Leader leaderP : player.getLeaders()) {
                     if (leaderP.getId().contains("commander")) {
                         leader = leaderP.getId();
@@ -204,7 +200,7 @@ public class SecretObjectiveHelper {
                     StonebornAbilityHandler.offerFragmentumTokenPlacement(game, player, event, fragmentsToPurge);
                     CommanderUnlockCheckService.checkAllPlayersInGame(game, "lanefir");
                     String message2 = Msg.of("status.secret.purged")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .with("icons", fragments.toString())
                             .build(game);
                     MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message2);
@@ -290,9 +286,7 @@ public class SecretObjectiveHelper {
         if (player.hasAbility("dark_purpose")) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("status.secret.dark")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game));
+                    Msg.of("status.secret.dark").withPlayer(player).build(game));
             List<Button> buttons = ButtonHelper.getGainCCButtons(player);
             String message2 = Msg.of("common.currentCommandTokensGain1Command")
                     .withPlayer(player, PlayerForm.UNFOGGED)
@@ -311,9 +305,7 @@ public class SecretObjectiveHelper {
             buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("status.secret.plausible")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game),
+                    Msg.of("status.secret.plausible").withPlayer(player).build(game),
                     buttons);
         }
         if (game.isMuaatManiaMode()) {
@@ -322,9 +314,7 @@ public class SecretObjectiveHelper {
         if (player.hasTech("tf-yinascendant")) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("status.secret.yin")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game));
+                    Msg.of("status.secret.yin").withPlayer(player).build(game));
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.drawOneAbility(Lang.of(game))
                     .withLabel(Msg.of("common.draw1Ability.button").build(game)));

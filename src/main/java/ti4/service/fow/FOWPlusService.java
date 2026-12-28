@@ -477,7 +477,7 @@ public final class FOWPlusService {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("fow.fowPlus.wave.ejected")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("position", targetPos)
                         .with("left", Arg.yesNo(infs > 0))
                         .with("count", String.valueOf(infs))

@@ -122,7 +122,7 @@ public final class RevenantArdentiaAgent extends AgentModule<RevenantArdentiaAge
             MessageHelper.sendMessageToChannel(
                     tokenOwner.getCorrectChannel(),
                     Msg.of("homebrew.revenantArdentiaAgent.movedYourCommandTokenTo")
-                            .withPlayer(tokenOwner, PlayerForm.REPRESENTATION)
+                            .withPlayer(tokenOwner)
                             .with("player2", Arg.player(agentOwner, PlayerForm.REPRESENTATION_NO_PING))
                             .with("system", destinationTile.getRepresentationForButtons(game, tokenOwner))
                             .build(game));

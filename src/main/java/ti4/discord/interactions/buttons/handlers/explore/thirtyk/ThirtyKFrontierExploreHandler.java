@@ -141,7 +141,7 @@ public class ThirtyKFrontierExploreHandler {
         MessageHelper.sendMessageToEventChannelWithButtons(
                 event,
                 Msg.of("explore.thirtyKFrontierExplore.chooseShipsToMoveToFaulty")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("system", home.getRepresentationForButtons(game, player))
                         .build(game),
                 choices);

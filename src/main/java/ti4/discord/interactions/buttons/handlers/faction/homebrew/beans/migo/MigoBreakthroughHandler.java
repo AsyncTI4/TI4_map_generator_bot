@@ -74,7 +74,7 @@ public class MigoBreakthroughHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.migoBreakthrough.exhaustedToResolveYthicSymbiosisOn")
-                        .withPlayer(committingPlayer, PlayerForm.REPRESENTATION)
+                        .withPlayer(committingPlayer)
                         .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                         .with("name", Mapper.getTech(context[1]).localizedName(Lang.of(game)))
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))

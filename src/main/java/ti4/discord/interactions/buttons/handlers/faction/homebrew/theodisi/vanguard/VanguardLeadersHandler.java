@@ -394,7 +394,7 @@ public class VanguardLeadersHandler {
             MessageHelper.sendMessageToChannel(
                     other.getCorrectChannel(),
                     Msg.of("homebrew.vanguardLeaders.neutralShipsWerePlacedIn")
-                            .withPlayer(other, PlayerForm.REPRESENTATION)
+                            .withPlayer(other)
                             .with("shipNames", shipNames)
                             .with("system", tile.getRepresentationForButtons(game, other))
                             .build(game));

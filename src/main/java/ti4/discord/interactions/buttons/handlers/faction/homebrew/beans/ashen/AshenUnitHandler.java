@@ -188,7 +188,7 @@ public class AshenUnitHandler {
                 attacker.getColor(),
                 infantryToCommit + " infantry " + planetHolder.getName());
         String pyreMessage = Msg.of("homebrew.ashenUnit.committedToWithThePyre")
-                .withPlayer(attacker, PlayerForm.REPRESENTATION)
+                .withPlayer(attacker)
                 .with("stringHelper", StringHelper.pluralize(infantryToCommit, "infantry"))
                 .with("planet", Helper.getPlanetRepresentation(planetHolder.getName(), game))
                 .build(game);
@@ -371,7 +371,7 @@ public class AshenUnitHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.ashenUnit.placed1BalefireSentinelOnYou")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .with("pending", pending)
                         .build(game));

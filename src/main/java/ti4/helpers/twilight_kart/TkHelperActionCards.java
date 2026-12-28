@@ -230,7 +230,7 @@ public class TkHelperActionCards {
             TeHelperActionCards.resolvePiratesGeneric(event, game, player, tile, units);
             player.setTg(player.getTg() - 2);
             String message = Msg.of("ac.resolve.te.mercenaryContract.paid")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .with("planet", Helper.getPlanetRepresentation(planet, game))
                     .build(game);
             if (tile != null && tile.isFracture()) {
@@ -265,7 +265,7 @@ public class TkHelperActionCards {
             TeHelperActionCards.resolvePiratesGeneric(event, game, player, tile, "dd, 2 ff");
 
             String message = Msg.of("ac.actionCards.conscriptedSomePiratesToPostUp")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .with("system", tile.getRepresentationForButtons(game, player))
                     .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);

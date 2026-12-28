@@ -214,8 +214,8 @@ A single action row can hold **either** up to 5 buttons **or** one select menu â
     `withPlayer`, or `Arg.player(p2, PlayerForm.X)` for other names) instead of joining text onto `getRepresentation()`.
     `MessageKeyHygieneTest` fails the build on duplicates, such names, half sentences and raw player text.
   - Build text through `Msg` / `Arg` (`msg.build(game)`, `msg.build(player)` or `msg.build(lang)`), never Spring `getMessage`. Pass a `Msg` as an argument of another `Msg` instead of building it first; it is built in the same language. Use `Msg.EMPTY` for an optional part that is absent.
-    Do not add private `text` / `build` / `withPlayer` wrappers: use `msg.build(...)`, `msg.withPlayer(player, form)`
-    for a `{player}` argument, `Buttons.green(id, msg, game)` (or a `Player`), and
+    Do not add private `text` / `build` / `withPlayer` wrappers: use `msg.build(...)`, `msg.withPlayer(player)`
+    for a `{player}` argument (it pings, using `PlayerForm.REPRESENTATION`; pass a form as second argument for any other), `Buttons.green(id, msg, game)` (or a `Player`), and
     `MessageHelper.sendMessageToPlayerCardsInfoThread(player, msg, buttons)`.
     Use `Plural` for counts in migrated code; `#` groups digits (1,000), so counts that can reach 1000 need
     `{count, number, ::group-off}`.

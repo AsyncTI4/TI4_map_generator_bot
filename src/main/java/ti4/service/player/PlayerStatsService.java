@@ -256,8 +256,7 @@ public class PlayerStatsService {
             Msg gain = Msg.of("scs.pick.gain").with("count", tgCount);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    gain.withPlayer(player, PlayerForm.REPRESENTATION)
-                            .with("card", game.getSCName(scNumber, channelLanguage)),
+                    gain.withPlayer(player).with("card", game.getSCName(scNumber, channelLanguage)),
                     game);
             if (game.isFowMode()) {
                 String messageToSend = gain.with("player", player.getColorEmojiWithName())

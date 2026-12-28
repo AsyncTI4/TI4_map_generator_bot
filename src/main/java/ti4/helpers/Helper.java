@@ -4377,8 +4377,7 @@ public final class Helper {
                         game.scorePublicObjective(player.getUserID(), poIndex);
                         MessageHelper.sendMessageToCorrectChannel(
                                 player,
-                                Msg.of("explore.relic.crownOfEmphidia.scored")
-                                        .withPlayer(player, PlayerForm.REPRESENTATION));
+                                Msg.of("explore.relic.crownOfEmphidia.scored").withPlayer(player));
                     }
                 }
             }

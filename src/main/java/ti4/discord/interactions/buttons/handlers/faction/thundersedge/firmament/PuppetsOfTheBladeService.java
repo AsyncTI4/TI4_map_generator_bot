@@ -22,7 +22,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ComponentActionHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -100,7 +99,7 @@ public class PuppetsOfTheBladeService {
             MessageHelper.sendMessageToChannel(
                     puppet.getCorrectChannel(),
                     Msg.of("faction.puppets.revealedToPuppet")
-                            .withPlayer(puppet, PlayerForm.REPRESENTATION)
+                            .withPlayer(puppet)
                             .with("faction", factionName)
                             .with("plots", plotNames)
                             .build(language));

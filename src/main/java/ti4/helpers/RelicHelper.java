@@ -164,7 +164,7 @@ public class RelicHelper {
         player.addRelic(relicID);
         RelicModel relicModel = Mapper.getRelic(relicID);
         Msg gained = Msg.of("explore.relic.gained")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("relic", Arg.model(ModelType.RELIC, relicID))
                 .with("verb", verb);
         String message = gained.build(player);
@@ -233,9 +233,8 @@ public class RelicHelper {
             case "shard" -> {
                 Integer poIndex = game.addCustomPO(CustomObjective.SHARD_OF_THE_THRONE, 1);
                 game.scorePublicObjective(player.getUserID(), poIndex);
-                helpMessage.add(Msg.of("explore.relic.shard.scored")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .build(player));
+                helpMessage.add(
+                        Msg.of("explore.relic.shard.scored").withPlayer(player).build(player));
             }
             case "quantumcore" -> {
                 String primaryBT = player.getBreakthroughID();
@@ -266,7 +265,7 @@ public class RelicHelper {
                     MessageHelper.sendMessageToCorrectChannelWithButtons(
                             player,
                             Msg.of("explore.relic.bookOfLatvinia.propagation")
-                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                    .withPlayer(player)
                                     .with("tokens", player.getCCRepresentation()),
                             buttons);
                     game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
@@ -303,7 +302,7 @@ public class RelicHelper {
                             MessageHelper.sendMessageToCorrectChannelWithButtons(
                                     player,
                                     Msg.of("explore.relic.bookOfLatvinia.nothingToResearch")
-                                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                                            .withPlayer(player)
                                             .with("tokens", player.getCCRepresentation()),
                                     buttons);
                             game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
@@ -357,7 +356,7 @@ public class RelicHelper {
             game.unscorePublicObjective(p1.getUserID(), shardCustomPOName);
             if (officialShard) {
                 MessageHelper.sendMessageToCorrectChannel(
-                        p1, Msg.of("explore.relic.shard.lost").withPlayer(p1, PlayerForm.REPRESENTATION));
+                        p1, Msg.of("explore.relic.shard.lost").withPlayer(p1));
             } else {
                 String msg = p1.getRepresentation() + " lost 1 point due to losing _"
                         + CustomObjective.englishName(shardCustomPOName) + "_.";

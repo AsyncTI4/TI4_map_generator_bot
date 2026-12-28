@@ -6,7 +6,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.AgendaHelper;
 import ti4.helpers.Helper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -43,7 +42,7 @@ public class MutinyAgendaResolver implements AgendaResolver {
             game.scorePublicObjective(winningOrLosingPlayer.getUserID(), poIndex);
             if (!game.isFowMode()) {
                 message.append(Msg.of("agenda.resolve.customObjective.scored")
-                                .withPlayer(winningOrLosingPlayer, PlayerForm.REPRESENTATION)
+                                .withPlayer(winningOrLosingPlayer)
                                 .with("objective", objectiveName)
                                 .build(game))
                         .append("\n");

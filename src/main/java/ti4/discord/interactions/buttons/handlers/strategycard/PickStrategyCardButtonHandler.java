@@ -113,7 +113,7 @@ public class PickStrategyCardButtonHandler {
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
                                 Msg.of("scs.pick.disgrace.hit")
-                                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                                        .withPlayer(player)
                                         .with("card", game.getSCEmojiWordRepresentation(scpick))
                                         .build(game));
                         return false;
@@ -124,9 +124,7 @@ public class PickStrategyCardButtonHandler {
         if (!applyDeflectionCostIfNeeded(game, player, scpick, event)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("scs.pick.deflection.blocked")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game));
+                    Msg.of("scs.pick.deflection.blocked").withPlayer(player).build(game));
             return false;
         }
 
@@ -292,7 +290,7 @@ public class PickStrategyCardButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("scs.pick.gain")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .with("count", tgCount)
                             .with("card", Helper.getSCName(scPicked, game))
                             .build(game));

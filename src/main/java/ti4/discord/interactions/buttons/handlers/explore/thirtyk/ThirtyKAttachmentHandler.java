@@ -88,7 +88,7 @@ public class ThirtyKAttachmentHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("explore.thirtyKAttachment.youMaySpendInfluenceToReady")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("cost", cost)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game),
@@ -168,7 +168,7 @@ public class ThirtyKAttachmentHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("explore.thirtyKAttachment.infantryArrivedOnWhichHasInhospitable")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("amount", amount)
                         .with("planet", Helper.getPlanetRepresentation(planetID, game))
                         .build(game),

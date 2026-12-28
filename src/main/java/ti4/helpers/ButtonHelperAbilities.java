@@ -479,7 +479,7 @@ public final class ButtonHelperAbilities {
                 player,
                 target.player(),
                 Msg.of("faction.mutineers.replaced")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("target", target.player().getRepresentation())
                         .with("system", tile.getRepresentation(Lang.of(game)))
                         .build(game));
@@ -583,7 +583,7 @@ public final class ButtonHelperAbilities {
         RemoveUnitService.removeUnits(event, tile2, game, player.getColor(), fighters + " fighters");
         AddUnitService.addUnits(event, tile, game, p2.getColor(), fighters + " fighters");
         String msg = Msg.of("faction.usedTheirMercenariesAbilityAndTransferred")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("fighters", Integer.parseInt(fighters))
                 .with("system", tile2.getRepresentationForButtons(game, player))
                 .with("system2", tile.getRepresentationForButtons(game, player))
@@ -2015,7 +2015,7 @@ public final class ButtonHelperAbilities {
                 List<Button> planetButtons = ButtonHelper.getPlanetExplorationButtons(game, planetReal, player);
 
                 String msg = Msg.of("faction.dueToYourExhaustingOfYou")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -2090,7 +2090,7 @@ public final class ButtonHelperAbilities {
     public static void meteorSlings(Player player, String buttonID, Game game, ButtonInteractionEvent event) {
         String planet = buttonID.split("_")[1];
         String msg = Msg.of("faction.canceledOneBombardmentHitToPlace")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .build(game);
         AddUnitService.addUnits(event, game.getTileFromPlanet(planet), game, player.getColor(), "1 inf " + planet);
@@ -2818,7 +2818,7 @@ public final class ButtonHelperAbilities {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("faction.usedTheirContagionAbilityToLand")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("amount", amount)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));

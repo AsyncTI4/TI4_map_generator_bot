@@ -10,7 +10,6 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperModifyUnits;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -39,7 +38,7 @@ public class ArmsReductionAgendaResolver implements ForAgainstAgendaResolver {
                 MessageHelper.sendMessageToCorrectChannelWithButtons(
                         player,
                         Msg.of("agenda.resolve.armsReduction.remove")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .withPlayer(player)
                                 .with("cruisers", Arg.count(Math.max(excessCruisers, 0)))
                                 .with("dreadnoughts", Arg.count(Math.max(excessDreadnoughts, 0))),
                         removeButtons);

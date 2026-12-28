@@ -879,7 +879,7 @@ public class ActionCardHelper {
 
         if (!silent) {
             Msg message = Msg.of("ac.draw.drew")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .with("count", Arg.count(count))
                     .with("scheming", Arg.yesNo(schemingApplied));
             MessageHelper.sendMessageToCorrectChannel(player, message);
@@ -1138,7 +1138,7 @@ public class ActionCardHelper {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
                         Msg.of("ac.sabotage.wildWildGalaxyPickUp")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .withPlayer(player)
                                 .build(Lang.of(player)),
                         List.of(codex1));
             }
@@ -2560,7 +2560,7 @@ public class ActionCardHelper {
                     MessageHelper.sendMessageToChannelWithFactionReact(
                             mainGameChannel,
                             Msg.of("ac.play.predictOutcome")
-                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                    .withPlayer(player)
                                     .with("fog", Arg.yesNo(game.isFowMode()))
                                     .build(Lang.of(game)),
                             game,
@@ -2639,8 +2639,7 @@ public class ActionCardHelper {
 
         // Fog of war ping
         if (game.isFowMode()) {
-            String fowMessage = withCard(
-                            Msg.of("ac.play.fogPing").withPlayer(player, PlayerForm.REPRESENTATION), actionCardTitle)
+            String fowMessage = withCard(Msg.of("ac.play.fogPing").withPlayer(player), actionCardTitle)
                     .with("emoji", Arg.raw(String.valueOf(CardEmojis.getACEmoji(game))))
                     .build(Lang.of(game));
             FoWHelper.pingAllPlayersWithFullStats(game, event, player, fowMessage);
@@ -2711,9 +2710,7 @@ public class ActionCardHelper {
         scButtons.add(Buttons.red("deleteButtons", Msg.of("ac.manipulateInvestments.done.button"), player));
 
         MessageHelper.sendMessageToCorrectChannelWithButtons(
-                player,
-                Msg.of("ac.manipulateInvestments.prompt").withPlayer(player, PlayerForm.REPRESENTATION),
-                scButtons);
+                player, Msg.of("ac.manipulateInvestments.prompt").withPlayer(player), scButtons);
     }
 
     public static void serveReverseEngineerButtons(Game game, Player discardingPlayer, List<String> actionCards) {
@@ -2931,7 +2928,7 @@ public class ActionCardHelper {
             MessageHelper.sendMessageToPlayerCardsInfoThread(
                     player2,
                     Msg.of("ac.steal.giverHadNone")
-                            .withPlayer(player2, PlayerForm.REPRESENTATION)
+                            .withPlayer(player2)
                             .with("giver", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR)));
             return;
         }
@@ -2956,12 +2953,12 @@ public class ActionCardHelper {
         MessageHelper.sendMessageToPlayerCardsInfoThread(
                 player,
                 withCard(
-                        Msg.of("ac.steal.lost").withPlayer(player, PlayerForm.REPRESENTATION),
+                        Msg.of("ac.steal.lost").withPlayer(player),
                         Mapper.getActionCard(acID).getName()));
         MessageHelper.sendMessageToPlayerCardsInfoThread(
                 player2,
                 withCard(
-                        Msg.of("ac.steal.gained").withPlayer(player2, PlayerForm.REPRESENTATION),
+                        Msg.of("ac.steal.gained").withPlayer(player2),
                         Mapper.getActionCard(acID).getName()));
     }
 

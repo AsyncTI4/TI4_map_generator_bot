@@ -532,9 +532,8 @@ public final class RiftUnitsHelper {
                     return;
                 }
             }
-            String msg = Msg.of("common.riftUnits.nexusUnflip")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
-                    .build(game);
+            String msg =
+                    Msg.of("common.riftUnits.nexusUnflip").withPlayer(player).build(game);
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.green("unflipMallice", Msg.of("common.unflipMallice.button"), Lang.of(game)));
             buttons.add(Buttons.red("deleteButtons", Msg.of("common.leaveAlone.button"), Lang.of(game)));

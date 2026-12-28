@@ -9,7 +9,6 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.AgendaSummaryHelper;
 import ti4.helpers.Helper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.image.tile.SystemContextImage;
@@ -56,9 +55,8 @@ public class AbsolArtifactAgendaResolver implements ForAgainstAgendaResolver {
         for (Player playerWL : game.getRealPlayers()) {
             if (playerWL.getPlanets().contains("mr")) {
                 game.scorePublicObjective(playerWL.getUserID(), poIndex);
-                message.append(Msg.of("agenda.ballot.scored")
-                        .withPlayer(playerWL, PlayerForm.REPRESENTATION)
-                        .build(game));
+                message.append(
+                        Msg.of("agenda.ballot.scored").withPlayer(playerWL).build(game));
                 Helper.checkEndGame(game, playerWL);
             }
         }

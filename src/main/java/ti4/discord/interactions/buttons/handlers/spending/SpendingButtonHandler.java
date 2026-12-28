@@ -31,7 +31,6 @@ import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.StringHelper;
 import ti4.helpers.thirtyk.ThirtyKExploreHooks;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -113,7 +112,7 @@ class SpendingButtonHandler {
             if (uH.getTokenList().contains("attachment_arcane_citadel.png")) {
                 Tile tile = game.getTileFromPlanet(planetName);
                 String msg = Msg.of("common.spending.added1InfantryToDueTo")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game);
                 AddUnitService.addUnits(event, tile, game, player.getColor(), "1 infantry " + planetName);
@@ -125,7 +124,7 @@ class SpendingButtonHandler {
             }
             if (uH.getTokenList().contains("attachment_facilitylogisticshub.png")) {
                 String msg = Msg.of("common.spending.gained1CommodityDueToExhausting")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game);
                 player.setCommodities(player.getCommodities() + 1);
@@ -135,7 +134,7 @@ class SpendingButtonHandler {
                 int amountThereNow = game.changeCommsOnPlanet(1, planetName);
 
                 String msg = Msg.of("common.spending.gained1TradeGoodOnThe")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .with("stringHelper", StringHelper.pluralize(amountThereNow, "trade good"))
                         .build(game);

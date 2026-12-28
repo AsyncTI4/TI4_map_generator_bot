@@ -29,7 +29,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -113,9 +112,7 @@ public class EdictResolveButtonHandler {
                     }
 
                     orangeResolving = true;
-                    String msg = Msg.of("agenda.edict.flagship")
-                            .withPlayer(aur, PlayerForm.REPRESENTATION)
-                            .build(game);
+                    String msg = Msg.of("agenda.edict.flagship").withPlayer(aur).build(game);
 
                     List<String> edicts = EdictPhaseHandler.getEdictDeck(game);
                     removeFromRemaining.forEach(edicts::remove);
@@ -132,9 +129,7 @@ public class EdictResolveButtonHandler {
                 }
             }
             if (!orangeResolving) {
-                String msg2 = Msg.of("agenda.edict.proceed")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .build(game);
+                String msg2 = Msg.of("agenda.edict.proceed").withPlayer(player).build(game);
                 Button proceed =
                         Buttons.green("proceed_to_strategy", Msg.of("agenda.edict.proceed.button"), Lang.of(game));
                 MessageHelper.sendMessageToChannelWithButton(event.getChannel(), msg2, proceed);

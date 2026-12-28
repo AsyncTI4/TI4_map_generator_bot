@@ -352,7 +352,7 @@ public class VeiledHeartService {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
                 Msg.of("common.veiled.choose")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("type", typeArg(type))
                         .with("action", actionArg(action))
                         .build(player),
@@ -444,7 +444,7 @@ public class VeiledHeartService {
         }
 
         String msgPrivate = Msg.of("common.veiled.duplicate.private")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("unit", Mapper.getUnit(newUnit).getName())
                 .with("count", keepButtons.size())
                 .build(player);
@@ -498,7 +498,7 @@ public class VeiledHeartService {
                                     MessageHelper.sendMessageToChannel(
                                             player.getCorrectChannel(),
                                             Msg.of("common.veiled.lostUpgrade")
-                                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                                    .withPlayer(player)
                                                     .with("unit", u.getNameRepresentation())
                                                     .build(player),
                                             buttons);
@@ -525,7 +525,7 @@ public class VeiledHeartService {
                                     MessageHelper.sendMessageToChannel(
                                             player.getCorrectChannel(),
                                             Msg.of("common.twilightsFall.floatingFactory.moved")
-                                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                                    .withPlayer(player)
                                                     .build(player));
                                 }
                                 player.removeOwnedUnitByID(u.getId());
@@ -559,7 +559,7 @@ public class VeiledHeartService {
             case DISCARD -> msg = veiledMsg("common.veiled.discarded", type, player);
             case UNVEIL -> {
                 msg = Msg.of("common.veiled.unveiled")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("type", typeArg(type))
                         .with("card", getRepresentation(type, card))
                         .build(player);
@@ -570,7 +570,7 @@ public class VeiledHeartService {
             }
             default ->
                 msg = Msg.of("common.veiled.failed")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("type", typeArg(type))
                         .with("action", actionArg(action))
                         .build(player);
@@ -586,7 +586,7 @@ public class VeiledHeartService {
         MessageHelper.sendMessageToChannel(
                 activePlayer.getCorrectChannel(),
                 Msg.of("common.veiled.forced.public")
-                        .withPlayer(activePlayer, PlayerForm.REPRESENTATION)
+                        .withPlayer(activePlayer)
                         .with("target", Arg.player(targetPlayer, PlayerForm.REPRESENTATION))
                         .with("type", typeArg(type))
                         .with("action", actionArg(action))
@@ -634,7 +634,7 @@ public class VeiledHeartService {
         addVeiledCard(recipient, ability);
 
         String msgPublic = Msg.of("common.veiled.coerce.public")
-                .withPlayer(recipient, PlayerForm.REPRESENTATION)
+                .withPlayer(recipient)
                 .with("target", Arg.player(sender, PlayerForm.REPRESENTATION))
                 .with("ability", abilityArg(type, ability, givingVeiled))
                 .with("veiled", Arg.yesNo(givingVeiled))
@@ -673,7 +673,7 @@ public class VeiledHeartService {
         addVeiledCard(activePlayer, abilityToTake);
 
         String msgPublic = Msg.of("common.veiled.transpose.public")
-                .withPlayer(activePlayer, PlayerForm.REPRESENTATION)
+                .withPlayer(activePlayer)
                 .with("given", abilityArg(type, abilityToGive, givingVeiled))
                 .with("target", Arg.player(targetPlayer, PlayerForm.REPRESENTATION))
                 .with("taken", abilityArg(type, abilityToTake, takingVeiled))
@@ -719,9 +719,7 @@ public class VeiledHeartService {
         if (!hasVeiledCard(player, card)) {
             return;
         }
-        String msg = Msg.of("common.veiled.telepathic.offer")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
-                .build(player);
+        String msg = Msg.of("common.veiled.telepathic.offer").withPlayer(player).build(player);
         PrePlayService.sendPrePlayButtons(
                 player, card, msg, Msg.of("common.veiled.telepathic.button").build(player));
     }
@@ -746,10 +744,7 @@ public class VeiledHeartService {
     }
 
     private static String veiledMsg(String key, VeiledCardType type, Player player) {
-        return Msg.of(key)
-                .withPlayer(player, PlayerForm.REPRESENTATION)
-                .with("type", typeArg(type))
-                .build(player);
+        return Msg.of(key).withPlayer(player).with("type", typeArg(type)).build(player);
     }
 
     private static String keepLabel(Player player, String unit, String state) {

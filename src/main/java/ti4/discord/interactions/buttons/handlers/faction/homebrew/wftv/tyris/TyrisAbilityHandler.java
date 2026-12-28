@@ -189,7 +189,7 @@ public class TyrisAbilityHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.tyrisAbility.useButtonsToChooseTheFighters")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("system", destTile.getRepresentationForButtons(game, player))
                         .build(game),
                 buttons);

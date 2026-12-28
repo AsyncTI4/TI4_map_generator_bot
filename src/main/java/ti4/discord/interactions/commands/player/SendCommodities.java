@@ -92,7 +92,7 @@ class SendCommodities extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Msg.of("command.sendCommodities.paid")
-                            .withPlayer(targetPlayer, PlayerForm.REPRESENTATION)
+                            .withPlayer(targetPlayer)
                             .with("count", sendCommodities)
                             .with("recipient", Arg.player(player, PlayerForm.REPRESENTATION))
                             .build(game));

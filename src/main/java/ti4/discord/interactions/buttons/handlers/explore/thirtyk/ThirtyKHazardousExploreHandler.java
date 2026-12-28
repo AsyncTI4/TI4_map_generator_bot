@@ -186,7 +186,7 @@ public class ThirtyKHazardousExploreHandler {
 
     private static String imitationMessage(Game game, Player player, String planetID) {
         return Msg.of("explore.thirtyKHazardousExplore.chooseAHazardousExplorationCardFrom")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("planet", Helper.getPlanetRepresentation(planetID, game))
                 .build(game);
     }

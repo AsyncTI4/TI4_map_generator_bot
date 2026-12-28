@@ -3,7 +3,6 @@ package ti4.helpers;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
@@ -18,9 +17,7 @@ public final class BreakthroughHelper {
         if (leaderID == null || leaderID.isBlank()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.yinAscendant.none")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game));
+                    Msg.of("common.yinAscendant.none").withPlayer(player).build(game));
             return;
         }
         player.addLeader(leaderID);
@@ -30,7 +27,7 @@ public final class BreakthroughHelper {
                 game,
                 player,
                 Msg.of("common.yinAscendant.gained")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("breakthrough", Arg.model(ModelType.BREAKTHROUGH, "yinbt"))
                         .with("leader", Arg.raw(Mapper.getLeader(leaderID).localizedName(Lang.of(game))))
                         .build(game));

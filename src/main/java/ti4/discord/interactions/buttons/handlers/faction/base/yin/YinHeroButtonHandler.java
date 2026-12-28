@@ -259,9 +259,7 @@ class YinHeroButtonHandler {
         if (groundCombatStarted) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("leader.yinHero.skipSpaceCannon")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game));
+                    Msg.of("leader.yinHero.skipSpaceCannon").withPlayer(player).build(game));
         }
         ButtonHelper.deleteMessage(event);
         if (!game.isFowMode()) {

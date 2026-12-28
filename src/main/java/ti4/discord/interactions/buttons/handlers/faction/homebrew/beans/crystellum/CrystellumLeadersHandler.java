@@ -220,7 +220,7 @@ public class CrystellumLeadersHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.crystellumLeaders.placed1WithFacetTheCrystellum")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("name", unit.localizedName(Lang.of(game)))
                         .with("place", Arg.spaceOrPlanet(inSpace))
                         .with("planet", inSpace ? "" : Helper.getPlanetRepresentation(unitHolderName, game))

@@ -46,6 +46,10 @@ public record Msg(String key, Map<String, Object> args) implements Arg.Value {
         return new Msg(key, copy);
     }
 
+    public Msg withPlayer(Player player) {
+        return withPlayer(player, Arg.PlayerForm.REPRESENTATION);
+    }
+
     public Msg withPlayer(Player player, Arg.PlayerForm form) {
         return with("player", Arg.player(player, form));
     }

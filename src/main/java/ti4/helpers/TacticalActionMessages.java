@@ -11,7 +11,7 @@ import ti4.i18n.Msg;
 class TacticalActionMessages {
 
     static Msg representation(String key, Player player) {
-        return Msg.of(key).withPlayer(player, PlayerForm.REPRESENTATION);
+        return Msg.of(key).withPlayer(player);
     }
 
     static Msg unfogged(String key, Player player) {
@@ -160,8 +160,7 @@ class TacticalActionMessages {
             case "pds" -> "tactical.retreat.pds.button";
             default -> "tactical.retreat.spacedock.button";
         };
-        Arg.Value amount = "infantry".equals(unitType) ? Arg.raw(String.valueOf(count)) : Arg.count(count);
-        return Msg.of(key).with("count", amount).with("planet", Arg.raw(planet));
+        return Msg.of(key).with("count", count).with("planet", Arg.raw(planet));
     }
 
     static Msg retreatedGround(Player player, int count, String unitType, String planet, String system) {

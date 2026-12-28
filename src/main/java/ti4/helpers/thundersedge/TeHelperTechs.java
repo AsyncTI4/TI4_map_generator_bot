@@ -136,7 +136,7 @@ public final class TeHelperTechs {
                         .flatMap(t -> t.getUnitHolders().values().stream())
                         .forEach(uh -> uh.removeAllUnitDamage(player.getColorID()));
                 String message = Msg.of("common.errorTech.repaired")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("tech", nano.getRepresentation(false))
                         .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
@@ -199,7 +199,7 @@ public final class TeHelperTechs {
         List<Button> buttons = neuralParasiteButtons(game, player);
         TechnologyModel biorganic = getNeuralParasiteModel();
         String message = Msg.of("tech.teTechs.parasite.choosePlayer")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("tech", biorganic.getNameRepresentation())
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
@@ -242,7 +242,7 @@ public final class TeHelperTechs {
         }
 
         String message = Msg.of("tech.teTechs.parasite.chooseInfantry")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("victim", Arg.player(victim, PlayerForm.REPRESENTATION_NO_PING))
                         .build(game)
                 + "\n" + Msg.of("tech.teTechs.parasite.countHint").build(game);
@@ -315,7 +315,7 @@ public final class TeHelperTechs {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("tech.teTechs.planesplitter.noFracture")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .build(game));
             return;
         }
@@ -507,7 +507,7 @@ public final class TeHelperTechs {
         } else {
             msg += Msg.of("tech.teTechs.executiveOrder.speaker")
                     .with("fog", Arg.yesNo(game.isFowMode()))
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .with("source", sourceName)
                     .build(game);
         }

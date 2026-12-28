@@ -292,8 +292,7 @@ public class AgendaResolveButtonHandler {
                 playerWL.exhaustTech("pi");
                 MessageHelper.sendMessageToCorrectChannel(
                         playerWL,
-                        Msg.of("agenda.resolve.predictiveIntelligence")
-                                .withPlayer(playerWL, PlayerForm.REPRESENTATION));
+                        Msg.of("agenda.resolve.predictiveIntelligence").withPlayer(playerWL));
             }
         }
         game.setStoredValue("riskedPredictive", "");
@@ -557,7 +556,7 @@ public class AgendaResolveButtonHandler {
         Player executiveOrderPlayer = game.getPlayerFromColorOrFaction(game.getStoredValue("executiveOrder"));
         if (executiveOrderPlayer != null) {
             voteMessage = Msg.of("agenda.resolve.executiveOrder.proceed")
-                    .withPlayer(executiveOrderPlayer, PlayerForm.REPRESENTATION)
+                    .withPlayer(executiveOrderPlayer)
                     .build(executiveOrderPlayer);
             buttons = StartTurnService.getStartOfTurnButtons(executiveOrderPlayer, game, true, event);
             game.removeStoredValue("executiveOrder");

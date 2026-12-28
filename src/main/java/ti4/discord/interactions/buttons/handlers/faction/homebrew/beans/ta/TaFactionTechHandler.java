@@ -261,7 +261,7 @@ public class TaFactionTechHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.taFactionTech.exhaustedToReadyUsingResourceOptimization")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(costPlanet, game))
                         .with("planet2", Helper.getPlanetRepresentation(targetPlanet, game))
                         .with("readiedAbility", readiedAbility)

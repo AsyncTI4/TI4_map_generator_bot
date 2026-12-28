@@ -201,7 +201,7 @@ public class FractureService {
                                         .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
                                         .build(game)
                                 : Msg.of("map.fracture.ingress.choose")
-                                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                                        .withPlayer(player)
                                         .with("type", type.emoji())
                                         .build(game);
                         buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
@@ -542,7 +542,7 @@ public class FractureService {
                             .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
                             .build(game)
                     : Msg.of("map.fracture.ingress.choose")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .with("type", type.emoji())
                             .build(game);
             buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));

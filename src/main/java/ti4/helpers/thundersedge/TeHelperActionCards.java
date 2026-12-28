@@ -124,7 +124,7 @@ public class TeHelperActionCards {
     }
 
     private static String playerText(Msg msg, Player player) {
-        return msg.withPlayer(player, PlayerForm.REPRESENTATION).build(player);
+        return msg.withPlayer(player).build(player);
     }
 
     private static String systemText(Msg msg, Tile tile, Player player) {
@@ -424,7 +424,7 @@ public class TeHelperActionCards {
 
         String message = planetText(
                 Msg.of("ac.resolve.te.crashLanding.crashed")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("unit", "infantry".equals(unit) ? "infantry" : "mech"),
                 planet,
                 player);
@@ -505,7 +505,7 @@ public class TeHelperActionCards {
         }
         boolean pingOwner = owner != null && !game.isFowMode();
         Msg placed = Msg.of("ac.resolve.te.exchangeProgram.placed")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("ownerPing", Arg.yesNo(pingOwner))
                 .with("owner", pingOwner ? Arg.player(owner, PlayerForm.REPRESENTATION) : Arg.raw(""));
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), planetText(placed, planet, player));
@@ -676,10 +676,8 @@ public class TeHelperActionCards {
                     .forEach(owner -> ActionCardTargets.record(game, "Mercenary Contract", player, owner));
             resolvePiratesGeneric(event, game, player, tile, "2 inf " + planet);
             player.setTg(player.getTg() - 2);
-            String message = planetText(
-                    Msg.of("ac.resolve.te.mercenaryContract.paid").withPlayer(player, PlayerForm.REPRESENTATION),
-                    planet,
-                    player);
+            String message =
+                    planetText(Msg.of("ac.resolve.te.mercenaryContract.paid").withPlayer(player), planet, player);
             if (tile != null && tile.isFracture()) {
                 Planet uh = game.getUnitHolderFromPlanet(planet);
                 if (uh != null && !"mirage".equalsIgnoreCase(planet)) {
@@ -742,7 +740,7 @@ public class TeHelperActionCards {
 
     public static void beginPirates(Game game, Player player, String prefix, int cost, boolean allowRes) {
         Msg chooseSystem = Msg.of("ac.resolve.te.pirates.chooseSystem")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("note", "none")
                 .with("cost", Arg.count(cost))
                 .with("old", Arg.raw(String.valueOf(player.getTg())))

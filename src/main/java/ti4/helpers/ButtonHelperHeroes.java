@@ -121,14 +121,14 @@ public class ButtonHelperHeroes {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
                     Msg.of("leader.thePlanetHasTheKaltrimCrown")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game));
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
                     Msg.of("leader.thePlanetDoesNotHaveThe")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game));
         }

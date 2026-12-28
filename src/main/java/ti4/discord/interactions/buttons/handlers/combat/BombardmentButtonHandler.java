@@ -85,9 +85,7 @@ class BombardmentButtonHandler {
                 && !player.hasTech("dsxinystar")) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("combat.bombard.inEntropicScar")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(player));
+                    Msg.of("combat.bombard.inEntropicScar").withPlayer(player).build(player));
             return;
         }
         if (BombardmentService.getBombardablePlanets(player, game, tile).isEmpty()) {
@@ -95,8 +93,7 @@ class BombardmentButtonHandler {
                     ? Msg.of("combat.bombard.noPlanetsConventions")
                     : Msg.of("combat.bombard.noPlanets");
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    key.withPlayer(player, PlayerForm.REPRESENTATION).build(player));
+                    event.getChannel(), key.withPlayer(player).build(player));
             return;
         }
 
@@ -104,7 +101,7 @@ class BombardmentButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
                 Msg.of("combat.bombard.assigning")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("summary", Arg.raw(getBombardmentSummary(player, game)))
                         .build(player),
                 getBombardmentAssignmentButtons(player, game));

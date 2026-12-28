@@ -91,9 +91,7 @@ public class NeuraloopService {
         List<Button> buttons = getNeuraloopButton(player, poID, type);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Msg.of("explore.relic.neuraloop.choosePurge")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .with("deck", type),
+                Msg.of("explore.relic.neuraloop.choosePurge").withPlayer(player).with("deck", type),
                 Lang.of(player),
                 buttons);
         ButtonHelper.deleteMessage(event);
@@ -114,7 +112,7 @@ public class NeuraloopService {
         MessageHelper.sendMessageToCorrectChannel(
                 player,
                 Msg.of("explore.relic.neuraloop.using")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("gamePing", gamePing)
                         .with("purged", itself ? "itself" : "other")
                         .with(

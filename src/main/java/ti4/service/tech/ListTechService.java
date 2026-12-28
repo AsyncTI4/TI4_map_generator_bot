@@ -154,20 +154,18 @@ public class ListTechService {
             String error = null;
             boolean scepter = player.hasRelicReady("emelpar") || player.hasRelicReady("absol_emelpar");
             if (player.getStrategicCC() < 1 && !scepter) {
-                error = Msg.of("tech.entropicScar.noTokens")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .build(game);
+                error = Msg.of("tech.entropicScar.noTokens").withPlayer(player).build(game);
             } else if (model == null) {
                 error = "Could not find tech: " + tech;
             } else if (player.hasTech(tech)) {
                 error = Msg.of("tech.entropicScar.alreadyOwned")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("tech", Arg.raw(model.localizedName(Lang.of(game))))
                         .build(game);
             } else {
                 int tokensBefore = player.getStrategicCC();
                 String msg = Msg.of("tech.entropicScar.gained")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("tech", Arg.raw(model.getNameRepresentation(Lang.of(game))))
                         .with("scepter", Arg.yesNo(scepter))
                         .with("relic", scepter ? RelicHelper.sillySpelling() : "")

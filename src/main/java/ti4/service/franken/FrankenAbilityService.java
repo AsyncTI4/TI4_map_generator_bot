@@ -24,7 +24,6 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperHeroes;
 import ti4.helpers.Constants;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
@@ -40,9 +39,8 @@ public class FrankenAbilityService {
 
     public static void addAbilities(GenericInteractionCreateEvent event, Player player, List<String> abilityIDs) {
         SupportedLanguage language = Lang.of(player);
-        StringBuilder sb = new StringBuilder(Msg.of("setup.frankenAbility.added")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .build(player))
+        StringBuilder sb = new StringBuilder(
+                        Msg.of("setup.frankenAbility.added").withPlayer(player).build(player))
                 .append('\n');
         for (String abilityID : abilityIDs) {
             if (!Mapper.isValidAbility(abilityID)) continue;
@@ -202,7 +200,7 @@ public class FrankenAbilityService {
 
     public static void removeAbilities(GenericInteractionCreateEvent event, Player player, List<String> abilityIDs) {
         StringBuilder sb = new StringBuilder(Msg.of("setup.frankenAbility.removed")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .build(player))
                 .append('\n');
         for (String abilityID : abilityIDs) {

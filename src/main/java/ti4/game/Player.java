@@ -91,7 +91,6 @@ import ti4.helpers.TIGLHelper.TIGLRank;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKRelicHooks;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -2614,7 +2613,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
                 MessageHelper.sendMessageToChannel(
                         holder.getCorrectChannel(),
                         Msg.of("common.twilightsFall.splice.allReacted")
-                                .withPlayer(holder, PlayerForm.REPRESENTATION)
+                                .withPlayer(holder)
                                 .with("card", Helper.getSCName(sc, game))
                                 .build(game));
                 if (holder.isNpc()) {

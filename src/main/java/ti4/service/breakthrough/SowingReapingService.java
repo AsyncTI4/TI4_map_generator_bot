@@ -47,7 +47,7 @@ public class SowingReapingService {
         buttons.add(Buttons.gray("deleteButtons", Msg.of("common.noThanks.button"), Lang.of(game)));
 
         String message = Msg.of("faction.sowing.offer")
-                .withPlayer(firmament, PlayerForm.REPRESENTATION)
+                .withPlayer(firmament)
                 .with("card", Mapper.getBreakthrough("firmamentbt").getNameRepresentation(Lang.of(game)))
                 .with("stored", goods(firmament.getBreakthroughTGs("firmamentbt")))
                 .with("emoji", MiscEmojis.tg(firmament.getTg()))
@@ -92,7 +92,7 @@ public class SowingReapingService {
 
         String change = obsidian.gainTG(tgs * 2);
         String message = Msg.of("faction.reaping.collected")
-                .withPlayer(obsidian, PlayerForm.REPRESENTATION)
+                .withPlayer(obsidian)
                 .with("amount", goods(tgs))
                 .with("card", Mapper.getBreakthrough("obsidianbt").getNameRepresentation(Lang.of(game)))
                 .with("extra", tgs)

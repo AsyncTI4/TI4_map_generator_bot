@@ -61,7 +61,7 @@ public class RedistributionAgendaResolver implements AgendaResolver {
                         AddUnitService.addUnits(event, tile, game, p2.getColor(), "1 inf " + winner);
                     }
                     Msg resolveStr = Msg.of("agenda.resolve.redistribution.fewest")
-                            .withPlayer(p2, PlayerForm.REPRESENTATION)
+                            .withPlayer(p2)
                             .with("planet", planetName(game, winner));
                     if (game.isFowMode()) {
                         // Follow DisarmamentAgendaResolver: detail to the players involved, a generic line in
