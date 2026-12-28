@@ -74,7 +74,7 @@ class OtherHeroButtonHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getFactionEmoji() + ", you've chosen to use Pharad'n the Immortal on "
+                player.fogSafeEmoji() + ", you've chosen to use Pharad'n the Immortal on "
                         + Mapper.getPlanet(planet).getAutoCompleteName()
                         + ". Decide whether to destroy all infantry or commit infantry.",
                 buttons);
@@ -100,7 +100,7 @@ class OtherHeroButtonHandler {
             }
         }
 
-        String msg = player.getFactionEmoji() + ", you've chosen to use Pharad'n the Immortal on "
+        String msg = player.fogSafeEmoji() + ", you've chosen to use Pharad'n the Immortal on "
                 + unitHolder.getRepresentation(game) + " to destroy all infantry.";
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
         ButtonHelper.deleteMessage(event);
@@ -112,7 +112,7 @@ class OtherHeroButtonHandler {
         String amount = buttonID.split("_")[2];
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getFactionEmoji() + " you chose to use the Pharad'n the Immortal on "
+                player.fogSafeEmoji() + " you chose to use the Pharad'n the Immortal on "
                         + Mapper.getPlanet(planet).getAutoCompleteName() + " to commit " + amount + " infantry.");
         ButtonHelper.deleteMessage(event);
         Tile tile = game.getTileFromPlanet(planet);

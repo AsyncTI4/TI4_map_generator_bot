@@ -1050,10 +1050,10 @@ public class MonumentsButtonHandler {
         List<Button> buttons = new ArrayList<>();
         for (Player target : game.getRealPlayers()) {
             if (targetTile.hasPlayerCC(target)) {
-                buttons.add(Buttons.red(
+                buttons.add(FoWHelper.fogSafeTargetButton(
                         player.factionButtonChecker() + L1_MOVE_CC + targetTile.getPosition() + "|" + target.getColor(),
-                        target.getFactionModel().getShortName(),
-                        target.getFactionEmoji()));
+                        "red",
+                        target));
             }
         }
         if (buttons.isEmpty()) {

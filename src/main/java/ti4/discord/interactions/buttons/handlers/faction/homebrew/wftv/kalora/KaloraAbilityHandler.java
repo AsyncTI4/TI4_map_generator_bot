@@ -41,7 +41,7 @@ public class KaloraAbilityHandler {
         if (CommandCounterHelper.hasCC(event, player.getColor(), activeTile)) return false;
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getFactionEmoji()
+                player.fogSafeEmoji()
                         + " did not place a command token in system they retreated to due to **Eusociality**.");
         return true;
     }
@@ -56,8 +56,7 @@ public class KaloraAbilityHandler {
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getFactionEmoji()
-                        + " repaired all damaged ships that retreated due to **Carapace Regeneration**.");
+                player.fogSafeEmoji() + " repaired all damaged ships that retreated due to **Carapace Regeneration**.");
     }
 
     /**
@@ -230,7 +229,7 @@ public class KaloraAbilityHandler {
         CommandCounterHelper.addCC(event, opponent, activeTile);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getFactionEmoji() + " exhausted _Chitin Shielding_ to place " + opponent.fogSafeEmoji()
+                player.fogSafeEmoji() + " exhausted _Chitin Shielding_ to place " + opponent.fogSafeEmoji()
                         + "'s command token in the active system.");
         if (game.isFowMode() && activeTile != null) {
             MessageHelper.sendMessageToChannel(

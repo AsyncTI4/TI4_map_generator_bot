@@ -2436,7 +2436,7 @@ public class StartCombatService {
                         factionChecker + "exhaustRelic_heartofixth",
                         Msg.of("explore.relic.heartOfIxth.exhaust.button"),
                         lang,
-                        agentHolder.getFactionEmoji()));
+                        agentHolder.fogSafeEmoji()));
             }
             if ((!game.isFowMode() || agentHolder == p1) && agentHolder.hasUnexhaustedLeader("gheminaagent")) {
                 buttons.add(GheminaAgent.button(agentHolder, tile, groundOrSpace, p1, p2));
@@ -3517,14 +3517,14 @@ public class StartCombatService {
                                     p1.dummyPlayerSpoof() + "combatRoll_" + pos + "_" + unitH.getName(),
                                     Msg.of("combat.buttons.rollSpaceCombatForDummy.button"),
                                     lang)
-                            .withEmoji(Emoji.fromFormatted(p1.getFactionEmoji())));
+                            .withEmoji(Emoji.fromFormatted(p1.fogSafeEmoji())));
                 }
                 if (p2.isDummy() || p2.isNpc()) {
                     buttons.add(Buttons.gray(
                                     p2.dummyPlayerSpoof() + "combatRoll_" + pos + "_" + unitH.getName(),
                                     Msg.of("combat.buttons.rollSpaceCombatForDummy.button"),
                                     lang)
-                            .withEmoji(Emoji.fromFormatted(p2.getFactionEmoji())));
+                            .withEmoji(Emoji.fromFormatted(p2.fogSafeEmoji())));
                 }
             } else {
                 if (!isSpaceCombat && !"space".equalsIgnoreCase(nameOfHolder)) {
@@ -3542,7 +3542,7 @@ public class StartCombatService {
                                         Msg.of("combat.buttons.rollGroundCombatForDummy.button")
                                                 .with("planet", nameOfHolder),
                                         lang)
-                                .withEmoji(Emoji.fromFormatted(p1.getFactionEmoji())));
+                                .withEmoji(Emoji.fromFormatted(p1.fogSafeEmoji())));
                     }
                     if (p2.isDummy() || p2.isNpc()) {
                         buttons.add(Buttons.gray(
@@ -3550,7 +3550,7 @@ public class StartCombatService {
                                         Msg.of("combat.buttons.rollGroundCombatForDummy.button")
                                                 .with("planet", nameOfHolder),
                                         lang)
-                                .withEmoji(Emoji.fromFormatted(p2.getFactionEmoji())));
+                                .withEmoji(Emoji.fromFormatted(p2.fogSafeEmoji())));
                     }
                     if (CombatRollService.checkIfUnitsOfType(
                             nonActive, game, null, tile, unitH.getName(), CombatRollType.SpaceCannonDefence)) {

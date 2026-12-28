@@ -42,7 +42,7 @@ class LostTreatiseAcd2ButtonHandler {
         player.setFleetCC(oldFleetCC + 1);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getFactionEmoji() + " gained a command token in their fleet pool (" + oldFleetCC + "->"
+                player.fogSafeEmoji() + " gained a command token in their fleet pool (" + oldFleetCC + "->"
                         + player.getFleetCC() + ") using _Lost Treatise_.");
         if (ButtonHelper.isLawInPlay(game, "regulations") && player.getEffectiveFleetCC() > 4) {
             String msg = player.getRepresentation() + ", reminder that _Fleet Regulations_ is a";

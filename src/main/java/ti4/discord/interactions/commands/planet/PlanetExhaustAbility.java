@@ -235,7 +235,7 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
             }
             case "conviction" -> {
                 player.setCommodities(player.getCommodities() + 2);
-                output = player.getFactionEmoji() + " exhausted Conviction to gain 2 commodities. They now have "
+                output = player.fogSafeEmoji() + " exhausted Conviction to gain 2 commodities. They now have "
                         + player.getCommodities() + " commodities.";
             }
             case "silence" -> {
@@ -264,7 +264,7 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
                         AgendaRiderHelper.getAgendaButtons("Inner Sanctum", game, player.factionButtonChecker()));
             }
             case "prism" -> {
-                output = player.getFactionEmoji() + ", please choose a technology to return.";
+                output = player.fogSafeEmoji() + ", please choose a technology to return.";
                 buttons.addAll(getNewPrismLoseTechOptions(player));
             }
             case "lethara" -> {

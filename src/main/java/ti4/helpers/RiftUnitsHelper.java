@@ -43,7 +43,7 @@ public final class RiftUnitsHelper {
 
     @ButtonHandler("riftUnit_")
     public static void riftUnitButton(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
-        String ident = player.getFactionEmoji();
+        String ident = player.fogSafeEmoji();
         String rest = buttonID.replace("riftUnit_", "").toLowerCase();
         String pos = rest.substring(0, rest.indexOf('_'));
         Tile tile = game.getTileByPosition(pos);
@@ -70,7 +70,7 @@ public final class RiftUnitsHelper {
 
     @ButtonHandler("wormholeUnit_")
     public static void wormholeUnitButton(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
-        String ident = player.getFactionEmoji();
+        String ident = player.fogSafeEmoji();
         String rest = buttonID.replace("wormholeUnit_", "").toLowerCase();
         String pos = rest.substring(0, rest.indexOf('_'));
         Tile tile = game.getTileByPosition(pos);
@@ -97,14 +97,14 @@ public final class RiftUnitsHelper {
     @ButtonHandler("riftAllUnits_")
     public static void riftAllUnitsButton(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
         String pos = buttonID.replace("riftAllUnits_", "").toLowerCase();
-        String ident = player.getFactionEmoji();
+        String ident = player.fogSafeEmoji();
         riftAllUnitsInASystem(pos, event, game, player, ident, null);
     }
 
     @ButtonHandler("wormholeAllShips_")
     public static void wormholeAllUnitsButton(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
         String pos = buttonID.replace("wormholeAllShips_", "").toLowerCase();
-        String ident = player.getFactionEmoji();
+        String ident = player.fogSafeEmoji();
         wormholeAllUnitsInASystem(pos, event, game, player, ident);
     }
 

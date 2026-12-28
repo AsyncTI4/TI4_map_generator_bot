@@ -203,17 +203,19 @@ public final class FoWHelper {
      * Twilight's Fall action-card buttons.
      */
     public static Button fogSafeTargetButton(String buttonId, String style, Player target) {
-        boolean fogged = target.getGame().isFowMode();
-        String label = fogged
-                ? target.getFactionNameOrColor()
-                : target.getFactionModel().getShortName();
+        return styledButton(style, buttonId, fogSafeTargetName(target), target.fogSafeEmoji());
+    }
+
+    public static String fogSafeTargetName(Player target) {
+        if (target.getGame().isFowMode()) {
+            return target.getFactionNameOrColor();
+        }
         if (target.getFaction().contains("franken")
-                && !fogged
                 && target.getDisplayName() != null
                 && !target.getDisplayName().isEmpty()) {
-            label = target.getDisplayName();
+            return target.getDisplayName();
         }
-        return styledButton(style, buttonId, label, target.fogSafeEmoji());
+        return target.getFactionModel().getShortName();
     }
 
     /**

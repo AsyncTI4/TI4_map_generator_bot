@@ -276,7 +276,7 @@ public final class ButtonHelperAbilities {
         String unit = buttonID.split("_")[1];
         UnitType unitType = Units.findUnitType(AliasHandler.resolveUnit(unit));
         TI4Emoji unitEmoji = unitType.getUnitTypeEmoji();
-        String msg = player.getFactionEmoji() + " chose to produce a " + unitEmoji + unit
+        String msg = player.fogSafeEmoji() + " chose to produce a " + unitEmoji + unit
                 + " with **Facsimile** or _Secrets of the Weave_ and will now spend influence to build it.";
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         Tile tile = game.getTileByPosition(game.getActiveSystem());
@@ -622,11 +622,11 @@ public final class ButtonHelperAbilities {
 
     @ButtonHandler("resolveGrace_")
     public static void resolveGrace(Game game, Player player, String buttonID, ButtonInteractionEvent event) {
-        String msg = player.getFactionEmoji() + " is resolving the **Grace** ability.";
+        String msg = player.fogSafeEmoji() + " is resolving the **Grace** ability.";
         int scPlayed = Integer.parseInt(buttonID.split("_")[1]);
         if (!player.hasAbility("grace")) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), "To " + player.getFactionEmoji() + ": This button ain't for you.");
+                    player.getCorrectChannel(), "To " + player.fogSafeEmoji() + ": This button ain't for you.");
             return;
         }
         player.addExhaustedAbility("grace");
@@ -1470,7 +1470,7 @@ public final class ButtonHelperAbilities {
             player.refreshPlanetAbility("conviction");
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getFactionEmoji() + " has readied the Conviction legendary ability.");
+                    player.fogSafeEmoji() + " has readied the Conviction legendary ability.");
         }
         switch (name) {
             case "grom" -> {
@@ -1499,7 +1499,7 @@ public final class ButtonHelperAbilities {
                 }
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        player.getFactionEmoji()
+                        player.fogSafeEmoji()
                                 + " repaired all their damaged units everywhere by exhausting the _Glatison_ Superweapon ability."
                                 + (RandomHelper.isOneInX(20)
                                         ? " It kinda stretches the definition of \"Super__weapon__\", hey."
@@ -2721,7 +2721,7 @@ public final class ButtonHelperAbilities {
                         String factionEmoji = Mapper.getFaction("neutral").getFactionEmoji();
                         Player p2 = game.getPlanetOwner(planet2);
                         if (p2 != null) {
-                            factionEmoji = p2.getFactionEmoji();
+                            factionEmoji = p2.fogSafeEmoji();
                         }
                         buttons.add(Buttons.green(
                                 factionChecker + "peaceAccords_" + planet2, planetRepresentation2, factionEmoji));
@@ -2770,7 +2770,7 @@ public final class ButtonHelperAbilities {
     public static void resolveMoult(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         String pos = buttonID.split("_")[1];
-        String generalMsg = player.getFactionEmoji()
+        String generalMsg = player.fogSafeEmoji()
                 + " is resolving **Moult** (after winning the space combat) to build 1 ship, reducing the cost by 1 for each of their non-fighter ships destroyed in the combat.";
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), generalMsg);
         String type = "sling";
@@ -2978,7 +2978,7 @@ public final class ButtonHelperAbilities {
         String[] info = bID.split("_");
         String message;
         if ("decline".equalsIgnoreCase(info[0])) {
-            message = player.getFactionEmoji() + " declined to use their **Deep Mining** ability.";
+            message = player.fogSafeEmoji() + " declined to use their **Deep Mining** ability.";
             MessageHelper.sendMessageToChannel(event.getChannel(), message);
             ExploreService.explorePlanet(
                     event, game.getTileFromPlanet(info[1]), info[1], info[2], player, true, game, 1, false);
@@ -2987,7 +2987,7 @@ public final class ButtonHelperAbilities {
             if (game.isTwilightsFallMode()) {
                 deep = 2;
             }
-            message = player.getFactionEmoji() + " used their **Deep Mining** ability to gain " + deep + " trade good "
+            message = player.fogSafeEmoji() + " used their **Deep Mining** ability to gain " + deep + " trade good "
                     + player.gainTG(deep) + ".";
             ButtonHelperAgents.resolveArtunoCheck(player, deep);
             pillageCheck(player, game);

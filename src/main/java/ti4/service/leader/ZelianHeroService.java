@@ -44,7 +44,7 @@ public class ZelianHeroService {
         for (Planet p : planetsInSystem) {
             resourcesSum += p.getResources();
         }
-        String tgGainMsg = player.getFactionEmoji() + " gained " + StringHelper.pluralize(resourcesSum, "trade good")
+        String tgGainMsg = player.fogSafeEmoji() + " gained " + StringHelper.pluralize(resourcesSum, "trade good")
                 + " from _Celestial Impact_ (" + player.getTg() + "->" + (player.getTg() + resourcesSum) + ").";
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), tgGainMsg);
         player.gainTG(resourcesSum);

@@ -947,7 +947,7 @@ public class ComponentActionHelper {
                 } else if ("tyrisCommanderMech".equalsIgnoreCase(buttonID)) {
                     TyrisLeaderHandler.resolveMechAction(p1, game, event);
                 } else if ("mutineers".equalsIgnoreCase(buttonID)) {
-                    String factionEmoji = p1.getFactionEmoji();
+                    String factionEmoji = p1.fogSafeEmoji();
                     String successMessage = factionEmoji + " spent 1 strategy token using "
                             + FactionEmojis.sarcosa + "**Mutineers** (" + (p1.getStrategicCC()) + "->"
                             + (p1.getStrategicCC() - 1) + ")";
@@ -1232,7 +1232,7 @@ public class ComponentActionHelper {
                         Msg.of("turn.actionMenu.generic").build(game));
             }
             case "absolMOW" -> {
-                String factionEmoji = p1.getFactionEmoji();
+                String factionEmoji = p1.fogSafeEmoji();
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         factionEmoji
@@ -1377,7 +1377,7 @@ public class ComponentActionHelper {
                 int remaining = ButtonHelperActionCards.getAllCommsInHS(p1, game);
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        p1.getFactionEmoji()
+                        p1.fogSafeEmoji()
                                 + " has used to the _Total War_ ability to spend 10 commodities from their home planets to score 1 victory point."
                                 + " They have " + remaining + " commodit" + (remaining == 1 ? "y" : "ies")
                                 + " remaining.");

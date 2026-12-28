@@ -580,10 +580,7 @@ public class LostLegciesExploreHandler {
         }
 
         ReactionService.addReaction(
-                event,
-                game,
-                player,
-                player.getFactionEmoji() + " spent 1 " + commOrTg + " to spatially displace 1 ship.");
+                event, game, player, player.fogSafeEmoji() + " spent 1 " + commOrTg + " to spatially displace 1 ship.");
 
         String tilePos = buttonID.replace(USE_SPATIAL, "");
 

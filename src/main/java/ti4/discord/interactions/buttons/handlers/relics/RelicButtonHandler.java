@@ -170,7 +170,7 @@ class RelicButtonHandler {
     static void exhaustE6G0Network(ButtonInteractionEvent event, Player player, Game game) {
         player.addExhaustedRelic("e6-g0_network");
         MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(), player.getFactionEmoji() + " chose to exhaust _E6-G0 Network_.");
+                player.getCorrectChannel(), player.fogSafeEmoji() + " chose to exhaust _E6-G0 Network_.");
 
         ActionCardHelper.drawActionCards(player, 1);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);

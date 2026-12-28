@@ -1705,10 +1705,10 @@ public final class ButtonHelperFactionSpecific {
                 for (UnitHolder uh : tile.getUnitHolders().values()) {
                     if (uh.getDamagedUnitCount(unit, p2.getColorID()) > 0) {
                         buttons.add(Buttons.gray(
-                                "empyreanFlagshipAbilityStep2_" + pos + "_" + p2.getFaction() + "_" + unit.getValue()
-                                        + "_" + uh.getName(),
+                                "empyreanFlagshipAbilityStep2_" + pos + "_" + FoWHelper.factionOrColorForButtonId(p2)
+                                        + "_" + unit.getValue() + "_" + uh.getName(),
                                 capitalize(p2.getColor()) + " " + Mapper.getUnitBaseTypeFromAsyncID(unit.getValue()),
-                                p2.getFactionEmoji()));
+                                p2.fogSafeEmoji()));
                     }
                 }
             }
@@ -1952,9 +1952,9 @@ public final class ButtonHelperFactionSpecific {
         if (player.hasUnlockedBreakthrough("nekrobt")
                 && !game.playerHasLeaderUnlockedOrAlliance(p2, "bastioncommander")) {
             if (!game.getStoredValue("valefarZ").contains(p2.getFaction())) {
-                String vfzID = player.factionButtonChecker() + "valefarZ_" + p2.getFaction();
+                String vfzID = player.factionButtonChecker() + "valefarZ_" + FoWHelper.factionOrColorForButtonId(p2);
                 buttons.add(
-                        Buttons.blue(vfzID, Msg.of("common.copyFlagship.button"), Lang.of(game), p2.getFactionEmoji()));
+                        Buttons.blue(vfzID, Msg.of("common.copyFlagship.button"), Lang.of(game), p2.fogSafeEmoji()));
             }
         }
 
@@ -3070,7 +3070,7 @@ public final class ButtonHelperFactionSpecific {
                     String unitName = unitKey.unitName();
                     String buttonID = "kolleccRelease_" + unitName;
                     buttons.add(Buttons.gray(buttonID, "Release 1  " + unitName)
-                            .withEmoji(Emoji.fromFormatted(kollecc.getFactionEmoji())));
+                            .withEmoji(Emoji.fromFormatted(kollecc.fogSafeEmoji())));
                 }
             }
         }
@@ -3444,7 +3444,7 @@ public final class ButtonHelperFactionSpecific {
         }
         if (player.getStasisInfantry() < 1) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), player.getFactionEmoji() + " is out of infantry to revive.");
+                    player.getCorrectChannel(), player.fogSafeEmoji() + " is out of infantry to revive.");
             return;
         }
         Tile tile = game.getTile(AliasHandler.resolveTile(planet));
@@ -3473,13 +3473,13 @@ public final class ButtonHelperFactionSpecific {
             AddUnitService.addUnits(event, tile, game, player.getColor(), "sd " + planet);
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    player.getFactionEmoji() + " deployed 1 space dock on " + planet + " by removing " + requiredNum
+                    player.fogSafeEmoji() + " deployed 1 space dock on " + planet + " by removing " + requiredNum
                             + " infantry.");
             event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    player.getFactionEmoji() + " does not have " + requiredNum + " infantry on " + planet
+                    player.fogSafeEmoji() + " does not have " + requiredNum + " infantry on " + planet
                             + " and therefore cannot DEPLOY the space dock.");
         }
     }
@@ -4115,8 +4115,8 @@ public final class ButtonHelperFactionSpecific {
                 .with("player", emojiArg(p1))
                 .build(Lang.of(p1));
         if (buttonID.contains("sumerian")) {
-            msg = p1.getFactionEmoji() + " is producting a unit with " + UnitEmojis.spacedock + " "
-                    + FactionEmojis.Nomad + " _Sumerian Relay_.";
+            msg = p1.fogSafeEmoji() + " is producting a unit with " + UnitEmojis.spacedock + " " + FactionEmojis.Nomad
+                    + " _Sumerian Relay_.";
             tiles = ButtonHelper.getTilesOfPlayersSpecificUnits(game, p1, UnitType.Spacedock);
         }
 
@@ -5610,7 +5610,7 @@ public final class ButtonHelperFactionSpecific {
         if (!game.playerHasLeaderUnlockedOrAlliance(player, "edyncommander")) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getFactionEmoji() + " you don't have Kadryn, the Edyn commander, silly.");
+                    player.fogSafeEmoji() + " you don't have Kadryn, the Edyn commander, silly.");
         }
         String message =
                 "Drew a secret objective instead of scoring a public objective, using Kadryn, the Edyn commander.";

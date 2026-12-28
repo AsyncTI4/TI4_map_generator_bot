@@ -11,7 +11,7 @@ import ti4.message.MessageHelper;
 public class CommodityConversionService {
 
     public static void convertAllComm(ButtonInteractionEvent event, Player player, Game game) {
-        String playerRep = player.getFactionEmoji();
+        String playerRep = player.fogSafeEmoji();
         int commod = player.getCommodities();
         String message = playerRep + " converted their " + commod
                 + " commodit" + (commod == 1 ? "y" : "ies") + " to "

@@ -44,7 +44,7 @@ class RelicDrawSpecific extends GameStateSubcommand {
         Player player = getPlayer();
         player.addRelic(relicID);
         RelicModel relicModel = Mapper.getRelic(relicID);
-        String message = player.getFactionEmoji() + " drew _" + relicModel.getName() + "_ from the relic deck";
+        String message = player.fogSafeEmoji() + " drew _" + relicModel.getName() + "_ from the relic deck";
         if (forced) {
             message +=
                     " (this was a __forced__ draw; this relic might not have been the deck, but was forcefully summoned from the ether)";

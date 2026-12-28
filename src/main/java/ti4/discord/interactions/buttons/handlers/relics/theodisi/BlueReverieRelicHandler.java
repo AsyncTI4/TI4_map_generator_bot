@@ -581,12 +581,12 @@ public class BlueReverieRelicHandler {
                 buttons.add(Buttons.blue(
                         prefix + "breakthrough|" + breakthrough,
                         "Ready " + model.getName() + " Breakthrough",
-                        player.getFactionEmoji()));
+                        player.fogSafeEmoji()));
             } else if (!player.isBreakthroughUnlocked(breakthrough)) {
                 buttons.add(Buttons.green(
                         prefix + "unlockBreakthrough|" + breakthrough,
                         "Unlock " + model.getName() + " Breakthrough",
-                        player.getFactionEmoji()));
+                        player.fogSafeEmoji()));
             }
         }
         for (var leader : player.getLeaders()) {
@@ -633,9 +633,7 @@ public class BlueReverieRelicHandler {
             AbilityModel model = Mapper.getAbility(ability);
             if (model != null && player.hasAbility(ability)) {
                 buttons.add(Buttons.gray(
-                        prefix + "ability|" + ability,
-                        "Ready " + model.getName() + " Ability",
-                        player.getFactionEmoji()));
+                        prefix + "ability|" + ability, "Ready " + model.getName() + " Ability", player.fogSafeEmoji()));
             }
         }
         return buttons;

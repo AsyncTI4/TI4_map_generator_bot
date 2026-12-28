@@ -72,7 +72,7 @@ public final class KjalengardAgent extends UntargetedAgent {
         if (gloryTiles.isEmpty()) {
             return Message.plain(
                     kjalengard,
-                    kjalengard.getFactionEmoji()
+                    kjalengard.fogSafeEmoji()
                             + " there were no **Glory** tokens on the game board to move. Go win some battles and earn"
                             + " some, or your ancestors will laugh at ya when "
                             + (RandomHelper.current().nextInt(20) == 0 ? "(if) " : "") + "you reach Valhalla.");

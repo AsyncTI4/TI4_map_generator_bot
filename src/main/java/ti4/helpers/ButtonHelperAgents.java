@@ -209,7 +209,7 @@ public final class ButtonHelperAgents {
                 player.removeExhaustedRelic("titanprototype");
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        player.getFactionEmoji() + " exhausted "
+                        player.fogSafeEmoji() + " exhausted "
                                 + "_Hypermetabolism_ and spent a command token from strategy pool to ready " + agent
                                 + ".");
             }
@@ -217,7 +217,7 @@ public final class ButtonHelperAgents {
                 player.removeExhaustedRelic("absol_jr");
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        player.getFactionEmoji() + " exhausted "
+                        player.fogSafeEmoji() + " exhausted "
                                 + "_Hypermetabolism_ and spent a command token from strategy pool to ready " + agent
                                 + ".");
             }
@@ -227,7 +227,7 @@ public final class ButtonHelperAgents {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getFactionEmoji() + " exhausted "
+                player.fogSafeEmoji() + " exhausted "
                         + "_Hypermetabolism_ and spent a command token from their strategy pool to ready " + agent
                         + ".");
     }
@@ -242,7 +242,7 @@ public final class ButtonHelperAgents {
         buttonID = buttonID.replace("belkoseaYellowTechReady_", "");
         String thing = buttonID.split("_")[0];
         String detail = buttonID.replace(thing + "_", "");
-        String msg = player.getFactionEmoji() + " exhausted _Synchrony Matrix_ to ready " + detail + ".";
+        String msg = player.fogSafeEmoji() + " exhausted _Synchrony Matrix_ to ready " + detail + ".";
         if ("leader".equalsIgnoreCase(thing)) {
             Leader playerLeader = player.getLeader(detail).orElse(null);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -257,7 +257,7 @@ public final class ButtonHelperAgents {
             UnitModel monument = Mapper.getUnit(detail);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getFactionEmoji() + " exhausted _Synchrony Matrix_ to ready "
+                    player.fogSafeEmoji() + " exhausted _Synchrony Matrix_ to ready "
                             + (monument == null ? detail : monument.getName() + " Monument") + ".");
         } else {
             if ("planet".equalsIgnoreCase(thing)) {
@@ -710,7 +710,7 @@ public final class ButtonHelperAgents {
         if ("cruiser".equalsIgnoreCase(buttonID.split("_")[1])) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    player.getFactionEmoji() + " Chose to place 1 cruiser with their ships from "
+                    player.fogSafeEmoji() + " Chose to place 1 cruiser with their ships from "
                             + (player.hasUnexhaustedLeader("yssarilagent") ? "Clever Clever " : "")
                             + "Shipmonger Zsknck, the Axis"
                             + (player.hasUnexhaustedLeader("yssarilagent") ? "/Yssaril" : "") + " agent.");
@@ -720,7 +720,7 @@ public final class ButtonHelperAgents {
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    player.getFactionEmoji() + " Chose to place 1 destroyer with their ships from "
+                    player.fogSafeEmoji() + " Chose to place 1 destroyer with their ships from "
                             + (player.hasUnexhaustedLeader("yssarilagent") ? "Clever Clever " : "")
                             + "Shipmonger Zsknck, the Axis"
                             + (player.hasUnexhaustedLeader("yssarilagent") ? "/Yssaril" : "") + " agent.");

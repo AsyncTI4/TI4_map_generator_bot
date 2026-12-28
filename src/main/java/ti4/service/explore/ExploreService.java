@@ -191,7 +191,7 @@ public class ExploreService {
             String exploreNameI = exploreModelI.getName();
             String indefiniteArticleI = englishArticle(articleKind(cardIDI, exploreNameI));
 
-            String reportMessage = player.getFactionEmoji() + " explored " + MiscEmojis.LegendaryPlanet
+            String reportMessage = player.fogSafeEmoji() + " explored " + MiscEmojis.LegendaryPlanet
                     + "Bozgarbia ability and found " + indefiniteArticleC + "_" + exploreNameC + "_, "
                     + indefiniteArticleH + "_" + exploreNameH + "_ and " + indefiniteArticleI + "_" + exploreNameI
                     + "_.";
@@ -678,7 +678,7 @@ public class ExploreService {
         StringBuilder message;
         String exploreName = exploreModel.getName();
         Msg found = foundMessage(
-                player.getFactionEmoji(),
+                player.fogSafeEmoji(),
                 articleKind(cardID, exploreName),
                 exploreModel.localizedName(Lang.of(player)),
                 planetID == null ? null : Helper.getPlanetRepresentation(planetID, game));

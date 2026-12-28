@@ -8,6 +8,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.FoWHelper;
 import ti4.helpers.Units;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -18,8 +19,7 @@ public class ValefarZService {
 
     @ButtonHandler("valefarZ_")
     public void resolveValefarZ(ButtonInteractionEvent event, Game game, Player nekro, String buttonID) {
-        String faction = buttonID.replace("valefarZ_", "");
-        Player victim = game.getPlayerFromColorOrFaction(faction);
+        Player victim = game.getPlayerFromColorOrFaction(buttonID.replace("valefarZ_", ""));
         if (victim == null) return;
         UnitModel fs = victim.getUnitByBaseType("flagship");
         if (fs == null) {
@@ -29,10 +29,10 @@ public class ValefarZService {
             return;
         }
         String ability = fs.getAbility().orElse("Cataclysmic Error: " + fs.getName() + " has no text ability.");
-        String msg = "Placed a Valefar Z token on the " + faction + " flagship, " + fs.getNameRepresentation()
-                + ", gaining this ability:\n> " + ability;
+        String msg = "Placed a Valefar Z token on the " + FoWHelper.factionOrColorForButtonId(victim) + " flagship, "
+                + fs.getNameRepresentation() + ", gaining this ability:\n> " + ability;
 
-        game.setStoredValue("valefarZ", game.getStoredValue("valefarZ") + faction + "|");
+        game.setStoredValue("valefarZ", game.getStoredValue("valefarZ") + victim.getFaction() + "|");
         MessageHelper.sendMessageToChannel(nekro.getCorrectChannel(), msg);
         ButtonHelper.deleteMessage(event);
     }

@@ -21,7 +21,7 @@ class InnovationAcd2ButtonHandler {
             }
         }
         MessageHelper.sendMessageToChannel(
-                event.getChannel(), player.getFactionEmoji() + " readied every planet with a technology specialty.");
+                event.getChannel(), player.fogSafeEmoji() + " readied every planet with a technology specialty.");
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 }

@@ -187,7 +187,7 @@ public class StartPhaseService {
                     for (Player player : game.getRealPlayers()) {
                         if (!game.getStoredValue("endofround" + x + player.getFaction())
                                 .isEmpty()) {
-                            summary.append(player.getFactionEmoji())
+                            summary.append(player.fogSafeEmoji())
                                     .append(": ")
                                     .append(game.getStoredValue("endofround" + x + player.getFaction()))
                                     .append('\n');
@@ -780,7 +780,7 @@ public class StartPhaseService {
                             Msg.of("transaction.pn.play.button")
                                     .with("pn", promissoryNote.localizedName(Lang.of(game))),
                             Lang.of(game),
-                            owner.getFactionEmoji());
+                            owner.fogSafeEmoji());
                     List<Button> buttons = new ArrayList<>();
                     buttons.add(transact);
                     buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));

@@ -127,7 +127,7 @@ class OvertimeAcd2ButtonHandler {
                 buttons.add(Buttons.blue(
                         prefix + "breakthrough_" + remainingComponents + "_" + breakthrough,
                         "Ready " + breakthroughModel.getName() + " Breakthrough",
-                        player.getFactionEmoji()));
+                        player.fogSafeEmoji()));
             }
         }
 

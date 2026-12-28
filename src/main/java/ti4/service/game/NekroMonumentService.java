@@ -22,7 +22,7 @@ public class NekroMonumentService {
 
     public static Button getCopyMonumentButton(Player player) {
         return Buttons.gray(
-                player.factionButtonChecker() + "nekroMonumentCopy", "Copy Monument", player.getFactionEmoji());
+                player.factionButtonChecker() + "nekroMonumentCopy", "Copy Monument", player.fogSafeEmoji());
     }
 
     @ButtonHandler("nekroMonumentCopy")

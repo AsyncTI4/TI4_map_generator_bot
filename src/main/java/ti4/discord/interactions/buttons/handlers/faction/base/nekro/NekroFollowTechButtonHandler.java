@@ -29,11 +29,11 @@ class NekroFollowTechButtonHandler {
                 .filter(p1 -> p1 != player)
                 .filter(p1 -> game.playerHasLeaderUnlockedOrAlliance(p1, "deepwroughtcommander"))
                 .map(p1 -> {
-                    String id = "useDwsDiscount_" + p1.getFaction();
+                    String id = "useDwsDiscount_" + FoWHelper.factionOrColorForButtonId(p1);
                     boolean anon = game.isFowMode() && !FoWHelper.canSeeStatsOfPlayer(game, p1, player);
                     String ident = anon ? "Somebody's" : p1.getFactionModel().getShortName() + "'s";
                     String label = "Use " + ident + " Aello Discount";
-                    String emoji = p1.getFactionEmoji();
+                    String emoji = anon ? null : p1.getFactionEmoji();
                     return Buttons.gray(id, label, emoji);
                 })
                 .toList();

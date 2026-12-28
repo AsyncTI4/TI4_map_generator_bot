@@ -38,7 +38,7 @@ class ExploreLookAtTop extends GameStateSubcommand {
 
         String traitNameWithEmoji = ExploreEmojis.getTraitEmoji(trait) + trait;
         Player player = getPlayer();
-        String playerFactionNameWithEmoji = player.getFactionEmoji();
+        String playerFactionNameWithEmoji = player.fogSafeEmoji();
         if (deck.isEmpty() && discardPile.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
                     event, Msg.of("explore.lookAtTop.empty").with("trait", traitNameWithEmoji), game);

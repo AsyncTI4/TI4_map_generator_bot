@@ -582,7 +582,7 @@ public class TkHelperActionCards {
     public static void resolveRiposte(Game game, Player player, ButtonInteractionEvent event, String buttonID) {
         String pos = buttonID.split("_")[1];
         RemoveCommandCounterService.fromTile(player.getColor(), game.getTileByPosition(pos), game);
-        String message = player.getFactionEmoji() + " removed their command token from tile " + pos
+        String message = player.fogSafeEmoji() + " removed their command token from tile " + pos
                 + " using _Riposte_ and gained it to their tactic pool.";
         player.setTacticalCC(player.getTacticalCC() + 1);
         MessageHelper.sendMessageToChannel(event.getChannel(), message);

@@ -603,8 +603,7 @@ public class ButtonHelper {
         String msg;
         if (game.isTwilightsFallMode()) {
             Die d1 = new Die(5);
-            msg = player.getFactionEmoji() + UnitEmojis.mech + " rolled a "
-                    + d1.getGreenDieIfSuccessOrRedDieIfFailure();
+            msg = player.fogSafeEmoji() + UnitEmojis.mech + " rolled a " + d1.getGreenDieIfSuccessOrRedDieIfFailure();
             if (d1.isSuccess()) {
                 msg +=
                         " and revived. You will be prompted to place 1 mech on a home system planet at the start of your turn.";
@@ -614,8 +613,7 @@ public class ButtonHelper {
             }
         } else {
             Die d1 = new Die(6);
-            msg = player.getFactionEmoji() + UnitEmojis.mech + " rolled a "
-                    + d1.getGreenDieIfSuccessOrRedDieIfFailure();
+            msg = player.fogSafeEmoji() + UnitEmojis.mech + " rolled a " + d1.getGreenDieIfSuccessOrRedDieIfFailure();
             if (d1.isSuccess()) {
                 msg +=
                         " and revived. You will be prompted to replace 1 infantry with 1 mech at the start of your turn.";
@@ -4117,7 +4115,7 @@ public class ButtonHelper {
             if ((privateGame != null && privateGame) || player == null) {
                 sb.append(" (").append(color).append(") ");
             } else {
-                sb.append(player.getFactionEmoji())
+                sb.append(player.fogSafeEmoji())
                         .append(' ')
                         .append(" (")
                         .append(color)
@@ -6715,7 +6713,7 @@ public class ButtonHelper {
                     }
                 }
                 String msg = player.getRepresentationUnfogged() + ", all of the units sold to you by "
-                        + nokar.getFactionEmoji()
+                        + nokar.fogSafeEmoji()
                         + " that remained in the active system were converted into your ships.";
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             }
@@ -7124,7 +7122,7 @@ public class ButtonHelper {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "plenaryorbital " + uH.getName());
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getFactionEmoji() + " added an Plenary Orbital to "
+                player.fogSafeEmoji() + " added an Plenary Orbital to "
                         + Mapper.getPlanet(uH.getName()).getName() + ".");
         player.addOwnedUnitByID("plenaryorbital");
         deleteMessage(event);

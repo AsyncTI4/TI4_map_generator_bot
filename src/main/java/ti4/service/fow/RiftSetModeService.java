@@ -303,7 +303,7 @@ public final class RiftSetModeService {
             ButtonInteractionEvent event, String buttonID, Game game, Player player) {
         String pos = buttonID.replace("rollSacrifice_", "");
         Tile tile = game.getTileByPosition(pos);
-        String ident = player.getFactionEmoji();
+        String ident = player.fogSafeEmoji();
         int totalTGsGained = 0;
         for (Map.Entry<String, UnitHolder> entry : tile.getUnitHolders().entrySet()) {
             UnitHolder unitHolder = entry.getValue();

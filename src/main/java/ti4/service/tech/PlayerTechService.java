@@ -597,7 +597,7 @@ public class PlayerTechService {
                 }
                 if (tile != null) {
                     String tileRep = tile.getRepresentationForButtons(game, player);
-                    String ident = player.getFactionEmoji();
+                    String ident = player.fogSafeEmoji();
                     String msg = Msg.of("tech.removedCommandToken")
                             .with("player", ident)
                             .with("system", tileRep)
@@ -1417,6 +1417,17 @@ public class PlayerTechService {
         ButtonHelper.deleteMessage(event);
     }
 
+    private static Button aelloDiscountButton(Game game, Player player, Player discountOwner) {
+        boolean hidden = game.isFowMode() && !FoWHelper.canSeeStatsOfPlayer(game, discountOwner, player);
+        String ownerName = hidden ? Msg.of("tech.somebody.button").build(game) : discountOwner.getFaction();
+        return Buttons.gray(
+                "useDwsDiscount_" + FoWHelper.factionOrColorForButtonId(discountOwner),
+                Msg.of("tech.aelloDiscountGeneratingMoney.button")
+                        .with("player", ownerName)
+                        .build(game),
+                hidden ? null : discountOwner.getFactionEmoji());
+    }
+
     private static void payForTech(
             Game game, Player player, ButtonInteractionEvent event, String tech, String payWith, boolean isResearch) {
         String trueIdentity = player.getRepresentationUnfogged();
@@ -1463,16 +1474,7 @@ public class PlayerTechService {
         List<Button> dwsCommanders = game.getPlayers().values().stream()
                 .filter(p1 -> p1 != player)
                 .filter(p1 -> game.playerHasLeaderUnlockedOrAlliance(p1, "deepwroughtcommander"))
-                .map(p1 -> Buttons.gray(
-                        "useDwsDiscount_" + p1.getFaction(),
-                        Msg.of("tech.aelloDiscountGeneratingMoney.button")
-                                .with(
-                                        "player",
-                                        !game.isFowMode() || FoWHelper.canSeeStatsOfPlayer(game, p1, player)
-                                                ? p1.getFaction()
-                                                : Msg.of("tech.somebody.button").build(game))
-                                .build(game),
-                        p1.getFactionEmoji()))
+                .map(p1 -> aelloDiscountButton(game, player, p1))
                 .toList();
         if (techM.isUnitUpgrade() && player.hasTechReady("aida")) {
             Button aiDEVButton = Buttons.red(

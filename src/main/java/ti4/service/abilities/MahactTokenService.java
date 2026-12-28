@@ -99,7 +99,7 @@ public class MahactTokenService {
         String emoji;
 
         if (includeSelf && player.getFleetCC() > 0) {
-            emoji = player.getFactionEmoji();
+            emoji = player.fogSafeEmoji();
             buttons.add(Buttons.gray(
                     prefix + player.getColor() + suffix, Msg.of("faction.mahactTokens.loseOwn.button"), lang, emoji));
         }

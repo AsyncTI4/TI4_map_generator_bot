@@ -617,7 +617,7 @@ public class AddPlanetService {
                 && player.hasAbility("scavenge")
                 && !doubleCheck
                 && !setup) {
-            String fac = player.getFactionEmoji();
+            String fac = player.fogSafeEmoji();
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("planet.addPlanet.scavenge")
@@ -800,7 +800,7 @@ public class AddPlanetService {
         }
         if (!unitHolder.isSpaceStation(game)
                 && IsPlayerElectedService.isPlayerElected(game, player, "minister_exploration")) {
-            String fac = player.getFactionEmoji();
+            String fac = player.fogSafeEmoji();
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("planet.addPlanet.ministerExploration")
