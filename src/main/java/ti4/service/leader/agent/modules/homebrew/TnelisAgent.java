@@ -13,7 +13,7 @@ import ti4.service.leader.agent.UntargetedAgent;
 public final class TnelisAgent extends UntargetedAgent {
 
     static final String ID = "tnelisagent";
-    static final String FACTION_KEY = "tnelisAgentFaction";
+    static final String FACTION_KEY = "TnelisAgentFaction";
 
     public TnelisAgent() {
         super(ID, "Davish S'Norri, the Tnelis");

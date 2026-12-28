@@ -171,14 +171,10 @@ public class ComponentActionHelper {
             if (game.getStoredValue("mercCommander").isEmpty()) {
                 game.setStoredValue("mercCommander", UnusedCommanderHelper.getUnusedCommander(game));
             }
-            String mercenaryId = game.getStoredValue("mercCommander");
-            LeaderModel mercenary = Mapper.getLeader(mercenaryId);
-            String commanderName = Lang.of(game) == SupportedLanguage.EN || mercenary == null
-                    ? StringUtils.capitalize(mercenaryId.replace("commander", " Commander"))
-                    : mercenary.localizedName(Lang.of(game));
             compButtons.add(Buttons.red(
                     factionChecker + prefix + "mercenariesForHireAction_",
-                    Msg.of("turn.actionMenu.mercenary.button").with("name", commanderName),
+                    Msg.of("turn.actionMenu.mercenary.button")
+                            .with("name", UnusedCommanderHelper.topMercenaryName(game)),
                     Lang.of(game)));
         }
         if (ButtonHelper.getNumberOfStarCharts(p1) > 1) {
@@ -600,7 +596,9 @@ public class ComponentActionHelper {
                     FactionEmojis.Sol));
         }
         if (p1.hasAbility("contraband_auction") && !p1.getExhaustedAbilities().contains("contraband_auction")) {
-            compButtons.add(Buttons.green(factionChecker + prefix + "ability_Contraband", "Contraband Auction"));
+            compButtons.add(Buttons.green(
+                    factionChecker + prefix + "ability_Contraband",
+                    Mapper.getAbility("contraband_auction").localizedName(Lang.of(game))));
         }
         if (game.playerHasLeaderUnlockedOrAlliance(p1, "tyriscommander")) {
             TyrisLeaderHandler.addCommanderActionButton(p1, factionChecker, prefix, compButtons);
@@ -609,8 +607,10 @@ public class ComponentActionHelper {
                 && (game.isFowMode()
                         || !ButtonHelperAbilities.getTilesToMutineers(game, p1).isEmpty())
                 && (p1.getStrategicCC() > 0 || p1.hasRelicReady("emelpar"))) {
-            Button abilityButton =
-                    Buttons.green(factionChecker + prefix + "ability_mutineers", "Mutineers", FactionEmojis.sarcosa);
+            Button abilityButton = Buttons.green(
+                    factionChecker + prefix + "ability_mutineers",
+                    Mapper.getAbility("mutineers").localizedName(Lang.of(game)),
+                    FactionEmojis.sarcosa);
             compButtons.add(abilityButton);
         }
         if (ButtonHelperSCs.findUsedFacilities(game, p1).contains("facilitycorefactory")) {
@@ -643,7 +643,9 @@ public class ComponentActionHelper {
         if (p1.hasAbility("mantle_cracking")
                 && !ButtonHelperAbilities.getMantleCrackingButtons(p1, game).isEmpty()) {
             Button abilityButton = Buttons.green(
-                    factionChecker + prefix + "ability_mantlecracking", "Mantle Crack", FactionEmojis.gledge);
+                    factionChecker + prefix + "ability_mantlecracking",
+                    Mapper.getAbility("mantle_cracking").localizedName(Lang.of(game)),
+                    FactionEmojis.gledge);
             compButtons.add(abilityButton);
         }
         if (p1.hasAbility("stall_tactics") && !p1.getActionCards().isEmpty()) {
@@ -686,7 +688,7 @@ public class ComponentActionHelper {
         if (ArdentiaAbilityHandler.canUseBorrowedAuthority(p1, game)) {
             Button abilityButton = Buttons.green(
                     factionChecker + prefix + "ability_borrowedAuthority",
-                    "Borrowed Authority",
+                    Mapper.getAbility("borrowed_authority").localizedName(Lang.of(game)),
                     FactionEmojis.ardentia);
             compButtons.add(abilityButton);
         }
@@ -1321,13 +1323,17 @@ public class ComponentActionHelper {
                     p1.setTg(p1.getTg() - 3);
                     MessageHelper.sendMessageToChannel(
                             p1.getCorrectChannel(),
-                            p1.getRepresentationUnfogged() + " has spent 3 trade goods to hire mercenaries.");
+                            Msg.of("turn.mercenaries.paid")
+                                    .withPlayer(p1, PlayerForm.UNFOGGED)
+                                    .build(game));
                     p1.addLeader(leaderID);
                     game.addFakeCommander(leaderID);
                     MessageHelper.sendMessageToChannel(
                             p1.getCorrectChannel(),
-                            p1.getRepresentation() + " acquired a new commander, "
-                                    + Mapper.getLeader(leaderID).getName() + "!");
+                            Msg.of("turn.mercenaries.hired")
+                                    .withPlayer(p1, PlayerForm.REPRESENTATION)
+                                    .with("name", Mapper.getLeader(leaderID).localizedName(Lang.of(game)))
+                                    .build(game));
                     UnlockLeaderService.unlockLeader(leaderID, game, p1);
                     game.setStoredValue("mercCommander", UnusedCommanderHelper.getUnusedCommander(game));
                     if (!game.getStoredValue("mercCommander").isEmpty()) {
@@ -1335,8 +1341,10 @@ public class ComponentActionHelper {
                         if (led != null) {
                             MessageHelper.sendMessageToChannelWithEmbed(
                                     game.getActionsChannel(),
-                                    game.getPing() + ", this is the next commander on top of the mercenary pile.",
-                                    led.getRepresentationEmbed());
+                                    Msg.of("turn.mercenaries.next")
+                                            .with("ping", game.getPing())
+                                            .build(game),
+                                    led.getRepresentationEmbed(false, true, false, false, false, Lang.of(game)));
                         }
                     } else {
                         MessageHelper.sendMessageToChannel(
@@ -1346,8 +1354,9 @@ public class ComponentActionHelper {
                 } else {
                     MessageHelper.sendMessageToChannel(
                             p1.getCorrectChannel(),
-                            p1.getRepresentation()
-                                    + " cannot gain a new commander, as all commanders are already in play.");
+                            Msg.of("common.yinAscendant.none")
+                                    .withPlayer(p1, PlayerForm.REPRESENTATION)
+                                    .build(game));
                 }
             }
             case "exhaustBT" -> {

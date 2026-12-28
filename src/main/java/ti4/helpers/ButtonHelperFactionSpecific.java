@@ -3518,24 +3518,20 @@ public final class ButtonHelperFactionSpecific {
     }
 
     public static List<Button> gainOrConvertCommButtons(Player player, boolean deleteAfter) {
-        return gainOrConvertCommButtons(player, deleteAfter, null);
+        return gainOrConvertCommButtons(player, deleteAfter, "");
     }
 
-    public static List<Button> gainOrConvertCommButtons(Player player, boolean deleteAfter, Tile tile) {
+    public static List<Button> gainOrConvertCommButtons(Player player, boolean deleteAfter, String idSuffix) {
         List<Button> buttons = new ArrayList<>();
         String ffcc = player.factionButtonChecker();
         if (deleteAfter) {
-            String extra = "";
-            if (tile != null) {
-                extra = "_" + tile.getPosition();
-            }
             buttons.add(Buttons.green(
-                    ffcc + "convertComms_1" + extra,
+                    ffcc + "convertComms_1" + idSuffix,
                     Msg.of("common.convert1CommodityTradeGood.button"),
                     Lang.of(player),
                     MiscEmojis.Wash));
             buttons.add(Buttons.blue(
-                    ffcc + "gainComms_1" + extra,
+                    ffcc + "gainComms_1" + idSuffix,
                     Msg.of("common.gain1Commodity.button"),
                     Lang.of(player),
                     MiscEmojis.comm));

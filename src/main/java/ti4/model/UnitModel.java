@@ -171,11 +171,13 @@ public class UnitModel implements ModelInterface, EmbeddableModel {
     }
 
     public String getUnitRepresentation() {
-        String unitString = getUnitEmoji() + " " + name + getFactionEmoji();
-        if (getAbility().isPresent()) {
-            unitString += ": " + getAbility().get();
-        }
-        return unitString;
+        return getUnitRepresentation(SupportedLanguage.EN);
+    }
+
+    public String getUnitRepresentation(SupportedLanguage language) {
+        String unitString = getUnitEmoji() + " " + localizedName(language) + getFactionEmoji();
+        String description = Mapper.getLocalizedText().field(ModelType.UNIT, id, "ability", ability, language);
+        return description == null ? unitString : unitString + ": " + description;
     }
 
     @JsonIgnore
@@ -275,6 +277,7 @@ public class UnitModel implements ModelInterface, EmbeddableModel {
         String other = getOtherText(language);
         if (!other.isEmpty()) eb.addField(Msg.of("common.embed.traits").build(language), other, true);
         String ability = Mapper.getLocalizedText().field(ModelType.UNIT, id, "ability", this.ability, language);
+        String notes = Mapper.getLocalizedText().field(ModelType.UNIT, id, "notes", this.notes, language);
         if (notes != null) {
             eb.addField(
                     Msg.of("common.embed.ability").build(language),

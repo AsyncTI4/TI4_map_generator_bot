@@ -104,6 +104,8 @@ public class PlayerProperties {
     private int pillageCounter;
     private int magenInfantryCounter;
     private int ghostCommanderCounter;
+    private int ahkSieverCommoditiesGained;
+    private int ahkSieverCommoditiesConverted;
     private int dacxiveCounter;
     private int yinSpinnerCounter;
 

@@ -54,7 +54,10 @@ public class MonumentsPoKButtonHandler {
     // Phoenix Cauldron
     public static Button getPhoenixCauldronButton(Player player) {
         return Buttons.green(
-                player.factionButtonChecker() + USE_PHOENIXCAULDRON, "Use Phoenix Cauldron", FactionEmojis.Argent);
+                player.factionButtonChecker() + USE_PHOENIXCAULDRON,
+                Msg.of("common.actionMenu.use.button").with("name", "Phoenix Cauldron"),
+                player,
+                FactionEmojis.Argent);
     }
 
     @ButtonHandler(USE_PHOENIXCAULDRON)
@@ -473,7 +476,11 @@ public class MonumentsPoKButtonHandler {
 
     // Scepter of Ul
     public static Button getScepterButton(Player player) {
-        return Buttons.green(player.factionButtonChecker() + USE_SCEPTER, "Use Scepter of Ul", FactionEmojis.Titans);
+        return Buttons.green(
+                player.factionButtonChecker() + USE_SCEPTER,
+                Msg.of("common.actionMenu.use.button").with("name", "Scepter of Ul"),
+                player,
+                FactionEmojis.Titans);
     }
 
     @ButtonHandler(USE_SCEPTER)

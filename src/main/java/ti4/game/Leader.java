@@ -13,6 +13,7 @@ import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import org.apache.commons.lang3.StringUtils;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
@@ -113,7 +114,7 @@ public class Leader {
 
     @JsonIgnore
     public MessageEmbed getLeaderEmbed(Game game) {
-        return getLeaderEmbed(game, SupportedLanguage.EN);
+        return getLeaderEmbed(game, Lang.of(game));
     }
 
     @JsonIgnore

@@ -98,7 +98,10 @@ public class MonumentsButtonHandler {
 
     public static Button getYinMonumentButton(Player player) {
         return Buttons.red(
-                player.factionButtonChecker() + USE_YIN_MONUMENT, "Use The Blessed Sanctum", FactionEmojis.Yin);
+                player.factionButtonChecker() + USE_YIN_MONUMENT,
+                Msg.of("common.actionMenu.use.button").with("name", "The Blessed Sanctum"),
+                player,
+                FactionEmojis.Yin);
     }
 
     @ButtonHandler(USE_YIN_MONUMENT)

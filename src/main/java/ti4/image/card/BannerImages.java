@@ -2,6 +2,7 @@ package ti4.image.card;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.Locale;
@@ -11,8 +12,10 @@ import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.FactionIcons;
 import ti4.image.draw.HorizontalAlign;
+import ti4.image.draw.ImageText;
 import ti4.image.draw.OutlinedText;
 import ti4.image.draw.Strokes;
+import ti4.image.draw.TextWrap;
 import ti4.image.draw.VerticalAlign;
 import ti4.image.io.Fonts;
 import ti4.image.io.ImageHelper;
@@ -28,6 +31,7 @@ final class BannerImages {
     private static final int STRIP_HEIGHT = 50;
     private static final int STRIP_BACKGROUND_WIDTH = 325;
     private static final int FACTION_BANNER_WIDTH = 325;
+    private static final int FACTION_NAME_X = 29;
     private static final int AGENDA_BANNER_WIDTH = 225;
     private static final int PHASE_BANNER_WIDTH = 511;
     private static final int PHASE_BANNER_HEIGHT = 331;
@@ -35,7 +39,7 @@ final class BannerImages {
 
     private BannerImages() {}
 
-    static BufferedImage faction(Player player) {
+    static BufferedImage faction(Player player, String name, SupportedLanguage language) {
         BufferedImage banner = new BufferedImage(FACTION_BANNER_WIDTH, STRIP_HEIGHT, BufferedImage.TYPE_INT_ARGB);
         BufferedImage smallIcon = FactionIcons.scaled(player, 0.26f);
         BufferedImage largeIcon = FactionIcons.scaled(player, 1.4f);
@@ -45,10 +49,34 @@ final class BannerImages {
         g2.drawImage(largeIcon, 180, -42, null);
         g2.setFont(Fonts.ti(16));
         g2.setColor(Color.WHITE);
-        drawWhiteOnBlack(g2, player.bannerName(), 29, 44);
-        int initiativeX = player.getInitiative() > 9 ? 287 : 300;
-        drawWhiteOnBlack(g2, "#" + player.getInitiative(), initiativeX, 44);
+        int initiative = player.getInitiative();
+        int initiativeX = initiative > 9 ? 287 : 300;
+        if (language.isEnglish()) {
+            drawWhiteOnBlack(g2, name, FACTION_NAME_X, 44);
+        } else {
+            drawLocalizedFactionName(g2, name.toUpperCase(language.locale()), initiativeX - FACTION_NAME_X - 6);
+            g2.setFont(Fonts.ti(16));
+        }
+        drawWhiteOnBlack(g2, "#" + initiative, initiativeX, 44);
+        g2.dispose();
         return banner;
+    }
+
+    private static void drawLocalizedFactionName(Graphics2D g2, String name, int width) {
+        Font font = ImageText.fallbackFor(g2.getFont()).deriveFont(Font.BOLD);
+        g2.setFont(font);
+        var lines = TextWrap.layoutLines(name, g2.getFontMetrics(), width);
+        while (lines.size() > 2 && font.getSize() > 12) {
+            font = font.deriveFont(font.getSize2D() - 1);
+            g2.setFont(font);
+            lines = TextWrap.layoutLines(name, g2.getFontMetrics(), width);
+        }
+        if (lines.isEmpty()) return;
+        if (lines.size() > 1) drawWhiteOnBlack(g2, lines.getFirst(), FACTION_NAME_X, 23);
+        String last = lines.size() > 2
+                ? ImageText.trimToWidth(g2, lines.get(1), width - ImageText.stringWidth(g2, "…")) + "…"
+                : lines.getLast();
+        drawWhiteOnBlack(g2, last, FACTION_NAME_X, 44);
     }
 
     static BufferedImage agenda(int number, SupportedLanguage language) {

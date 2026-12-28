@@ -129,21 +129,26 @@ public class AbilityModel implements ModelInterface, EmbeddableModel {
     }
 
     public String getNameRepresentation() {
-        return getFactionEmoji() + " " + name + " " + source.emoji();
+        return getNameRepresentation(SupportedLanguage.EN);
+    }
+
+    public String getNameRepresentation(SupportedLanguage language) {
+        return getFactionEmoji() + " " + localizedName(language) + " " + source.emoji();
     }
 
     public String getRepresentation() {
-        String abilityName = name;
-        String abilitySourceFaction = faction;
+        return getRepresentation(SupportedLanguage.EN);
+    }
+
+    public String getRepresentation(SupportedLanguage language) {
+        String title = getFactionEmoji() + "__**" + localizedName(language) + "**__";
+        String translated = Mapper.getLocalizedText().field(ModelType.ABILITY, id, "text", null, language);
+        if (translated != null) return title + ": " + translated.replace("\n", "\n> ");
         String abilityRawModifier = getPermanentEffect().orElse("");
         String abilityWindow = getWindow().orElse("");
         String abilityText = getWindowEffect().orElse("");
 
-        StringBuilder sb = new StringBuilder();
-        sb.append(FactionEmojis.getFactionIcon(abilitySourceFaction))
-                .append("__**")
-                .append(abilityName)
-                .append("**__");
+        StringBuilder sb = new StringBuilder(title);
         if (!abilityRawModifier.isBlank()) sb.append(": ").append(abilityRawModifier);
         if (!abilityWindow.isBlank() || !abilityText.isBlank())
             sb.append("\n> *").append(abilityWindow).append("*:\n> ").append(abilityText);

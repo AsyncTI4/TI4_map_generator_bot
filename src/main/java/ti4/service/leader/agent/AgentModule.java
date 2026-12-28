@@ -71,6 +71,17 @@ public abstract class AgentModule<P> {
         return cardName + " agent";
     }
 
+    final String localizedReference(LeaderModel leader, boolean viaYssaril, SupportedLanguage language) {
+        return Msg.of("leader.agentReference")
+                .with("clever", Arg.yesNo(viaYssaril))
+                .with("agent", Arg.raw(localizedCardName(leader, language)))
+                .build(language);
+    }
+
+    protected String localizedCardName(LeaderModel leader, SupportedLanguage language) {
+        return leader.localizedName(language);
+    }
+
     public Optional<MessageChannel> announcementChannel(AgentUse<P> use) {
         return Optional.empty();
     }

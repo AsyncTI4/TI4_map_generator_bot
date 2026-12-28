@@ -606,7 +606,7 @@ public class MessageHelper {
 
     public static void sendFileToChannelAndAddLinkToButtons(
             MessageChannel channel, FileUpload fileUpload, String message, List<Button> buttons) {
-        sendFileToChannelAndAddLinkToButtons(channel, fileUpload, message, buttons, null);
+        sendFileToChannelAndAddLinkToButtons(channel, fileUpload, message, buttons, null, Lang.forChannel(channel));
     }
 
     public static void sendFileToChannelAndAddLinkToButtons(
@@ -614,7 +614,8 @@ public class MessageHelper {
             FileUpload fileUpload,
             String message,
             List<Button> buttons,
-            @Nullable Consumer<Message> onSuccess) {
+            @Nullable Consumer<Message> onSuccess,
+            SupportedLanguage language) {
         if (fileUpload == null) {
             BotLogger.error("FileUpload null");
             return;
@@ -627,7 +628,9 @@ public class MessageHelper {
                                 onSuccess.accept(msg);
                             }
                             String link = msg.getAttachments().getFirst().getUrl();
-                            realButtons.add(Button.link(link, "Open in browser"));
+                            realButtons.add(Button.link(
+                                    link,
+                                    Msg.of("common.mapImage.browser.button").build(language)));
                             realButtons.addAll(buttons);
                             splitAndSent(message, channel, null, realButtons);
                         },

@@ -262,7 +262,7 @@ public final class Buttons {
         if (game != null
                 && game.isMercenariesForHireMode()
                 && game.getRealPlayers().size() > 0) {
-            buttonsWeb.add(green("showTopOfMercDeck", "Show Top of Mercenary Deck"));
+            buttonsWeb.add(green("showTopOfMercDeck", Msg.of("common.mapImage.mercenaryDeck.button"), language));
         }
         buttonsWeb.add(gray("showGameAgain", Msg.of("common.refreshMap.button"), language));
         return buttonsWeb;

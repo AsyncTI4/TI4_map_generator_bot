@@ -363,8 +363,9 @@ public class DestroyUnitService {
                                 event == null || game.isFowMode()
                                         ? player.getCorrectChannel()
                                         : event.getMessageChannel(),
-                                player.getRepresentationNoPing()
-                                        + " placed 1 fighter after _Chitin Hulk I_ was destroyed.");
+                                Msg.of("homebrew.chitinHulk.placedFighter")
+                                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                                        .build(game));
                     }
                 }
                 if (player != null && player.hasUnit("cheiran_dreadnought2")) {
@@ -373,20 +374,23 @@ public class DestroyUnitService {
                         buttons.add(Buttons.green(
                                 player.factionButtonChecker() + "placeOneNDone_skipbuild_ff_"
                                         + unit.tile().getPosition(),
-                                "Place 1 Fighter",
+                                Msg.of("homebrew.chitinHulk.placeFighter.button"),
+                                game,
                                 FactionEmojis.cheiran));
                         buttons.add(Buttons.green(
                                 player.factionButtonChecker() + "placeOneNDone_skipbuild_dd_"
                                         + unit.tile().getPosition(),
-                                "Place 1 Destroyer",
+                                Msg.of("homebrew.chitinHulk.placeDestroyer.button"),
+                                game,
                                 FactionEmojis.cheiran));
                         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
                         MessageHelper.sendMessageToChannelWithButtons(
                                 event == null || game.isFowMode()
                                         ? player.getCorrectChannel()
                                         : event.getMessageChannel(),
-                                player.getRepresentation()
-                                        + ", a _Chitin Hulk II_ was destroyed; you may place 1 fighter or destroyer from your reinforcements in its space area.",
+                                Msg.of("homebrew.chitinHulk.mayPlaceShip")
+                                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                                        .build(game),
                                 buttons);
                     }
                 }

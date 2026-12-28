@@ -5,8 +5,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import lombok.experimental.UtilityClass;
+import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.FactionModel;
+import ti4.model.LeaderModel;
 import ti4.model.Mapper;
 import ti4.model.Source.ComponentSource;
 
@@ -49,6 +53,14 @@ public class UnusedCommanderHelper {
             return commanders.getFirst();
         }
         return "";
+    }
+
+    public static String topMercenaryName(Game game) {
+        String mercenaryId = game.getStoredValue("mercCommander");
+        LeaderModel mercenary = Mapper.getLeader(mercenaryId);
+        return Lang.of(game) == SupportedLanguage.EN || mercenary == null
+                ? StringUtils.capitalize(mercenaryId.replace("commander", " Commander"))
+                : mercenary.localizedName(Lang.of(game));
     }
 
     private static boolean isFactionOutOfMercenaryPool(Game game, FactionModel faction) {

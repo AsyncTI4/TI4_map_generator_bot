@@ -25,7 +25,7 @@ import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.game.CreateGameLaunchPostService;
-import ti4.service.game.CreateGameService;
+import ti4.service.game.RandomGameNames;
 import ti4.settings.users.UserSettings;
 
 @UtilityClass
@@ -136,7 +136,7 @@ class MatchmakingNotifier {
                 .map(member -> guild.getMemberById(member.getUserId()))
                 .filter(Objects::nonNull)
                 .toList();
-        String gameFunName = CreateGameService.autoGenerateGameName();
+        String gameFunName = RandomGameNames.generate(pool.language());
         boolean russian = pool == MatchmakingPool.RU;
         String threadTitle = russian
                 ? Msg.of("setup.queue.post")

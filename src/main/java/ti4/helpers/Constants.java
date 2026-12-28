@@ -1450,6 +1450,8 @@ public final class Constants {
     public static final String PILLAGE_COUNT = "pillage_count";
     public static final String SARWEEN_COUNT = "sarween_count";
     public static final String GHOST_COMMANDER_COUNT = "ghost_commander_count";
+    public static final String AHK_SIEVER_GAINED_COUNT = "ahk_siever_gained_count";
+    public static final String AHK_SIEVER_CONVERTED_COUNT = "ahk_siever_converted_count";
     public static final String MAGEN_INFANTRY_COUNT = "magen_infantry_count";
     public static final String DACXIVE_COUNT = "dacxive_count";
     public static final String YIN_SPINNER_COUNT = "yin_spinner_count";

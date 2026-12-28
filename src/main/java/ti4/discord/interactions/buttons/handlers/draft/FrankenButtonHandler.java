@@ -441,7 +441,7 @@ public class FrankenButtonHandler {
                             if (draft instanceof FrankenDrazDraft frankenDrazDraft) {
                                 FrankenDrazDraft.expandFactionPackages(game);
                             }
-                            String draftType = "FrankenDraft";
+                            String draftType = Msg.of("setup.bag.frankenDraft").build(game);
                             if (draft instanceof TwilightsFallFrankenDraft) {
                                 draftType = Msg.of("setup.bag.twilightDraft").build(game);
                             }

@@ -37,7 +37,9 @@ public class GameLaunchThreadHelper {
         if (notify) {
             MessageHelper.sendMessageToChannel(
                     game.getTableTalkChannel(),
-                    game.getPing() + " all users have now joined the server! Let the games begin!");
+                    Msg.of("common.gameLaunchThread.allUsersJoinedServer")
+                            .with("ping", game.getPing())
+                            .build(game));
             MessageHelper.sendMessageToChannel(
                     threadChannel,
                     Msg.of("common.gameLaunchThread.allUsersJoinedGameThread").build(game));
