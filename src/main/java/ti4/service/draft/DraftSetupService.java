@@ -5,7 +5,7 @@ import java.util.List;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.game.Game;
-import ti4.game.persistence.GameManager;
+import ti4.game.persistence.LockedGameUpdates;
 import ti4.helpers.settingsFramework.menus.DraftSystemSettings;
 import ti4.helpers.settingsFramework.menus.MiltySettings;
 import ti4.helpers.settingsFramework.menus.SourceSettings;
@@ -16,6 +16,7 @@ import ti4.service.draft.draftables.SliceDraftable;
 import ti4.service.draft.draftables.SpeakerOrderDraftable;
 import ti4.service.draft.orchestrators.PublicSnakeDraftOrchestrator;
 import ti4.service.milty.EchoesOfYggdrasilService;
+import ti4.service.milty.MiltyDraftSlice;
 import ti4.service.rules.ThundersEdgeRulesService;
 
 @UtilityClass
@@ -122,26 +123,37 @@ public class DraftSetupService {
             sliceDraftable.initialize(specs.presetSlices);
             draftManager.tryStartDraft();
         } else {
-            event.getMessageChannel().sendMessage(startMsg).queue((ignore) -> {
-                boolean slicesCreated = SliceGeneratorService.generateSlices(event, sliceDraftable, tileManager, specs);
-                if (!slicesCreated) {
-                    String msg = "Generating slices was too hard so I gave up.... Please try again.";
-                    if (specs.numSlices == maxSlices) {
-                        msg += "\n*...and maybe consider asking for fewer slices*";
-                    }
-                    MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
-                } else {
-                    draftManager.tryStartDraft();
-                    game.setPhaseOfGame("miltydraft");
-                    // TODO: We should be locking since we're saving
-                    GameManager.save(game, "Milty");
-                    if (game.isThundersEdge()) {
-                        ThundersEdgeRulesService.alertTabletalkWithRulesAtStartOfDraft(game);
-                    }
-                }
-            });
+            SliceDraftable generated = new SliceDraftable();
+            event.getMessageChannel()
+                    .sendMessage(startMsg)
+                    .queue(_ -> SliceGenerationPipeline.queue(event, generated, tileManager, specs, slicesCreated -> {
+                        if (slicesCreated) {
+                            LockedGameUpdates.queue(
+                                    game.getName(),
+                                    "Milty",
+                                    current -> startMiltyWithGeneratedSlices(current, generated.getSlices()));
+                        } else {
+                            reportSliceGenerationFailure(event, specs.numSlices == maxSlices);
+                        }
+                    }));
         }
         return null;
+    }
+
+    private void startMiltyWithGeneratedSlices(Game game, List<MiltyDraftSlice> slices) {
+        if (!SliceDraftable.applyGeneratedSlices(game, slices)) return;
+        game.setPhaseOfGame("miltydraft");
+        if (game.isThundersEdge()) {
+            ThundersEdgeRulesService.alertTabletalkWithRulesAtStartOfDraft(game);
+        }
+    }
+
+    private void reportSliceGenerationFailure(GenericInteractionCreateEvent event, boolean askedForMaxSlices) {
+        String msg = "Generating slices was too hard so I gave up.... Please try again.";
+        if (askedForMaxSlices) {
+            msg += "\n*...and maybe consider asking for fewer slices*";
+        }
+        MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
     }
 
     public static String startFromSettings(GenericInteractionCreateEvent event, DraftSystemSettings settings) {

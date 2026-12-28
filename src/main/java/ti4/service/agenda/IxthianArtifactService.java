@@ -15,7 +15,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
-import ti4.game.persistence.GameManager;
+import ti4.game.persistence.LockedGameUpdates;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperTwilightsFallActionCards;
 import ti4.helpers.DiceHelper;
@@ -86,8 +86,10 @@ public class IxthianArtifactService {
         MessageChannel partyChan = watchPartyChannel(game);
         String watchMsg = watchPartyPing(game);
 
-        Runnable onCompletion =
-                () -> resolveIxthianRoll(GameManager.getManagedGame(gameName).getGame(), publish && partyChan != null);
+        Runnable onCompletion = () -> LockedGameUpdates.queue(
+                gameName,
+                "Ixthian Artifact roll",
+                current -> resolveIxthianRoll(current, publish && partyChan != null));
 
         int sec = drumrollSeconds();
         if (publish && !game.isFowMode()) {

@@ -7,6 +7,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.components.label.Label;
 import net.dv8tion.jda.api.components.textinput.TextInput;
 import net.dv8tion.jda.api.components.textinput.TextInputStyle;
+import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.ModalInteractionEvent;
@@ -21,6 +22,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.discord.interactions.routing.ModalHandler;
 import ti4.game.Game;
 import ti4.game.Tile;
+import ti4.game.persistence.LockedGameUpdates;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.ThreadGetter;
@@ -215,13 +217,16 @@ public final class FowSetupWizardService {
         gmChannel
                 .sendMessage(sb.toString())
                 .setComponents(rows)
-                .queue(
-                        message -> {
-                            state.setPanelMessageId(message.getIdLong());
-                            saveState(game, state);
-                        },
-                        BotLogger::catchRestError);
+                .queue(message -> rememberPanelMessageLater(game.getName(), message), BotLogger::catchRestError);
         postStepInfoThreadOnce(game, state);
+    }
+
+    static void rememberPanelMessageLater(String gameName, Message message) {
+        LockedGameUpdates.queue(gameName, "Fog setup panel message", current -> {
+            FowSetupWizardState state = loadState(current);
+            state.setPanelMessageId(message.getIdLong());
+            saveState(current, state);
+        });
     }
 
     static String stepTitle(Game game, FowSetupStep step) {

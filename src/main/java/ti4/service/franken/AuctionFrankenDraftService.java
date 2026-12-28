@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
@@ -40,6 +41,7 @@ import ti4.draft.items.MonumentDraftItem;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
+import ti4.game.persistence.LockedGameUpdates;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.DiceHelper;
@@ -117,9 +119,9 @@ public class AuctionFrankenDraftService {
                 Msg.of("setup.auctionFrankenDraft.firstNominator")
                         .with("player", players.getFirst().getRepresentationNoPing())
                         .build(game));
-        replaceAuctionCardsInfoForPlayers(game, () -> {
-            sendDraftStartWarnings(game);
-            sendNominationPrompt(game);
+        replaceAuctionCardsInfo(game, players(game), current -> {
+            sendDraftStartWarnings(current);
+            sendNominationPrompt(current);
         });
     }
 
@@ -473,7 +475,7 @@ public class AuctionFrankenDraftService {
         }
         int nomination = currentNomination(game);
         sendPoolToActionsChannel(game);
-        replaceAuctionCardsInfoForPlayers(game, () -> sendBiddingPrompts(game, nomination));
+        replaceAuctionCardsInfo(game, players(game), current -> sendBiddingPrompts(current, nomination));
     }
 
     private void sendBiddingPrompts(Game game, int nomination) {
@@ -603,7 +605,9 @@ public class AuctionFrankenDraftService {
         Player picker = player(game, value(game, "picker"));
         if (picker != null) {
             int nomination = currentNomination(game);
-            replaceAuctionCardsInfoForPlayers(game, () -> sendPickPromptAfterClearing(game, picker, nomination));
+            String pickerFaction = picker.getFaction();
+            replaceAuctionCardsInfo(
+                    game, players(game), current -> sendPickPromptAfterClearing(current, pickerFaction, nomination));
         }
     }
 
@@ -695,11 +699,15 @@ public class AuctionFrankenDraftService {
 
     private void sendPickPrompt(Game game, Player picker) {
         int nomination = currentNomination(game);
-        replaceAuctionCardsInfo(picker, () -> sendPickPromptAfterClearing(game, picker, nomination));
+        String pickerFaction = picker.getFaction();
+        replaceAuctionCardsInfo(
+                game, List.of(picker), current -> sendPickPromptAfterClearing(current, pickerFaction, nomination));
     }
 
-    private void sendPickPromptAfterClearing(Game game, Player picker, int nomination) {
-        if (!isCurrent(game, "pick", nomination) || !picker.getFaction().equals(value(game, "picker"))) return;
+    private void sendPickPromptAfterClearing(Game game, String pickerFaction, int nomination) {
+        if (!isCurrent(game, "pick", nomination) || !pickerFaction.equals(value(game, "picker"))) return;
+        Player picker = player(game, pickerFaction);
+        if (picker == null) return;
         List<String> rankings = list(game, playerKey("rank", picker));
         String rankedPick =
                 rankings.stream().filter(pool(game)::contains).findFirst().orElse(null);
@@ -734,8 +742,16 @@ public class AuctionFrankenDraftService {
     }
 
     private void completeAutomaticPickAndAdvance(Game game, Player picker, String alias, String source) {
+        int nomination = currentNomination(game);
+        String pickerFaction = picker.getFaction();
         completePick(game, picker, alias, source);
-        replaceAuctionCardsInfo(picker, () -> advancePick(game, null));
+        replaceAuctionCardsInfo(
+                game, List.of(picker), current -> advanceAutomaticPick(current, pickerFaction, nomination));
+    }
+
+    private void advanceAutomaticPick(Game game, String pickerFaction, int nomination) {
+        if (!isCurrent(game, "pick", nomination) || !pickerFaction.equals(value(game, "picker"))) return;
+        advancePick(game, null);
     }
 
     private void finishNomination(Game game, GenericInteractionCreateEvent event) {
@@ -783,7 +799,7 @@ public class AuctionFrankenDraftService {
                             .withPlayer(nominator, PlayerForm.REPRESENTATION_NO_PING)
                             .build(game));
         }
-        replaceAuctionCardsInfoForPlayers(game, () -> sendNominationPrompt(game));
+        replaceAuctionCardsInfo(game, players(game), AuctionFrankenDraftService::sendNominationPrompt);
     }
 
     private void sendNominationPrompt(Game game) {
@@ -833,10 +849,16 @@ public class AuctionFrankenDraftService {
         int nomination = currentNomination(game);
         Player nominator = player(game, value(game, "nominator"));
         if (nominator == null) return;
-        replaceAuctionCardsInfo(nominator, () -> sendReviewPromptsAfterClearing(game, nominator, nomination));
+        String nominatorFaction = nominator.getFaction();
+        replaceAuctionCardsInfo(
+                game,
+                List.of(nominator),
+                current -> sendReviewPromptsAfterClearing(current, nominatorFaction, nomination));
     }
 
-    private void sendReviewPromptsAfterClearing(Game game, Player nominator, int nomination) {
+    private void sendReviewPromptsAfterClearing(Game game, String nominatorFaction, int nomination) {
+        Player nominator = player(game, nominatorFaction);
+        if (nominator == null || !isCurrent(game, "review", nomination)) return;
         List<net.dv8tion.jda.api.components.buttons.Button> buttons = new ArrayList<>();
         buttons.add(Buttons.gray(
                 nominator.factionButtonChecker() + ACTION_PREFIX + ";review;" + nomination + ";pass",
@@ -973,31 +995,44 @@ public class AuctionFrankenDraftService {
         String pendingMessageId = "pending:" + currentNomination(game);
         if (messageId.isBlank()) {
             set(game, key, pendingMessageId);
-            postStatusMessage(game, key, text, channel);
+            postStatusMessage(game, key, text, pendingMessageId, channel);
             return;
         }
         if (pendingMessageId.equals(messageId)) return;
         channel.retrieveMessageById(messageId)
                 .queue(
                         message -> message.editMessage(text).queue(Consumers.nop(), BotLogger::catchRestError),
-                        error -> {
-                            set(game, key, "");
-                            updateStatusMessage(game, key, value(game, key + "Text"));
-                        });
+                        _ -> LockedGameUpdates.queue(
+                                game.getName(),
+                                "Auction draft status message",
+                                current -> repostStatusMessage(current, key, messageId)));
     }
 
-    private void postStatusMessage(Game game, String key, String text, MessageChannel channel) {
+    private void repostStatusMessage(Game game, String key, String missingMessageId) {
+        if (!missingMessageId.equals(value(game, key))) return;
+        set(game, key, "");
+        updateStatusMessage(game, key, value(game, key + "Text"));
+    }
+
+    private void postStatusMessage(
+            Game game, String key, String text, String pendingMessageId, MessageChannel channel) {
         channel.sendMessage(text)
                 .queue(
-                        message -> {
-                            set(game, key, message.getId());
-                            GameManager.save(game, "Auction draft status message");
-                            String latestText = value(game, key + "Text");
-                            if (!text.equals(latestText)) {
-                                message.editMessage(latestText).queue(Consumers.nop(), BotLogger::catchRestError);
-                            }
-                        },
+                        message -> LockedGameUpdates.queue(
+                                game.getName(),
+                                "Auction draft status message",
+                                current -> rememberStatusMessage(current, key, text, pendingMessageId, message)),
                         BotLogger::catchRestError);
+    }
+
+    private void rememberStatusMessage(
+            Game game, String key, String postedText, String pendingMessageId, Message message) {
+        if (!pendingMessageId.equals(value(game, key))) return;
+        set(game, key, message.getId());
+        String latestText = value(game, key + "Text");
+        if (!postedText.equals(latestText)) {
+            message.editMessage(latestText).queue(Consumers.nop(), BotLogger::catchRestError);
+        }
     }
 
     private void retireUnchosenComponents(Game game) {
@@ -1179,15 +1214,19 @@ public class AuctionFrankenDraftService {
                 .createThreadChannel(draftedComponentsThreadName(game), false)
                 .setAutoArchiveDuration(ThreadChannel.AutoArchiveDuration.TIME_1_WEEK);
         action.queue(
-                createdThread -> {
-                    set(game, "draftedThread", createdThread.getId());
-                    GameManager.save(game, "Auction drafted components thread");
-                    MessageHelper.splitAndSentWithAction(draftedComponentsHeader(game), createdThread, header -> {
-                        TaggedMessages.tag(game, GameMessageType.FRANKEN_DRAFTED_HEADER, null, header);
-                        refreshDraftedComponentsLedger(game, createdThread);
-                    });
-                },
+                createdThread ->
+                        LockedGameUpdates.queue(game.getName(), "Auction drafted components thread", current -> {
+                            set(current, "draftedThread", createdThread.getId());
+                            postDraftedComponentsHeader(current, createdThread);
+                        }),
                 BotLogger::catchRestError);
+    }
+
+    private void postDraftedComponentsHeader(Game game, ThreadChannel thread) {
+        MessageHelper.splitAndSentWithAction(draftedComponentsHeader(game), thread, header -> {
+            TaggedMessages.tag(game, GameMessageType.FRANKEN_DRAFTED_HEADER, null, header);
+            refreshDraftedComponentsLedger(game, thread);
+        });
     }
 
     private void sendAllDraftedComponents(Game game, ThreadChannel thread) {
@@ -1299,67 +1338,76 @@ public class AuctionFrankenDraftService {
         refreshDraftedComponentsLedger(game, thread);
     }
 
-    private void replaceAuctionCardsInfoForPlayers(Game game, Runnable action) {
-        List<Player> players = players(game);
-        if (players.isEmpty()) {
-            action.run();
+    private void replaceAuctionCardsInfo(Game game, List<Player> players, Consumer<Game> action) {
+        List<String> phaseStartKeys =
+                players.stream().map(AuctionFrankenDraftService::phaseStartKey).toList();
+        List<Player> playersToClear = players.stream()
+                .filter(player -> longValue(game, phaseStartKey(player)) != 0)
+                .toList();
+        if (playersToClear.isEmpty()) {
+            startCardsInfoPhase(game, phaseStartKeys);
+            action.accept(game);
             return;
         }
-        AtomicInteger remaining = new AtomicInteger(players.size());
-        for (Player player : players) {
-            replaceAuctionCardsInfo(player, () -> {
-                if (remaining.decrementAndGet() == 0) action.run();
-            });
+        Runnable afterEachCleared = runAfterCalls(
+                playersToClear.size(),
+                () -> LockedGameUpdates.queue(game.getName(), "Auction draft prompts", current -> {
+                    startCardsInfoPhase(current, phaseStartKeys);
+                    action.accept(current);
+                }));
+        for (Player player : playersToClear) {
+            clearAuctionCardsInfo(player, longValue(game, phaseStartKey(player)), afterEachCleared);
         }
     }
 
-    private void replaceAuctionCardsInfo(Player player, Runnable action) {
-        Game game = player.getGame();
-        String key = playerKey("cardsInfoPhaseStart", player);
-        long previousPhaseStart = longValue(game, key);
-        if (previousPhaseStart == 0) {
-            set(game, key, String.valueOf(System.currentTimeMillis()));
-            action.run();
-            return;
-        }
+    private String phaseStartKey(Player player) {
+        return playerKey("cardsInfoPhaseStart", player);
+    }
+
+    private void startCardsInfoPhase(Game game, List<String> phaseStartKeys) {
+        String now = String.valueOf(System.currentTimeMillis());
+        phaseStartKeys.forEach(key -> set(game, key, now));
+    }
+
+    private Runnable runAfterCalls(int calls, Runnable action) {
+        AtomicInteger remaining = new AtomicInteger(calls);
+        return () -> {
+            if (remaining.decrementAndGet() == 0) action.run();
+        };
+    }
+
+    private void clearAuctionCardsInfo(Player player, long previousPhaseStart, Runnable afterCleared) {
         player.getCardsInfoThread()
                 .getHistory()
                 .retrievePast(100)
                 .queue(
-                        messages -> {
-                            List<Message> auctionMessages = messages.stream()
-                                    .filter(message -> message.getAuthor().isBot())
-                                    .filter(message ->
-                                            message.getTimeCreated().toInstant().toEpochMilli() >= previousPhaseStart)
-                                    .toList();
-                            runAfterCardsInfoCleanup(game, key, action, auctionMessages);
-                        },
+                        messages -> deleteAll(
+                                messages.stream()
+                                        .filter(message -> message.getAuthor().isBot())
+                                        .filter(message -> message.getTimeCreated()
+                                                        .toInstant()
+                                                        .toEpochMilli()
+                                                >= previousPhaseStart)
+                                        .toList(),
+                                afterCleared),
                         error -> {
                             BotLogger.catchRestError(error);
-                            set(game, key, String.valueOf(System.currentTimeMillis()));
-                            action.run();
+                            afterCleared.run();
                         });
     }
 
-    private void runAfterCardsInfoCleanup(Game game, String key, Runnable action, List<Message> messages) {
+    private void deleteAll(List<Message> messages, Runnable afterDeleted) {
         if (messages.isEmpty()) {
-            set(game, key, String.valueOf(System.currentTimeMillis()));
-            action.run();
+            afterDeleted.run();
             return;
         }
-        AtomicInteger remaining = new AtomicInteger(messages.size());
+        Runnable afterEachDeleted = runAfterCalls(messages.size(), afterDeleted);
         for (Message message : messages) {
-            message.delete().queue(ignored -> runAfterCardsInfoDeletion(game, key, action, remaining), error -> {
+            message.delete().queue(_ -> afterEachDeleted.run(), error -> {
                 BotLogger.catchRestError(error);
-                runAfterCardsInfoDeletion(game, key, action, remaining);
+                afterEachDeleted.run();
             });
         }
-    }
-
-    private void runAfterCardsInfoDeletion(Game game, String key, Runnable action, AtomicInteger remaining) {
-        if (remaining.decrementAndGet() != 0) return;
-        set(game, key, String.valueOf(System.currentTimeMillis()));
-        action.run();
     }
 
     private List<DraftItem> drawPool(Game game, DraftCategory category, int amount, Set<String> excluded) {

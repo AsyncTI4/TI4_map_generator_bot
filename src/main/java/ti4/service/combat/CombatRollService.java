@@ -1161,7 +1161,7 @@ public class CombatRollService {
                                     msg,
                                     null,
                                     buttons,
-                                    assignmentMessage -> ToldarTechHandler.recordAssignmentMessage(
+                                    assignmentMessage -> ToldarTechHandler.recordAssignmentMessageLater(
                                             game,
                                             hitAssignPlayer,
                                             player,
@@ -1295,7 +1295,7 @@ public class CombatRollService {
                                 msg2,
                                 null,
                                 buttons,
-                                assignmentMessage -> ToldarTechHandler.recordAssignmentMessage(
+                                assignmentMessage -> ToldarTechHandler.recordAssignmentMessageLater(
                                         game,
                                         hitAssignPlayer,
                                         player,

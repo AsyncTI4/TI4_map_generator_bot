@@ -16,6 +16,7 @@ import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
+import ti4.game.persistence.LockedGameUpdates;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.message.MessageHelper;
@@ -65,7 +66,7 @@ public class ToldarTechHandler {
                 .forEach(game::removeStoredValue);
     }
 
-    public static void recordAssignmentMessage(
+    public static void recordAssignmentMessageLater(
             Game game,
             Player target,
             Player source,
@@ -74,9 +75,29 @@ public class ToldarTechHandler {
             int round,
             int hits,
             Message message) {
-        game.setStoredValue(
-                assignmentKey(target, tile, unitHolder),
-                round + "|" + source.getFaction() + "|" + hits + "|" + message.getId());
+        if (!target.hasTech(VIR_TRAINING) && !source.hasTech(VIR_TRAINING)) {
+            return;
+        }
+        String key = assignmentKey(target, tile, unitHolder);
+        String assignment = assignmentValue(source, round, hits, message);
+        LockedGameUpdates.queue(
+                game.getName(), "V.I.R. Training hit assignment", current -> current.setStoredValue(key, assignment));
+    }
+
+    private static void recordAssignmentMessage(
+            Game game,
+            Player target,
+            Player source,
+            Tile tile,
+            UnitHolder unitHolder,
+            int round,
+            int hits,
+            Message message) {
+        game.setStoredValue(assignmentKey(target, tile, unitHolder), assignmentValue(source, round, hits, message));
+    }
+
+    private static String assignmentValue(Player source, int round, int hits, Message message) {
+        return round + "|" + source.getFaction() + "|" + hits + "|" + message.getId();
     }
 
     public static void addExhaustVirTrainingButton(
@@ -300,7 +321,7 @@ public class ToldarTechHandler {
         }
         int remainingHits = currentHits - 1;
         replaceAssignmentMessage(message, game, target, source, tile, unitHolder, remainingHits);
-        recordAssignmentMessage(game, target, source, tile, unitHolder, round, remainingHits, message);
+        recordAssignmentMessageLater(game, target, source, tile, unitHolder, round, remainingHits, message);
     }
 
     private static void replaceAssignmentMessage(

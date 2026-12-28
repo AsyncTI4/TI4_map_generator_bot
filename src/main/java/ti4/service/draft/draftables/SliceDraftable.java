@@ -10,7 +10,7 @@ import net.dv8tion.jda.api.utils.FileUpload;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
-import ti4.game.persistence.GameManager;
+import ti4.game.persistence.LockedGameUpdates;
 import ti4.helpers.settingsFramework.menus.DraftSystemSettings;
 import ti4.helpers.settingsFramework.menus.NucleusSliceDraftableSettings;
 import ti4.helpers.settingsFramework.menus.SettingsMenu;
@@ -42,6 +42,18 @@ public class SliceDraftable extends SinglePickDraftable {
 
     public void initialize(List<MiltyDraftSlice> slices) {
         this.slices = slices;
+    }
+
+    public static boolean applyGeneratedSlices(Game game, List<MiltyDraftSlice> generatedSlices) {
+        DraftManager draftManager = game.getDraftManager();
+        if (!(draftManager.getDraftable(TYPE) instanceof SliceDraftable sliceDraftable)) {
+            BotLogger.warning(
+                    new LogOrigin(game), "Generated slices were discarded because the draft no longer uses slices.");
+            return false;
+        }
+        sliceDraftable.initialize(generatedSlices);
+        draftManager.tryStartDraft();
+        return true;
     }
 
     public MiltyDraftSlice getSliceByName(String name) {
@@ -247,10 +259,10 @@ public class SliceDraftable extends SinglePickDraftable {
                 BotLogger.error(new LogOrigin(game), "Nucleus generation failed without giving a reason.");
                 return;
             }
-            initialize(outcome.slices());
-            game.getDraftManager().tryStartDraft();
-            // TODO: We should be locking since we're saving
-            GameManager.save(game, "Nucleus generation");
+            LockedGameUpdates.queue(game.getName(), "Nucleus generation", current -> {
+                outcome.placeNucleus(current);
+                applyGeneratedSlices(current, outcome.slices());
+            });
         });
 
         MessageHelper.sendMessageToChannel(
@@ -305,11 +317,13 @@ public class SliceDraftable extends SinglePickDraftable {
         // Ensure we can't start yet
         slices = null;
 
-        SliceGenerationPipeline.queue(event, this, game.getDraftTileManager(), specs, (Boolean success) -> {
+        SliceDraftable generated = new SliceDraftable();
+        SliceGenerationPipeline.queue(event, generated, game.getDraftTileManager(), specs, (Boolean success) -> {
             if (success) {
-                game.getDraftManager().tryStartDraft();
-                // TODO: We should be locking since we're saving
-                GameManager.save(game, "Milty generation");
+                LockedGameUpdates.queue(
+                        game.getName(),
+                        "Milty generation",
+                        current -> applyGeneratedSlices(current, generated.getSlices()));
             } else {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),

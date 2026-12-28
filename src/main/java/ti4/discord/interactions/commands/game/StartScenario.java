@@ -17,7 +17,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
-import ti4.game.persistence.GameManager;
+import ti4.game.persistence.LockedGameUpdates;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ComponentActionHelper;
 import ti4.helpers.Constants;
@@ -45,7 +45,6 @@ import ti4.service.draft.PartialMapService;
 import ti4.service.draft.PlayerSetupService;
 import ti4.service.draft.PlayerSetupState;
 import ti4.service.draft.SliceGenerationPipeline;
-import ti4.service.draft.draftables.SliceDraftable;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.explore.AddFrontierTokensService;
 import ti4.service.leader.CommanderUnlockCheckService;
@@ -480,44 +479,52 @@ public class StartScenario extends GameStateSubcommand {
         game.setMapTemplateID(mapTemplate.getAlias());
 
         String specError = NucleusSpecs.validateSpecsForGame(specs, game);
-        SliceGenerationPipeline.queue(event, game, specs, (NucleusOutcome outcome) -> {
-            List<Player> players = new ArrayList<>(game.getPlayers().values());
-            Collections.shuffle(players, RandomHelper.current());
-            int num = 199;
-            new SliceDraftable().initialize(outcome.slices());
-            game.getDraftManager().tryStartDraft();
-            for (int x = 301; x < 319; x++) {
-                Tile tile = game.getTileByPosition("" + x);
-                if (tile != null) {
-                    game.removeTile("" + x);
-                }
-            }
-            for (Player player : players) {
-                num += 2;
-                String faction = getRandomUnusedFaction(game);
-                PlayerSetupState setupState = new PlayerSetupState(faction, "" + num, num == 201);
-                PlayerSetupService.setupPlayer(setupState, player, game, event);
-            }
-            DrawSecretService.dealSOToAll(event, 2, game);
-            AddFrontierTokensService.addFrontierTokens(event, game);
-            if (game.getTile("82a") == null) {
-                if (game.getTileByPosition("tl") == null) {
-                    game.setTile(new Tile("82a", "tl"));
-                } else {
-                    if (game.getTileByPosition("tr") == null) {
-                        game.setTile(new Tile("82a", "tr"));
-                    } else {
-                        if (game.getTileByPosition("bl") == null) {
-                            game.setTile(new Tile("82a", "bl"));
-                        }
-                    }
-                }
-            }
-            GameManager.save(game, "Nucleus generation");
-        });
+        SliceGenerationPipeline.queue(
+                event,
+                game,
+                specs,
+                (NucleusOutcome outcome) -> LockedGameUpdates.queue(
+                        game.getName(),
+                        "Nucleus generation",
+                        current -> finishMuaatManiaSetup(current, event, outcome)));
 
         MessageHelper.sendMessageToChannel(
                 game.getMainGameChannel(), Msg.of("game.muaatManiaSetUp").build(game));
+    }
+
+    private static void finishMuaatManiaSetup(Game game, GenericInteractionCreateEvent event, NucleusOutcome outcome) {
+        outcome.placeNucleus(game);
+        List<Player> players = new ArrayList<>(game.getPlayers().values());
+        Collections.shuffle(players, RandomHelper.current());
+        int num = 199;
+        game.getDraftManager().tryStartDraft();
+        for (int x = 301; x < 319; x++) {
+            Tile tile = game.getTileByPosition("" + x);
+            if (tile != null) {
+                game.removeTile("" + x);
+            }
+        }
+        for (Player player : players) {
+            num += 2;
+            String faction = getRandomUnusedFaction(game);
+            PlayerSetupState setupState = new PlayerSetupState(faction, "" + num, num == 201);
+            PlayerSetupService.setupPlayer(setupState, player, game, event);
+        }
+        DrawSecretService.dealSOToAll(event, 2, game);
+        AddFrontierTokensService.addFrontierTokens(event, game);
+        if (game.getTile("82a") == null) {
+            if (game.getTileByPosition("tl") == null) {
+                game.setTile(new Tile("82a", "tl"));
+            } else {
+                if (game.getTileByPosition("tr") == null) {
+                    game.setTile(new Tile("82a", "tr"));
+                } else {
+                    if (game.getTileByPosition("bl") == null) {
+                        game.setTile(new Tile("82a", "bl"));
+                    }
+                }
+            }
+        }
     }
 
     private static String getRandomUnusedFaction(Game game) {

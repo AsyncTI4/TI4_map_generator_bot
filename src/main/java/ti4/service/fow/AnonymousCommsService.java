@@ -45,12 +45,10 @@ import ti4.discord.interactions.routing.ModalHandler;
 import ti4.discord.utility.DiscordChannelUtility;
 import ti4.discord.utility.DiscordErrorUtility;
 import ti4.discord.utility.DiscordThreadUtility;
-import ti4.executors.ExecutionLockManager;
-import ti4.executors.ExecutionLockType;
-import ti4.executors.ExecutorServiceManager;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
+import ti4.game.persistence.LockedGameUpdates;
 import ti4.game.persistence.ManagedGame;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
@@ -718,23 +716,16 @@ public class AnonymousCommsService {
     }
 
     public static void postToConversationLater(Game game, Player owner, Player partner, String text) {
-        String gameName = game.getName();
         String ownerFaction = owner.getFaction();
         String partnerFaction = partner.getFaction();
-        ExecutorServiceManager.runAsync(
-                "anonymous comms post",
-                ExecutionLockManager.wrapWithLockAndRelease(gameName, ExecutionLockType.WRITE, () -> {
-                    ManagedGame managedGame = GameManager.getManagedGame(gameName);
-                    if (managedGame == null) return;
-                    Game current = managedGame.getGame();
-                    Player currentOwner = current.getPlayerFromColorOrFaction(ownerFaction);
-                    Player currentPartner = current.getPlayerFromColorOrFaction(partnerFaction);
-                    if (currentOwner == null || currentPartner == null) return;
-                    if (!postToConversation(current, currentOwner, currentPartner, text)) {
-                        MessageHelper.sendMessageToChannel(currentOwner.getCorrectChannel(), text);
-                    }
-                    GameManager.save(current, "Anonymous comms");
-                }));
+        LockedGameUpdates.queue(game.getName(), "Anonymous comms", current -> {
+            Player currentOwner = current.getPlayerFromColorOrFaction(ownerFaction);
+            Player currentPartner = current.getPlayerFromColorOrFaction(partnerFaction);
+            if (currentOwner == null || currentPartner == null) return;
+            if (!postToConversation(current, currentOwner, currentPartner, text)) {
+                MessageHelper.sendMessageToChannel(currentOwner.getCorrectChannel(), text);
+            }
+        });
     }
 
     public static void offerManagedThreadCleanup(Game game) {

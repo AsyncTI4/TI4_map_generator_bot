@@ -124,7 +124,7 @@ public class NucleusSliceGeneratorService {
         for (int i = 0; i < ATTEMPTS; i++) {
             NucleusOutcome outcome = tryGenerateNucleusAndSlices(game, mapTemplate, nucleusSpecs, strictMode);
             if (outcome.slices != null) {
-                return new NucleusOutcome(outcome.slices, null);
+                return outcome;
             }
 
             failureReasons.put(outcome.failureReason(), failureReasons.getOrDefault(outcome.failureReason(), 0) + 1);
@@ -141,7 +141,17 @@ public class NucleusSliceGeneratorService {
         return mapTemplate.getPlayerCount() + mapTemplate.getNucleusSliceCount() < 14;
     }
 
-    public record NucleusOutcome(List<MiltyDraftSlice> slices, String failureReason) {}
+    public record NucleusOutcome(
+            List<MiltyDraftSlice> slices, String failureReason, Map<String, String> nucleusTileIdsByPosition) {
+
+        NucleusOutcome(List<MiltyDraftSlice> slices, String failureReason) {
+            this(slices, failureReason, Map.of());
+        }
+
+        public void placeNucleus(Game game) {
+            nucleusTileIdsByPosition.forEach((position, tileId) -> game.setTile(new Tile(tileId, position)));
+        }
+    }
 
     public NucleusOutcome tryGenerateNucleusAndSlices(
             Game game, MapTemplateModel mapTemplate, NucleusSpecs nucleusSpecs, boolean strictMode) {
@@ -270,11 +280,14 @@ public class NucleusSliceGeneratorService {
             return new NucleusOutcome(null, failureReason);
         }
 
+        Map<String, String> nucleusTileIdsByPosition = new HashMap<>();
         for (PlacedTile pt : allPlacedTiles) {
-            game.setTile(new Tile(pt.draftTile.getTile().getTileID(), pt.mapTile.getPos()));
+            nucleusTileIdsByPosition.put(
+                    pt.mapTile.getPos(), pt.draftTile.getTile().getTileID());
         }
-
-        return new NucleusOutcome(playerSlices, null);
+        NucleusOutcome outcome = new NucleusOutcome(playerSlices, null, nucleusTileIdsByPosition);
+        outcome.placeNucleus(game);
+        return outcome;
     }
 
     private String validateMapAndSlices(

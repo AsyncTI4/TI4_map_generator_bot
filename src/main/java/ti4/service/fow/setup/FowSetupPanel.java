@@ -7,7 +7,6 @@ import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.components.selections.SelectOption;
 import net.dv8tion.jda.api.components.selections.StringSelectMenu;
-import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
@@ -52,19 +51,13 @@ public final class FowSetupPanel {
                 gmChannel,
                 panelMessageId(state),
                 build(game, state, notice),
-                message -> rememberPanel(game, message));
+                message -> FowSetupWizardService.rememberPanelMessageLater(game.getName(), message));
         FowSetupWizardService.postStepInfoThreadOnce(game, state);
     }
 
     private static String panelMessageId(FowSetupWizardState state) {
         Long id = state.getPanelMessageId();
         return id == null ? null : Long.toString(id);
-    }
-
-    private static void rememberPanel(Game game, Message message) {
-        FowSetupWizardState state = FowSetupWizardService.loadState(game);
-        state.setPanelMessageId(message.getIdLong());
-        FowSetupWizardService.saveState(game, state);
     }
 
     static void show(GenericInteractionCreateEvent event, Game game, String notice) {
