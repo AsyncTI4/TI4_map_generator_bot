@@ -1,0 +1,13 @@
+slot,seed,pair,ending,complete,round,ticks,wall_seconds,faction,role,points,won,styx_in_game,styx_holder,styx_holder_won
+34,20261138,17,VICTORY_POINTS,true,6,5484,4000,letnev,control,11,true,false,,false
+34,20261138,17,VICTORY_POINTS,true,6,5484,4000,nekro,control,3,false,false,,false
+34,20261138,17,VICTORY_POINTS,true,6,5484,4000,hacan,treatment,9,false,false,,false
+34,20261138,17,VICTORY_POINTS,true,6,5484,4000,sardakk,treatment,7,false,false,,false
+34,20261138,17,VICTORY_POINTS,true,6,5484,4000,jolnar,treatment,7,false,false,,false
+34,20261138,17,VICTORY_POINTS,true,6,5484,4000,sol,control,7,false,false,,false
+35,20261138,17,VICTORY_POINTS,true,6,5392,4541,letnev,treatment,7,false,true,sardakk,true
+35,20261138,17,VICTORY_POINTS,true,6,5392,4541,nekro,treatment,6,false,true,sardakk,true
+35,20261138,17,VICTORY_POINTS,true,6,5392,4541,hacan,control,6,false,true,sardakk,true
+35,20261138,17,VICTORY_POINTS,true,6,5392,4541,sardakk,control,10,true,true,sardakk,true
+35,20261138,17,VICTORY_POINTS,true,6,5392,4541,jolnar,control,8,false,true,sardakk,true
+35,20261138,17,VICTORY_POINTS,true,6,5392,4541,sol,treatment,6,false,true,sardakk,true

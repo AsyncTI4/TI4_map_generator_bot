@@ -6,6 +6,7 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
@@ -30,6 +31,8 @@ import ti4.service.regex.RegexService;
 
 @UtilityClass
 public class GalvanizeService {
+
+    private static final String PHOENIX_STANDARD = "phoenixStandard_";
 
     @ButtonHandler("getToggleGalvanizeTiles")
     public static void postToggleGalvanizeTiles(Game game, Player player) {
@@ -83,6 +86,30 @@ public class GalvanizeService {
         buttons.add(
                 Buttons.blue("deleteButtons", Msg.of("common.galvanize.doneGalvanizingUnits.button"), Lang.of(game)));
         return buttons;
+    }
+
+    public static Button phoenixStandardButton(Player player, Tile tile, String unitHolderName) {
+        return Buttons.green(
+                player.factionButtonChecker() + PHOENIX_STANDARD + tile.getPosition() + "_" + unitHolderName,
+                Msg.of("combat.reminder.phoenixStandard.button"),
+                Lang.of(player));
+    }
+
+    @ButtonHandler(PHOENIX_STANDARD)
+    public static void offerPhoenixStandard(ButtonInteractionEvent event, Player player, Game game, String buttonID) {
+        String[] place = StringUtils.removeStart(buttonID, PHOENIX_STANDARD).split("_", 2);
+        Tile tile = game.getTileByPosition(place[0]);
+        List<Button> buttons = getToggleGalvanizeButtons(player, game, tile).stream()
+                .filter(button -> !button.getCustomId().contains("galvanize_")
+                        || button.getCustomId().endsWith("_" + place[1]))
+                .toList();
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCorrectChannel(),
+                Msg.of("combat.phoenixStandard.choose")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .build(player),
+                buttons);
+        ButtonHelper.deleteMessage(event);
     }
 
     @ButtonHandler("ungalvanize_") // ungalvanize_pos_unit(_planet)?

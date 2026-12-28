@@ -1,0 +1,189 @@
+{
+  "id": "20261202-1026-capacity-use",
+  "kind": "ab",
+  "question": "Does CAPACITY_USE (every ship's capacity in transport, pickup, combat guarding, production and research; Sol carrier/Genesis/Bellum Gloriosum) make capacity-heavy factions score more?",
+  "started": "2026-12-02T15:26:48.246697Z",
+  "finished": "2026-12-03T02:04:54.700499800Z",
+  "status": "finished",
+  "code": {
+    "commit": "ae0da43ed3912f5249983cbe4e206f9c4b8241ff",
+    "commitSubject": "Keep one transport per claimable system when CAPACITY_USE sizes expansion carriers by room",
+    "commitDate": "2026-12-02T08:13:10-05:00",
+    "branch": "HEAD",
+    "worktree": "C:\\Users\\willh\\OneDrive\\Documents\\GitHub\\TI4_map_generator_bot\\.claude\\worktrees\\ab-run-20261202-102455-capacity-use",
+    "dirty": false,
+    "uncommittedFiles": []
+  },
+  "setup": {
+    "harness": "AiSelfPlayTest#sixAiSeatsPlayFullGames",
+    "games": 48,
+    "threads": 4,
+    "baseSeed": 20261121,
+    "seedFixed": true,
+    "experimentsUnderTest": [
+      "CAPACITY_USE"
+    ],
+    "experimentsKnown": [
+      "READY_PUBLIC_POINTS",
+      "WIN_THREAT_FEASIBLE",
+      "WIN_AWARE_POINTS",
+      "AGENDA_SABOTAGE",
+      "IMPERIAL_POINTS",
+      "CANNON_COVER_RISK",
+      "BLOCKADE_GROUND",
+      "EXPLOIT_GUARDS",
+      "SPEAKER_SALE",
+      "WIN_BREAK_DENIAL",
+      "ATTACK_MEMORY",
+      "PROMISE_DEALS",
+      "AGENDA_VALUE_TABLE",
+      "GALACTIC_THREAT_COST",
+      "AGENDA_HELD_BALLOTS",
+      "CONDITIONAL_VOTE_DEALS",
+      "DISCARD_BOUNTIES",
+      "AGENDA_ABSTAIN_CHOICE",
+      "GALACTIC_THREAT_TIMING",
+      "RIVAL_RIDER_STAKES",
+      "RIDER_EXTORTION",
+      "IMPERIAL_RIDER_HOLD",
+      "GALACTIC_THREAT_BY_VOTERS",
+      "PAY_THE_ANSWERER",
+      "BOAT_FLOAT",
+      "AVOIDANCE_BRIBES",
+      "DESPERATION_PUBLIC",
+      "DESPERATION_STATUS_SECRET",
+      "DESPERATION_ACTION_SECRET",
+      "RELATIONS_ANGER",
+      "VOTE_ANGER",
+      "STRENGTH_WEIGHTED_ANGER",
+      "ANGER_SPREAD",
+      "POOLED_BOOST_RESPLIT",
+      "STYX_TAKE",
+      "STYX_MARCH_VALUE",
+      "LAST_ROUND_FUTURE",
+      "RIFT_PARKING_COST",
+      "STYX_LANDING_CARGO",
+      "STYX_FIGHT_THROUGH",
+      "PIRATE_OWN_ROUTE",
+      "SHIP_PASSAGE",
+      "TECH_FOLLOW_KEEP",
+      "DIPLOMACY_READIED_PLANNING",
+      "XXCHA_LEADER_READIES",
+      "FACTION_RESEARCH_PRIORS",
+      "AGENDA_DECK_LOOKAHEAD",
+      "FACTION_AUDIT_FIXES",
+      "STYX_FLEET_BY_ODDS",
+      "YIN_STYX",
+      "NORR_SUPREMACY_STRIKE",
+      "CAPACITY_USE"
+    ],
+    "experimentsOffByDefault": [
+      "DESPERATION_PUBLIC",
+      "DESPERATION_STATUS_SECRET",
+      "DESPERATION_ACTION_SECRET",
+      "AGENDA_DECK_LOOKAHEAD"
+    ],
+    "experimentsOffEverywhere": "",
+    "properties": {
+      "ai.selfplay.ab": "CAPACITY_USE",
+      "ai.selfplay.factionpool": "sol,l1z1x,naalu,letnev,nekro,hacan,sardakk,jolnar",
+      "ai.selfplay.full": "true",
+      "ai.selfplay.games": "48",
+      "ai.selfplay.queue.id": "20261202-102455-capacity-use",
+      "ai.selfplay.record.dir": "C:\\Users\\willh\\OneDrive\\Documents\\GitHub\\TI4_map_generator_bot\\.claude\\worktrees\\ai-faction-usage\\docs\\ai\\experiments",
+      "ai.selfplay.record.label": "capacity-use",
+      "ai.selfplay.record.question": "Does CAPACITY_USE (every ship's capacity in transport, pickup, combat guarding, production and research; Sol carrier/Genesis/Bellum Gloriosum) make capacity-heavy factions score more?",
+      "ai.selfplay.seed": "20261121",
+      "ai.selfplay.threads": "4"
+    },
+    "machine": {
+      "processors": 16,
+      "maxHeapMb": 12080,
+      "java": "26.0.1",
+      "os": "Windows 11 10.0",
+      "jvmArguments": [
+        "-Duser.language=en",
+        "-Duser.country=US"
+      ]
+    }
+  },
+  "batch": {
+    "games": 48,
+    "batchWallSeconds": 38287,
+    "endings": {
+      "VICTORY_POINTS": 48
+    },
+    "averageFinalRound": 5.854,
+    "averageLeaderPoints": 10.063,
+    "averageTablePoints": 44.958,
+    "averageGameWallSeconds": 3133.896,
+    "wallMillisPerTick": 604.088
+  },
+  "estimate": {
+    "finishedGames": 48,
+    "completePairs": 24,
+    "unfinishedGames": 0,
+    "pointDifference": {
+      "mean": -0.139,
+      "standardError": 0.147,
+      "t": -0.945,
+      "n": 24,
+      "null": 0
+    },
+    "treatmentWinShare": {
+      "mean": 0.5,
+      "standardError": 0.06,
+      "t": 0,
+      "n": 24,
+      "null": 0.5
+    },
+    "treatmentAveragePoints": 7.424,
+    "controlAveragePoints": 7.563
+  },
+  "data": "games.csv",
+  "verdict": "pending",
+  "queue": {
+    "id": "20261202-102455-capacity-use",
+    "submittedBy": "ai-faction-usage-session",
+    "sourceWorktree": "C:/Users/willh/OneDrive/Documents/GitHub/TI4_map_generator_bot/.claude/worktrees/ai-faction-usage",
+    "sourceBranch": "claude/ai-faction-usage",
+    "submittedAt": "2026-12-02T15:24:55.155Z",
+    "approvedAt": "2026-12-02T15:24:55.155Z",
+    "startedAt": "2026-12-02T15:24:55.749Z",
+    "finishedAt": "2026-12-03T02:04:58.266Z",
+    "waitHours": 0,
+    "runHours": 10.67,
+    "estimateHours": 10,
+    "exitCode": 0,
+    "status": "done",
+    "load": {
+      "samples": 128,
+      "cpuPercentAverage": 59,
+      "cpuPercentMax": 85,
+      "samplesWithOtherBuilds": 23,
+      "otherBuildWorktrees": [
+        "c:/users/willh/appdata/local/temp/claude/fa2baf9ae77ecee5/17671daa-1038-4d4a-bc8b-bbf69e3a08da/scratchpad/wt9922",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/ai-styx",
+        "c:/users/willh/onedrive/documents/github/ti4_map_generator_bot/.claude/worktrees/styx-rp2-aiab9921a"
+      ],
+      "otherJavaProcessesMax": 0
+    },
+    "mavenArguments": [
+      "-o",
+      "test",
+      "-Dspotless.skip=true",
+      "-Dtest=AiSelfPlayTest#sixAiSeatsPlayFullGames",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dai.selfplay.full=true",
+      "-Dai.selfplay.games=48",
+      "-Dai.selfplay.threads=4",
+      "-Dai.selfplay.ab=CAPACITY_USE",
+      "-Dai.selfplay.factionpool=sol,l1z1x,naalu,letnev,nekro,hacan,sardakk,jolnar",
+      "-Dai.selfplay.seed=20261121",
+      "-Dai.selfplay.record.dir=C:\\Users\\willh\\OneDrive\\Documents\\GitHub\\TI4_map_generator_bot\\.claude\\worktrees\\ai-faction-usage\\docs\\ai\\experiments",
+      "-Dai.selfplay.record.label=capacity-use",
+      "-Dai.selfplay.record.question=Does CAPACITY_USE (every ship's capacity in transport, pickup, combat guarding, production and research; Sol carrier/Genesis/Bellum Gloriosum) make capacity-heavy factions score more?",
+      "-Dai.selfplay.queue.id=20261202-102455-capacity-use"
+    ]
+  }
+}

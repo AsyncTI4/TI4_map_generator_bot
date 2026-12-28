@@ -1,0 +1,13 @@
+slot,seed,pair,ending,complete,round,ticks,wall_seconds,faction,role,points,won,styx_in_game,styx_holder,styx_holder_won
+0,20261227,0,VICTORY_POINTS,true,6,5833,2731,argent,control,6,false,true,argent,false
+0,20261227,0,VICTORY_POINTS,true,6,5833,2731,nomad,treatment,8,false,true,argent,false
+0,20261227,0,VICTORY_POINTS,true,6,5833,2731,deepwrought,treatment,7,false,true,argent,false
+0,20261227,0,VICTORY_POINTS,true,6,5833,2731,bastion,treatment,9,false,true,argent,false
+0,20261227,0,VICTORY_POINTS,true,6,5833,2731,titans,control,10,true,true,argent,false
+0,20261227,0,VICTORY_POINTS,true,6,5833,2731,mahact,control,7,false,true,argent,false
+1,20261227,0,VICTORY_POINTS,true,6,5833,2639,argent,treatment,6,false,true,argent,false
+1,20261227,0,VICTORY_POINTS,true,6,5833,2639,nomad,control,8,false,true,argent,false
+1,20261227,0,VICTORY_POINTS,true,6,5833,2639,deepwrought,control,7,false,true,argent,false
+1,20261227,0,VICTORY_POINTS,true,6,5833,2639,bastion,control,9,false,true,argent,false
+1,20261227,0,VICTORY_POINTS,true,6,5833,2639,titans,treatment,10,true,true,argent,false
+1,20261227,0,VICTORY_POINTS,true,6,5833,2639,mahact,treatment,7,false,true,argent,false
