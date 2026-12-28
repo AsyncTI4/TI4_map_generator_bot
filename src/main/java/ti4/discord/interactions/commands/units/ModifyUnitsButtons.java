@@ -8,6 +8,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 public class ModifyUnitsButtons extends GameStateCommand {
@@ -32,7 +33,9 @@ public class ModifyUnitsButtons extends GameStateCommand {
         Player player = getPlayer();
 
         List<Button> buttons = ButtonHelper.getTilesToModify(player, game);
-        String message = player.getRepresentation() + ", please choose the system in which you wish to modify units. ";
+        String message = Msg.of("common.units.modify.chooseSystem")
+                .with("player", player)
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
     }
 

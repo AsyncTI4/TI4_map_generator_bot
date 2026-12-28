@@ -525,7 +525,9 @@ public class ActionCardHelper {
                     if (game != null && game.isTwilightKart() && "tf-starflare".equalsIgnoreCase(actionCard.getID())) {
                         continue;
                     }
-                    sb.append("> -# [").append(actionCard.getNotes()).append("]\n");
+                    sb.append("> -# [")
+                            .append(actionCard.localizedNotes(language))
+                            .append("]\n");
                 }
             }
         }
@@ -605,8 +607,8 @@ public class ActionCardHelper {
             for (Entry<String, Integer> ac : garboziaCards.entrySet()) {
                 Integer value = ac.getValue();
                 String key = ac.getKey();
-                String acName = Mapper.getActionCard(key).getName();
                 ActionCardModel actionCard = Mapper.getActionCard(key);
+                String acName = actionCard.localizedName(Lang.of(player));
                 if (actionCard.isActionWindow()) {
                     acButtons.add(Buttons.red(
                             Constants.AC_PLAY_FROM_HAND + value,
@@ -636,8 +638,8 @@ public class ActionCardHelper {
             for (Map.Entry<String, Integer> ac : actionCards.entrySet()) {
                 Integer value = ac.getValue();
                 String key = ac.getKey();
-                String acName = Mapper.getActionCard(key).getName();
                 ActionCardModel actionCard = Mapper.getActionCard(key);
+                String acName = actionCard.localizedName(Lang.of(player));
                 if (actionCard.isActionWindow()) {
                     acButtons.add(Buttons.red(
                             Constants.AC_PLAY_FROM_HAND + value,

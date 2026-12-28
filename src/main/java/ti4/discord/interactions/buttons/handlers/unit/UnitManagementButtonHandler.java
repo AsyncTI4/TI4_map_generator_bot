@@ -58,7 +58,7 @@ class UnitManagementButtonHandler {
         String pos = buttonID.replace("genericBuild_", "");
         List<Button> buttons =
                 Helper.getPlaceUnitButtons(event, player, game, game.getTileByPosition(pos), "genericBuild", "place");
-        String message = player.getRepresentation() + ", use the buttons to produce units. ";
+        String message = Msg.of("common.units.produce").with("player", player).build(game);
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }

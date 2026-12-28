@@ -468,7 +468,7 @@ public final class StatusHelper {
         }
         if (game.isOmegaPhaseMode()) {
             // Show the effects of the Agendas while scoring
-            ButtonHelper.updateMap(game, event, "After Agendas, Round " + game.getRound() + ".");
+            ButtonHelper.updateMap(game, event, Msg.of("status.map.agendas").with("round", game.getRound()));
         }
     }
 

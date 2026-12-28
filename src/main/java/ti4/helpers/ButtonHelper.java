@@ -4602,7 +4602,9 @@ public class ButtonHelper {
                     return;
                 }
             }
-            String msg = "New Thread for " + threadName;
+            String msg = Msg.of("common.thread.created")
+                    .with("thread", Arg.raw(threadName))
+                    .build(game);
 
             channel.sendMessage(msg).queue(m -> {
                 ThreadChannel.AutoArchiveDuration duration = ThreadChannel.AutoArchiveDuration.TIME_3_DAYS;
@@ -5766,16 +5768,19 @@ public class ButtonHelper {
         }
 
         // Expeditions
-        String expeditionText = game.getExpeditions().getTopLevelExpeditionButtonText();
+        int expeditionsLeft = game.getExpeditions().getRemainingExpeditionCount();
         boolean thundersEdgeOnBoard = game.getTileFromPlanet("thundersedge") != null;
         if (game.isArtificialGodsMode() && !ArtificialGodsService.allPlanetsPlaced(game)) {
             endButtons.add(ArtificialGodsService.expeditionButton(player));
         } else if (!game.isArtificialGodsMode()
-                && expeditionText != null
+                && expeditionsLeft > 0
                 && !thundersEdgeOnBoard
                 && game.isThundersEdge()
                 && !game.isTwilightsFallMode()) {
-            endButtons.add(Buttons.gray(player.factionButtonChecker() + "expeditionInfoAndButtons", expeditionText));
+            endButtons.add(Buttons.gray(
+                    player.factionButtonChecker() + "expeditionInfoAndButtons",
+                    Msg.of("common.expeditions.remaining.button").with("count", expeditionsLeft),
+                    player));
         }
 
         boolean hasStratCC =

@@ -119,15 +119,6 @@ public class Expeditions {
                 .count();
     }
 
-    public String getTopLevelExpeditionButtonText() {
-        int count = getRemainingExpeditionCount();
-        if (count > 0) {
-            return "Do an Expedition (" + count + " Remaining)";
-        } else {
-            return null;
-        }
-    }
-
     private static String playerInfo(Game game, Player viewingPlayer, String faction) {
         Player player = game.getPlayerFromColorOrFaction(faction);
         return player != null

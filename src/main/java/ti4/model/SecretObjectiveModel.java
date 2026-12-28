@@ -108,6 +108,10 @@ public class SecretObjectiveModel implements ColorableModelInterface<SecretObjec
         return getRepresentationEmbed(false);
     }
 
+    public String localizedNotes(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.SECRET_OBJECTIVE, alias, "notes", notes, language);
+    }
+
     public String localizedName(SupportedLanguage language) {
         return Mapper.getLocalizedText().field(ModelType.SECRET_OBJECTIVE, alias, "name", name, language);
     }
@@ -132,7 +136,7 @@ public class SecretObjectiveModel implements ColorableModelInterface<SecretObjec
         // DESCRIPTION
         eb.setDescription(localizedText(language));
         if (notes != null) {
-            eb.setDescription(localizedText(language) + "\n-# [" + notes + "]");
+            eb.setDescription(localizedText(language) + "\n-# [" + localizedNotes(language) + "]");
         }
         if (automation != null) eb.appendDescription("\n" + automation.cardLine(automationNotes));
 

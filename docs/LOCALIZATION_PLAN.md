@@ -21,7 +21,7 @@ Sources: six read-only surveys of `master` (message pipeline, components, slash 
 
 **Out of v1, possibly for good:**
 - All other homebrew content: about 6,460 of about 8,062 data entries (about 80%), and about 1.07M characters of rules text. Homebrew authors can opt in later with their own overlay files. Exception (2026-12-26): Discordant Stars, Uncharted Space and Absol's agendas have published Russian print files. Their names and rules text live in `homebrew_*.json` overlays next to the official `component-names.json`. A Russian name shared with an official component always resolves to the official one. Where the printed Russian card has different rules than the bot's component, only the name is translated. Absol's relics, technologies and units have no Russian print file: they reuse the official Russian name and keep English rules text. Homebrew message flows stay English.
-- Faction lore, quotes and flavour text (about 239k official characters). It adds nothing to play. Exception (2026-12-28): the short flavour text on exploration cards, relics, action cards, leaders and planets is the official translation, given to the project by its translator. It comes from the Russian reference workbook and is stored in the overlays' `flavorText` fields.
+- Our own translations of lore, quotes and flavour text (about 239k official characters). It adds nothing to play. The official Russian lore is included since 2026-12-28: the translator gave the project the official translations, and they come from the Russian reference workbook. Card, planet and event texts are in the overlays' `flavorText` fields, faction lore and quotes in `lore` and `quotes`. The workbook has no Russian lore for the Council Keleres, Last Bastion, Deepwrought Scholarate, Firmament and Ral Nel, and only a short one for the Crimson Rebellion. Nothing displays faction lore, quotes or event flavour text yet, so the website export leaves them out.
 - Channel and thread names (§3.9).
 - Admin, bothelper, developer and testbed output, `BotLogger` output and bot presence strings.
 - Pre-rendered art with English baked in: tiles, `strat_cards`, `hover_images`, `quick_reference`, and the 1,208 `imageURL` card scans.
@@ -160,7 +160,7 @@ Rules:
 - Localized display goes through `LocalizedText.name(model, lang)`, `shortName(...)` and `field(model, "text", lang)`, each falling back to English per field. The models' `getRepresentation*` and `getRepresentationEmbed` methods get `Lang` overloads.
 - English text hard-coded in model Java moves to bundle keys: the Starflare override at `ActionCardModel.java:75`, and the `**Type:** *Target*` format in `AgendaModel`.
 - Semi-enum values (`phase`, `window`, `target`, `type`) have only a few dozen distinct values (`For/Against` 284 times, `Elect Player` 139), so `data_vocab` translates each once.
-- Order: names and short names first, then rules text, then vocab. Lore is excluded, except the card flavour text noted above.
+- Order: names and short names first, then rules text, then vocab. Lore comes last, and only from the official translation.
 - Full translated names come directly from the overlays when they identify a single component. Russian nicknames go in a new `alias/ru/*.properties`, never in the English alias files.
 - **Faction names** get a localized display name in messages and images, like any other component. They stay English wherever they are part of a channel name, a colour, a stats key or a ping lookup (open question 15).
 
@@ -670,7 +670,7 @@ All tests live in `src/test/java` and need no Spring context, like `SlashCommand
 - **Licensing decision.** On 2026-12-09, the project requester confirmed permission to use the Russian localization. The English and Russian spreadsheets supplied for this work are the matching references for the component-name overlays. [English reference](https://docs.google.com/spreadsheets/d/11sQx8tPPItgQyUE4kyaM1SleYNOTSiPTSTwDJ1XKTxQ/edit) · [Russian reference](https://docs.google.com/spreadsheets/d/1Qid8xI1j6Z1GIlJ4jqOq0J-F16nTj4nRjTvBIPdbF-g/edit)
   - The Russian workbook has an empty Breakthrough tab and lacks separate Twilight’s Fall tabs. Publisher examples verify the Last Bastion breakthrough and fourteen Twilight’s Fall component titles. For 33 more Twilight’s Fall abilities, the bot reuses a Russian ability or promissory note title where both the faction and English title match. These reused titles still need comparison with the printed cards. Other Twilight’s Fall technology names that duplicate an existing Russian technology need disambiguation for typed commands. [Thunder’s Edge rules, p. 8](https://hobbygames.ru/download/rules/sumerki-imperii-grozovoj-rubezh-rules.pdf#page=8) · [Twilight’s Fall rules, pp. 6 and 9](https://hobbygames.ru/download/rules/sumerki-imperii-grozovoj-rubezh-dop-rezhim.pdf#page=6)
   - Four additional leader titles come from community faction references. [The Nomad](https://twilight-imperium.fandom.com/ru/wiki/Кочевник) · [The Naalu Collective](https://twilight-imperium.fandom.com/ru/wiki/Клубок_Наалу) · [The Emirates of Hacan](https://twilight-imperium.fandom.com/ru/wiki/Хаканские_Эмираты)
-  - Names only is lower risk than full rules text. Faction lore is never translated.
+  - Names only is lower risk than full rules text. Lore is never translated by the bot's own translators.
   - Without permission, ship the bot's own translations of rules text, with recorded provenance.
 - **Style.** A Russian appendix to `BOT_MESSAGE_STYLING.md` covers:
   - gender-neutral subjects (`{player}: ...`, passive forms);
@@ -716,7 +716,7 @@ All tests live in `src/test/java` and need no Spring context, like `SlashCommand
 | Persisted English (fog labels, custom PO names, stats) | Render logic breaks, or mixed old and new text | Store ids and numbers, render at display time, stored prose frozen at write time (§3.10) |
 | Persistence: Postgres uses ddl-auto with no Flyway | Columns that break or go stale | Fresh column name with a DEFAULT, MAPPING_VERSION bump, load path that tolerates a missing key |
 | AI branch matches English labels and content (counts unverified, drifting) | AI seats stall in Russian games | Pin games with AI seats to `en`. Re-measure at Phase 1 |
-| Licensing of Hobby World and FFG text | Legal exposure in an open-source repo | Recorded decision first, names before text, lore excluded |
+| Licensing of Hobby World and FFG text | Legal exposure in an open-source repo | Recorded decision first, names before text, official translations supplied by their translator |
 | Translation drift and volunteer churn | Stale or missing Russian | English fallback, key rename on meaning change, hash staleness flags, coverage report, CODEOWNERS |
 | Phase 1 volume (1,500-3,000 keys) and a reviewer bottleneck | Beta stalls | Two or more reviewers, flow-by-flow PRs, ratchet so English keeps working meanwhile |
 | Partial translation feels broken | Bug reports, lost trust | Closed beta, high-traffic flows first, the leak metric, documented limitations (English art, homebrew, typed commands, long tail) |

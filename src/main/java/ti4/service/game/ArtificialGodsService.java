@@ -47,7 +47,10 @@ public class ArtificialGodsService {
     }
 
     public static Button expeditionButton(Player player) {
-        return Buttons.gray(player.factionButtonChecker() + "artificialGodsMenu", "Do an Expedition");
+        return Buttons.gray(
+                player.factionButtonChecker() + "artificialGodsMenu",
+                Msg.of("common.expeditions.start.button"),
+                player);
     }
 
     public static List<Button> freeExpeditionButtons(Game game, Player player, String prefix) {

@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.MessageEmbed;
@@ -26,6 +27,7 @@ import ti4.helpers.Helper;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
+import ti4.model.Source.ComponentSource;
 import ti4.model.TileHelper;
 import ti4.service.explore.ExploreService;
 import ti4.testUtils.BaseTi4Test;
@@ -245,5 +247,52 @@ class RussianGameMessagesTest extends BaseTi4Test {
             assertThat(TileHelper.getTile(null, typed, game)).as(typed).isSameAs(tile);
             assertThat(game.getTileFromPositionOrAlias(typed)).as(typed).isSameAs(tile);
         }
+    }
+
+    @Test
+    void importedLoreIsRussian() {
+        var text = Mapper.getLocalizedText();
+        int lore = 0;
+        for (var faction : Mapper.getFactionsValues()) {
+            for (String field : List.of("lore", "quotes")) {
+                String russian = text.field(ModelType.FACTION, faction.getAlias(), field, null, SupportedLanguage.RU);
+                if (russian == null) continue;
+                assertThat(russian).as(faction.getAlias() + " " + field).containsPattern("[А-Яа-я]{3}");
+                assertThat(russian).as(faction.getAlias() + " " + field).doesNotContain(" the ");
+                if ("lore".equals(field)) lore++;
+            }
+        }
+        assertThat(lore).isEqualTo(25);
+        assertThat(text.field(ModelType.GALACTIC_EVENT, "age_exploration", "flavorText", null, SupportedLanguage.RU))
+                .startsWith("«Почти достал");
+    }
+
+    @Test
+    void expeditionButtonIsTranslated() {
+        Msg label = Msg.of("common.expeditions.remaining.button").with("count", 4);
+        assertThat(label.build(SupportedLanguage.RU)).isEqualTo("Отправиться в экспедицию (осталось: 4)");
+        assertThat(label.build(SupportedLanguage.EN)).isEqualTo("Do an Expedition (4 Remaining)");
+    }
+
+    @Test
+    void officialCardNotesAreRussian() {
+        Set<ComponentSource> official = Set.of(
+                ComponentSource.base,
+                ComponentSource.pok,
+                ComponentSource.thunders_edge,
+                ComponentSource.codex1,
+                ComponentSource.codex2,
+                ComponentSource.codex3,
+                ComponentSource.codex4);
+        assertThat(Mapper.getSecretObjectives().values())
+                .filteredOn(card -> card.getNotes() != null && official.contains(card.getSource()))
+                .isNotEmpty()
+                .allSatisfy(card ->
+                        assertThat(card.localizedNotes(SupportedLanguage.RU)).matches("(?s).*[А-Яа-я].*"));
+        assertThat(Mapper.getActionCards().values())
+                .filteredOn(card -> card.getNotes() != null && official.contains(card.getSource()))
+                .isNotEmpty()
+                .allSatisfy(card ->
+                        assertThat(card.localizedNotes(SupportedLanguage.RU)).matches("(?s).*[А-Яа-я].*"));
     }
 }
