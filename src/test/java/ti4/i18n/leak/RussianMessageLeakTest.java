@@ -4,14 +4,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
 
 import java.util.List;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
+import net.dv8tion.jda.api.entities.channel.unions.MessageChannelUnion;
+import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
+import ti4.helpers.ButtonHelper;
 import ti4.i18n.SearchText;
 import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
@@ -44,6 +48,39 @@ class RussianMessageLeakTest extends BaseTi4Test {
             assertThat(fog)
                     .extracting(Button::getCustomId)
                     .containsExactly("cardsInfo", "offerDeckButtons", "showGameAgain");
+        }
+    }
+
+    @Test
+    void theMercenaryDeckButtonAndItsReplyAreRussian() {
+        Game game = new Game();
+        game.setName("test");
+        game.setMercenariesForHireMode(true);
+        game.addPlayer("1", "Alice").setFaction(game, "sol");
+        game.getPlayer("1").setColor("blue");
+        String commander = "letnevcommander";
+        game.setStoredValue("mercCommander", commander);
+        String russianName = Mapper.getLeader(commander).localizedName(SupportedLanguage.RU);
+        game.setLanguage("ru");
+
+        assertThat(Buttons.mapImageButtons(game))
+                .filteredOn(button -> "showTopOfMercDeck".equals(button.getCustomId()))
+                .extracting(Button::getLabel)
+                .containsExactly("Верхняя карта колоды наёмников");
+        assertThat(replyToMercenaryDeckButton(game)).isEqualTo("Верхняя карта колоды наёмников: " + russianName);
+        game.setLanguage("en");
+        assertThat(replyToMercenaryDeckButton(game)).isEqualTo("The top of the deck is Letnev Commander");
+    }
+
+    private static String replyToMercenaryDeckButton(Game game) {
+        MessageChannelUnion channel = mock(MessageChannelUnion.class);
+        ButtonInteractionEvent event = mock(ButtonInteractionEvent.class);
+        when(event.getMessageChannel()).thenReturn(channel);
+        try (var messages = mockStatic(MessageHelper.class)) {
+            ButtonHelper.showTopOfMercDeck(event, game);
+            var sent = ArgumentCaptor.forClass(String.class);
+            messages.verify(() -> MessageHelper.sendMessageToChannel(eq((MessageChannel) channel), sent.capture()));
+            return sent.getValue();
         }
     }
 

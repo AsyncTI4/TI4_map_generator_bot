@@ -148,7 +148,6 @@ import ti4.message.MessageHelper;
 import ti4.model.ColorModel;
 import ti4.model.ExploreModel;
 import ti4.model.FactionModel;
-import ti4.model.LeaderModel;
 import ti4.model.MapPositionMapper;
 import ti4.model.Mapper;
 import ti4.model.NamedCombatModifierModel;
@@ -1560,17 +1559,10 @@ public class ButtonHelper {
         if (game.getStoredValue("mercCommander").isEmpty()) {
             game.setStoredValue("mercCommander", UnusedCommanderHelper.getUnusedCommander(game));
         }
-        String mercenaryId = game.getStoredValue("mercCommander");
-        LeaderModel mercenary = Mapper.getLeader(mercenaryId);
-        if (mercenary != null) {
-            String commanderName = Lang.of(game) == SupportedLanguage.EN || mercenary == null
-                    ? StringUtils.capitalize(mercenaryId.replace("commander", " Commander"))
-                    : mercenary.localizedName(Lang.of(game));
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), "The top of the deck is " + commanderName);
-        } else {
-            MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "The deck is probably empty or malfunctioning.");
-        }
+        Msg message = Mapper.getLeader(game.getStoredValue("mercCommander")) == null
+                ? Msg.of("turn.mercenaries.empty")
+                : Msg.of("turn.mercenaries.top").with("name", UnusedCommanderHelper.topMercenaryName(game));
+        MessageHelper.sendMessageToChannel(event.getMessageChannel(), message.build(game));
     }
 
     static List<Button> deckButtons(Game game) {
