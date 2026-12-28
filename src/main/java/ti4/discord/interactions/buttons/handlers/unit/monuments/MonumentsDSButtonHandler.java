@@ -313,7 +313,11 @@ public class MonumentsDSButtonHandler {
 
     // Mirrorforge
     public static Button getMirrorforgeButton(Player player) {
-        return Buttons.gray(player.factionButtonChecker() + USE_MIRRORFORGE, "Use Mirrorforge", FactionEmojis.mortheus);
+        return Buttons.gray(
+                player.factionButtonChecker() + USE_MIRRORFORGE,
+                Msg.of("common.actionMenu.use.button").with("name", "Mirrorforge"),
+                player,
+                FactionEmojis.mortheus);
     }
 
     public static void clearMirrorforgeActionState(Game game, Player player) {

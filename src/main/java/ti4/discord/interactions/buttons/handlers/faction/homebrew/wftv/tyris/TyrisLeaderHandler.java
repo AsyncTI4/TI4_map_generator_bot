@@ -47,7 +47,10 @@ public class TyrisLeaderHandler {
             Player p1, String factionChecker, String prefix, List<Button> compButtons) {
         if (p1.getStrategicCC() <= 0 && !p1.hasRelicReady("emelpar")) return;
         compButtons.add(Buttons.green(
-                factionChecker + prefix + "ability_tyrisCommanderMech", "Place Mech for 1 Token", FactionEmojis.tyris));
+                factionChecker + prefix + "ability_tyrisCommanderMech",
+                Msg.of("homebrew.tyrisLeader.placeMech.button"),
+                p1,
+                FactionEmojis.tyris));
     }
 
     public static void offerInfantry(Game game, Player player) {

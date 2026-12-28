@@ -90,11 +90,16 @@ public class IxthLegendaryButtonHandler {
     public static List<Button> getComponentActionButtons(Game game, Player player) {
         List<Button> buttons = new ArrayList<>();
         if (player.hasPlanet(DESMOND) && !isAbilityPurged(game, DESMOND)) {
-            buttons.add(
-                    Buttons.green(player.factionButtonChecker() + "useDesmondLegendary", "Use Ancient Gashlai Ruins"));
+            buttons.add(Buttons.green(
+                    player.factionButtonChecker() + "useDesmondLegendary",
+                    Msg.of("common.actionMenu.use.button").with("name", "Ancient Gashlai Ruins"),
+                    player));
         }
         if (player.hasPlanet(WIDMORE) && !isBackFace(game, WIDMORE)) {
-            buttons.add(Buttons.green(player.factionButtonChecker() + "useWidmoreFront", "Use Tyrrel Syndicate"));
+            buttons.add(Buttons.green(
+                    player.factionButtonChecker() + "useWidmoreFront",
+                    Msg.of("common.actionMenu.use.button").with("name", "Tyrrel Syndicate"),
+                    player));
         }
         return buttons;
     }

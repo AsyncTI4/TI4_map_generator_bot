@@ -113,7 +113,11 @@ public class ArcanumAbilityHandler {
 
     // Ritual of Ascension
     public static Button getRitualOfAscensionButton(GenericInteractionCreateEvent event, Game game, Player player) {
-        return Buttons.green(player.factionButtonChecker() + USE_ROA, "Use Ritual of Ascension", FactionEmojis.arcanum);
+        return Buttons.green(
+                player.factionButtonChecker() + USE_ROA,
+                Msg.of("common.actionMenu.use.button").with("name", "Ritual of Ascension"),
+                player,
+                FactionEmojis.arcanum);
     }
 
     @ButtonHandler(USE_ROA)
