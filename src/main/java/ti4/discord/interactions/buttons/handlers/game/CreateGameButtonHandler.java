@@ -43,6 +43,7 @@ import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.message.componentsV2.PanelPickers;
 import ti4.service.game.CreateGameService;
+import ti4.service.game.RandomGameNames;
 import ti4.settings.users.UserSettings;
 import ti4.settings.users.UserSettingsManager;
 import ti4.spring.service.statistics.UserGameInfoService;
@@ -236,7 +237,7 @@ public class CreateGameButtonHandler {
         TextInput summary = TextInput.create(fieldID, TextInputStyle.SHORT)
                 .setMaxLength(80)
                 .setPlaceholder(Msg.of("setup.launch.placeholder").build(Lang.forChannel(event.getChannel())))
-                .setValue(safeName(CreateGameService.autoGenerateGameName()))
+                .setValue(safeName(RandomGameNames.generate(Lang.forChannel(event.getChannel()))))
                 .build();
         Modal modal = Modal.create(modalID, Msg.of("setup.launch.name").build(Lang.forChannel(event.getChannel())))
                 .addComponents(
@@ -692,7 +693,7 @@ public class CreateGameButtonHandler {
     private static String parseOrGenerateSillyName(Message message) {
         String gameSillyName = fetchSillyNameFromMessage(message);
         if (gameSillyName == null || gameSillyName.isEmpty()) {
-            gameSillyName = CreateGameService.autoGenerateGameName();
+            gameSillyName = RandomGameNames.generate(Lang.forChannel(message.getChannel()));
         }
         return gameSillyName;
     }

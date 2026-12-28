@@ -66,8 +66,7 @@ class LocalizedCardViewsTest extends BaseTi4Test {
             assertThat(russian.getDescription())
                     .isEqualTo(english.getDescription())
                     .contains("or mech");
-            assertThat(russian.getFooter().getText())
-                    .isEqualTo(english.getFooter().getText().replace("Source: ", "Источник: "));
+            assertThat(russian.getFooter().getText()).isEqualTo("Источник: Базовая игра");
             assertThat(card.getRepresentation(game, SupportedLanguage.RU)).contains("_Проверка попадания_");
             var untranslated = Mapper.getActionCard("sabo1");
             assertThat(untranslated
@@ -110,8 +109,7 @@ class LocalizedCardViewsTest extends BaseTi4Test {
                     .startsWith("**Директива:** *За/против*\n")
                     .endsWith(english.getDescription()
                             .substring(english.getDescription().indexOf('\n')));
-            assertThat(russian.getFooter().getText())
-                    .isEqualTo(english.getFooter().getText().replace("Source: ", "Источник: "));
+            assertThat(russian.getFooter().getText()).isEqualTo("Источник: Базовая игра");
             assertThat(agenda.getRepresentation(12, SupportedLanguage.RU))
                     .contains("(12) - Проверка голосования", "> **Директива:** *За/против*");
             var longTitle = Mapper.getAgenda("constitution").getRepresentationEmbed(SupportedLanguage.RU);
@@ -174,8 +172,7 @@ class LocalizedCardViewsTest extends BaseTi4Test {
             var translatedRelic = relic.getRepresentationEmbed(true, true, SupportedLanguage.RU);
             assertThat(translatedRelic.getTitle()).contains("Проверка реликвии");
             assertThat(translatedRelic.getDescription()).isEqualTo(originalRelic.getDescription());
-            assertThat(translatedRelic.getFooter().getText())
-                    .isEqualTo(originalRelic.getFooter().getText().replace("Source: ", "Источник: "));
+            assertThat(translatedRelic.getFooter().getText()).isEqualTo("Источник: «Пророчество королей»");
             assertThat(Mapper.getRelic("shard")
                             .getRepresentationEmbed(SupportedLanguage.RU)
                             .getTitle())
@@ -190,7 +187,9 @@ class LocalizedCardViewsTest extends BaseTi4Test {
                     .isEqualTo(originalNote
                             .getFooter()
                             .getText()
-                            .replace("Source: ", "Источник: ")
+                            .replace(
+                                    "ID: " + note.getAlias() + "    Source: " + note.getSource(),
+                                    "Источник: Базовая игра")
                             .replace(
                                     "Play area card. Sent directly to play area when received.",
                                     "Карта игровой зоны. При получении сразу помещается в игровую зону.")

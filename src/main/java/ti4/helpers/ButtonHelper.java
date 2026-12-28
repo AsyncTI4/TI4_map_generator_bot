@@ -2994,7 +2994,8 @@ public class ButtonHelper {
             Game game,
             @Nullable Consumer<Message> onSuccess) {
         if (!AsyncTi4WebsiteHelper.uploadsEnabled() || game.isFowMode()) {
-            MessageHelper.sendFileToChannelAndAddLinkToButtons(channel, fileUpload, message, buttons, onSuccess);
+            MessageHelper.sendFileToChannelAndAddLinkToButtons(
+                    channel, fileUpload, message, buttons, onSuccess, Lang.of(game));
         } else {
             MessageHelper.sendFileToChannelWithButtonsAfter(channel, fileUpload, message, buttons, onSuccess);
         }

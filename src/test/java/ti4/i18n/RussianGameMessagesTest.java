@@ -295,4 +295,31 @@ class RussianGameMessagesTest extends BaseTi4Test {
                 .allSatisfy(card ->
                         assertThat(card.localizedNotes(SupportedLanguage.RU)).matches("(?s).*[А-Яа-я].*"));
     }
+
+    // Card ids and source codes are English words that a Russian reader cannot use.
+    @Test
+    void cardFootersShowARussianSourceWithoutTheCardId() {
+        var card = Mapper.getActionCard("crashlanding");
+        var unit = Mapper.getUnit("dreadnought2");
+
+        assertThat(card.getRepresentationEmbed(true, false, null, SupportedLanguage.RU)
+                        .getFooter()
+                        .getText())
+                .isEqualTo("Источник: «Грозовой Рубеж»");
+        assertThat(card.getRepresentationEmbed(true, false, null, SupportedLanguage.EN)
+                        .getFooter()
+                        .getText())
+                .isEqualTo("ID: crashlanding    Source: thunders_edge");
+        assertThat(Mapper.getStrategyCard("pok7technology")
+                        .getRepresentationEmbed(true, SupportedLanguage.RU)
+                        .getFooter()
+                        .getText())
+                .isEqualTo("Источник: Базовая игра");
+        assertThat(Msg.of("common.embed.unit.footer")
+                        .with("id", unit.getAlias())
+                        .with("aliases", "dn")
+                        .with("source", "base")
+                        .build(SupportedLanguage.RU))
+                .isEqualTo("Источник: Базовая игра");
+    }
 }

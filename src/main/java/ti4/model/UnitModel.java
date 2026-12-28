@@ -171,11 +171,13 @@ public class UnitModel implements ModelInterface, EmbeddableModel {
     }
 
     public String getUnitRepresentation() {
-        String unitString = getUnitEmoji() + " " + name + getFactionEmoji();
-        if (getAbility().isPresent()) {
-            unitString += ": " + getAbility().get();
-        }
-        return unitString;
+        return getUnitRepresentation(SupportedLanguage.EN);
+    }
+
+    public String getUnitRepresentation(SupportedLanguage language) {
+        String unitString = getUnitEmoji() + " " + localizedName(language) + getFactionEmoji();
+        String description = Mapper.getLocalizedText().field(ModelType.UNIT, id, "ability", ability, language);
+        return description == null ? unitString : unitString + ": " + description;
     }
 
     @JsonIgnore

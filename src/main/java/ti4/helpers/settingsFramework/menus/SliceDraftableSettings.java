@@ -33,6 +33,7 @@ import ti4.model.MapTemplateModel;
 import ti4.model.Mapper;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.MiltyDraftEmojis;
+import ti4.service.map.MapTemplateText;
 import ti4.service.milty.MiltyDraftHelper;
 import ti4.service.milty.MiltyDraftSlice;
 import tools.jackson.databind.JsonNode;
@@ -89,8 +90,8 @@ public class SliceDraftableSettings extends SettingsMenu {
         mapTemplate.setAllValues(
                 Mapper.getMapTemplates().stream().collect(Collectors.toMap(MapTemplateModel::getAlias, x -> x)));
 
-        mapTemplate.setShow(MapTemplateModel::getAlias);
-        mapTemplate.setGetExtraInfo(MapTemplateModel::getDescr);
+        mapTemplate.setShow(template -> MapTemplateText.name(template, menuLanguage));
+        mapTemplate.setGetExtraInfo(template -> MapTemplateText.description(template, menuLanguage));
         mapGenerationMode.setShow(MapGenerationMode::toString);
         mapGenerationMode.setAllValues(
                 Map.of("Milty", MapGenerationMode.Milty, "Nucleus", MapGenerationMode.Nucleus), "Milty");

@@ -58,6 +58,23 @@ class DataOverlayTest extends BaseTi4Test {
     }
 
     @Test
+    void cardNotesCanBeTranslatedIndependentlyOfRulesText() throws IOException {
+        write("ru/action_cards/cards.json", """
+                {"abs": {"notes": "AC note"}}
+                """);
+        write("ru/secret_objectives/cards.json", """
+                {"btgk": {"notes": "SO note"}}
+                """);
+        var display = new LocalizedText(DataTranslations.load(root));
+        assertThat(display.field(ModelType.ACTION_CARD, "abs", "notes", "original", SupportedLanguage.RU))
+                .isEqualTo("AC note");
+        assertThat(display.field(ModelType.SECRET_OBJECTIVE, "btgk", "notes", "original", SupportedLanguage.RU))
+                .isEqualTo("SO note");
+        assertThat(display.field(ModelType.ACTION_CARD, "abs", "notes", "original", SupportedLanguage.EN))
+                .isEqualTo("original");
+    }
+
+    @Test
     void shortNameCanBeOverriddenIndependently() throws IOException {
         write("ru/promissory_notes/color.json", """
                 {"<color>_cf": {"shortName": "Краткое имя"}}

@@ -189,8 +189,7 @@ class PublishedRussianOverlayTest extends BaseTi4Test {
                 .isEqualTo("\n" + technology.localizedText(SupportedLanguage.RU))
                 .isNotEqualTo(english.getDescription()
                         .substring(english.getDescription().indexOf('\n')));
-        assertThat(russian.getFooter().getText())
-                .isEqualTo(english.getFooter().getText().replace("Source: ", "Источник: "));
+        assertThat(russian.getFooter().getText()).isEqualTo("Источник: «Пророчество королей»");
         assertThat(Mapper.getPlanet("jord")
                         .getRepresentationEmbed(false, SupportedLanguage.RU)
                         .getTitle())
