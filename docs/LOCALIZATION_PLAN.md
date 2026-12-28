@@ -21,7 +21,7 @@ Sources: six read-only surveys of `master` (message pipeline, components, slash 
 
 **Out of v1, possibly for good:**
 - All other homebrew content: about 6,460 of about 8,062 data entries (about 80%), and about 1.07M characters of rules text. Homebrew authors can opt in later with their own overlay files. Exception (2026-12-26): Discordant Stars, Uncharted Space and Absol's agendas have published Russian print files. Their names and rules text live in `homebrew_*.json` overlays next to the official `component-names.json`. A Russian name shared with an official component always resolves to the official one. Where the printed Russian card has different rules than the bot's component, only the name is translated. Absol's relics, technologies and units have no Russian print file: they reuse the official Russian name and keep English rules text. Homebrew message flows stay English.
-- Faction lore, quotes and flavour text (about 239k official characters). It adds nothing to play and has the highest copyright exposure.
+- Faction lore, quotes and flavour text (about 239k official characters). It adds nothing to play and has the highest copyright exposure. Exception (2026-12-28): the short flavour text on exploration cards, relics, action cards, leaders and planets uses the Russian reference workbook, in the overlays' `flavorText` field.
 - Channel and thread names (§3.9).
 - Admin, bothelper, developer and testbed output, `BotLogger` output and bot presence strings.
 - Pre-rendered art with English baked in: tiles, `strat_cards`, `hover_images`, `quick_reference`, and the 1,208 `imageURL` card scans.
@@ -160,7 +160,7 @@ Rules:
 - Localized display goes through `LocalizedText.name(model, lang)`, `shortName(...)` and `field(model, "text", lang)`, each falling back to English per field. The models' `getRepresentation*` and `getRepresentationEmbed` methods get `Lang` overloads.
 - English text hard-coded in model Java moves to bundle keys: the Starflare override at `ActionCardModel.java:75`, and the `**Type:** *Target*` format in `AgendaModel`.
 - Semi-enum values (`phase`, `window`, `target`, `type`) have only a few dozen distinct values (`For/Against` 284 times, `Elect Player` 139), so `data_vocab` translates each once.
-- Order: names and short names first, then rules text, then vocab. Lore is excluded.
+- Order: names and short names first, then rules text, then vocab. Lore is excluded, except the card flavour text noted above.
 - Full translated names come directly from the overlays when they identify a single component. Russian nicknames go in a new `alias/ru/*.properties`, never in the English alias files.
 - **Faction names** get a localized display name in messages and images, like any other component. They stay English wherever they are part of a channel name, a colour, a stats key or a ping lookup (open question 15).
 
@@ -670,7 +670,7 @@ All tests live in `src/test/java` and need no Spring context, like `SlashCommand
 - **Licensing decision.** On 2026-12-09, the project requester confirmed permission to use the Russian localization. The English and Russian spreadsheets supplied for this work are the matching references for the component-name overlays. [English reference](https://docs.google.com/spreadsheets/d/11sQx8tPPItgQyUE4kyaM1SleYNOTSiPTSTwDJ1XKTxQ/edit) · [Russian reference](https://docs.google.com/spreadsheets/d/1Qid8xI1j6Z1GIlJ4jqOq0J-F16nTj4nRjTvBIPdbF-g/edit)
   - The Russian workbook has an empty Breakthrough tab and lacks separate Twilight’s Fall tabs. Publisher examples verify the Last Bastion breakthrough and fourteen Twilight’s Fall component titles. For 33 more Twilight’s Fall abilities, the bot reuses a Russian ability or promissory note title where both the faction and English title match. These reused titles still need comparison with the printed cards. Other Twilight’s Fall technology names that duplicate an existing Russian technology need disambiguation for typed commands. [Thunder’s Edge rules, p. 8](https://hobbygames.ru/download/rules/sumerki-imperii-grozovoj-rubezh-rules.pdf#page=8) · [Twilight’s Fall rules, pp. 6 and 9](https://hobbygames.ru/download/rules/sumerki-imperii-grozovoj-rubezh-dop-rezhim.pdf#page=6)
   - Four additional leader titles come from community faction references. [The Nomad](https://twilight-imperium.fandom.com/ru/wiki/Кочевник) · [The Naalu Collective](https://twilight-imperium.fandom.com/ru/wiki/Клубок_Наалу) · [The Emirates of Hacan](https://twilight-imperium.fandom.com/ru/wiki/Хаканские_Эмираты)
-  - Names only is lower risk than full rules text. Lore is never translated.
+  - Names only is lower risk than full rules text. Faction lore is never translated.
   - Without permission, ship the bot's own translations of rules text, with recorded provenance.
 - **Style.** A Russian appendix to `BOT_MESSAGE_STYLING.md` covers:
   - gender-neutral subjects (`{player}: ...`, passive forms);

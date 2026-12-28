@@ -15,6 +15,7 @@ import java.util.Set;
 import java.util.StringTokenizer;
 import lombok.Getter;
 import ti4.ResourceHelper;
+import ti4.i18n.FracturePositions;
 import ti4.i18n.ModelType;
 import ti4.logging.BotLogger;
 import ti4.model.ColorModel;
@@ -188,6 +189,7 @@ public final class AliasHandler {
     }
 
     public static String resolveTile(String name) {
+        name = FracturePositions.canonical(name);
         List<String> tokenPlanets = Constants.TOKEN_PLANETS;
         if (tokenPlanets.contains(name.toLowerCase())) {
             return name;

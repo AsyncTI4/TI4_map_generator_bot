@@ -199,11 +199,11 @@ class GameUndoService {
 
     private static void sendUndoConfirmationMessage(
             Game game, int undoIndex, int latestUndoIndex, List<String> undoCommands) {
-        StringBuilder sb = new StringBuilder("Rolled back to save `")
-                .append(undoIndex)
-                .append("` from `")
-                .append(latestUndoIndex)
-                .append("`:\n");
+        StringBuilder sb = new StringBuilder(Msg.of("game.undo.rolledBack")
+                        .with("save", String.valueOf(undoIndex))
+                        .with("latest", String.valueOf(latestUndoIndex))
+                        .build(game))
+                .append('\n');
 
         String gameName = game.getName();
         for (int i = 0; i < undoCommands.size(); i++) {

@@ -18,6 +18,7 @@ import ti4.game.Tile;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.PatternHelper;
 import ti4.helpers.Storage;
+import ti4.i18n.FracturePositions;
 import ti4.i18n.Msg;
 import ti4.json.JsonMapperManager;
 import ti4.logging.BotLogger;
@@ -173,6 +174,7 @@ public final class TileHelper {
     }
 
     public static Tile getTile(GenericInteractionCreateEvent event, String tileNameOrPos, Game game) {
+        tileNameOrPos = FracturePositions.canonical(tileNameOrPos);
         if (TILE_WITH_NAME_PATTERN.matcher(tileNameOrPos).matches()) {
             // If the tileNameOrPos is in the format "123 (XYZ)", we extract the position only
             tileNameOrPos = tileNameOrPos

@@ -40,6 +40,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.omega_phase.PriorityTrackHelper.PriorityTrackMode;
+import ti4.i18n.FracturePositions;
 import ti4.i18n.Lang;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
@@ -812,7 +813,8 @@ class AutoCompleteProvider {
             case Constants.TILE_NAME, Constants.TILE_NAME_FROM, Constants.TILE_NAME_TO, Constants.HS_TILE_POSITION -> {
                 if (!GameManager.isValid(gameName)) return;
                 Game game = GameManager.getManagedGame(gameName).getGame();
-                String enteredValue = event.getFocusedOption().getValue().toLowerCase();
+                String enteredValue = FracturePositions.canonical(
+                        event.getFocusedOption().getValue().toLowerCase());
                 if (Constants.ADD_FOG_TILE.equals(subcommandName) && Constants.TILE_NAME.equals(optionName)) {
                     var options = searchModels(event, TileHelper.getAllTileModels(), null);
                     event.replyChoices(options).queue(Consumers.nop(), BotLogger::catchRestError);
@@ -827,10 +829,15 @@ class AutoCompleteProvider {
                     var options = mapTo25ChoicesThatContain(game.getTileMap().keySet(), enteredValue);
                     event.replyChoices(options).queue(Consumers.nop(), BotLogger::catchRestError);
                 } else {
+                    SupportedLanguage tileLanguage = Lang.of(game);
                     List<Command.Choice> options = game.getTileNameAutocompleteOptionsCache().stream()
-                            .filter(value -> value.getKey().toLowerCase().contains(enteredValue))
+                            .filter(value -> value.getKey().toLowerCase().contains(enteredValue)
+                                    || FracturePositions.localized(value.getKey(), tileLanguage)
+                                            .toLowerCase()
+                                            .contains(enteredValue))
                             .limit(25)
-                            .map(value -> new Command.Choice(value.getKey(), value.getValue()))
+                            .map(value -> new Command.Choice(
+                                    FracturePositions.localized(value.getKey(), tileLanguage), value.getValue()))
                             .collect(Collectors.toList());
                     event.replyChoices(options).queue(Consumers.nop(), BotLogger::catchRestError);
                 }
@@ -1645,7 +1652,8 @@ class AutoCompleteProvider {
             case Constants.REMOVE_TILE -> {
                 if (!Constants.POSITION.equals(optionName)) return;
                 Game game = GameManager.getManagedGame(gameName).getGame();
-                String enteredValue = event.getFocusedOption().getValue().toLowerCase();
+                String enteredValue = FracturePositions.canonical(
+                        event.getFocusedOption().getValue().toLowerCase());
                 List<Command.Choice> options = game.getTileMap().entrySet().stream()
                         .filter(entry -> entry.getValue().search(enteredValue))
                         .limit(25)

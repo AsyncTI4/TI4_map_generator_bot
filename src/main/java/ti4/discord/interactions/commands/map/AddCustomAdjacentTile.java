@@ -11,6 +11,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.FracturePositions;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.map.OneWayAdjacencyHintService;
@@ -29,8 +30,8 @@ class AddCustomAdjacentTile extends GameStateSubcommand {
 
     @Override
     public void execute(SlashCommandInteractionEvent event) {
-        String primaryTile =
-                event.getOption(Constants.PRIMARY_TILE).getAsString().toLowerCase();
+        String primaryTile = FracturePositions.canonical(
+                event.getOption(Constants.PRIMARY_TILE).getAsString().toLowerCase());
         String adjacentTiles =
                 event.getOption(Constants.ADJACENT_TILES).getAsString().toLowerCase();
         if (primaryTile.isBlank() || adjacentTiles.isBlank()) {

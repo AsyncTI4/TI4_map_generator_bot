@@ -98,6 +98,8 @@ import ti4.helpers.settingsFramework.menus.MiltySettings;
 import ti4.helpers.settingsFramework.menus.SourceSettings;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.FracturePositions;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.json.JsonMapperManager;
@@ -4380,6 +4382,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
     }
 
     public Tile getTileFromPositionOrAlias(String positionOrAlias) {
+        positionOrAlias = FracturePositions.canonical(positionOrAlias);
         if (getTileByPosition(positionOrAlias) != null) return getTileByPosition(positionOrAlias);
         return getTile(AliasHandler.resolveTile(positionOrAlias));
     }
@@ -5054,7 +5057,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
 
     public String getSCEmojiWordRepresentation(int scInitiative) {
         if (getStrategyCardModelByInitiative(scInitiative).isPresent()) {
-            return getStrategyCardModelByInitiative(scInitiative).get().getEmojiWordRepresentation();
+            return getStrategyCardModelByInitiative(scInitiative).get().getEmojiWordRepresentation(Lang.of(this));
         }
         return "SC#" + scInitiative;
     }

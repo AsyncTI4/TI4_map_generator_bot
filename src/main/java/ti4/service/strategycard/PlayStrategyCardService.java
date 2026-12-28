@@ -251,7 +251,10 @@ public class PlayStrategyCardService {
                     TurnActionLog.record(game, TurnActionLog.STRATEGIC);
                 }
                 GameEventService.commit(
-                        game, GameEventType.SC_PLAYED, player, Map.of("scNumber", scToPlay, "scName", stratCardName));
+                        game,
+                        GameEventType.SC_PLAYED,
+                        player,
+                        Map.of("scNumber", scToPlay, "scName", game.getSCName(scToPlay)));
                 BeansRelicHandler.offerTemporalDissidence(game, player, scToPlay);
                 scoreMaterCalyxaSovereignCrown(event, game, player, scModel);
                 if (!sendStrategyCardImage(mainGameChannel, scModel, lang)) {

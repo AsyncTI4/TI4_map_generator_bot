@@ -36,7 +36,7 @@ public class Texts {
         }
         Map<String, Object> resolved = new LinkedHashMap<>();
         msg.args().forEach((name, value) -> resolved.put(name, resolve(value, lang)));
-        String text = source.format(msg.key(), resolved, lang.locale());
+        String text = FracturePositions.localized(source.format(msg.key(), resolved, lang.locale()), lang);
         return lang == SupportedLanguage.PSEUDO ? PseudoLocalizer.decorate(text) : text;
     }
 

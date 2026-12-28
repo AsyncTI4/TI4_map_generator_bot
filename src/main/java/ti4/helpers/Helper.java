@@ -104,6 +104,7 @@ import ti4.helpers.thirtyk.ThirtyKExploreHooks;
 import ti4.helpers.thundersedge.TeHelperUnits;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.FracturePositions;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -120,6 +121,7 @@ import ti4.model.PlanetModel;
 import ti4.model.PublicObjectiveModel;
 import ti4.model.SecretObjectiveModel;
 import ti4.model.StrategyCardModel;
+import ti4.model.StrategyCardSetModel;
 import ti4.model.TechSpecialtyModel.TechSpecialty;
 import ti4.model.TechnologyModel;
 import ti4.model.UnitModel;
@@ -715,7 +717,11 @@ public final class Helper {
     @Deprecated
     public static String getSCName(int sc, Game game) {
         if (Optional.ofNullable(game.getScSetID()).isPresent() && !"null".equals(game.getScSetID())) {
-            return game.getStrategyCardSet().getSCName(sc);
+            StrategyCardSetModel strategyCards = game.getStrategyCardSet();
+            return strategyCards
+                    .getStrategyCardModelByInitiative(sc)
+                    .map(card -> card.localizedName(Lang.of(game)))
+                    .orElseGet(() -> strategyCards.getSCName(sc));
         }
         return "SC#" + sc;
     }
@@ -4472,7 +4478,7 @@ public final class Helper {
      * @return List of Strings
      */
     public static List<String> getListFromCSV(String commaSeparatedString) {
-        StringTokenizer tokenizer = new StringTokenizer(commaSeparatedString, ",");
+        StringTokenizer tokenizer = new StringTokenizer(FracturePositions.canonical(commaSeparatedString), ",");
         List<String> values = new ArrayList<>();
         while (tokenizer.hasMoreTokens()) {
             values.add(tokenizer.nextToken().trim());

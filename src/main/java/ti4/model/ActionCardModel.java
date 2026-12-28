@@ -171,8 +171,8 @@ public class ActionCardModel implements ModelInterface, EmbeddableModel {
         if (automation != null) eb.appendDescription("\n" + automation.cardLine(automationNotes));
 
         // FLAVOUR TEXT
-        if (includeFlavourText && getFlavorText().isPresent())
-            eb.addField("", "*" + getFlavorText().get() + "*", true);
+        String flavor = Mapper.getLocalizedText().flavorText(ModelType.ACTION_CARD, alias, flavorText, language);
+        if (includeFlavourText && flavor != null) eb.addField("", "*" + flavor + "*", true);
 
         // FOOTER
         StringBuilder footer = new StringBuilder();

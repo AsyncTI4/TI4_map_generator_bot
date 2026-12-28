@@ -39,6 +39,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.FracturePositions;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -199,7 +200,9 @@ public final class FOWPlusService {
     public static void doBlindActivation(ModalInteractionEvent event, Player player, Game game) {
         String factionChecker = player.factionButtonChecker();
         String origMessageId = event.getModalId().replace("blindActivation_", "");
-        String position = event.getValue(Constants.POSITION).getAsString().trim();
+        String position = FracturePositions.canonical(
+                        event.getValue(Constants.POSITION).getAsString())
+                .trim();
 
         if (!MapPositionMapper.isTilePositionValid(position)) {
             MessageHelper.sendMessageToChannel(

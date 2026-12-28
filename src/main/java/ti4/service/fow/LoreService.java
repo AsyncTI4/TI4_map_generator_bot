@@ -53,6 +53,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.SortHelper;
 import ti4.helpers.URLReaderHelper;
+import ti4.i18n.FracturePositions;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -930,7 +931,9 @@ public final class LoreService {
         // renamed/removed one of these fields — an in-flight stale modal. The modal processor wraps handlers
         // in try/catch, so such an NPE is logged, not fatal (dead UX only). Same applies to the "url" field
         // in importLoreFromURL. If this ever bites, null-check each getValue() before .getAsString().
-        String[] targets = event.getValue(Constants.POSITION).getAsString().split(",");
+        String[] targets = FracturePositions.canonical(
+                        event.getValue(Constants.POSITION).getAsString())
+                .split(",");
         String[] modalIdParts = event.getModalId().replace("gmLoreSave_", "").split(":", 5);
         String originalTarget = modalIdParts[0];
         String[] selectedOptions = Arrays.copyOfRange(modalIdParts, 1, modalIdParts.length);

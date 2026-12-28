@@ -214,12 +214,12 @@ class PublishedRussianOverlayTest extends BaseTi4Test {
     }
 
     @Test
-    void legendaryPlanetDisplaysLocalizeTitleWithoutChangingRulesText() {
+    void legendaryPlanetDisplaysLocalizeTitleAndRulesText() {
         var emelpar = Mapper.getPlanet("emelpar");
         var translated = emelpar.getLegendaryEmbed(SupportedLanguage.RU);
         assertThat(translated.getTitle()).contains("Акрополь");
-        assertThat(translated.getDescription())
-                .isEqualTo(emelpar.getLegendaryEmbed().getDescription());
+        assertThat(translated.getDescription()).startsWith("Вы можете перевернуть эту карту");
+        assertThat(emelpar.getLegendaryEmbed().getDescription()).startsWith("You may exhaust this card");
         assertThat(emelpar.getRepresentationEmbed(false, SupportedLanguage.RU).getFields())
                 .anySatisfy(field -> assertThat(field.getName()).contains("Акрополь"));
         assertThat(Mapper.getPlanet("mrte").localizedLegendaryAbilityName(SupportedLanguage.RU))

@@ -175,6 +175,15 @@ public class PlanetModel implements ModelInterface, EmbeddableModel {
                 .field(ModelType.PLANET, id, "legendaryAbilityName", legendaryAbilityName, language);
     }
 
+    public String localizedLegendaryAbilityText(SupportedLanguage language) {
+        return Mapper.getLocalizedText()
+                .field(ModelType.PLANET, id, "legendaryAbilityText", legendaryAbilityText, language);
+    }
+
+    private String localizedFlavorText(String field, String english, SupportedLanguage language) {
+        return Mapper.getLocalizedText().flavorText(ModelType.PLANET, id, field, "name", english, language);
+    }
+
     public MessageEmbed getRepresentationEmbed(boolean includeAliases) {
         return getRepresentationEmbed(includeAliases, SupportedLanguage.EN);
     }
@@ -215,12 +224,15 @@ public class PlanetModel implements ModelInterface, EmbeddableModel {
             String label =
                     StringUtils.abbreviate(MiscEmojis.LegendaryPlanet + legendaryTitle, MessageEmbed.TITLE_MAX_LENGTH);
             String ability = legendaryNotes == null
-                    ? legendaryAbilityText
-                    : legendaryAbilityText + "\n-# [" + legendaryNotes + "]";
+                    ? localizedLegendaryAbilityText(language)
+                    : localizedLegendaryAbilityText(language) + "\n-# [" + legendaryNotes + "]";
             eb.addField(label, ability, false);
         }
-        if (legendaryAbilityFlavourText != null) eb.addField("", legendaryAbilityFlavourText, false);
-        if (flavourText != null) eb.addField("", flavourText, false);
+        String legendaryFlavor =
+                localizedFlavorText("legendaryAbilityFlavorText", legendaryAbilityFlavourText, language);
+        if (legendaryFlavor != null) eb.addField("", legendaryFlavor, false);
+        String flavor = localizedFlavorText("flavorText", flavourText, language);
+        if (flavor != null) eb.addField("", flavor, false);
 
         sb = new StringBuilder();
         sb.append("ID: ").append(id);
@@ -251,9 +263,9 @@ public class PlanetModel implements ModelInterface, EmbeddableModel {
         eb.setTitle(prefix + StringUtils.abbreviate(title, titleLimit) + "__");
         eb.setColor(Color.black);
 
-        eb.setDescription(legendaryAbilityText);
+        eb.setDescription(localizedLegendaryAbilityText(language));
         if (legendaryNotes != null) {
-            eb.setDescription(legendaryAbilityText + "\n-# [" + legendaryNotes + "]");
+            eb.setDescription(localizedLegendaryAbilityText(language) + "\n-# [" + legendaryNotes + "]");
         }
         if (getStickerOrEmojiURL() != null) eb.setThumbnail(getStickerOrEmojiURL(), getImageAltText());
         return eb.build();

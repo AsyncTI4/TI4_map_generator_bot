@@ -9,6 +9,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.Constants;
+import ti4.i18n.FracturePositions;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -30,7 +31,8 @@ class SetHomeSystemPosition extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         Player player = getPlayer();
 
-        String hsTileString = event.getOption(Constants.HS_TILE_POSITION, null, OptionMapping::getAsString);
+        String hsTileString = FracturePositions.canonical(
+                event.getOption(Constants.HS_TILE_POSITION, null, OptionMapping::getAsString));
         if ("none".equalsIgnoreCase(hsTileString)) {
             player.setHomeSystemPosition(null);
             MessageHelper.sendMessageToEventChannel(

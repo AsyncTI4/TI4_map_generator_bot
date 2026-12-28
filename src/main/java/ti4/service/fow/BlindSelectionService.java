@@ -26,6 +26,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.FracturePositions;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -251,7 +252,9 @@ public class BlindSelectionService {
         String origMessageId = buttonData[1];
         String encodedButtonPrefix = buttonData[2];
         String type = buttonData[3];
-        String target = event.getValue(TARGET).getAsString().replace(" ", "").trim();
+        String target = FracturePositions.canonical(event.getValue(TARGET).getAsString())
+                .replace(" ", "")
+                .trim();
 
         String parsed = parseBlindTarget(game, type, target);
         boolean invalidTarget = parsed == null;
