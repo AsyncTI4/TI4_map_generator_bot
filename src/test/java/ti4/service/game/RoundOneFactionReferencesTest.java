@@ -8,6 +8,7 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.when;
 
+import java.io.File;
 import java.util.List;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
@@ -16,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
+import ti4.ResourceHelper;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Lang;
@@ -28,7 +30,23 @@ class RoundOneFactionReferencesTest extends BaseTi4Test {
     private final TextChannel actions = mock(TextChannel.class);
 
     @Test
-    void russianGameUsesBothScansAndFallsBackForHomebrewFactions() {
+    void russianCardsCoverEveryThundersEdgeReferenceByPlayableAlias() {
+        File[] cards =
+                ResourceHelper.getFile("quick_reference/TE/", "").listFiles((dir, name) -> name.endsWith(".png"));
+        assertThat(cards).isNotEmpty();
+        for (File card : cards) {
+            String alias = switch (card.getName()) {
+                case "dimohn.png" -> "dihmohn";
+                case "lanfir.png" -> "lanefir";
+                default -> card.getName().replace(".png", "");
+            };
+            assertThat(ResourceHelper.getFile("quick_reference/ru/", alias + ".webp"))
+                    .isNotEmpty();
+        }
+    }
+
+    @Test
+    void russianGameUsesBothScansAndLocalizedHomebrewCards() {
         Player keleres = player("keleresm");
         Player vaden = player("vaden");
         when(game.getActionsChannel()).thenReturn(actions);
@@ -44,8 +62,8 @@ class RoundOneFactionReferencesTest extends BaseTi4Test {
                     argThat(files -> files.size() == 3
                             && "keleres-front.webp".equals(files.get(0).getName())
                             && "keleres-back.webp".equals(files.get(1).getName())
-                            && files.get(2).getName().startsWith("vaden_ref_")),
-                    argThat(text -> text.startsWith("Справочные материалы")),
+                            && "vaden.webp".equals(files.get(2).getName())),
+                    argThat(text -> text.contains("Сканы планшетов") && text.contains("общий обзор")),
                     eq(true),
                     eq(false)));
         }
@@ -110,25 +128,60 @@ class RoundOneFactionReferencesTest extends BaseTi4Test {
     }
 
     @Test
-    void thundersEdgeUsesTheEditionSpecificEnglishReferenceInRussianGames() {
+    void russianThundersEdgeSendsLocalizedCardsForOfficialAndDiscordantStarsFactions() {
+        when(game.getLanguage()).thenReturn("ru");
         when(game.getActionsChannel()).thenReturn(actions);
-        Player mahact = player("mahact");
-        when(game.getRealPlayers()).thenReturn(List.of(mahact));
+        List<String> aliases = List.of("arborec", "nekro", "veldyr", "vaylerian", "tnelis", "nokar");
+        List<Player> seats =
+                aliases.stream().map(RoundOneFactionReferencesTest::player).toList();
+        when(game.getRealPlayers()).thenReturn(seats);
         when(game.isThundersEdge()).thenReturn(true);
 
-        try (var lang = mockStatic(Lang.class);
-                var messages = mockStatic(MessageHelper.class)) {
-            lang.when(() -> Lang.of(game)).thenReturn(SupportedLanguage.RU);
+        try (var messages = mockStatic(MessageHelper.class)) {
             RoundOneFactionReferences.send(game);
 
             messages.verify(() -> MessageHelper.sendMessageWithFiles(
                     eq(actions),
-                    argThat(files ->
-                            files.size() == 1 && files.getFirst().getName().startsWith("mahact_ref_")),
-                    argThat(text -> text.startsWith("Справочные материалы")),
+                    argThat(files -> names(files)
+                            .equals(aliases.stream().map(id -> id + ".webp").toList())),
+                    argThat(text -> text.contains("общий обзор") && !text.contains("Сканы планшетов")),
                     eq(true),
                     eq(false)));
             messages.verifyNoMoreInteractions();
+        }
+    }
+
+    @Test
+    void missingRussianCardDoesNotFallBackToTheEnglishImage() {
+        when(game.getLanguage()).thenReturn("ru");
+        when(game.getActionsChannel()).thenReturn(actions);
+        when(game.isThundersEdge()).thenReturn(true);
+        Player arborec = player("arborec");
+        when(game.getRealPlayers()).thenReturn(List.of(arborec));
+        try (var resources = mockStatic(ResourceHelper.class, org.mockito.Mockito.CALLS_REAL_METHODS);
+                var messages = mockStatic(MessageHelper.class)) {
+            resources
+                    .when(() -> ResourceHelper.getResourceFromFolder("quick_reference/ru/", "arborec.webp"))
+                    .thenReturn(null);
+            RoundOneFactionReferences.send(game);
+
+            messages.verify(() -> MessageHelper.sendMessageToChannel(
+                    eq(actions), argThat((String text) -> text.contains("arborec") && text.contains("не найдены"))));
+            messages.verifyNoMoreInteractions();
+        }
+    }
+
+    @Test
+    void russianFogGameDoesNotShareThundersEdgeCards() {
+        when(game.isThundersEdge()).thenReturn(true);
+        when(game.isFowMode()).thenReturn(true);
+        when(game.getLanguage()).thenReturn("ru");
+        when(game.getActionsChannel()).thenReturn(actions);
+        List<Player> seats = List.of(player("nekro"), player("nokar"));
+        when(game.getRealPlayers()).thenReturn(seats);
+        try (var messages = mockStatic(MessageHelper.class)) {
+            RoundOneFactionReferences.send(game);
+            messages.verifyNoInteractions();
         }
     }
 

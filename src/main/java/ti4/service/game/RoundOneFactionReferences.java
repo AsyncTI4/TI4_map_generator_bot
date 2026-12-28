@@ -24,50 +24,66 @@ final class RoundOneFactionReferences {
     private RoundOneFactionReferences() {}
 
     static void send(Game game) {
-        boolean shared = !game.isFowMode();
-        boolean hasRussianEdition = !game.isThundersEdge() && !game.isTwilightsFallMode();
         SupportedLanguage gameLanguage = Lang.of(game);
         List<Player> players = game.getRealPlayers();
-        boolean sharedRussian = shared && hasRussianEdition && gameLanguage == SupportedLanguage.RU;
-        if (shared) {
-            sendShared(game, players, gameLanguage, sharedRussian);
-        }
-        if (!shared && hasRussianEdition && gameLanguage == SupportedLanguage.RU) {
-            players.forEach(player -> sendPrivate(game, player));
+        boolean useRussianBoards =
+                gameLanguage == SupportedLanguage.RU && !game.isThundersEdge() && !game.isTwilightsFallMode();
+        if (!game.isFowMode()) {
+            sendShared(game, players, gameLanguage, useRussianBoards);
+        } else if (useRussianBoards) {
+            players.forEach(RoundOneFactionReferences::sendPrivate);
         }
     }
 
-    private static void sendShared(Game game, List<Player> players, SupportedLanguage language, boolean russian) {
+    private static void sendShared(
+            Game game, List<Player> players, SupportedLanguage language, boolean useRussianBoards) {
         var channel = game.getActionsChannel();
         if (channel == null) return;
 
-        String directory = REFERENCE_PATH + (game.isThundersEdge() ? "TE/" : "PoK/");
-        StringBuilder message = new StringBuilder(text(game, language, "shared"));
+        boolean russian = language == SupportedLanguage.RU;
+        String directory = REFERENCE_PATH + (russian ? "ru/" : game.isThundersEdge() ? "TE/" : "PoK/");
+        String extension = russian ? ".webp" : ".png";
+        StringBuilder message = new StringBuilder(Msg.of(MESSAGES + "shared").build(language));
         List<FileUpload> files = new ArrayList<>();
+        boolean hasBoards = false;
+        boolean hasCards = false;
         for (Player player : players) {
             String faction = player.getFaction();
-            List<File> boards = russian ? russianBoards(faction) : List.of();
+            List<File> boards = useRussianBoards ? russianBoards(faction) : List.of();
             if (!boards.isEmpty()) {
+                hasBoards = true;
                 boards.stream().map(FileUpload::fromData).forEach(files::add);
                 continue;
             }
-            String path = ResourceHelper.getResourceFromFolder(directory, faction.toLowerCase(Locale.ROOT) + ".png");
+            String path = ResourceHelper.getResourceFromFolder(directory, faction.toLowerCase(Locale.ROOT) + extension);
             if (path == null) {
                 var missing = Msg.of(MESSAGES + "missing").with("faction", faction);
                 message.append("\n- ").append(missing.build(language));
-            } else {
-                files.add(ImageUploads.createFileUpload(ImageHelper.read(path), faction + "_ref"));
+                continue;
             }
+            hasCards = true;
+            files.add(
+                    russian
+                            ? FileUpload.fromData(new File(path))
+                            : ImageUploads.createFileUpload(ImageHelper.read(path), faction + "_ref"));
         }
 
-        message.append("\n-# ").append(text(game, language, russian ? "boardNote" : "quickReferenceNote"));
+        if (files.isEmpty() && russian && !players.isEmpty() && !game.isTwilightsFallMode()) {
+            MessageHelper.sendMessageToChannel(channel, message.toString());
+            return;
+        }
+        if (hasBoards)
+            message.append("\n-# ").append(Msg.of(MESSAGES + "boardNote").build(language));
+        if (hasCards)
+            message.append("\n-# ")
+                    .append(Msg.of(MESSAGES + "quickReferenceNote").build(language));
         for (int start = 0; start < files.size(); start += MAX_ATTACHMENTS) {
             List<FileUpload> batch = files.subList(start, Math.min(start + MAX_ATTACHMENTS, files.size()));
             MessageHelper.sendMessageWithFiles(channel, batch, message.toString(), true, false);
         }
     }
 
-    private static void sendPrivate(Game game, Player player) {
+    private static void sendPrivate(Player player) {
         List<File> boards = russianBoards(player.getFaction());
         if (boards.isEmpty()) return;
 
@@ -75,7 +91,8 @@ final class RoundOneFactionReferences {
         if (thread == null) return;
 
         var language = SupportedLanguage.RU;
-        String message = text(game, language, "personal") + "\n-# " + text(game, language, "boardNote");
+        String message = Msg.of(MESSAGES + "personal").build(language) + "\n-# "
+                + Msg.of(MESSAGES + "boardNote").build(language);
         List<FileUpload> files = boards.stream().map(FileUpload::fromData).toList();
         MessageHelper.sendMessageWithFiles(thread, files, message, false, false);
     }
@@ -92,9 +109,5 @@ final class RoundOneFactionReferences {
         if (front == null || back == null) return List.of();
 
         return List.of(new File(front), new File(back));
-    }
-
-    private static String text(Game game, SupportedLanguage language, String key) {
-        return Msg.of(MESSAGES + key).build(language);
     }
 }
