@@ -374,8 +374,7 @@ public final class ButtonHelperSCs {
         game.removeStoredValue("prePassOnSC" + sc + "Round" + game.getRound() + player.getFaction());
         SupportedLanguage lang = Lang.of(player);
         List<Button> scButtons = new ArrayList<>();
-        scButtons.add(StrategyCardFollowMessages.dontFollow(
-                sc, game.getStrategyCardModelByInitiative(sc).get().getName(), lang));
+        scButtons.add(StrategyCardFollowMessages.dontFollow(sc, game.getSCName(sc, lang), lang));
         scButtons.add(StrategyCardFollowMessages.decideLater(sc, lang));
         event.getMessage()
                 .editMessage(StrategyCardFollowMessages.decideAgain().build(lang))
@@ -1901,7 +1900,7 @@ public final class ButtonHelperSCs {
             if (player.hasAbility("strategic_fluidity")) {
                 OnyxxaAbilityHandler.markFollowTokenPaid(game, player, scNum);
             }
-            ButtonHelperCommanders.resolveMuaatCommanderFollowCheck(player, game, event, Helper.getSCName(scNum, game));
+            ButtonHelperCommanders.resolveMuaatCommanderFollowCheck(player, game, event, game.getSCName(scNum));
         }
         MessageChannel channel = ButtonHelper.getSCFollowChannel(game, player, scNum);
         MessageHelper.sendMessageToChannel(
@@ -2073,8 +2072,7 @@ public final class ButtonHelperSCs {
                 FollowTokenSpend spend = spendFollowToken(game, player, scNum);
                 message = spend.text();
                 if (spend.outcome() == FollowTokenSpend.Outcome.SPENT) {
-                    ButtonHelperCommanders.resolveMuaatCommanderFollowCheck(
-                            player, game, event, Helper.getSCName(scNum, game));
+                    ButtonHelperCommanders.resolveMuaatCommanderFollowCheck(player, game, event, game.getSCName(scNum));
                 }
             }
 

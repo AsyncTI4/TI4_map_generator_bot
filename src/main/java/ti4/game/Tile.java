@@ -33,6 +33,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.FracturePositions;
 import ti4.i18n.Lang;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
@@ -452,7 +453,9 @@ public class Tile {
     @JsonIgnore
     public String getRepresentation(SupportedLanguage language) {
         String representation = Mapper.getTileRepresentation(tileID, language);
-        return representation == null ? tileID + "(" + getPosition() + ")" : representation;
+        return representation == null
+                ? tileID + "(" + FracturePositions.localized(getPosition(), language) + ")"
+                : representation;
     }
 
     @JsonIgnore
@@ -469,16 +472,18 @@ public class Tile {
     public String getRepresentationForButtons(Game game, Player player) {
         try {
             if (game != null && game.isFowMode()) {
-                if (player == null) return getPosition();
+                SupportedLanguage language = Lang.of(game);
+                String label = FracturePositions.localized(getPosition(), language);
+                if (player == null) return label;
 
                 Set<String> tilesToShow = FoWHelper.getTilePositionsToShow(game, player);
                 if (tilesToShow.contains(getPosition()) && !StringUtils.isEmpty(getRepresentation())) {
-                    return getPosition() + " (" + getRepresentation(Lang.of(game)) + ")";
+                    return label + " (" + getRepresentation(language) + ")";
                 } else {
-                    return getPosition();
+                    return label;
                 }
             } else {
-                return getPosition() + " (" + getRepresentation(Lang.of(game)) + ")";
+                return getAutoCompleteName(Lang.of(game));
             }
 
         } catch (Exception e) {
@@ -494,7 +499,7 @@ public class Tile {
     @JsonIgnore
     public String getAutoCompleteName(SupportedLanguage language) {
         try {
-            return getPosition() + " (" + getRepresentation(language) + ")";
+            return FracturePositions.localized(getPosition(), language) + " (" + getRepresentation(language) + ")";
         } catch (Exception e) {
             return tileID;
         }

@@ -9,17 +9,26 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.spy;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Stream;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import org.junit.jupiter.api.Test;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
+import ti4.game.Tile;
+import ti4.helpers.Helper;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
+import ti4.model.Source.ComponentSource;
+import ti4.model.TileHelper;
 import ti4.service.explore.ExploreService;
 import ti4.testUtils.BaseTi4Test;
 
@@ -126,5 +135,164 @@ class RussianGameMessagesTest extends BaseTi4Test {
             ExploreService.secondHalfOfExpInfo(List.of("frontier"), mock(MessageChannel.class), "1", game, true, false);
         }
         return String.join("", sent);
+    }
+
+    @Test
+    void relicActionCardAndLeaderFlavorTextIsNeverEnglishOnATranslatedCard() {
+        assertRussianOrMissing(Mapper.getRelic("shard").getRepresentationEmbed(false, true, SupportedLanguage.RU));
+        for (var card : Mapper.getActionCards().values()) {
+            if (isTranslated(ModelType.ACTION_CARD, card.getAlias())) {
+                assertRussianOrMissing(card.getRepresentationEmbed(false, true, null, SupportedLanguage.RU));
+            }
+        }
+        for (var leader : Mapper.getLeaders().values()) {
+            if (isTranslated(ModelType.LEADER, leader.getId())) {
+                assertRussianOrMissing(
+                        leader.getRepresentationEmbed(false, false, false, true, false, SupportedLanguage.RU));
+            }
+        }
+        for (var relic : Mapper.getRelics().values()) {
+            if (isTranslated(ModelType.RELIC, relic.getAlias())) {
+                assertRussianOrMissing(relic.getRepresentationEmbed(false, true, SupportedLanguage.RU));
+            }
+        }
+    }
+
+    @Test
+    void flavorTextKeepsEnglishForEnglishGamesAndHidesItWhenOnlyTheRulesAreTranslated() {
+        LocalizedText text = Mapper.getLocalizedText();
+        assertThat(text.flavorText(ModelType.LEADER, "arborecagent", "lore", SupportedLanguage.EN))
+                .isEqualTo("lore");
+        assertThat(text.flavorText(ModelType.LEADER, "arborecagent", "lore", SupportedLanguage.RU))
+                .startsWith("«Я арборек.");
+        assertThat(text.flavorText(ModelType.LEADER, "yinagent", "lore", SupportedLanguage.RU))
+                .isNull();
+        assertThat(text.flavorText(ModelType.LEADER, "untranslated", "lore", SupportedLanguage.RU))
+                .isEqualTo("lore");
+    }
+
+    private static boolean isTranslated(ModelType type, String id) {
+        return Mapper.getLocalizedText().field(type, id, "text", null, SupportedLanguage.RU) != null;
+    }
+
+    private static void assertRussianOrMissing(MessageEmbed embed) {
+        assertThat(embed.getFields())
+                .as(embed.getTitle())
+                .allSatisfy(field -> assertThat(field.getValue()).containsPattern("[А-Яа-я]{3}"));
+    }
+
+    @Test
+    void expansionNamesAreRussianInEveryMessage() throws IOException {
+        Path folder = Path.of("src/main/resources/i18n");
+        try (Stream<Path> files = Files.walk(folder)) {
+            for (Path file :
+                    files.filter(f -> f.toString().endsWith("_ru.properties")).toList()) {
+                assertThat(Files.readAllLines(file).stream().filter(line -> !line.startsWith("#")))
+                        .as(file.toString())
+                        .noneMatch(line -> line.matches(".*(Thunder\\W{1,2}s Edge|Twilight\\W{1,2}s Fall).*"));
+            }
+        }
+    }
+
+    @Test
+    void strategyCardNamesFollowTheGameLanguage() {
+        Game game = new Game();
+        game.setScSetID("te");
+        assertThat(Helper.getSCName(3, game)).isEqualTo("Politics");
+        try (var lang = mockStatic(Lang.class, CALLS_REAL_METHODS)) {
+            lang.when(() -> Lang.of(any(Game.class))).thenReturn(SupportedLanguage.RU);
+            assertThat(Msg.of("turn.startButtons.playStrategyCard.button")
+                            .with("strategyCard", Helper.getSCName(3, game))
+                            .build(SupportedLanguage.RU))
+                    .isEqualTo("Разыграть «Политика»");
+            assertThat(game.getSCName(3)).isEqualTo("Politics");
+        }
+    }
+
+    @Test
+    void planetTextsFollowTheLanguage() {
+        var styx = Mapper.getPlanet("styx");
+        assertThat(styx.localizedLegendaryAbilityText(SupportedLanguage.RU)).startsWith("Когда вы получаете");
+        assertThat(styx.localizedLegendaryAbilityText(SupportedLanguage.EN)).startsWith("When you gain");
+
+        var ocean = Mapper.getPlanet("ocean3");
+        assertThat(ocean.localizedName(SupportedLanguage.RU)).isEqualTo("Глубоководная впадина");
+        assertThat(ocean.getRepresentationEmbed(false, SupportedLanguage.RU)
+                        .getFields()
+                        .getLast()
+                        .getValue())
+                .startsWith("*Абиссальная впадина");
+        assertThat(ocean.getRepresentationEmbed(false, SupportedLanguage.EN)
+                        .getFields()
+                        .getLast()
+                        .getValue())
+                .startsWith("The Abyssal zone");
+    }
+
+    @Test
+    void fracturePositionsCanBeReadAndTypedInRussian() {
+        Tile tile = new Tile("fracture4", "frac4");
+        assertThat(tile.getRepresentationForButtons(SupportedLanguage.RU)).startsWith("разлом4 (");
+        assertThat(tile.getRepresentationForButtons(SupportedLanguage.EN)).startsWith("frac4 (");
+        assertThat(FracturePositions.localized("frac12 → 305", SupportedLanguage.RU))
+                .isEqualTo("разлом12 → 305");
+        assertThat(FracturePositions.localized("<:frac4:123> /frac4.png fracture4", SupportedLanguage.RU))
+                .isEqualTo("<:frac4:123> /frac4.png fracture4");
+        assertThat(Helper.getListFromCSV("Разлом4, фрак12, frac5, 305"))
+                .containsExactly("frac4", "frac12", "frac5", "305");
+
+        Game game = new Game();
+        game.setTile(tile);
+        for (String typed : List.of("разлом4", "Разлом4", "frac4")) {
+            assertThat(TileHelper.getTile(null, typed, game)).as(typed).isSameAs(tile);
+            assertThat(game.getTileFromPositionOrAlias(typed)).as(typed).isSameAs(tile);
+        }
+    }
+
+    @Test
+    void importedLoreIsRussian() {
+        var text = Mapper.getLocalizedText();
+        int lore = 0;
+        for (var faction : Mapper.getFactionsValues()) {
+            for (String field : List.of("lore", "quotes")) {
+                String russian = text.field(ModelType.FACTION, faction.getAlias(), field, null, SupportedLanguage.RU);
+                if (russian == null) continue;
+                assertThat(russian).as(faction.getAlias() + " " + field).containsPattern("[А-Яа-я]{3}");
+                assertThat(russian).as(faction.getAlias() + " " + field).doesNotContain(" the ");
+                if ("lore".equals(field)) lore++;
+            }
+        }
+        assertThat(lore).isEqualTo(25);
+        assertThat(text.field(ModelType.GALACTIC_EVENT, "age_exploration", "flavorText", null, SupportedLanguage.RU))
+                .startsWith("«Почти достал");
+    }
+
+    @Test
+    void expeditionButtonIsTranslated() {
+        Msg label = Msg.of("common.expeditions.remaining.button").with("count", 4);
+        assertThat(label.build(SupportedLanguage.RU)).isEqualTo("Отправиться в экспедицию (осталось: 4)");
+        assertThat(label.build(SupportedLanguage.EN)).isEqualTo("Do an Expedition (4 Remaining)");
+    }
+
+    @Test
+    void officialCardNotesAreRussian() {
+        Set<ComponentSource> official = Set.of(
+                ComponentSource.base,
+                ComponentSource.pok,
+                ComponentSource.thunders_edge,
+                ComponentSource.codex1,
+                ComponentSource.codex2,
+                ComponentSource.codex3,
+                ComponentSource.codex4);
+        assertThat(Mapper.getSecretObjectives().values())
+                .filteredOn(card -> card.getNotes() != null && official.contains(card.getSource()))
+                .isNotEmpty()
+                .allSatisfy(card ->
+                        assertThat(card.localizedNotes(SupportedLanguage.RU)).matches("(?s).*[А-Яа-я].*"));
+        assertThat(Mapper.getActionCards().values())
+                .filteredOn(card -> card.getNotes() != null && official.contains(card.getSource()))
+                .isNotEmpty()
+                .allSatisfy(card ->
+                        assertThat(card.localizedNotes(SupportedLanguage.RU)).matches("(?s).*[А-Яа-я].*"));
     }
 }

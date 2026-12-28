@@ -29,7 +29,7 @@ class NotepadButtonHandler {
 
     @ButtonHandler(value = "notepadPost", save = false)
     public static void postNotepad(Player player) {
-        String notes = "__Here are your notes:__\n" + getNotes(player);
+        String notes = Msg.of("common.notepad.heading").build(player.getGame()) + "\n" + getNotes(player);
         MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), notes);
     }
 
@@ -38,15 +38,18 @@ class NotepadButtonHandler {
         String modalID = "notepadModal";
         String fieldID = "notes";
         String notes = getNotes(player);
-        Builder textInputBuilder =
-                TextInput.create(fieldID, TextInputStyle.PARAGRAPH).setPlaceholder("Start typing your notes...");
+        Builder textInputBuilder = TextInput.create(fieldID, TextInputStyle.PARAGRAPH)
+                .setPlaceholder(Msg.of("common.notepad.placeholder").build(player.getGame()));
         if (!notes.isBlank()) {
             textInputBuilder.setValue(notes);
         }
-        String title = player.getFlexibleDisplayName() + "'s Notepad";
+        String title = Msg.of("common.notepad.title")
+                .with("player", player.getFlexibleDisplayName())
+                .build(player.getGame());
         title = title.substring(0, Math.min(title.length(), 45));
         Modal modal = Modal.create(modalID, title)
-                .addComponents(Label.of("Edit summary", textInputBuilder.build()))
+                .addComponents(
+                        Label.of(Msg.of("common.notepad.label").build(player.getGame()), textInputBuilder.build()))
                 .build();
         event.replyModal(modal).queue(Consumers.nop(), BotLogger::catchRestError);
     }

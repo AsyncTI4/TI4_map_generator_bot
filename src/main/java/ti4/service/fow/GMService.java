@@ -37,6 +37,7 @@ import ti4.helpers.RandomHelper;
 import ti4.helpers.RelicHelper;
 import ti4.helpers.ThreadGetter;
 import ti4.helpers.adjacency.AdjacencyPurpose;
+import ti4.i18n.FracturePositions;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -324,7 +325,8 @@ public final class GMService {
 
     @ModalHandler("gmWhoCanSeeResolve")
     public static void resolveWhoCanSeePosition(ModalInteractionEvent event, Game game) {
-        String position = event.getValue(Constants.POSITION).getAsString();
+        String position =
+                FracturePositions.canonical(event.getValue(Constants.POSITION).getAsString());
         if (!MapPositionMapper.isTilePositionValid(position)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),

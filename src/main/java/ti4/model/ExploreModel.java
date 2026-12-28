@@ -4,7 +4,6 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import lombok.Data;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
@@ -155,19 +154,11 @@ public class ExploreModel implements ModelInterface, EmbeddableModel {
         }
 
         if (showFlavorText) {
-            String flavor = localizedFlavorText(language);
+            String flavor = Mapper.getLocalizedText().flavorText(ModelType.EXPLORE, id, flavorText, language);
             if (flavor != null) eb.addField("", flavor, false);
         }
 
         return eb.build();
-    }
-
-    @Nullable
-    private String localizedFlavorText(SupportedLanguage language) {
-        if (flavorText == null || language.isEnglish()) return flavorText;
-        String translated = Mapper.getLocalizedText().field(ModelType.EXPLORE, id, "flavorText", flavorText, language);
-        boolean cardIsTranslated = !localizedText(language).equals(text);
-        return translated.equals(flavorText) && cardIsTranslated ? null : translated;
     }
 
     private Color getEmbedColor() {

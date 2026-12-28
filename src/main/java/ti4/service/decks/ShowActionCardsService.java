@@ -206,7 +206,9 @@ public class ShowActionCardsService {
                     Mapper.getActionCard(acEntryList.getValue().getFirst().getKey());
             sb.append(model.getRepresentationJustText(game));
             if (model.getNotes() != null) {
-                sb.append("\n> -# [").append(model.getNotes()).append("]");
+                sb.append("\n> -# [")
+                        .append(model.localizedNotes(Lang.of(game)))
+                        .append("]");
             }
         }
         return sb.toString();
@@ -277,7 +279,9 @@ public class ShowActionCardsService {
             ActionCardModel model = Mapper.getActionCard(entry.getValue().getFirst());
             sb.append(model.getRepresentationJustText(game));
             if (model.getNotes() != null) {
-                sb.append("\n> -# [").append(model.getNotes()).append("]");
+                sb.append("\n> -# [")
+                        .append(model.localizedNotes(Lang.of(game)))
+                        .append("]");
             }
         }
         return sb.toString();

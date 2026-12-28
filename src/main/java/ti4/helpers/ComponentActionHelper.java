@@ -110,7 +110,7 @@ public class ComponentActionHelper {
                 continue;
             }
             TechnologyModel techRep = Mapper.getTechs().get(tech);
-            String techName = techRep.getName();
+            String techName = techRep.localizedName(Lang.of(game));
             String techEmoji = techRep.getCondensedReqsEmojis(true);
             String techText = techRep.getText();
 
@@ -171,10 +171,15 @@ public class ComponentActionHelper {
             if (game.getStoredValue("mercCommander").isEmpty()) {
                 game.setStoredValue("mercCommander", UnusedCommanderHelper.getUnusedCommander(game));
             }
-            String commanderName =
-                    StringUtils.capitalize(game.getStoredValue("mercCommander").replace("commander", " Commander"));
+            String mercenaryId = game.getStoredValue("mercCommander");
+            LeaderModel mercenary = Mapper.getLeader(mercenaryId);
+            String commanderName = Lang.of(game) == SupportedLanguage.EN || mercenary == null
+                    ? StringUtils.capitalize(mercenaryId.replace("commander", " Commander"))
+                    : mercenary.localizedName(Lang.of(game));
             compButtons.add(Buttons.red(
-                    factionChecker + prefix + "mercenariesForHireAction_", "Spend 3 Trade Goods For " + commanderName));
+                    factionChecker + prefix + "mercenariesForHireAction_",
+                    Msg.of("turn.actionMenu.mercenary.button").with("name", commanderName),
+                    Lang.of(game)));
         }
         if (ButtonHelper.getNumberOfStarCharts(p1) > 1) {
             compButtons.add(Buttons.red(
@@ -264,7 +269,7 @@ public class ComponentActionHelper {
                     continue;
                 }
 
-                String leaderName = leaderModel.getName();
+                String leaderName = leaderModel.localizedName(Lang.of(game));
 
                 TI4Emoji factionEmoji = LeaderEmojis.getLeaderEmoji(leader);
                 if (leaderModel.hasActionWindow() || leaderModel.isSsruu()) {
@@ -542,7 +547,7 @@ public class ComponentActionHelper {
                         && !"acq".equalsIgnoreCase(pn)
                         && !"bapnconc".equalsIgnoreCase(pn)) {
                     PromissoryNoteModel pnModel = Mapper.getPromissoryNotes().get(pn);
-                    String pnName = pnModel.getName();
+                    String pnName = pnModel.localizedName(Lang.of(game));
                     Button pnButton = Buttons.red(
                             factionChecker + prefix + "pn_" + pn,
                             Msg.of("common.actionMenu.use.button").with("name", pnName),
@@ -582,8 +587,10 @@ public class ComponentActionHelper {
         if (p1.hasAbility("meditation")
                 && (p1.getStrategicCC() > 0 || p1.hasRelicReady("emelpar"))
                 && !p1.getExhaustedTechs().isEmpty()) {
-            Button abilityButton =
-                    Buttons.green(factionChecker + prefix + "ability_meditation", "Meditation", FactionEmojis.kolume);
+            Button abilityButton = Buttons.green(
+                    factionChecker + prefix + "ability_meditation",
+                    Mapper.getAbility("meditation").localizedName(Lang.of(game)),
+                    FactionEmojis.kolume);
             compButtons.add(abilityButton);
         }
         if (p1.hasAbility("orbital_drop") && (p1.getStrategicCC() > 0 || p1.hasRelicReady("emelpar"))) {
@@ -775,7 +782,15 @@ public class ComponentActionHelper {
         return abbreviate(
                 Msg.of("turn.actionMenu.copy")
                         .with("leader", leaderName)
-                        .with("faction", faction)
+                        .with(
+                                "faction",
+                                Mapper.getLocalizedText()
+                                        .field(
+                                                ModelType.FACTION,
+                                                faction.toLowerCase(),
+                                                "shortName",
+                                                faction,
+                                                Lang.of(game)))
                         .build(game),
                 80);
     }

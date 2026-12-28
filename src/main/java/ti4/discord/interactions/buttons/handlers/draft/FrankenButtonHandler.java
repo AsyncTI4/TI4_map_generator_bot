@@ -443,7 +443,7 @@ public class FrankenButtonHandler {
                             }
                             String draftType = "FrankenDraft";
                             if (draft instanceof TwilightsFallFrankenDraft) {
-                                draftType = "Twilight's Fall Draft";
+                                draftType = Msg.of("setup.bag.twilightDraft").build(game);
                             }
                             String msg = Msg.of("setup.bag.complete")
                                     .with("ping", game.getPing())

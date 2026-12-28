@@ -72,7 +72,7 @@ class WinnuButtonHandler {
         }
         PlayStrategyCardService.playSC(event, sc, game, game.getMainGameChannel(), player, true, isOverrule);
         if (isOverrule) {
-            OverruleStatsService.get().recordChoice(game.getName(), Helper.getSCName(sc, game));
+            OverruleStatsService.get().recordChoice(game.getName(), game.getSCName(sc));
         }
         if (isOverrule && sc == 5 && !game.isFowMode()) {
             MessageHelper.sendMessageToChannel(

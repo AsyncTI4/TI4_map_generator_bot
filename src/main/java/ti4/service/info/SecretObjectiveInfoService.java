@@ -196,7 +196,9 @@ public class SecretObjectiveInfoService {
                                 .append(")");
                     }
                     if (soModel.getNotes() != null) {
-                        sb.append("\n> -# [").append(soModel.getNotes()).append("]");
+                        sb.append("\n> -# [")
+                                .append(soModel.localizedNotes(language))
+                                .append("]");
                     }
                     sb.append('\n');
                 }
@@ -247,7 +249,7 @@ public class SecretObjectiveInfoService {
                 .append("): ")
                 .append(soDescription);
         if (so.getNotes() != null) {
-            sb.append("\n> -# [").append(so.getNotes()).append("]");
+            sb.append("\n> -# [").append(so.localizedNotes(language)).append("]");
         }
         if (newLine) {
             sb.append('\n');

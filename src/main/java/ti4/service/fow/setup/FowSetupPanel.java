@@ -149,7 +149,9 @@ public final class FowSetupPanel {
         } else {
             base = Msg.of("fow.wizard.new").build(game);
         }
-        if (game.isTwilightsFallMode()) base += " · Twilight's Fall";
+        if (game.isTwilightsFallMode()) {
+            base += " · " + Msg.of("setup.queue.x_tf").build(game);
+        }
         if (game.isFrankenGame()) base += " · Franken";
         return base;
     }

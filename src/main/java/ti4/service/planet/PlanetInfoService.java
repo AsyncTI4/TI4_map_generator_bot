@@ -75,9 +75,10 @@ public class PlanetInfoService {
         String legendaryAbilityText = planet == null ? null : planet.getLegendaryAbilityText();
         if (legendaryAbilityName == null) {
             legendaryAbilityName = planetModel.localizedLegendaryAbilityName(language);
-            legendaryAbilityText = planetModel.getLegendaryAbilityText();
+            legendaryAbilityText = planetModel.localizedLegendaryAbilityText(language);
         } else if (legendaryAbilityName.equals(planetModel.getLegendaryAbilityName())) {
             legendaryAbilityName = planetModel.localizedLegendaryAbilityName(language);
+            legendaryAbilityText = planetModel.localizedLegendaryAbilityText(language);
         }
         if (legendaryAbilityName != null) {
             String title = StringUtils.abbreviate(

@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Objects;
 import ti4.game.Game;
 import ti4.game.Tile;
+import ti4.i18n.FracturePositions;
 import ti4.i18n.Msg;
 import ti4.image.draw.HorizontalAlign;
 import ti4.image.draw.OutlinedText;
@@ -126,7 +127,12 @@ final class ConnectionStripSection {
         }
         g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         g2.drawImage(tileImage, cell.x + (CELL_WIDTH - size) / 2, cell.y + LABEL_HEIGHT - padding, size, size, null);
-        drawLabel(g2, connection.position(), cell, LABEL_HEIGHT + hexHeight + 18, Fonts.ti(24));
+        drawLabel(
+                g2,
+                FracturePositions.localized(connection.position(), ctx.language()),
+                cell,
+                LABEL_HEIGHT + hexHeight + 18,
+                Fonts.ti(24));
     }
 
     private static void drawLabel(Graphics2D g2, String text, Point cell, int centreY, Font font) {

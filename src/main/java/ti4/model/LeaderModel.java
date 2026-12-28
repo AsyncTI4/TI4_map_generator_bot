@@ -196,10 +196,6 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
         return LeaderEmojis.getLeaderTypeEmoji(type);
     }
 
-    private Optional<String> getFlavourText() {
-        return Optional.ofNullable(flavourText);
-    }
-
     public Optional<String> getHomebrewReplacesID() {
         return Optional.ofNullable(homebrewReplacesID);
     }
@@ -334,8 +330,9 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
             fieldContent += "\n-# [" + notes + "]";
         }
         eb.addField(fieldTitle, fieldContent, false);
-        if (includeFlavourText && getFlavourText().isPresent()) {
-            eb.addField(" ", "*" + getFlavourText().get() + "*", false);
+        String flavor = localized.flavorText(ModelType.LEADER, id, flavourText, language);
+        if (includeFlavourText && flavor != null) {
+            eb.addField(" ", "*" + flavor + "*", false);
         }
 
         // FOOTER

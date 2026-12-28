@@ -126,7 +126,8 @@ public class RelicModel implements ModelInterface, EmbeddableModel {
             eb.setDescription(localizedText(language) + "\n-# [" + notes + "]");
         }
         if (automation != null) eb.appendDescription("\n" + automation.cardLine(automationNotes));
-        if (includeFlavourText && flavourText != null) eb.addField("", flavourText, false);
+        String flavor = Mapper.getLocalizedText().flavorText(ModelType.RELIC, alias, flavourText, language);
+        if (includeFlavourText && flavor != null) eb.addField("", flavor, false);
 
         // Colour
         if (isFakeRelic()) {
