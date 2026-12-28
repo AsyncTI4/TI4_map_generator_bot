@@ -30,11 +30,16 @@ public final class ImageResources {
 
     @Nullable
     public static String tile(String name, SupportedLanguage language) {
+        return localizedOr("tiles/", name, language);
+    }
+
+    @Nullable
+    private static String localizedOr(String folder, String name, SupportedLanguage language) {
         if (language != SupportedLanguage.EN && language != SupportedLanguage.PSEUDO) {
-            String localized = find("tiles/" + language.tag() + "/", name);
+            String localized = find(folder + language.tag() + "/", name);
             if (localized != null) return localized;
         }
-        return tile(name);
+        return find(folder, name);
     }
 
     @Nullable
@@ -117,6 +122,11 @@ public final class ImageResources {
     }
 
     @Nullable
+    public static String general(String name, SupportedLanguage language) {
+        return localizedOr("general/", name, language);
+    }
+
+    @Nullable
     public static String unit(String name) {
         if (name.endsWith(Constants.UNIT_DD) && RenderRandom.oneIn("unit.destroyerEye", Constants.EYE_CHANCE)) {
             name = DESTROYER.matcher(name).replaceFirst(Constants.UNIT_DD_EYE);
@@ -190,9 +200,14 @@ public final class ImageResources {
 
     @Nullable
     public static String tokenOrAttachment(String tokenID) {
+        return tokenOrAttachment(tokenID, SupportedLanguage.EN);
+    }
+
+    @Nullable
+    public static String tokenOrAttachment(String tokenID, SupportedLanguage language) {
         String tokenPath = attachment(tokenID);
         if (tokenPath == null || !(new File(tokenPath).exists())) {
-            tokenPath = token(tokenID);
+            tokenPath = token(tokenID, language);
             if (tokenPath == null) {
                 BotLogger.warning("Could not find token path: " + tokenID);
                 return null;
@@ -223,8 +238,18 @@ public final class ImageResources {
     }
 
     @Nullable
+    public static String playerArea(String name, SupportedLanguage language) {
+        return localizedOr("player_area/", name, language);
+    }
+
+    @Nullable
     public static String token(String name) {
         return find("tokens/", name);
+    }
+
+    @Nullable
+    public static String token(String name, SupportedLanguage language) {
+        return localizedOr("tokens/", name, language);
     }
 
     @Nullable

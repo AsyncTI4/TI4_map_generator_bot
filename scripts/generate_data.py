@@ -267,7 +267,7 @@ def translation_types() -> List[str]:
 
 
 def aggregate_translations(language: str) -> Dict[str, Any]:
-    """Collect the translated component fields and the tiles drawn with translated names"""
+    """Collect the translated component fields and the images drawn with translated words"""
     components = {}
     for folder in sorted((Path(TRANSLATIONS_FOLDER) / language).glob("*")):
         entries = {}
@@ -283,7 +283,19 @@ def aggregate_translations(language: str) -> Dict[str, Any]:
     tile_images = sorted(
         path.stem for path in (Path(TILES_FOLDER) / language).glob("*.png")
     )
-    return {"components": components, "tileImages": tile_images}
+    return {
+        "components": components,
+        "tileImages": tile_images,
+        "tokenImages": translated_images("tokens", language),
+        "generalImages": translated_images("general", language),
+    }
+
+
+def translated_images(folder: str, language: str) -> List[str]:
+    """List the file names redrawn with translated words, which replace the ones in the parent folder"""
+    return sorted(
+        path.name for path in (Path(TILES_FOLDER).parent / folder / language).glob("*.png")
+    )
 
 
 def write_translations_file(language: str, output_dir: Path):

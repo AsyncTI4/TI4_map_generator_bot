@@ -12,6 +12,7 @@ import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.helpers.RenderRandom;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.ColorUtil;
 import ti4.image.draw.FactionIcons;
@@ -58,7 +59,13 @@ final class ScoringBandSection {
                 .map(entry -> card(game, fog, entry.objective(), entry.stage(), language))
                 .toList();
         ScoringBand.Data data = new ScoringBand.Data(
-                game.getVp(), extendedGoal(game), highestScore(game), track(game, fog), cards, turnOrder(game, fog));
+                game.getVp(),
+                extendedGoal(game),
+                highestScore(game),
+                track(game, fog),
+                cards,
+                turnOrder(game, fog),
+                language);
         PlayerAreaStyle bandStyle = style == PlayerAreaStyle.GLANCE ? PlayerAreaStyle.EMOJI : style;
         ScoringBand.Drawn drawn = ScoringBand.draw(g2, bandStyle, data, x, y, width);
         registerOverlays(game, overlays, entries, drawn.cardBounds());
@@ -78,6 +85,7 @@ final class ScoringBandSection {
         if (!MegagameGroupService.isActive(game)) {
             return List.of(new OrderRow("", seats(game, fog, seats)));
         }
+        SupportedLanguage language = Lang.of(game);
         List<OrderRow> rows = new ArrayList<>();
         List<Player> grouped = new ArrayList<>();
         for (String group : MegagameGroupService.groups(game)) {
@@ -85,12 +93,17 @@ final class ScoringBandSection {
                     .filter(MegagameGroupService.members(game, group)::contains)
                     .toList();
             grouped.addAll(members);
-            rows.add(new OrderRow("Group " + group, seats(game, fog, members)));
+            rows.add(new OrderRow(groupLabel(group, language), seats(game, fog, members)));
         }
         List<Player> ungrouped =
                 seats.stream().filter(player -> !grouped.contains(player)).toList();
-        rows.add(new OrderRow(ungrouped.isEmpty() ? "" : "No group", seats(game, fog, ungrouped)));
+        rows.add(new OrderRow(
+                ungrouped.isEmpty() ? "" : Msg.of("image.group.none").build(language), seats(game, fog, ungrouped)));
         return List.copyOf(rows);
+    }
+
+    static String groupLabel(String group, SupportedLanguage language) {
+        return Msg.of("image.group.named").with("group", group).build(language);
     }
 
     private static List<Seat> seats(Game game, FogView fog, List<Player> players) {
@@ -171,7 +184,9 @@ final class ScoringBandSection {
 
     private static Card card(Game game, FogView fog, Objective objective, Stage stage, SupportedLanguage language) {
         boolean revealed = Boolean.TRUE.equals(objective.revealed());
-        String title = revealed || game.isRedTapeMode() ? objective.localizedName(language) : "Unrevealed";
+        String title = revealed || game.isRedTapeMode()
+                ? objective.localizedName(language)
+                : Msg.of("image.objective.unrevealed").build(language);
         int number = revealed && stage != Stage.CUSTOM
                 ? game.getRevealedPublicObjectives().getOrDefault(objective.key(), 0)
                 : objective.index();

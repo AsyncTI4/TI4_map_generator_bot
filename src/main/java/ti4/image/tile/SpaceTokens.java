@@ -19,6 +19,7 @@ import ti4.game.Game;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
 import ti4.image.draw.HorizontalAlign;
 import ti4.image.draw.OutlinedText;
 import ti4.image.draw.Strokes;
@@ -71,8 +72,9 @@ final class SpaceTokens {
         for (String tokenID : drawOrder.tokens()) {
             WormholeTokenMerge.Merged merged = drawOrder.merged().get(tokenID);
             TokenModel oneWayToken = Mapper.getOneWayWormholeToken(tokenID);
-            String tokenPath =
-                    merged != null || oneWayToken != null ? tokenID : ImageResources.tokenOrAttachment(tokenID);
+            String tokenPath = merged != null || oneWayToken != null
+                    ? tokenID
+                    : ImageResources.tokenOrAttachment(tokenID, Lang.of(game));
             if (tokenPath == null) {
                 BotLogger.warning(new LogOrigin(game), "Could not parse token file for: " + tokenID);
                 continue;

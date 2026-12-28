@@ -32,7 +32,7 @@ class LayoutConstantsTest extends BaseTi4Test {
         Graphics2D g2 = graphics(antialiased);
         for (SupportedLanguage language : ENGLISH_LABEL_LANGUAGES) {
             assertEquals(112, TurnOrderTracker.nextUpOffset(language, g2, ENGLISH_ACTIVE), language.tag());
-            assertEquals(190, TurnOrderTracker.labelsWidth(language, g2, ENGLISH_ACTIVE), language.tag());
+            assertEquals(190, TurnOrderTracker.labelsWidth(language, g2, ENGLISH_ACTIVE, "NEXT UP"), language.tag());
         }
         g2.dispose();
     }

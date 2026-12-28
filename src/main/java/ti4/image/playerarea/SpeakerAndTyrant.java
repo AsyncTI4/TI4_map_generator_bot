@@ -40,7 +40,7 @@ final class SpeakerAndTyrant {
         }
         boolean gameSpeaker = player.getUserID().equals(ctx.game().getSpeakerUserID());
         if (!gameSpeaker && MegagameGroupService.isGroupSpeaker(ctx.game(), player)) {
-            BufferedImage token = MegagameGroupTokens.speakerToken(group);
+            BufferedImage token = MegagameGroupTokens.speakerToken(group, ctx.language());
             if (token != null) {
                 xDeltaFromRight += player.isTyrant() ? SPEAKER_BESIDE_TYRANT : TOKEN_WIDTH;
                 ctx.g2().drawImage(token, slot.rightEdge() - xDeltaFromRight, y + 25, null);
@@ -52,7 +52,7 @@ final class SpeakerAndTyrant {
     }
 
     private static void drawToken(PlayerAreaContext ctx, AreaSlot slot, String token, int xDeltaFromRight, int y) {
-        String tokenFile = ImageResources.token(Mapper.getTokenID(token));
+        String tokenFile = ImageResources.token(Mapper.getTokenID(token), ctx.language());
         if (tokenFile != null) {
             ctx.g2().drawImage(ImageHelper.read(tokenFile), slot.rightEdge() - xDeltaFromRight, y + 25, null);
         }

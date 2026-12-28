@@ -75,7 +75,7 @@ final class Nombox {
                 g2.drawImage(factionIcon, x + 178, y + 33, null);
             }
         }
-        PaImage.draw(g2, x, y, "pa_nombox.png");
+        PaImage.draw(g2, x, y, "pa_nombox.png", ctx.language());
 
         Map<UnitType, List<UnitKey>> keysByType =
                 capturedUnitKeys(unitHolder).stream().collect(Collectors.groupingBy(UnitKey::unitType));

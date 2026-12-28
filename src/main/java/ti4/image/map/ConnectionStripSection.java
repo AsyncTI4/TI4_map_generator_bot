@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Objects;
 import ti4.game.Game;
 import ti4.game.Tile;
+import ti4.i18n.Msg;
 import ti4.image.draw.HorizontalAlign;
 import ti4.image.draw.OutlinedText;
 import ti4.image.draw.Strokes;
@@ -66,7 +67,7 @@ final class ConnectionStripSection {
         g2.setFont(Fonts.ti(32));
         OutlinedText.draw(
                 g2,
-                "Connections to other maps",
+                Msg.of("image.connections.title").build(ctx.language()),
                 width / 2,
                 stripTop + HEADER_HEIGHT / 2,
                 Color.WHITE,
@@ -80,7 +81,9 @@ final class ConnectionStripSection {
             if (index < drawn.size()) {
                 drawConnection(ctx, tileLayers, g2, drawn.get(index), cell);
             } else {
-                String more = "+" + (connections.size() - drawn.size()) + " more";
+                String more = Msg.of("image.connections.more")
+                        .with("count", String.valueOf(connections.size() - drawn.size()))
+                        .build(ctx.language());
                 drawLabel(g2, more, cell, ROW_HEIGHT / 2, Fonts.ti(28));
             }
         }

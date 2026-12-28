@@ -6,6 +6,9 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.discord.JdaService;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
+import ti4.image.draw.ImageLabels;
 import ti4.model.ColorModel;
 import ti4.model.Mapper;
 import ti4.service.user.AFKService;
@@ -14,14 +17,17 @@ final class PlayerNames {
 
     private PlayerNames() {}
 
-    static String factionDisplayName(Player player) {
+    static String factionDisplayName(Player player, SupportedLanguage language) {
         StringBuilder text = new StringBuilder();
         if (player.getDisplayName() != null && !"null".equalsIgnoreCase(player.getDisplayName())) {
             text.append("[").append(player.getDisplayName()).append("]");
         } else if (player.getFactionModel() == null) {
             text.append("[").append(StringUtils.capitalize(player.getFaction())).append("]");
         } else {
-            text.append("[").append(player.getFactionModel().getShortName()).append("]");
+            String english = player.getFactionModel().getShortName();
+            text.append("[")
+                    .append(ImageLabels.factionShortName(player, english, language))
+                    .append("]");
         }
 
         ColorModel colorModel = Mapper.getColor(player.getColor());
@@ -31,7 +37,7 @@ final class PlayerNames {
     }
 
     static String discordName(Game game, Player player, String userID) {
-        String afk = AFKService.userIsAFK(userID) ? " (AFK)" : "";
+        String afk = AFKService.userIsAFK(userID) ? " " + ImageLabels.afkAside(Lang.of(game)) : "";
         try {
             User user = JdaService.jda.getUserById(userID);
             Member member = game.getGuild().getMember(user);

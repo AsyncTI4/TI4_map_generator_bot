@@ -109,7 +109,7 @@ public final class PlayerAreaHeader {
             return drawSoloPlayerName(y, lastHeaderRow);
         }
 
-        drawText(PlayerNames.factionDisplayName(player), x, y);
+        drawText(PlayerNames.factionDisplayName(player, ctx.language()), x, y);
         int yDelta = ROW_HEIGHT;
         int separatorWidth = ctx.g2().getFontMetrics().stringWidth(TEAMMATE_SEPARATOR);
         for (List<Teammate> row : teammateRows(teammateIDs, lastHeaderRow)) {
@@ -131,18 +131,18 @@ public final class PlayerAreaHeader {
         int xDraw = x + avatarTextOffset();
         int yDelta = 0;
         if (soloNameNeedsTwoRows(userName, lastHeaderRow)) {
-            drawText(PlayerNames.factionDisplayName(player), xDraw, y);
+            drawText(PlayerNames.factionDisplayName(player, ctx.language()), xDraw, y);
             yDelta += ROW_HEIGHT;
             drawText(userName, xDraw, y + yDelta);
         } else {
-            drawText(userName + " " + PlayerNames.factionDisplayName(player), xDraw, y);
+            drawText(userName + " " + PlayerNames.factionDisplayName(player, ctx.language()), xDraw, y);
         }
         drawAvatar(player.getUserID(), x, y + yDelta);
         return yDelta + ROW_HEIGHT;
     }
 
     private boolean soloNameNeedsTwoRows(String userName, boolean lastHeaderRow) {
-        String fullText = userName + " " + PlayerNames.factionDisplayName(player);
+        String fullText = userName + " " + PlayerNames.factionDisplayName(player, ctx.language());
         int strokeBuffer = (int) Strokes.STROKE_2.getLineWidth();
         int maxWidth = (lastHeaderRow ? WIDTH_BESIDE_LEADERS : width()) - avatarTextOffset();
         return ctx.g2().getFontMetrics().stringWidth(fullText) + strokeBuffer > maxWidth;
@@ -212,7 +212,7 @@ public final class PlayerAreaHeader {
     private List<NeighbourToken> neighbourTokens() {
         Set<Player> neighbours = ctx.neighbours().withEquivalents(player);
         List<NeighbourToken> tokens = new ArrayList<>();
-        String label = FollowAndNeighboursLine.neighbourLabel(neighbours);
+        String label = FollowAndNeighboursLine.neighbourLabel(ctx.language(), neighbours);
         int labelWidth = FollowAndNeighboursLine.neighbourLabelWidth(ctx.language(), ctx.g2(), label);
         tokens.add(new NeighbourToken(label, Fonts.ti(20), 0, null, 0, labelWidth));
         neighbours.stream()

@@ -83,7 +83,7 @@ final class DossierExtras {
         for (Fallback fallback : FALLBACKS) {
             BufferedImage legacy = fallback.render().render(ctx, player);
             if (legacy != null) {
-                tiles.add(legacyTile(fallback.caption(), legacy));
+                tiles.add(legacyTile(ClassicBlocks.localizedCaption(fallback.caption(), ctx.language()), legacy));
             }
         }
         height = flow(tiles, width);

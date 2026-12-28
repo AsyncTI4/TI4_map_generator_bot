@@ -10,6 +10,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 import ti4.game.Player;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.service.VeiledHeartService.VeiledCardType;
 import ti4.service.megagame.MegagameGroupService;
 
@@ -53,12 +55,31 @@ final class ClassicBlocks {
             "DreamNexusTokens.draw", "Dream nexus",
             "ValefarZTokens.draw", "Valefar Z");
 
+    private static final Map<String, Msg> CAPTION_LABELS = Map.ofEntries(
+            Map.entry("Blueprints", Msg.of("image.tile.blueprints")),
+            Map.entry("Monument", Msg.of("image.tile.monument")),
+            Map.entry("Counters", Msg.of("image.tile.counters")),
+            Map.entry("Vault", Msg.of("image.tile.vault")),
+            Map.entry("Breach & sever", Msg.of("image.tile.breach")),
+            Map.entry("Hive tokens", Msg.of("image.tile.hive")),
+            Map.entry("Dream nexus", Msg.of("image.tile.dreamNexus")),
+            Map.entry("Veiled cards", Msg.of("image.tile.veiledCards")),
+            Map.entry("Tyrant & group", Msg.of("image.tile.tyrantAndGroup")),
+            Map.entry("Hallowed tokens", Msg.of("image.tile.hallowed")),
+            Map.entry("Omen dice", Msg.of("image.tile.omenDice")),
+            Map.entry(UNKNOWN_CAPTION, Msg.of("image.scoring.other")));
+
     private static final List<StripTile> STRIP_TILES = stripTilesOf(CardStrip.BLOCKS);
     private static final List<RightTile> RIGHT_TILES =
             rightTilesOf(Stream.concat(RightBlocks.FIRST_ROW.stream(), RightBlocks.SECOND_ROW.stream())
                     .toList());
 
     private ClassicBlocks() {}
+
+    static String localizedCaption(String caption, SupportedLanguage language) {
+        Msg label = CAPTION_LABELS.get(caption);
+        return label == null ? caption : label.build(language);
+    }
 
     static List<StripTile> stripTiles() {
         return STRIP_TILES;

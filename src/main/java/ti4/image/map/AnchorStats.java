@@ -12,6 +12,7 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.ColorUtil;
 import ti4.image.draw.ImageLabels;
@@ -117,18 +118,25 @@ final class AnchorStats {
         }
 
         point = MapPositionMapper.getPlayerStats(Constants.STATS_FACTION);
-        String factionText = player.getFaction();
+        String factionText = ImageLabels.factionShortName(player, player.getFaction(), language);
         if (player.getDisplayName() != null && !"null".equals(player.getDisplayName())) {
             factionText = player.getDisplayName();
         }
         ImageText.drawString(g2, StringUtils.capitalize(factionText), point.x + deltaX, point.y + deltaY);
 
         point = MapPositionMapper.getPlayerStats(Constants.STATS_COLOR);
-        ImageText.drawString(g2, player.getColor(), point.x + deltaX, point.y + deltaY);
+        ImageText.drawString(
+                g2,
+                language.isEnglish() ? player.getColor() : player.getColorDisplayName(),
+                point.x + deltaX,
+                point.y + deltaY);
 
         int vpCount = player.getTotalVictoryPoints();
         point = MapPositionMapper.getPlayerStats(Constants.STATS_VP);
-        ImageText.drawString(g2, "VP: " + vpCount, point.x + deltaX, point.y + deltaY);
+        String vpLabel = Msg.of("image.stats.vpCount")
+                .with("vp", String.valueOf(vpCount))
+                .build(language);
+        ImageText.drawString(g2, vpLabel, point.x + deltaX, point.y + deltaY);
 
         int totalSecrets = player.getSecrets().size();
         Set<String> soSet = player.getSecretsScored().keySet();
@@ -210,7 +218,7 @@ final class AnchorStats {
     }
 
     private void drawSpeakerTokens(Player player, int offsetX, int offsetY) {
-        BufferedImage groupSpeakerToken = SpeakerOffset.groupSpeakerToken(player);
+        BufferedImage groupSpeakerToken = SpeakerOffset.groupSpeakerToken(player, language);
         if (groupSpeakerToken != null) {
             drawSpeakerToken(groupSpeakerToken, offsetX, offsetY);
         } else if (player.isSpeaker()) {
@@ -221,8 +229,8 @@ final class AnchorStats {
         }
     }
 
-    private static BufferedImage readToken(String tokenId) {
-        return ImageHelper.read(ImageResources.token(Mapper.getTokenID(tokenId)));
+    private BufferedImage readToken(String tokenId) {
+        return ImageHelper.read(ImageResources.token(Mapper.getTokenID(tokenId), language));
     }
 
     private void drawSpeakerToken(BufferedImage token, int offsetX, int offsetY) {

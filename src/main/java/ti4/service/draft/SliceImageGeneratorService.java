@@ -7,6 +7,7 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.utils.FileUpload;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
 import ti4.image.draft.SliceSheet;
 import ti4.image.io.ImageUploads;
 import ti4.model.FactionModel;
@@ -59,7 +60,8 @@ public class SliceImageGeneratorService {
                 .map(slice -> card(game, slice, getPlayerFromSlice, getFactionFromPlayer))
                 .toList();
 
-        FileUpload fileUpload = ImageUploads.createFileUpload(SliceSheet.render(mapTemplate, cards), uniqueKey);
+        FileUpload fileUpload =
+                ImageUploads.createFileUpload(SliceSheet.render(mapTemplate, cards, Lang.of(game)), uniqueKey);
         fileUpload.setDescription(
                 slices.stream().map(MiltyDraftSlice::ttsString).collect(Collectors.joining(";\n")));
         return fileUpload;
