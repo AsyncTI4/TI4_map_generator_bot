@@ -259,6 +259,11 @@ public final class Buttons {
         if (game != null && game.isTwilightsFallMode()) {
             buttonsWeb.add(green("showSpliceDecks", Msg.of("common.mapImage.spliceDecks.button"), language));
         }
+        if (game != null
+                && game.isMercenariesForHireMode()
+                && game.getRealPlayers().size() > 0) {
+            buttonsWeb.add(green("showTopOfMercDeck", "Show Top of Mercenary Deck"));
+        }
         buttonsWeb.add(gray("showGameAgain", Msg.of("common.refreshMap.button"), language));
         return buttonsWeb;
     }
