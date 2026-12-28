@@ -73,5 +73,5 @@ public class WebPlanetExpeditions {
         return player == null ? null : player.getColor();
     }
 
-    private record ExpeditionInfo(String cost, String completedBy) {}
+    record ExpeditionInfo(String cost, String completedBy) {}
 }
