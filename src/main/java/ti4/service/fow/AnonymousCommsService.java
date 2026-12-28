@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -217,7 +218,7 @@ public class AnonymousCommsService {
         if (fromButton != null) return fromButton;
         Map<String, String> colorsByMarker = new HashMap<>();
         for (Player player : game.getRealPlayers()) {
-            for (SupportedLanguage language : Set.of(SupportedLanguage.EN, Lang.of(game))) {
+            for (SupportedLanguage language : EnumSet.of(SupportedLanguage.EN, Lang.of(game))) {
                 colorsByMarker.put(notificationMarker(player.getColor(), language), player.getColor());
             }
         }
