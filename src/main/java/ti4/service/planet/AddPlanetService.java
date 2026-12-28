@@ -47,6 +47,7 @@ import ti4.helpers.thundersedge.BreakthroughCommandHelper;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.image.io.ImageResources;
 import ti4.logging.BotLogger;
@@ -716,8 +717,10 @@ public class AddPlanetService {
             List<Button> buttons = new ArrayList<>();
             buttons.add(VaylerianAgent.button(player));
             buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
-            String msg2 = player.getRepresentationUnfogged() + " you may use "
-                    + AgentLifecycle.agentNameForHolder(game, player, "vaylerianagent") + ", to draw 1 action card.";
+            String msg2 = Msg.of("planet.addPlanet.vaylerianAgent.prompt")
+                    .withPlayer(player, PlayerForm.UNFOGGED)
+                    .with("agent", AgentLifecycle.agentNameForHolder(game, player, "vaylerianagent"))
+                    .build(game);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg2, buttons);
         }
         if (game.getActivePlayerID() != null
@@ -725,10 +728,15 @@ public class AddPlanetService {
                 && player.hasAbility("scour")
                 && !setup) {
             List<Button> buttons = new ArrayList<>();
-            buttons.add(Buttons.green("scourPlanet_" + planet, "Use Scour", FactionEmojis.vaylerian));
+            Arg.Value scour = Arg.model(ModelType.ABILITY, "scour");
+            buttons.add(Buttons.green(
+                    "scourPlanet_" + planet,
+                    Msg.of("common.useAbility.button").with("ability", scour).build(game),
+                    FactionEmojis.vaylerian));
             buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             String msg2 = Msg.of("planet.addPlanet.ifYouHaveNotAlreadyUsed")
                     .withPlayer(player, PlayerForm.UNFOGGED)
+                    .with("ability", scour)
                     .with("planet", Helper.getPlanetRepresentation(planet, game))
                     .build(game);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg2, buttons);

@@ -202,7 +202,7 @@ public class TurnMessages {
     }
 
     public static Msg petraButton(String legendaryAbilityName) {
-        return Msg.of("turn.pass.petra.button").with("ability", Arg.raw(legendaryAbilityName));
+        return Msg.of("common.useAbility.button").with("ability", Arg.raw(legendaryAbilityName));
     }
 
     public static Msg aiDevelopmentAlgorithmOffer(Player player) {
