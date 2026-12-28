@@ -30,8 +30,7 @@ class CyrillicSearchTest extends BaseTi4Test {
                 .isEqualTo(english.getDescription()
                         .replaceFirst("^SYNERGY:", "СИНЕРГИЯ:")
                         .replace(breakthrough.getText(), breakthrough.localizedText(SupportedLanguage.RU)));
-        assertThat(russian.getFooter().getText())
-                .isEqualTo(english.getFooter().getText().replace("Source: ", "Источник: "));
+        assertThat(russian.getFooter().getText()).isEqualTo("Источник: «Грозовой Рубеж»");
     }
 
     @Test

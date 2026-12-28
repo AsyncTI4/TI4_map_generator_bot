@@ -24,8 +24,11 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperHeroes;
 import ti4.helpers.Constants;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.AbilityModel;
 import ti4.model.GenericCardModel;
@@ -36,11 +39,18 @@ import ti4.service.unit.AddUnitService;
 public class FrankenAbilityService {
 
     public static void addAbilities(GenericInteractionCreateEvent event, Player player, List<String> abilityIDs) {
-        StringBuilder sb = new StringBuilder(player.getRepresentation()).append(" added abilities:\n");
+        SupportedLanguage language = Lang.of(player);
+        StringBuilder sb = new StringBuilder(Msg.of("setup.frankenAbility.added")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .build(player))
+                .append('\n');
         for (String abilityID : abilityIDs) {
             if (!Mapper.isValidAbility(abilityID)) continue;
             if (player.hasAbility(abilityID)) {
-                sb.append("> ").append(abilityID).append(" (player had this ability)");
+                sb.append("> ")
+                        .append(Msg.of("setup.frankenAbility.alreadyOwned")
+                                .with("id", abilityID)
+                                .build(player));
             } else {
                 AbilityModel abilityModel = Mapper.getAbility(abilityID);
                 sb.append("> ")
@@ -48,8 +58,8 @@ public class FrankenAbilityService {
                                 player.getGame(),
                                 DraftCategory.ABILITY,
                                 abilityID,
-                                abilityModel.getNameRepresentation(),
-                                abilityModel.getRepresentation()));
+                                abilityModel.getNameRepresentation(language),
+                                abilityModel.getRepresentation(language)));
             }
             sb.append('\n');
             player.addAbility(abilityID);
@@ -191,10 +201,16 @@ public class FrankenAbilityService {
     }
 
     public static void removeAbilities(GenericInteractionCreateEvent event, Player player, List<String> abilityIDs) {
-        StringBuilder sb = new StringBuilder(player.getRepresentation()).append(" removed abilities:\n");
+        StringBuilder sb = new StringBuilder(Msg.of("setup.frankenAbility.removed")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .build(player))
+                .append('\n');
         for (String abilityID : abilityIDs) {
             if (!player.hasAbility(abilityID)) {
-                sb.append("> ").append(abilityID).append(" (player did not have this ability)");
+                sb.append("> ")
+                        .append(Msg.of("setup.frankenAbility.missing")
+                                .with("id", abilityID)
+                                .build(player));
             } else {
                 sb.append("> ").append(abilityID);
             }

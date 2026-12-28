@@ -541,12 +541,13 @@ public class FrankenDraftBagService {
         if (!game.getStoredValue("frankenLimitLATERPICK").isEmpty()) {
             next = Integer.parseInt(game.getStoredValue("frankenLimitLATERPICK"));
         }
-        String draftName = "Franken Draft";
+        String draftCode = "franken";
         if (draft instanceof InauguralSpliceFrankenDraft) {
-            draftName = "Inaugural Splice";
+            draftCode = "splice";
         } else if (draft instanceof FrankenDrazDraft) {
-            draftName = "FrankenDraz";
+            draftCode = "draz";
         }
+        Msg draftName = Msg.of("setup.bag.draftName").with("draft", draftCode);
 
         String message;
         if (first == next) {

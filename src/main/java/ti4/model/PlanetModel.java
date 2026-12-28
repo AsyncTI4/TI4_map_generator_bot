@@ -235,12 +235,11 @@ public class PlanetModel implements ModelInterface, EmbeddableModel {
         if (flavor != null) eb.addField("", flavor, false);
 
         sb = new StringBuilder();
-        sb.append("ID: ").append(id);
+        if (language.isEnglish()) sb.append("ID: ").append(id).append('\n');
         if (includeAliases)
-            sb.append('\n')
-                    .append(texts.format(
-                            "data_vocab.component.aliases", Map.of("aliases", String.valueOf(aliases)), language));
-        eb.setFooter(sb.toString());
+            sb.append(
+                    texts.format("data_vocab.component.aliases", Map.of("aliases", String.valueOf(aliases)), language));
+        eb.setFooter(sb.toString().stripTrailing());
 
         if (getStickerOrEmojiURL() != null) eb.setThumbnail(getStickerOrEmojiURL(), getImageAltText());
 
