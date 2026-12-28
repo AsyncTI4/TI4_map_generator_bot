@@ -18,7 +18,7 @@ class StatusRussianTextTest {
     void geneticResearchTradeGoodsUseRussianPluralForms(long count, String expected) {
         assertThat(ru(Msg.of("status.start.geneticResearch")
                         .with("player", Arg.raw("@Ann"))
-                        .with("tradeGoods", Arg.count(count))))
+                        .with("tradeGoods", count)))
                 .isEqualTo("@Ann: благодаря _«Genetic Research»_ получено " + expected + ".");
     }
 
@@ -27,7 +27,7 @@ class StatusRussianTextTest {
     void drawnSecretObjectivesUseRussianPluralForms(long count, String expected) {
         assertThat(ru(Msg.of("status.secret.drew")
                         .with("player", Arg.raw("@Ann"))
-                        .with("count", Arg.count(count))))
+                        .with("count", count)))
                 .isEqualTo("@Ann берёт " + expected + ".");
     }
 
@@ -47,8 +47,8 @@ class StatusRussianTextTest {
     void leadFromTheFrontNamesOnlyThePoolsSpentFrom() {
         assertThat(ru(Msg.of("status.score.leadFromTheFront.spent")
                         .with("player", Arg.raw("@Ann"))
-                        .with("strategy", Arg.count(0))
-                        .with("tactic", Arg.count(3))
+                        .with("strategy", 0)
+                        .with("tactic", 3)
                         .with("emelpar", Arg.raw("no"))))
                 .isEqualTo("@Ann: из тактического резерва убрано 3 жетона приказа.");
     }

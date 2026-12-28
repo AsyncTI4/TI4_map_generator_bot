@@ -101,7 +101,7 @@ class CabalButtonHandler {
             if (FoWHelper.playerHasShipsInSystem(p2, tile)
                     && (!ButtonHelperFactionSpecific.isCabalBlockadedByPlayer(p2, game, player)
                             || game.isTwilightsFallMode())) {
-                RiftUnitsHelper.riftAllUnitsInASystem(pos, event, game, p2, p2.getFactionEmoji(), player);
+                RiftUnitsHelper.riftAllUnitsInASystem(pos, event, game, p2, player);
             }
             if (FoWHelper.playerHasShipsInSystem(p2, tile)
                     && ButtonHelperFactionSpecific.isCabalBlockadedByPlayer(p2, game, player)) {
@@ -125,7 +125,7 @@ class CabalButtonHandler {
         Map<String, List<Object>> totalLosses = new HashMap<>();
         for (Player p2 : game.getRealPlayers()) {
             if (p2 != player) {
-                totalLosses.put(p2.getFactionEmoji(), new ArrayList<>());
+                totalLosses.put(p2.fogSafeEmoji(), new ArrayList<>());
             }
             if (tf) continue; // tf is all rifts, done below
             if (p2.hasTech("dt2")
@@ -238,7 +238,7 @@ class CabalButtonHandler {
                                                 p2.getColor(),
                                                 "1 " + key.asyncID());
                                     }
-                                    totalLosses.get(p2.getFactionEmoji()).add(unitModel.getUnitEmoji());
+                                    totalLosses.get(p2.fogSafeEmoji()).add(unitModel.getUnitEmoji());
                                 }
                             }
                             message.append('\n');
@@ -267,7 +267,7 @@ class CabalButtonHandler {
                                                 p2.getColor(),
                                                 "1 " + key.asyncID());
                                     }
-                                    totalLosses.get(p2.getFactionEmoji()).add(unitModel.getUnitEmoji());
+                                    totalLosses.get(p2.fogSafeEmoji()).add(unitModel.getUnitEmoji());
                                 }
                             }
                             message.append('\n');
@@ -304,7 +304,7 @@ class CabalButtonHandler {
                                             event, player.getNomboxTile(), game, p2.getColor(), overCapacity + " ff");
                                 }
                                 for (int i = 0; i < overCapacity; i++) {
-                                    totalLosses.get(p2.getFactionEmoji()).add(UnitEmojis.fighter);
+                                    totalLosses.get(p2.fogSafeEmoji()).add(UnitEmojis.fighter);
                                 }
                             } else {
                                 message.append(Msg.of("faction.cabal.fleet")
@@ -313,7 +313,7 @@ class CabalButtonHandler {
                                         .append('\n');
                                 resolveFighter2s.put(tile, p2);
                                 for (int i = 0; i < overCapacity; i++) {
-                                    totalLosses.get(p2.getFactionEmoji()).add("❔");
+                                    totalLosses.get(p2.fogSafeEmoji()).add("❔");
                                 }
                             }
                         }
@@ -338,7 +338,7 @@ class CabalButtonHandler {
                                         event, player.getNomboxTile(), game, p2.getColor(), overCapacity + " ff");
                             }
                             for (int i = 0; i < overCapacity; i++) {
-                                totalLosses.get(p2.getFactionEmoji()).add(UnitEmojis.fighter);
+                                totalLosses.get(p2.fogSafeEmoji()).add(UnitEmojis.fighter);
                             }
                         } else if (fighterCount == 0 && infantryCount == 0) {
                             message.append(Msg.of("faction.cabal.excess")
@@ -356,7 +356,7 @@ class CabalButtonHandler {
                                         event, player.getNomboxTile(), game, p2.getColor(), overCapacity + " mf");
                             }
                             for (int i = 0; i < overCapacity; i++) {
-                                totalLosses.get(p2.getFactionEmoji()).add(UnitEmojis.mech);
+                                totalLosses.get(p2.fogSafeEmoji()).add(UnitEmojis.mech);
                             }
                         } else if (fighterCount == 0 && mechCount == 0) {
                             message.append(Msg.of("faction.cabal.excess")
@@ -374,7 +374,7 @@ class CabalButtonHandler {
                                         event, player.getNomboxTile(), game, p2.getColor(), overCapacity + " gf");
                             }
                             for (int i = 0; i < overCapacity; i++) {
-                                totalLosses.get(p2.getFactionEmoji()).add(UnitEmojis.infantry);
+                                totalLosses.get(p2.fogSafeEmoji()).add(UnitEmojis.infantry);
                             }
                         } else {
                             String types = fighterCount == 0
@@ -411,7 +411,7 @@ class CabalButtonHandler {
                                             (fighterCount - dockedFighters) + " ff");
                                 }
                                 for (int i = dockedFighters; i < fighterCount; i++) {
-                                    totalLosses.get(p2.getFactionEmoji()).add(UnitEmojis.fighter);
+                                    totalLosses.get(p2.fogSafeEmoji()).add(UnitEmojis.fighter);
                                 }
                                 RemoveUnitService.removeUnit(
                                         event,
@@ -427,7 +427,7 @@ class CabalButtonHandler {
                                             event, player.getNomboxTile(), game, p2.getColor(), infantryCount + " gf");
                                 }
                                 for (int i = 0; i < infantryCount; i++) {
-                                    totalLosses.get(p2.getFactionEmoji()).add(UnitEmojis.infantry);
+                                    totalLosses.get(p2.fogSafeEmoji()).add(UnitEmojis.infantry);
                                 }
                                 RemoveUnitService.removeUnit(
                                         event, tile, game, p2, unitHolder, Units.UnitType.Mech, mechCount, false);
@@ -436,12 +436,12 @@ class CabalButtonHandler {
                                             event, player.getNomboxTile(), game, p2.getColor(), mechCount + " mf");
                                 }
                                 for (int i = 0; i < mechCount; i++) {
-                                    totalLosses.get(p2.getFactionEmoji()).add(UnitEmojis.mech);
+                                    totalLosses.get(p2.fogSafeEmoji()).add(UnitEmojis.mech);
                                 }
                             } else {
                                 resolveMixedCapacity.put(tile, p2);
                                 for (int i = 0; i < overCapacity; i++) {
-                                    totalLosses.get(p2.getFactionEmoji()).add("❓");
+                                    totalLosses.get(p2.fogSafeEmoji()).add("❓");
                                 }
                             }
                         }

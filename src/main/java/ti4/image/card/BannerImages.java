@@ -89,12 +89,7 @@ final class BannerImages {
         g2.setFont(Fonts.ti(28));
         g2.setColor(Color.WHITE);
         drawWhiteOnBlack(
-                g2,
-                Msg.of("image.banner.agenda")
-                        .with("number", String.valueOf(number))
-                        .build(language),
-                55,
-                35);
+                g2, Msg.of("image.banner.agenda").with("number", number).build(language), 55, 35);
         return banner;
     }
 

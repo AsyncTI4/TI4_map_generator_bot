@@ -109,16 +109,16 @@ class CombatHandlersTextTest extends BaseTi4Test {
     @Test
     void cancelAHitTextsMatch() {
         for (int h : COUNTS) {
-            assertThat(en(Msg.of("combat.hits.mayAutomaticallyAssignAfbCount").with("count", Arg.count(h))))
+            assertThat(en(Msg.of("combat.hits.mayAutomaticallyAssignAfbCount").with("count", h)))
                     .isEqualTo("You may automatically assign " + h + " ANTI-FIGHTER BARRAGE hit" + (h == 1 ? "" : "s")
                             + ".");
-            assertThat(en(p("combat.hits.mayAutomaticallyAssign").with("count", Arg.count(h))))
+            assertThat(en(p("combat.hits.mayAutomaticallyAssign").with("count", h)))
                     .isEqualTo(P + ", you may automatically assign " + (h == 1 ? "the hit" : "hits") + ".");
-            assertThat(en(p("combat.hits.mayAutoassign").with("count", Arg.count(h))))
+            assertThat(en(p("combat.hits.mayAutoassign").with("count", h)))
                     .isEqualTo(P + " you may autoassign " + h + " hit" + (h == 1 ? "" : "s") + ".");
-            assertThat(en(Msg.of("combat.hits.autoAssign.button").with("count", Arg.count(h))))
+            assertThat(en(Msg.of("combat.hits.autoAssign.button").with("count", h)))
                     .isEqualTo("Auto-assign Hit" + (h == 1 ? "" : "s"));
-            assertThat(en(Msg.of("combat.hits.manualAssign.button").with("count", Arg.count(h))))
+            assertThat(en(Msg.of("combat.hits.manualAssign.button").with("count", h)))
                     .isEqualTo("Manually Assign Hit" + (h == 1 ? "" : "s"));
         }
         assertThat(en(Msg.of("common.cancelHit.button"))).isEqualTo("Cancel a Hit");

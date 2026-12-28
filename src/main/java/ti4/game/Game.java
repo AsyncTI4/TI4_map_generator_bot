@@ -100,6 +100,7 @@ import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.FracturePositions;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.json.JsonMapperManager;
@@ -4583,7 +4584,10 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
             String marrow = "A Song Like Marrow";
             for (Player p : players.values()) {
                 if (unscorePublicObjective(p.getUserID(), marrow)) {
-                    String msg = p.getRepresentation() + " lost 1 victory point because Styx is gone.";
+                    String msg = Msg.of("planet.styx.lost")
+                            .withPlayer(p)
+                            .with("planet", Arg.model(ModelType.PLANET, "styx"))
+                            .build(this);
                     MessageHelper.sendMessageToChannel(p.getCorrectChannel(), msg);
                 }
             }
@@ -5240,18 +5244,26 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if (isLiberationC4Mode()) {
             return getTileFromPlanet("ordinianc4");
         }
-        for (String mr : Constants.MECATOL_SYSTEMS) {
-            Tile tile = getTile(mr);
+        return firstTileAmong(Constants.MECATOL_SYSTEMS);
+    }
+
+    private Tile firstTileAmong(List<String> tileIds) {
+        Tile[] firstById = new Tile[tileIds.size()];
+        for (Tile tile : tileMap.values()) {
+            int rank = tileIds.indexOf(tile.getTileID());
+            if (rank >= 0 && firstById[rank] == null) firstById[rank] = tile;
+        }
+        for (Tile tile : firstById) {
             if (tile != null) return tile;
         }
         return null;
     }
 
     public List<String> mecatols() {
-        if (getMecatolTile() == null) return Constants.MECATOLS;
-        List<String> mecs = getMecatolTile().getPlanetUnitHolders().stream()
-                .map(UnitHolder::getName)
-                .toList();
+        Tile mecatol = getMecatolTile();
+        if (mecatol == null) return Constants.MECATOLS;
+        List<String> mecs =
+                mecatol.getPlanetUnitHolders().stream().map(UnitHolder::getName).toList();
         return new ArrayList<>(ListUtils.intersection(mecs, Constants.MECATOLS));
     }
 

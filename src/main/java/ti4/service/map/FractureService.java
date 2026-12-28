@@ -352,7 +352,7 @@ public class FractureService {
                 MessageHelper.sendMessageToChannel(
                         game.isFowMode() ? GMService.getGMChannel(game) : event.getMessageChannel(),
                         Msg.of("map.fracture.refractureLayoutWasRolledBut")
-                                .with("layout", String.valueOf(layout))
+                                .with("layout", layout)
                                 .build(game));
                 return false;
             }

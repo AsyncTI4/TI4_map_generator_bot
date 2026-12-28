@@ -10,11 +10,12 @@ import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.CombatTempModHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.LeaderModel;
 import ti4.model.TemporaryCombatModifierModel;
-import ti4.service.emoji.MiscEmojis;
 import ti4.service.franken.FrankenAlternateTextService;
 
 @UtilityClass
@@ -54,26 +55,13 @@ public class ExhaustLeaderService {
         }
 
         if (tgCount != null) {
-            StringBuilder sb = new StringBuilder();
             leader.setTgCount(tgCount);
-            String leaderName = leaderModel.getName();
-            if ("nomadagentartuno".equals(leaderModel.getId())) {
-                leaderName = "Artuno the Betrayer, a Nomad agent";
-            }
-
-            sb.append(tgCount)
-                    .append(" trade good")
-                    .append(tgCount == 1 ? "" : "s")
-                    .append(" were placed on top of ")
-                    .append(leaderName)
-                    .append(".");
-            if (leader.getTgCount() != tgCount) {
-                sb.append(" *(")
-                        .append(tgCount)
-                        .append(MiscEmojis.getTGorNomadCoinEmoji(game))
-                        .append(" total)*\n");
-            }
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), sb.toString());
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Msg.of("leader.tradeGoodsPlaced")
+                            .with("count", tgCount)
+                            .with("agent", Arg.model(ModelType.LEADER, leaderModel.getId()))
+                            .build(game));
         }
 
         TemporaryCombatModifierModel possibleCombatMod = CombatTempModHelper.getPossibleTempModifier(

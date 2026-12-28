@@ -8,12 +8,14 @@ import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
+import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -318,7 +320,8 @@ public class PlayerStatsService {
             int existingNumber = supplier.get();
             if (setValue) {
                 consumer.accept(number);
-                String messageToSend = getSetValueMessage(optionName, number, existingNumber, explanation);
+                String messageToSend = valueSet(optionName, number, existingNumber, explanation)
+                        .build(game);
                 if (!suppressMessage) MessageHelper.sendMessageToEventChannel(event, messageToSend);
                 if (game.isFowMode()) {
                     FoWHelper.pingAllPlayersWithFullStats(game, event, player, messageToSend);
@@ -327,8 +330,8 @@ public class PlayerStatsService {
                 int newNumber = existingNumber + number;
                 newNumber = Math.max(newNumber, 0);
                 consumer.accept(newNumber);
-                String messageToSend =
-                        getChangeValueMessage(optionName, number, existingNumber, newNumber, explanation);
+                String messageToSend = valueChanged(optionName, number, existingNumber, newNumber, explanation)
+                        .build(game);
                 if (!suppressMessage) MessageHelper.sendMessageToEventChannel(event, messageToSend);
                 if (game.isFowMode()) {
                     FoWHelper.pingAllPlayersWithFullStats(game, event, player, messageToSend);
@@ -343,43 +346,41 @@ public class PlayerStatsService {
         }
     }
 
-    public static String getSetValueMessage(
-            String optionName, Integer setToNumber, Integer existingNumber, String explanation) {
-        if (explanation == null || "".equalsIgnoreCase(explanation)) {
-            return "Set __" + optionName + "__ to " + setToNumber + " (was "
-                    + existingNumber + ", a change of " + (setToNumber - existingNumber)
-                    + ").";
-        } else {
-            return "Set __" + optionName + "__ to " + setToNumber + " (was "
-                    + existingNumber + ", a change of " + (setToNumber - existingNumber)
-                    + ") for the reason of: " + explanation + ".";
-        }
+    public static Msg valueSet(String optionName, int setToNumber, int existingNumber, String explanation) {
+        return withExplanation(Msg.of("common.playerStats.set"), explanation)
+                .with("stat", optionName)
+                .with("number", setToNumber)
+                .with("old", existingNumber)
+                .with("change", setToNumber - existingNumber);
     }
 
-    public static String getChangeValueMessage(
-            String optionName, Integer changeNumber, Integer existingNumber, Integer newNumber, String explanation) {
-        String changeDescription = "Changed";
-        if (changeNumber > 0) {
-            changeDescription = "Increased";
-        } else if (changeNumber < 0) {
-            changeDescription = "Decreased";
-            changeNumber *= -1;
-        }
-        if (explanation == null || "".equalsIgnoreCase(explanation)) {
-            return changeDescription + " __" + optionName + "__ by " + changeNumber + " (was " + existingNumber
-                    + ", now " + newNumber + ").";
-        } else {
-            return changeDescription + " __" + optionName + "__ by " + changeNumber + " (was " + existingNumber
-                    + ", now " + newNumber + ") for the reason of: " + explanation + ".";
-        }
+    public static Msg valueChanged(
+            String optionName, int changeNumber, int existingNumber, int newNumber, String explanation) {
+        return withExplanation(Msg.of("common.playerStats.changed"), explanation)
+                .with("direction", changeDirection(changeNumber))
+                .with("stat", optionName)
+                .with("change", Math.abs(changeNumber))
+                .with("old", existingNumber)
+                .with("number", newNumber);
+    }
+
+    private static String changeDirection(int changeNumber) {
+        if (changeNumber > 0) return "increased";
+        return changeNumber < 0 ? "decreased" : "changed";
+    }
+
+    private static Msg withExplanation(Msg msg, String explanation) {
+        boolean explained = StringUtils.isNotEmpty(explanation);
+        return msg.with("explained", Arg.yesNo(explained)).with("reason", explained ? explanation : "");
     }
 
     public static void setTotalCommodities(
             GenericInteractionCreateEvent event, Player player, Integer commoditiesTotalCount) {
-        String message = "> Set base commodity to " + commoditiesTotalCount + MiscEmojis.comm + ".";
-        if (commoditiesTotalCount < 1 || commoditiesTotalCount > 10) {
-            message = "__Warning__: Total commodity count seems like a wrong value.\n" + message;
-        }
+        String message = Msg.of("common.playerStats.baseCommodities")
+                .with("suspicious", Arg.yesNo(commoditiesTotalCount < 1 || commoditiesTotalCount > 10))
+                .with("count", commoditiesTotalCount)
+                .with("emoji", MiscEmojis.comm)
+                .build(player);
         player.setCommoditiesBase(Math.max(0, commoditiesTotalCount));
         MessageHelper.sendMessageToEventChannel(event, message);
     }

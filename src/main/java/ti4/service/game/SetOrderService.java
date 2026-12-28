@@ -9,6 +9,7 @@ import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.MiscEmojis;
 import ti4.service.fow.GMService;
@@ -31,7 +32,7 @@ public class SetOrderService {
         } catch (Exception e) {
             game.setPlayers(playersBackup);
         }
-        StringBuilder sb = new StringBuilder("Player order set:");
+        StringBuilder sb = new StringBuilder(Msg.of("game.playerOrder.set").build(game));
         for (Player player : game.getPlayers().values()) {
             sb.append("\n> ").append(player.getRepresentationNoPing());
             if (player.isSpeaker()) {

@@ -61,9 +61,7 @@ public class SendPromissoryService {
             if (alias.endsWith("sftt")
                     && sender.getPromissoryNotesInPlayArea().contains(receiver.getColor() + "_sftt")) {
                 MessageHelper.sendMessageToCorrectChannel(
-                        sender,
-                        Msg.of("transaction.pn.send.noThroneSwaps")
-                                .with("player", Arg.player(sender, PlayerForm.REPRESENTATION)));
+                        sender, Msg.of("transaction.pn.send.noThroneSwaps").withPlayer(sender));
                 return false;
             }
         }

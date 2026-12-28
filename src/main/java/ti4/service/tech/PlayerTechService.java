@@ -576,7 +576,7 @@ public class PlayerTechService {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Msg.of("tech.destroyingUnitSustainedDamageKrovoz")
-                                .with("player", player.getFactionEmoji())
+                                .withPlayer(player, PlayerForm.FACTION_EMOJI)
                                 .build(game));
             }
             case "absol_nm" -> { // Absol's Neural Motivator
@@ -597,9 +597,8 @@ public class PlayerTechService {
                 }
                 if (tile != null) {
                     String tileRep = tile.getRepresentationForButtons(game, player);
-                    String ident = player.getFactionEmoji();
                     String msg = Msg.of("tech.removedCommandToken")
-                            .with("player", ident)
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
                             .with("system", tileRep)
                             .build(game);
                     MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -878,7 +877,7 @@ public class PlayerTechService {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
                             Msg.of("tech.added1InfantryMecatolRex")
-                                    .with("player", player.getFactionEmoji())
+                                    .withPlayer(player, PlayerForm.FACTION_EMOJI)
                                     .build(game));
                     sendNextActionButtonsIfButtonEvent(event, game, player);
                 } else {
@@ -1404,7 +1403,7 @@ public class PlayerTechService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("tech.opportunityDeployIledrithIlyxumMech")
-                            .with("player", player.getFactionEmoji())
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
                             .build(game));
             String message2 = Msg.of("tech.drop1MechLegendaryPlanet")
                     .withPlayer(player, PlayerForm.UNFOGGED)
@@ -1415,6 +1414,17 @@ public class PlayerTechService {
         }
 
         ButtonHelper.deleteMessage(event);
+    }
+
+    private static Button aelloDiscountButton(Game game, Player player, Player discountOwner) {
+        boolean hidden = game.isFowMode() && !FoWHelper.canSeeStatsOfPlayer(game, discountOwner, player);
+        String ownerName = hidden ? Msg.of("tech.somebody.button").build(game) : discountOwner.getFaction();
+        return Buttons.gray(
+                "useDwsDiscount_" + FoWHelper.factionOrColorForButtonId(discountOwner),
+                Msg.of("tech.aelloDiscountGeneratingMoney.button")
+                        .with("player", ownerName)
+                        .build(game),
+                hidden ? null : discountOwner.getFactionEmoji());
     }
 
     private static void payForTech(
@@ -1463,16 +1473,7 @@ public class PlayerTechService {
         List<Button> dwsCommanders = game.getPlayers().values().stream()
                 .filter(p1 -> p1 != player)
                 .filter(p1 -> game.playerHasLeaderUnlockedOrAlliance(p1, "deepwroughtcommander"))
-                .map(p1 -> Buttons.gray(
-                        "useDwsDiscount_" + p1.getFaction(),
-                        Msg.of("tech.aelloDiscountGeneratingMoney.button")
-                                .with(
-                                        "player",
-                                        !game.isFowMode() || FoWHelper.canSeeStatsOfPlayer(game, p1, player)
-                                                ? p1.getFaction()
-                                                : Msg.of("tech.somebody.button").build(game))
-                                .build(game),
-                        p1.getFactionEmoji()))
+                .map(p1 -> aelloDiscountButton(game, player, p1))
                 .toList();
         if (techM.isUnitUpgrade() && player.hasTechReady("aida")) {
             Button aiDEVButton = Buttons.red(

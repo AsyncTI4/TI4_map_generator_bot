@@ -714,12 +714,16 @@ public final class Buttons {
     }
 
     public static List<ActionRow> paginateButtons(
-            List<Button> mainButtons, List<Button> persistentButtons, int page, String pageButtonId) {
+            List<Button> mainButtons,
+            List<Button> persistentButtons,
+            int page,
+            String pageButtonId,
+            SupportedLanguage lang) {
         Page pagination = paginate(mainButtons, page);
 
         List<ActionRow> rows = new ArrayList<>(partitionIntoRows(pagination.items()));
 
-        List<Button> navRow = buildPersistentAndNavigationButtonsRow(persistentButtons, pagination, pageButtonId);
+        List<Button> navRow = buildPersistentAndNavigationButtonsRow(persistentButtons, pagination, pageButtonId, lang);
         if (!navRow.isEmpty()) {
             rows.add(ActionRow.of(navRow));
         }
@@ -746,7 +750,7 @@ public final class Buttons {
     }
 
     private static List<Button> buildPersistentAndNavigationButtonsRow(
-            List<Button> persistentButtons, Page page, String pageButtonId) {
+            List<Button> persistentButtons, Page page, String pageButtonId, SupportedLanguage lang) {
         List<Button> navRow = new ArrayList<>();
 
         if (persistentButtons != null) {
@@ -755,10 +759,12 @@ public final class Buttons {
 
         if (page.isMultiPage()) {
             if (page.hasPrevious()) {
-                navRow.add(gray(pageButtonId + "_page" + (page.current() - 1), "Previous Page", "⏪"));
+                navRow.add(gray(
+                        pageButtonId + "_page" + (page.current() - 1), Msg.of("setup.navigation.prev"), lang, "⏪"));
             }
             if (page.hasNext()) {
-                navRow.add(gray(pageButtonId + "_page" + (page.current() + 1), "Next Page", "⏩"));
+                navRow.add(gray(
+                        pageButtonId + "_page" + (page.current() + 1), Msg.of("setup.navigation.next"), lang, "⏩"));
             }
         }
 

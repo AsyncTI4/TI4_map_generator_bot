@@ -285,7 +285,7 @@ public class PlayerAreaText {
         String text = icon(item) + " " + name(game, item);
         if (item.kind() == PlayerAreaFacts.Kind.PLANET) {
             text += " " + MiscEmojis.getResourceEmoji(item.resources()) + MiscEmojis.getInfluenceEmoji(item.influence())
-                    + techSkips(game, item.id()) + planetNotes(details);
+                    + techSkips(game, item.id()) + planetNotes(game, details);
         }
         if ((item.kind() == PlayerAreaFacts.Kind.LEADER || item.kind() == PlayerAreaFacts.Kind.BREAKTHROUGH)
                 && item.amount() > 0) {
@@ -300,16 +300,27 @@ public class PlayerAreaText {
         return item.isSpent() ? "-# " + text : text;
     }
 
-    private static String planetNotes(PlanetDetails details) {
-        List<String> notes = new ArrayList<>(
-                details.markers().stream().sorted().map(Marker::label).toList());
+    private static String planetNotes(Game game, PlanetDetails details) {
+        List<String> notes = new ArrayList<>(details.markers().stream()
+                .sorted()
+                .map(marker -> markerLabel(game, marker))
+                .toList());
         if (details.commodities() > 0) {
-            notes.add(details.commodities() + " commodities on planet");
+            notes.add(Msg.of("fow.area.commodities")
+                    .with("count", details.commodities())
+                    .build(game));
         }
         if (details.harvest() > 0) {
             notes.add(details.harvest() + " harvest");
         }
         return notes.isEmpty() ? "" : " · " + String.join(", ", notes);
+    }
+
+    private static String markerLabel(Game game, Marker marker) {
+        return Msg.of("fow.area.planetMarker")
+                .with("marker", marker.name())
+                .with("label", marker.label())
+                .build(game);
     }
 
     private static String techSkips(Game game, String planetId) {
@@ -478,7 +489,7 @@ public class PlayerAreaText {
         return switch (item.state()) {
             case READY -> null;
             case ACTIVE -> Msg.of("fow.state.active").build(game);
-            case EXHAUSTED -> Msg.of("fow.state.exhausted").build(game);
+            case EXHAUSTED -> Msg.of("common.cardState.exhausted").build(game);
             case LOCKED -> Msg.of("fow.state.locked").build(game);
             case PURGED -> Msg.of("fow.state.purged").build(game);
         };

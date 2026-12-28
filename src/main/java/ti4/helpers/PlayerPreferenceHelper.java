@@ -376,9 +376,7 @@ public final class PlayerPreferenceHelper {
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("cardsinfo.preferences.hour")
-                        .with("emoji", player.getFactionEmoji())
-                        .with("time", time),
+                Msg.of("cardsinfo.preferences.hour").withFaction(player).with("time", time),
                 player.getGame());
     }
 }

@@ -54,7 +54,7 @@ public class SleeperTokenHelper {
             tile.removeToken(Constants.TOKEN_SLEEPER_PNG, unitHolder.getName());
         } else {
             tile.addToken(Constants.TOKEN_SLEEPER_PNG, unitHolder.getName());
-            String ident = player.getFactionEmoji();
+            String ident = player.fogSafeEmoji();
             if (game.getSleeperTokensPlacedCount() > 5) {
                 String message2 = ident + " has more than 5 Sleeper tokens out. Use buttons to remove a Sleeper token.";
                 List<Button> buttons = ButtonHelper.getButtonsForRemovingASleeper(player, game);

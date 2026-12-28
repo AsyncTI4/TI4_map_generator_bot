@@ -312,7 +312,7 @@ class StrategyCardFollowMessagesTest extends BaseTi4Test {
                             player.getRepresentation()
                                     + ", please choose the system where you wish to resolve the PRODUCTION ability of one of your space docks.");
             assertThat(en(StrategyCardFollowMessages.constructionBuilding(player, "Jord (001)")))
-                    .isEqualTo(player.getFactionEmoji()
+                    .isEqualTo(player.fogSafeEmoji()
                             + " is resolving the primary ability of **Construction** to build in the " + "Jord (001)"
                             + " system.");
             assertThat(en(StrategyCardFollowMessages.constructionChoosePlanet(player, "space dock")) + "\n"

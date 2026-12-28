@@ -19,6 +19,9 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper.ACStatus;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
@@ -28,7 +31,12 @@ import ti4.service.emoji.CardEmojis;
 public final class NewStuffHelper {
 
     public static List<Button> buttonPagination(List<Button> allButtons, String prefixID, int pageNum) {
-        return buttonPagination(allButtons, null, prefixID, 25, pageNum, false);
+        return buttonPagination(allButtons, prefixID, pageNum, SupportedLanguage.EN);
+    }
+
+    public static List<Button> buttonPagination(
+            List<Button> allButtons, String prefixID, int pageNum, SupportedLanguage lang) {
+        return buttonPagination(allButtons, null, prefixID, 25, pageNum, false, lang);
     }
 
     /**
@@ -46,6 +54,18 @@ public final class NewStuffHelper {
             int allottedSpace,
             int pageNum,
             boolean deleteButton) {
+        return buttonPagination(
+                allButtons, extraButtons, prefixID, allottedSpace, pageNum, deleteButton, SupportedLanguage.EN);
+    }
+
+    public static List<Button> buttonPagination(
+            List<Button> allButtons,
+            List<Button> extraButtons,
+            String prefixID,
+            int allottedSpace,
+            int pageNum,
+            boolean deleteButton,
+            SupportedLanguage lang) {
         if (deleteButton) allottedSpace--;
         if (extraButtons != null) allottedSpace -= extraButtons.size();
 
@@ -62,25 +82,42 @@ public final class NewStuffHelper {
 
             List<Button> buttonsToUse = new ArrayList<>();
             if (pageNum > 0) {
-                String prev = "Previous Page (" + pageNum + "/" + (maxPage + 1) + ")";
-                Button prevPage = Buttons.blue(prefixID + "page" + (pageNum - 1), prev, "⏪");
-                buttonsToUse.add(prevPage);
+                buttonsToUse.add(previousPageButton(prefixID, pageNum, maxPage, lang));
             }
             buttonsToUse.addAll(paginated.get(pageNum));
             if (pageNum < maxPage) {
-                String next = "Next Page (" + (pageNum + 2) + "/" + (maxPage + 1) + ")";
-                Button nextPage = Buttons.blue(prefixID + "page" + (pageNum + 1), next, "⏩");
-                buttonsToUse.add(nextPage);
+                buttonsToUse.add(nextPageButton(prefixID, pageNum, maxPage, lang));
             }
             if (extraButtons != null) buttonsToUse.addAll(extraButtons);
-            if (deleteButton) buttonsToUse.add(Buttons.DELETE_BUTTONS);
+            if (deleteButton) buttonsToUse.add(Buttons.deleteButtons(lang));
             return buttonsToUse;
         }
         return allButtons;
     }
 
+    private static Button previousPageButton(String prefixID, int pageNum, int maxPage, SupportedLanguage lang) {
+        Msg label = Msg.of("common.pages.previous.button").with("page", pageNum).with("pages", maxPage + 1);
+        return Buttons.blue(prefixID + "page" + (pageNum - 1), label.build(lang), "⏪");
+    }
+
+    private static Button nextPageButton(String prefixID, int pageNum, int maxPage, SupportedLanguage lang) {
+        Msg label = Msg.of("common.pages.next.button").with("page", pageNum + 2).with("pages", maxPage + 1);
+        return Buttons.blue(prefixID + "page" + (pageNum + 1), label.build(lang), "⏩");
+    }
+
     public static List<Button> paginateWithPinnedButtons(
             List<Button> allButtons, List<Button> pinnedButtons, String prefixID, int allottedSpace, int pageNum) {
+        return paginateWithPinnedButtons(
+                allButtons, pinnedButtons, prefixID, allottedSpace, pageNum, SupportedLanguage.EN);
+    }
+
+    public static List<Button> paginateWithPinnedButtons(
+            List<Button> allButtons,
+            List<Button> pinnedButtons,
+            String prefixID,
+            int allottedSpace,
+            int pageNum,
+            SupportedLanguage lang) {
         int capacityPerPage = allottedSpace - pinnedButtons.size();
         if (capacityPerPage < 3) {
             return Collections.emptyList();
@@ -98,13 +135,11 @@ public final class NewStuffHelper {
 
         List<Button> buttonsToUse = new ArrayList<>();
         if (pageNum > 0) {
-            String prev = "Previous Page (" + pageNum + "/" + (maxPage + 1) + ")";
-            buttonsToUse.add(Buttons.blue(prefixID + "page" + (pageNum - 1), prev, "⏪"));
+            buttonsToUse.add(previousPageButton(prefixID, pageNum, maxPage, lang));
         }
         buttonsToUse.addAll(pages.get(pageNum));
         if (pageNum < maxPage) {
-            String next = "Next Page (" + (pageNum + 2) + "/" + (maxPage + 1) + ")";
-            buttonsToUse.add(Buttons.blue(prefixID + "page" + (pageNum + 1), next, "⏩"));
+            buttonsToUse.add(nextPageButton(prefixID, pageNum, maxPage, lang));
         }
         buttonsToUse.addAll(pinnedButtons);
         return buttonsToUse;
@@ -113,7 +148,9 @@ public final class NewStuffHelper {
     public static void sendPaginated(
             MessageChannel channel, String message, List<Button> buttons, List<Button> pinned, String navPrefix) {
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                channel, message, paginateWithPinnedButtons(buttons, pinned, navPrefix, 25, 0));
+                channel,
+                message,
+                paginateWithPinnedButtons(buttons, pinned, navPrefix, 25, 0, Lang.forChannel(channel)));
     }
 
     public static boolean turnPage(
@@ -171,7 +208,8 @@ public final class NewStuffHelper {
         Matcher pageMatcher = Pattern.compile(pageRegex).matcher(buttonID);
         if (pageMatcher.find()) {
             int page = Integer.parseInt(pageMatcher.group("page"));
-            List<Button> buttons = buttonPagination(allButtons, extraButtons, buttonPrefix, 24, page, true);
+            List<Button> buttons =
+                    buttonPagination(allButtons, extraButtons, buttonPrefix, 24, page, true, Lang.forChannel(channel));
             sendOrEditButtons(event, channel, message, buttons);
             return true;
         }

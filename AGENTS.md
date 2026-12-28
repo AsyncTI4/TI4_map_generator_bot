@@ -211,7 +211,8 @@ A single action row can hold **either** up to 5 buttons **or** one select menu â
     `common` is only for text used in several areas; homebrew text goes in `homebrew`. Search the bundles for the English
     text first and reuse its key. Name the flow after the feature or component, never a Java class or a catch-all like
     `game`, and end button labels with `.button`. Put the player inside the sentence (`{player}, please choose ...` with
-    `withPlayer`, or `Arg.player(p2, PlayerForm.X)` for other names) instead of joining text onto `getRepresentation()`.
+    `withPlayer`, `withFaction(player)` for a `{faction}` icon that turns into the color in fog, or
+    `Arg.player(p2, PlayerForm.X)` for other names) instead of joining text onto `getRepresentation()`.
     `MessageKeyHygieneTest` fails the build on duplicates, such names, half sentences and raw player text.
   - Build text through `Msg` / `Arg` (`msg.build(game)`, `msg.build(player)` or `msg.build(lang)`), never Spring `getMessage`. Pass a `Msg` as an argument of another `Msg` instead of building it first; it is built in the same language. Use `Msg.EMPTY` for an optional part that is absent. Pass text, numbers and emoji to `with` as they are; use `Arg.raw` only where a conditional mixes text with a `Msg` or another `Arg`.
     Do not add private `text` / `build` / `withPlayer` wrappers: use `msg.build(...)`, `msg.withPlayer(player)`

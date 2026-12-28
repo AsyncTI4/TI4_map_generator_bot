@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -217,7 +218,7 @@ public class AnonymousCommsService {
         if (fromButton != null) return fromButton;
         Map<String, String> colorsByMarker = new HashMap<>();
         for (Player player : game.getRealPlayers()) {
-            for (SupportedLanguage language : Set.of(SupportedLanguage.EN, Lang.of(game))) {
+            for (SupportedLanguage language : EnumSet.of(SupportedLanguage.EN, Lang.of(game))) {
                 colorsByMarker.put(notificationMarker(player.getColor(), language), player.getColor());
             }
         }
@@ -542,8 +543,8 @@ public class AnonymousCommsService {
 
     private static String inboxIntro(Game game) {
         return Msg.of("fow.conversation.inbox")
-                .with("hide", String.valueOf(hideHours(game)))
-                .with("ping", String.valueOf(REPING_HOURS))
+                .with("hide", hideHours(game))
+                .with("ping", REPING_HOURS)
                 .build(game);
     }
 
@@ -908,7 +909,7 @@ public class AnonymousCommsService {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Msg.of("fow.anonymousComms.anonymousCommsConversationThreadsNow")
-                        .with("hours", String.valueOf(hours))
+                        .with("hours", hours)
                         .build(game));
     }
 }

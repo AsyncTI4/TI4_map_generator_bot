@@ -357,7 +357,7 @@ public abstract class BagDraft {
                 sb.append("❌");
             }
             if (owner.getRealPlayers().size() > 10) {
-                sb.append(player.getFactionEmoji());
+                sb.append(player.fogSafeEmoji());
             } else {
                 sb.append(player.getRepresentationNoPing());
             }
@@ -388,7 +388,7 @@ public abstract class BagDraft {
 
             String finished = "n".equals(player.getStoredValue(key)) ? "❌" : "✅";
             String ident =
-                    owner.getRealPlayers().size() > 10 ? player.getFactionEmoji() : player.getRepresentationNoPing();
+                    owner.getRealPlayers().size() > 10 ? player.fogSafeEmoji() : player.getRepresentationNoPing();
 
             sb.append("> ").append(finished).append(' ').append(ident).append('\n');
         }

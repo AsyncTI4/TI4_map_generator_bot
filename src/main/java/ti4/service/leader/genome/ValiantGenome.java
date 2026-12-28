@@ -4,6 +4,7 @@ import java.util.Optional;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelperActionCards;
+import ti4.i18n.Msg;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentOutcome.Message;
 import ti4.service.leader.agent.AgentTargets;
@@ -36,16 +37,8 @@ public class ValiantGenome extends Genome<Player> {
         return AgentOutcome.offer(
                 Message.addressedTo(
                         target,
-                        ", please choose the recently deceased unit that you wish to use the genome on."
-                                + destructionReminder(),
+                        Msg.of("tf.valiantGenome.chooseUnit").with("destroyed", unitsToDestroy),
                         ButtonHelperActionCards.getCourageousOptions(target, use.game(), true, "courageous")),
-                use.noteToUser(target, " has no recently destroyed units to use the genome on."));
-    }
-
-    private String destructionReminder() {
-        if (unitsToDestroy == TWILIGHTS_FALL_UNITS_TO_DESTROY) {
-            return "";
-        }
-        return " If the roll hits, their opponent must choose and destroy " + unitsToDestroy + " of their units.";
+                use.noteToUser(target, Msg.of("tf.valiantGenome.noUnits")));
     }
 }

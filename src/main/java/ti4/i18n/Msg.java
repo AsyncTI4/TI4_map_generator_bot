@@ -54,6 +54,14 @@ public record Msg(String key, Map<String, Object> args) implements Arg.Value {
         return with("player", Arg.player(player, form));
     }
 
+    public Msg withFaction(Player player) {
+        return withFaction(player, Arg.PlayerForm.FACTION_EMOJI);
+    }
+
+    public Msg withFaction(Player player, Arg.PlayerForm form) {
+        return with("faction", Arg.player(player, form));
+    }
+
     public boolean isEmpty() {
         return key.isEmpty();
     }

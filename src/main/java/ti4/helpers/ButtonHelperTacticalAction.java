@@ -481,10 +481,7 @@ public final class ButtonHelperTacticalAction {
         String message = TacticalActionMessages.representation("scs.production.promptUnits", player)
                 .build(player);
         String message3 = Msg.of("scs.production.value")
-                        .with(
-                                "value",
-                                String.valueOf(
-                                        Helper.getProductionValue(player, game, game.getTileByPosition(pos), false)))
+                        .with("value", Helper.getProductionValue(player, game, game.getTileByPosition(pos), false))
                         .build(player)
                 + "\n";
         Tile buildTile = game.getTileByPosition(pos);
@@ -535,7 +532,7 @@ public final class ButtonHelperTacticalAction {
                 && !game.getStoredValue("hiredGunsInPlay").isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.getFactionEmoji()
+                    player.fogSafeEmoji()
                             + " moved the ships to the active system. If a combat is underway,"
                             + " press refresh picture to see the ships. \nWhen the active player rolls dice or assigns hits, they should be able to use these hired ships. "
                             + "\nWhen the player concludes the tactical action, these ships will automatically be replaced with the active players.");
@@ -695,7 +692,7 @@ public final class ButtonHelperTacticalAction {
             ButtonHelper.checkFleetInEveryTile(player, game);
             if (!game.isFowMode()) {
                 ButtonHelper.updateMap(
-                        game, event, Msg.of("status.map.movement").with("faction", player.getFactionEmoji()));
+                        game, event, Msg.of("status.map.movement").withFaction(player));
             }
             XytherisAbilityHandler.offerStingOfTheHiveAfterMovement(event, game, tile);
             OblivionAbilityHandler.offerReflectionPlacement(event, game, player, tile);
@@ -929,8 +926,12 @@ public final class ButtonHelperTacticalAction {
         TwilightsFallMonumentsButtonHandler.sendBlueTfMonumentButton(game, player);
         boolean prefersDistanceBasedTacticalActions =
                 UserSettingsManager.get(player.getUserID()).isPrefersDistanceBasedTacticalActions();
-        if (!game.isFowMode() && game.getRingCount() < 5 && prefersDistanceBasedTacticalActions) {
-            alternateWayOfOfferingTiles(player, game);
+        Map<String, Integer> distances =
+                !game.isFowMode() && game.getRingCount() < 5 && prefersDistanceBasedTacticalActions
+                        ? CheckDistanceHelper.getTileDistancesRelativeToAllYourUnlockedTiles(game, player)
+                        : Map.of();
+        if (!distances.isEmpty()) {
+            alternateWayOfOfferingTiles(player, game, distances);
         } else {
             String message = Msg.of("tactical.start.chooseRing").build(player);
             if (!game.isFowMode()) {
@@ -944,9 +945,7 @@ public final class ButtonHelperTacticalAction {
         }
     }
 
-    private static void alternateWayOfOfferingTiles(Player player, Game game) {
-        Map<String, Integer> distances =
-                CheckDistanceHelper.getTileDistancesRelativeToAllYourUnlockedTiles(game, player);
+    private static void alternateWayOfOfferingTiles(Player player, Game game, Map<String, Integer> distances) {
         List<String> initialOffering =
                 new ArrayList<>(CheckDistanceHelper.getAllTilesACertainDistanceAway(game, player, distances, 0));
         int maxDistance = 0;
@@ -1012,7 +1011,8 @@ public final class ButtonHelperTacticalAction {
                 buttons.add(Buttons.gray(
                         "getTilesThisFarAway_" + nextDist, TacticalActionMessages.tilesAwayButton(nextDist), lang));
             }
-            if (desiredDistance >= 3 && allDistances.stream().anyMatch(i -> i.equals(100))) {
+            boolean onLastReachablePage = nextDist == 100;
+            if (onLastReachablePage || (desiredDistance >= 3 && allDistances.contains(100))) {
                 buttons.add(
                         Buttons.red("getTilesThisFarAway_" + 100, Msg.of("tactical.start.farAway.button"), lang, "⚠️"));
             }

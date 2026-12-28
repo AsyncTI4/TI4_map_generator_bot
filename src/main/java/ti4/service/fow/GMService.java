@@ -449,9 +449,7 @@ public final class GMService {
                 event.getChannel(),
                 Msg.of("fow.gm.createdPrivateChannel")
                         .with("player", String.valueOf(player.getUserName()))
-                        .with(
-                                "player2",
-                                String.valueOf(player.getPrivateChannel().getAsMention()))
+                        .with("player2", player.getPrivateChannel().getAsMention())
                         .build(game));
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event, false);
     }

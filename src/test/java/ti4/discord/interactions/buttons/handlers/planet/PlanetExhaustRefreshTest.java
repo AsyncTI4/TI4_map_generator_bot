@@ -3,6 +3,7 @@ package ti4.discord.interactions.buttons.handlers.planet;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
+import ti4.i18n.SupportedLanguage;
 
 class PlanetExhaustRefreshTest {
 
@@ -27,24 +28,26 @@ class PlanetExhaustRefreshTest {
         // An untouched prompt never says "Readied" (checked across every refresh_ producer), so it is not edited yet.
         String expected = oldTally(PROMPT, EMOJI, MECATOL);
 
-        assertThat(PlanetExhaustButtonHandler.readiedTally(PROMPT, false, EMOJI, MECATOL))
+        assertThat(PlanetExhaustButtonHandler.readiedTally(PROMPT, false, EMOJI, MECATOL, SupportedLanguage.EN))
                 .isEqualTo(expected)
                 .isEqualTo("<:hacan:1> Readied Mecatol Rex <:resources_1:2><:influence_6:3>");
     }
 
     @Test
     void laterClicksAppendLikeBefore() {
-        String afterFirst = PlanetExhaustButtonHandler.readiedTally(PROMPT, false, EMOJI, MECATOL);
-        String afterSecond = PlanetExhaustButtonHandler.readiedTally(afterFirst, true, EMOJI, JORD);
+        String afterFirst =
+                PlanetExhaustButtonHandler.readiedTally(PROMPT, false, EMOJI, MECATOL, SupportedLanguage.EN);
+        String afterSecond =
+                PlanetExhaustButtonHandler.readiedTally(afterFirst, true, EMOJI, JORD, SupportedLanguage.EN);
 
         assertThat(afterSecond).isEqualTo(oldTally(afterFirst, EMOJI, JORD));
-        assertThat(PlanetExhaustButtonHandler.readiedTally(afterSecond, true, EMOJI, MECATOL))
+        assertThat(PlanetExhaustButtonHandler.readiedTally(afterSecond, true, EMOJI, MECATOL, SupportedLanguage.EN))
                 .isEqualTo(oldTally(afterSecond, EMOJI, MECATOL));
     }
 
     @Test
     void colourFallbackWhenTheFactionEmojiIsHidden() {
-        assertThat(PlanetExhaustButtonHandler.readiedTally(PROMPT, false, "red", JORD))
+        assertThat(PlanetExhaustButtonHandler.readiedTally(PROMPT, false, "red", JORD, SupportedLanguage.EN))
                 .isEqualTo(oldTally(PROMPT, "red", JORD));
     }
 }

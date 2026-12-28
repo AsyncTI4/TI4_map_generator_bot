@@ -24,6 +24,7 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperHeroes;
 import ti4.helpers.Constants;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
@@ -80,7 +81,7 @@ public class FrankenAbilityService {
                         player.getCorrectChannel(),
                         Msg.of("setup.frankenAbility.setDestroyerMax12Due")
                                 .with("ability", Arg.model(ModelType.ABILITY, "private_fleet"))
-                                .with("player", String.valueOf(player.getRepresentation()))
+                                .withPlayer(player)
                                 .build(player.getGame()));
             }
             if ("policies".equalsIgnoreCase(abilityID)) {
@@ -105,7 +106,7 @@ public class FrankenAbilityService {
                         player.getCorrectChannel(),
                         Msg.of("setup.frankenAbility.setSpaceDockMax4")
                                 .with("ability", Arg.model(ModelType.ABILITY, "industrialists"))
-                                .with("player", String.valueOf(player.getRepresentation()))
+                                .withPlayer(player)
                                 .build(player.getGame()));
             }
             if ("teeming".equalsIgnoreCase(abilityID)) {
@@ -117,7 +118,7 @@ public class FrankenAbilityService {
                         player.getCorrectChannel(),
                         Msg.of("setup.frankenAbility.setDreadnoughtUnitMax7")
                                 .with("ability", Arg.model(ModelType.ABILITY, "teeming"))
-                                .with("player", String.valueOf(player.getRepresentation()))
+                                .withPlayer(player)
                                 .build(player.getGame()));
             }
             if ("diplomats".equalsIgnoreCase(abilityID)) {
@@ -126,7 +127,7 @@ public class FrankenAbilityService {
                         player.getCorrectChannel(),
                         Msg.of("setup.frankenAbility.setUpFreePeopleAbility")
                                 .with("ability", Arg.model(ModelType.ABILITY, "free_people"))
-                                .with("player", String.valueOf(player.getRepresentationUnfogged()))
+                                .withPlayer(player, PlayerForm.UNFOGGED)
                                 .build(player.getGame()));
             }
             if ("the_lady_and_the_lord".equalsIgnoreCase(abilityID)) {

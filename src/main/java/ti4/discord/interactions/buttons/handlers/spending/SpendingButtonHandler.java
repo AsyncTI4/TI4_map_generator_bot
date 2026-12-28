@@ -33,6 +33,7 @@ import ti4.helpers.StringHelper;
 import ti4.helpers.thirtyk.ThirtyKExploreHooks;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -56,7 +57,9 @@ class SpendingButtonHandler {
         String message;
 
         if (tgLoss > player.getCommodities()) {
-            message = "You don't have " + tgLoss + " commodit" + (tgLoss == 1 ? "y" : "ies") + ". No change made.";
+            message = Msg.of("common.payment.notEnoughCommodities")
+                    .with("count", tgLoss)
+                    .build(game);
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
         } else {
             player.setCommodities(player.getCommodities() - tgLoss);
@@ -81,7 +84,9 @@ class SpendingButtonHandler {
             whatIsItFor = buttonID.split("_")[2];
         }
         if (tgLoss > player.getTg()) {
-            String message = "You don't have " + StringHelper.pluralize(tgLoss, "trade good") + ". No change made.";
+            String message = Msg.of("common.payment.notEnoughTradeGoods")
+                    .with("count", tgLoss)
+                    .build(game);
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
         } else {
             player.setTg(player.getTg() - tgLoss);
@@ -156,7 +161,7 @@ class SpendingButtonHandler {
                 buttons.add(Buttons.red("deleteButtons", "N/A"));
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        player.getFactionEmoji()
+                        player.fogSafeEmoji()
                                 + " may have the opportunity to gain a commodity from their **Ancient Knowledge** ability due to exhausting a technology speciality planet.");
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
             }
@@ -224,7 +229,7 @@ class SpendingButtonHandler {
         event.getMessage()
                 .editMessage(message)
                 .setComponents(ButtonHelper.turnButtonListIntoActionRowList(
-                        spendButtonPage(spendButtons, fixedButtons, whatIsItFor, page)))
+                        spendButtonPage(spendButtons, fixedButtons, whatIsItFor, page, Lang.of(game))))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -245,9 +250,13 @@ class SpendingButtonHandler {
     }
 
     private static List<Button> spendButtonPage(
-            List<Button> spendButtons, List<Button> fixedButtons, String whatIsItFor, int page) {
+            List<Button> spendButtons,
+            List<Button> fixedButtons,
+            String whatIsItFor,
+            int page,
+            SupportedLanguage lang) {
         List<Button> paged = NewStuffHelper.paginateWithPinnedButtons(
-                spendButtons, fixedButtons, SPEND_PAGE_PREFIX + whatIsItFor + "_", MAX_BUTTONS_PER_MESSAGE, page);
+                spendButtons, fixedButtons, SPEND_PAGE_PREFIX + whatIsItFor + "_", MAX_BUTTONS_PER_MESSAGE, page, lang);
         if (!paged.isEmpty()) {
             return paged;
         }

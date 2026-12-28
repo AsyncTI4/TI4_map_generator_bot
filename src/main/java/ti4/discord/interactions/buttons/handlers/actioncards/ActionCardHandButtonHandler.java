@@ -93,7 +93,7 @@ class ActionCardHandButtonHandler {
             MessageHelper.sendMessageToChannel(
                     receiver == null ? event.getMessageChannel() : receiver.getCorrectChannel(),
                     (game.isFowMode() ? Msg.of("ac.steal.hiddenProtection") : Msg.of("ac.steal.steelProtection"))
-                            .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)),
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING),
                     game);
             ButtonHelper.deleteMessage(event);
             return;
@@ -359,7 +359,7 @@ class ActionCardHandButtonHandler {
     @ButtonHandler("draw2 AC")
     static void draw2AC(ButtonInteractionEvent event, Player player, Game game) {
         String message = player.hasAbility("autonetic_memory")
-                ? player.getFactionEmoji() + " triggered **Autonetic Memory** option."
+                ? player.fogSafeEmoji() + " triggered **Autonetic Memory** option."
                 : Msg.of("ac.draw.drewTwo")
                         .with("scheming", Arg.yesNo(player.hasAbility("scheming")))
                         .build(Lang.of(game));

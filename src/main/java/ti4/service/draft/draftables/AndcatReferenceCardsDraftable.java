@@ -30,6 +30,8 @@ import ti4.helpers.settingsFramework.menus.DraftSystemSettings;
 import ti4.helpers.settingsFramework.menus.SettingsMenu;
 import ti4.helpers.settingsFramework.menus.SourceSettings;
 import ti4.helpers.twilightsfall.TwilightsFallInfoHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
@@ -274,7 +276,8 @@ public class AndcatReferenceCardsDraftable extends SinglePickDraftable {
                 }
             }
             if (informPackages.isEmpty()) {
-                return DraftButtonService.USER_MISTAKE_PREFIX + "No packages remain to show info for.";
+                return DraftButtonService.USER_MISTAKE_PREFIX
+                        + Msg.of("setup.draft.packages.noneRemain").build(draftManager.getGame());
             } else {
                 AndcatReferenceCardsMessageHelper.sendPackageInfos(draftManager, playerUserId, informPackages);
             }
@@ -292,7 +295,8 @@ public class AndcatReferenceCardsDraftable extends SinglePickDraftable {
                 }
             }
             if (informPackages.isEmpty()) {
-                return DraftButtonService.USER_MISTAKE_PREFIX + "No packages have been picked yet to show info for.";
+                return DraftButtonService.USER_MISTAKE_PREFIX
+                        + Msg.of("setup.draft.packages.nonePicked").build(draftManager.getGame());
             } else {
                 AndcatReferenceCardsMessageHelper.sendPackageInfos(draftManager, playerUserId, informPackages);
             }
@@ -535,10 +539,12 @@ public class AndcatReferenceCardsDraftable extends SinglePickDraftable {
 
             FactionModel newKeleresFaction = getKeleresHomeSystemFaction(draftManager);
             if (newKeleresFaction != null) {
-                String sb = game.getPlayer(playerUserId).getRepresentation()
-                        + " had Keleres as their home system faction, and drew a random unused home system tile."
+                String sb = Msg.of("tf.referenceCard.keleresDrewHomeSystem")
+                                .withPlayer(game.getPlayer(playerUserId), PlayerForm.REPRESENTATION)
+                                .build(game)
                         + System.lineSeparator()
-                        + TwilightsFallInfoHelper.getFactionSetupInfo(newKeleresFaction, false, true, false);
+                        + TwilightsFallInfoHelper.getFactionSetupInfo(
+                                newKeleresFaction, false, true, false, Lang.of(game));
                 MessageHelper.sendMessageToChannel(game.getActionsChannel(), sb);
 
                 updatedPackage = new ReferenceCardPackage(

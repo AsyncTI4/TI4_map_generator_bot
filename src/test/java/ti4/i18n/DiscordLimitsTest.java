@@ -62,7 +62,7 @@ class DiscordLimitsTest extends BaseTi4Test {
 
     @Test
     void modalTitleAndLabelRenderThenFit() {
-        Msg ordinal = Msg.of(Plural.ORDINAL_KEY).with("n", Arg.count(3)).with("num", "3");
+        Msg ordinal = Msg.of(Plural.ORDINAL_KEY).with("n", 3).with("num", "3");
 
         assertThat(DiscordLimits.modalTitle(ordinal, SupportedLanguage.EN)).isEqualTo("3rd");
         assertThat(DiscordLimits.modalLabel(ordinal, SupportedLanguage.EN)).isEqualTo("3rd");

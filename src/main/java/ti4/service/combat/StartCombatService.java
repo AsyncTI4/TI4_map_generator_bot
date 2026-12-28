@@ -169,6 +169,7 @@ import ti4.service.planet.JotunheimLegendaryService;
 import ti4.service.tech.BastionTechService;
 import ti4.service.turn.StartTurnService;
 import ti4.service.unit.CheckUnitContainmentService;
+import ti4.service.unit.GalvanizeService;
 import ti4.service.unit.HallowedService;
 import ti4.spring.context.SpringContext;
 import ti4.spring.service.gameevent.GameEventDraft;
@@ -233,10 +234,26 @@ public class StartCombatService {
         Player player = playersWithShipsInSystem.contains(game.getActivePlayer())
                 ? game.getActivePlayer()
                 : playersWithShipsInSystem.getFirst();
-        playersWithShipsInSystem.stream()
+        List<Player> enemies = playersWithShipsInSystem.stream()
                 .filter(p -> player != p && !player.isPlayerMemberOfAlliance(p))
+                .toList();
+        enemies.stream()
+                .filter(enemy -> FoWHelper.playerHasActualShipsInSystem(enemy, tile))
                 .findFirst()
+                .or(() -> enemies.stream().findFirst())
                 .ifPresent(enemyPlayer -> startSpaceCombat(game, player, enemyPlayer, tile, event));
+    }
+
+    public static boolean onlyStructuresLeft(Player defender, UnitHolder unitHolder) {
+        String color = defender.getColor();
+        boolean pdsFights = unitHolder.getUnitCount(Units.UnitType.Pds, color) > 0
+                && defender.hasAnyUnit("titans_pds", "titans_pds2", "jotunn_pds", "jotunn_pds2");
+        boolean groundForces = unitHolder.getUnitCount(Units.UnitType.Mech, color) > 0
+                || unitHolder.getUnitCount(Units.UnitType.Infantry, color) > 0;
+        boolean structures = unitHolder.getUnitCount(Units.UnitType.Pds, color) > 0
+                || unitHolder.getUnitCount(Units.UnitType.Spacedock, color) > 0
+                || unitHolder.getUnitCount(Units.UnitType.Monument, color) > 0;
+        return !pdsFights && !groundForces && structures;
     }
 
     public static boolean groundCombatCheck(
@@ -385,13 +402,7 @@ public class StartCombatService {
                     "ground",
                     unitHolder.getName(),
                     true);
-            if ((unitHolder.getUnitCount(Units.UnitType.Pds, player2.getColor()) < 1
-                            || !player2.hasAnyUnit("titans_pds", "titans_pds2", "jotunn_pds", "jotunn_pds2"))
-                    && unitHolder.getUnitCount(Units.UnitType.Mech, player2.getColor()) < 1
-                    && unitHolder.getUnitCount(Units.UnitType.Infantry, player2.getColor()) < 1
-                    && (unitHolder.getUnitCount(Units.UnitType.Pds, player2.getColor()) > 0
-                            || unitHolder.getUnitCount(Units.UnitType.Spacedock, player2.getColor()) > 0
-                            || unitHolder.getUnitCount(Units.UnitType.Monument, player2.getColor()) > 0)) {
+            if (onlyStructuresLeft(player2, unitHolder)) {
                 offerStructureRemoval(game, player, player2, tile, (Planet) unitHolder);
             }
         } else {
@@ -999,7 +1010,7 @@ public class StartCombatService {
                     MessageHelper.sendMessageToChannel(
                             threadChannel,
                             Msg.of("combat.automate.x89")
-                                    .with("player", Arg.player(p, PlayerForm.REPRESENTATION_NO_PING))
+                                    .withPlayer(p, PlayerForm.REPRESENTATION_NO_PING)
                                     .build(lang));
                 }
             }
@@ -1107,7 +1118,7 @@ public class StartCombatService {
         if (game.playerHasLeaderUnlockedOrAlliance(player, "redcreusscommander")
                 || game.playerHasLeaderUnlockedOrAlliance(player, "crimsoncommander")) {
             String message = Msg.of("combat.rebellionCommander")
-                    .with("player", Arg.player(player, PlayerForm.UNFOGGED))
+                    .withPlayer(player, PlayerForm.UNFOGGED)
                     .with("system", tile.getRepresentationForButtons(Lang.of(game)))
                     .with("commodities", player.getCommoditiesRepresentation())
                     .build(Lang.of(player));
@@ -1272,7 +1283,7 @@ public class StartCombatService {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     Msg.of("combat.start.dacxiveReminder")
-                            .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                            .withPlayer(player)
                             .with("planet", Helper.getPlanetRepresentation(planet, game)),
                     Lang.of(player),
                     ButtonHelper.getDacxiveButtons(planet, player));
@@ -1352,10 +1363,11 @@ public class StartCombatService {
                 GheminaTechHandler.offerWarSong(player);
             }
             if (player.hasAbility("phoenixstandard")) {
-                MessageHelper.sendMessageToChannel(
+                MessageHelper.sendMessageToChannelWithButton(
                         player.getCardsInfoThread(),
                         representation("combat.reminder.phoenixStandard", player)
-                                .build(lang));
+                                .build(lang),
+                        GalvanizeService.phoenixStandardButton(player, tile, unitHolderName));
             }
             if (player.getSecretsUnscored().containsKey("sar")
                     && otherPlayer.getTotalVictoryPoints() == game.getHighestScore()) {
@@ -2436,7 +2448,7 @@ public class StartCombatService {
                         factionChecker + "exhaustRelic_heartofixth",
                         Msg.of("explore.relic.heartOfIxth.exhaust.button"),
                         lang,
-                        agentHolder.getFactionEmoji()));
+                        agentHolder.fogSafeEmoji()));
             }
             if ((!game.isFowMode() || agentHolder == p1) && agentHolder.hasUnexhaustedLeader("gheminaagent")) {
                 buttons.add(GheminaAgent.button(agentHolder, tile, groundOrSpace, p1, p2));
@@ -3517,14 +3529,14 @@ public class StartCombatService {
                                     p1.dummyPlayerSpoof() + "combatRoll_" + pos + "_" + unitH.getName(),
                                     Msg.of("combat.buttons.rollSpaceCombatForDummy.button"),
                                     lang)
-                            .withEmoji(Emoji.fromFormatted(p1.getFactionEmoji())));
+                            .withEmoji(Emoji.fromFormatted(p1.fogSafeEmoji())));
                 }
                 if (p2.isDummy() || p2.isNpc()) {
                     buttons.add(Buttons.gray(
                                     p2.dummyPlayerSpoof() + "combatRoll_" + pos + "_" + unitH.getName(),
                                     Msg.of("combat.buttons.rollSpaceCombatForDummy.button"),
                                     lang)
-                            .withEmoji(Emoji.fromFormatted(p2.getFactionEmoji())));
+                            .withEmoji(Emoji.fromFormatted(p2.fogSafeEmoji())));
                 }
             } else {
                 if (!isSpaceCombat && !"space".equalsIgnoreCase(nameOfHolder)) {
@@ -3542,7 +3554,7 @@ public class StartCombatService {
                                         Msg.of("combat.buttons.rollGroundCombatForDummy.button")
                                                 .with("planet", nameOfHolder),
                                         lang)
-                                .withEmoji(Emoji.fromFormatted(p1.getFactionEmoji())));
+                                .withEmoji(Emoji.fromFormatted(p1.fogSafeEmoji())));
                     }
                     if (p2.isDummy() || p2.isNpc()) {
                         buttons.add(Buttons.gray(
@@ -3550,7 +3562,7 @@ public class StartCombatService {
                                         Msg.of("combat.buttons.rollGroundCombatForDummy.button")
                                                 .with("planet", nameOfHolder),
                                         lang)
-                                .withEmoji(Emoji.fromFormatted(p2.getFactionEmoji())));
+                                .withEmoji(Emoji.fromFormatted(p2.fogSafeEmoji())));
                     }
                     if (CombatRollService.checkIfUnitsOfType(
                             nonActive, game, null, tile, unitH.getName(), CombatRollType.SpaceCannonDefence)) {

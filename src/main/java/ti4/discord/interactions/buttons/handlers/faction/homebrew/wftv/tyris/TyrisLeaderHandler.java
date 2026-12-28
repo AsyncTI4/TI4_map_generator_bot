@@ -20,7 +20,7 @@ import ti4.service.emoji.UnitEmojis;
 public class TyrisLeaderHandler {
 
     public static void resolveMechAction(Player player, Game game, ButtonInteractionEvent event) {
-        String successMessage = player.getFactionEmoji()
+        String successMessage = player.fogSafeEmoji()
                 + " spent 1 strategy token using Chrono-Tactician Xelthar, the Tyris Commander ("
                 + player.getStrategicCC() + "->" + (player.getStrategicCC() - 1) + ").";
         if (!player.hasRelicReady("emelpar")) {
@@ -29,7 +29,7 @@ public class TyrisLeaderHandler {
                     player, game, event, FactionEmojis.tyris + " **Tyris Commander**");
         } else {
             player.addExhaustedRelic("emelpar");
-            successMessage = player.getFactionEmoji() + " used the _" + RelicHelper.sillySpelling()
+            successMessage = player.fogSafeEmoji() + " used the _" + RelicHelper.sillySpelling()
                     + "_ to use Chrono-Tactician Xelthar, the Tyris Commander.";
         }
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), successMessage);
@@ -38,7 +38,7 @@ public class TyrisLeaderHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("homebrew.tyrisLeader.choosePlanetWishPlace1")
-                        .with("unitEmojis", String.valueOf(UnitEmojis.mech))
+                        .with("unitEmojis", UnitEmojis.mech)
                         .build(game),
                 buttons);
     }

@@ -482,9 +482,7 @@ public class AgendaResolveButtonHandler {
                 + (RelitigateLLButtonHandler.hasExtraAgenda(game) ? 1 : 0);
         if (aCount <= agendaLimit || game.isAbsolMode()) {
             buttons.add(Buttons.blue(
-                    "flip_agenda",
-                    Msg.of("agenda.resolve.flipAgenda.button").with("number", String.valueOf(aCount)),
-                    Lang.of(game)));
+                    "flip_agenda", Msg.of("agenda.resolve.flipAgenda.button").with("number", aCount), Lang.of(game)));
         }
         RiftSetModeService.includeCrucibleAgendaButton(buttons, game);
 

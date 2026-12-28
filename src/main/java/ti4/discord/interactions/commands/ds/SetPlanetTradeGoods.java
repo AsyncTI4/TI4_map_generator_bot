@@ -41,9 +41,9 @@ class SetPlanetTradeGoods extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Msg.of("homebrew.setPlanetTradeGoods.setCommoditiesUsedBe")
-                        .with("planet", String.valueOf(Helper.getPlanetRepresentation(planet, getGame())))
-                        .with("count", String.valueOf(count))
-                        .with("old", String.valueOf(old))
+                        .with("planet", Helper.getPlanetRepresentation(planet, getGame()))
+                        .with("count", count)
+                        .with("old", old)
                         .build(getGame()));
     }
 }

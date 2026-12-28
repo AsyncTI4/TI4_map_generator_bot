@@ -11,7 +11,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -63,15 +62,15 @@ public class MahactTokenService {
                 String color = player.getMahactCC().getFirst();
                 Player p2 = game.getPlayerFromColorOrFaction(color);
                 Msg message = Msg.of("faction.mahactTokens.fleetPool.forcedLoss")
-                        .with("player", Arg.player(player, Arg.PlayerForm.REPRESENTATION))
-                        .with("emoji", Arg.player(p2, PlayerForm.FACTION_EMOJI))
+                        .withPlayer(player)
+                        .withFaction(p2)
                         .with("reason", reason);
                 removeMahactToken(player, color);
                 MessageHelper.sendMessageToCorrectChannel(player, message);
                 ButtonHelper.checkFleetInEveryTile(player, game);
             } else {
                 Msg message = Msg.of("faction.mahactTokens.fleetPool.mustLose")
-                        .with("player", Arg.player(player, Arg.PlayerForm.REPRESENTATION))
+                        .withPlayer(player)
                         .with("reason", reason);
                 List<Button> options = removeFleetTokenOptions(game, player, true, false);
                 MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
@@ -79,7 +78,7 @@ public class MahactTokenService {
             }
         } else {
             Msg message = Msg.of("faction.mahactTokens.fleetPool.removed")
-                    .with("player", Arg.player(player, Arg.PlayerForm.REPRESENTATION))
+                    .withPlayer(player)
                     .with("reason", reason)
                     .with("change", player.gainFleetCC(-1));
             MessageHelper.sendMessageToCorrectChannel(player, message);
@@ -99,7 +98,7 @@ public class MahactTokenService {
         String emoji;
 
         if (includeSelf && player.getFleetCC() > 0) {
-            emoji = player.getFactionEmoji();
+            emoji = player.fogSafeEmoji();
             buttons.add(Buttons.gray(
                     prefix + player.getColor() + suffix, Msg.of("faction.mahactTokens.loseOwn.button"), lang, emoji));
         }
@@ -136,7 +135,7 @@ public class MahactTokenService {
             Player p2 = game.getPlayerFromColorOrFaction(color);
             msg = Msg.of("faction.mahactTokens.removedOther")
                     .with("player", remover)
-                    .with("emoji", Arg.player(p2, PlayerForm.FACTION_EMOJI));
+                    .withFaction(p2);
             delOne = true;
 
         } else if (color.equals(player.getColor())) {

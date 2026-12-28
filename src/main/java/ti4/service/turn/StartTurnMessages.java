@@ -131,13 +131,13 @@ public class StartTurnMessages {
 
     public static Msg exhaustedStrategyCardPing(Player pinged, String strategyCardName) {
         return Msg.of("turn.start.exhaustedScPing")
-                .with("player", Arg.player(pinged, PlayerForm.UNFOGGED))
+                .withPlayer(pinged, PlayerForm.UNFOGGED)
                 .with("strategyCard", strategyCardName);
     }
 
     public static Msg visionariaPing(Player pinged, String visionaria) {
         return Msg.of("turn.start.visionariaPing")
-                .with("player", Arg.player(pinged, PlayerForm.UNFOGGED))
+                .withPlayer(pinged, PlayerForm.UNFOGGED)
                 .with("visionaria", visionaria);
     }
 
@@ -153,7 +153,7 @@ public class StartTurnMessages {
 
     public static Msg followReminder(Player pinged, String strategyCardName) {
         return Msg.of("turn.start.followReminder")
-                .with("player", Arg.player(pinged, PlayerForm.UNFOGGED))
+                .withPlayer(pinged, PlayerForm.UNFOGGED)
                 .with("strategyCard", strategyCardName);
     }
 
@@ -164,13 +164,12 @@ public class StartTurnMessages {
     }
 
     public static Msg missedFollowsHeader(Player player) {
-        return Msg.of("turn.start.missedFollows.header")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING));
+        return Msg.of("turn.start.missedFollows.header").withPlayer(player, PlayerForm.REPRESENTATION_NO_PING);
     }
 
     public static Msg proveEnduranceQueuePrompt(Player player) {
         return Msg.of("turn.start.proveEndurance.prompt")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                .withPlayer(player)
                 .with("objective", Arg.model(ModelType.SECRET_OBJECTIVE, "pe"));
     }
 
@@ -194,7 +193,7 @@ public class StartTurnMessages {
         Msg msg = onSpaceDock
                 ? Msg.of("turn.start.reviveInfantry.lostNoSpaceDock")
                 : Msg.of("common.infantryIiRevivedButBotCouldnt");
-        return msg.with("player", Arg.player(player, PlayerForm.REPRESENTATION));
+        return msg.withPlayer(player);
     }
 
     public static String pathName(Player player, String path) {
@@ -210,13 +209,11 @@ public class StartTurnMessages {
     }
 
     public static Msg pathPointsTowards(Player player, String path) {
-        return Msg.of("turn.start.path.pointsTowards")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                .with("path", pathName(player, path));
+        return Msg.of("turn.start.path.pointsTowards").withPlayer(player).with("path", pathName(player, path));
     }
 
     public static Msg pathPrompt(Player player) {
-        return Msg.of("turn.start.path.prompt").with("player", Arg.player(player, PlayerForm.REPRESENTATION));
+        return Msg.of("turn.start.path.prompt").withPlayer(player);
     }
 
     public static Msg acceptPathButton() {
@@ -229,7 +226,7 @@ public class StartTurnMessages {
 
     public static Msg redCreussWashPrompt(Player player, Player other) {
         return Msg.of("turn.start.redCreussWash.prompt")
-                .with("player", Arg.player(player, PlayerForm.UNFOGGED))
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("other", Arg.player(other, PlayerForm.REPRESENTATION_NO_PING));
     }
 
@@ -243,12 +240,12 @@ public class StartTurnMessages {
 
     public static Msg futureMessageToSelf(Player player, String storedMessage) {
         return Msg.of("turn.start.futureMessage.self")
-                .with("player", Arg.player(player, PlayerForm.UNFOGGED))
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("message", storedMessage);
     }
 
     public static Msg futureMessageDelivered(Player sender) {
-        return Msg.of("turn.start.futureMessage.delivered").with("player", Arg.player(sender, PlayerForm.UNFOGGED));
+        return Msg.of("turn.start.futureMessage.delivered").withPlayer(sender, PlayerForm.UNFOGGED);
     }
 
     public static Msg futureMessageFromThePast(String storedMessage) {

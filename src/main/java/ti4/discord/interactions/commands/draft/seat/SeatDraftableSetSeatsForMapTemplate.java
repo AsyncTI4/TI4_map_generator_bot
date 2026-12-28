@@ -43,7 +43,7 @@ class SeatDraftableSetSeatsForMapTemplate extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Msg.of("setup.seatDraftableSetSeatsForMapTemplate.setNumberSeatsDraftBased")
-                        .with("draftable", String.valueOf(draftable.getNumSeats()))
+                        .with("draftable", draftable.getNumSeats())
                         .with("mapTemplate", String.valueOf(mapTemplate.getAlias()))
                         .build(getGame()));
         draftable.validateState(getGame().getDraftManager());

@@ -41,7 +41,7 @@ ti4.discord.interactions.buttons.handlers.unit.AssignHitsButtonHandlers 0
 # ti4.helpers.ButtonHelper: all official texts migrated; the rest is homebrew (Heroism, Coatl, Narrow Way, Twilight Mirror, balance tokens, absol, DS units and breakthroughs), unit strings passed to AddUnitService and log lines.
 ti4.helpers.ButtonHelper 75
 # ti4.helpers.ButtonHelperFactionSpecific: all official texts migrated; the rest is homebrew (Discordant Stars, Blue Reverie and other homebrew factions, cards and breakthroughs) and unit strings.
-ti4.helpers.ButtonHelperFactionSpecific 105
+ti4.helpers.ButtonHelperFactionSpecific 91
 # ti4.helpers.ButtonHelperAbilities: all official texts migrated; the rest is homebrew abilities (Discordant Stars, Blue Reverie, monuments, Augurs and others) and unit strings.
 ti4.helpers.ButtonHelperAbilities 52
 # ti4.helpers.ButtonHelperCommanders: the official (PoK and Thunder's Edge) commander texts migrated; the rest is homebrew commanders, the Genesis Corps line and names used as labels.
@@ -53,7 +53,7 @@ ti4.helpers.ButtonHelperTwilightsFallActionCards 5
 # ti4.service.planet.AddPlanetService: official planet-gain texts migrated; what is left is homebrew (Blue Reverie, Discordant Stars, Theodisi, Absol, Total War, Dangerous Wilds), stored names and developer logs.
 ti4.service.planet.AddPlanetService 17
 # ti4.helpers.ComponentActionHelper: official component action texts migrated; what is left is homebrew (Discordant Stars, Absol, Theodisi, bounties, Mercenaries For Hire, Total War, the Zephyrion legacy agent), component names on buttons, Disaster Watch posts, Muaat commander reasons read by logic, stored names and a developer error.
-ti4.helpers.ComponentActionHelper 33
+ti4.helpers.ComponentActionHelper 28
 # ti4.discord.interactions.commands.planet.PlanetExhaustAbility: official legendary planet texts migrated; what is left is homebrew planets (Goose, Merford, Blue Reverie and the rest below the Homebrew case) and the slash command description.
 ti4.discord.interactions.commands.planet.PlanetExhaustAbility 2
 # ti4.helpers.ButtonHelperAgents: official agent texts migrated; what is left is homebrew (Absol Hypermetabolism, Synchrony Matrix, Pharadn, Florzen, Olradin, Ghoti, Axis, Glory, adjacent ship move).
@@ -118,7 +118,7 @@ ti4.service.breakthrough.ResonanceGeneratorService 0
 # ti4.service.breakthrough.DataSkimmerService: texts moved to common.dataSkimmer.*.
 ti4.service.breakthrough.DataSkimmerService 1
 # ti4.service.unit.GalvanizeService: the galvanize toggle texts moved to common.galvanize.*.
-ti4.service.unit.GalvanizeService 1
+ti4.service.unit.GalvanizeService 0
 # ti4.service.leader.PurgeHeroService: texts moved to common.purgeHero.*; the hero titles callers pass in are still English.
 ti4.service.leader.PurgeHeroService 1
 # ti4.service.leader.agent.*: exhaust announcements are now a Msg with a {player} slot (common.agent.*); AgentOutcome.Message.addressedTo takes a Msg too. Homebrew and genome agents wrap their English with englishAfterName. The useLabel button prefix and the "..., so X was not exhausted" line (English reasons from every module) are still English.
@@ -244,3 +244,23 @@ ti4.service.objectives.SecretsOnlyService 0
 ti4.discord.interactions.buttons.handlers.objective.SecretsOnlyButtonHandler 0
 ti4.service.button.ReactionService 0
 ti4.discord.interactions.buttons.handlers.other.ReactionButtonHandler 0
+# Classes whose official text was built in a variable before it was sent; what remains is homebrew.
+ti4.service.commodities.CommodityConversionService 0
+ti4.service.game.SpeakerService 1
+ti4.service.game.SetOrderService 0
+ti4.helpers.ObjectiveHelper 0
+ti4.helpers.NewStuffHelper 2
+ti4.discord.interactions.buttons.handlers.spending.SpendingButtonHandler 2
+ti4.discord.interactions.buttons.handlers.strategycard.PoliticsStrategyCardButtonHandler 0
+ti4.discord.interactions.buttons.handlers.other.TradeGoodButtonHandler 1
+ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.PlotCardsService 0
+ti4.helpers.thundersedge.TeHelperUnits 0
+ti4.helpers.thundersedge.TeHelperAgents 0
+ti4.helpers.thundersedge.TeHelperPromissories 0
+ti4.service.leader.NaaluCommanderService 0
+ti4.service.leader.ExhaustLeaderService 1
+ti4.service.leader.agent.AgentLifecycle 0
+ti4.service.unit.HacanFlagshipService 0
+ti4.service.breakthrough.ValefarZService 0
+ti4.service.breakthrough.VaultsOfTheHeirService 0
+ti4.discord.interactions.buttons.handlers.faction.base.nekro.NekroFollowTechButtonHandler 0

@@ -51,10 +51,7 @@ class DraftManagerReplacePlayer extends GameStateSubcommand {
                     event.getChannel(),
                     Msg.of("setup.draftManagerReplacePlayer.replacedPlayerDraft")
                             .with("oldPlayerUserId", String.valueOf(oldPlayerUserId))
-                            .with(
-                                    "game",
-                                    String.valueOf(
-                                            game.getPlayer(newPlayerUserId).getPing()))
+                            .with("game", game.getPlayer(newPlayerUserId).getPing())
                             .build(game));
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(

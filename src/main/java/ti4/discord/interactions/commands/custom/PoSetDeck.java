@@ -65,8 +65,8 @@ class PoSetDeck extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Msg.of("status.poSetDeck.publicObjectiveStage1Deck")
-                            .with("getGame", String.valueOf(getGame().getPublicObjectives1()))
-                            .with("getGame2", String.valueOf(getGame().getPublicObjectives2()))
+                            .with("stage1", String.valueOf(getGame().getPublicObjectives1()))
+                            .with("stage2", String.valueOf(getGame().getPublicObjectives2()))
                             .build(getGame()));
         }
     }

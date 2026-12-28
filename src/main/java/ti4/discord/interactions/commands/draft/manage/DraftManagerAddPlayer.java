@@ -26,7 +26,7 @@ class DraftManagerAddPlayer extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Msg.of("setup.draftManagerAddPlayer.addedPlayerDraft")
-                            .with("playerToAdd", String.valueOf(playerToAdd.getAsMention()))
+                            .with("playerToAdd", playerToAdd.getAsMention())
                             .build(game));
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(

@@ -64,9 +64,7 @@ class DraftManagerSendCustomDraftableCommand extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Msg.of("setup.draftManagerSendCustomDraftableCommand.sentCustomCommandPlayerFrom")
-                            .with(
-                                    "game",
-                                    String.valueOf(game.getPlayer(playerUserId).getPing()))
+                            .with("game", game.getPlayer(playerUserId).getPing())
                             .with("commandKey", String.valueOf(commandKey))
                             .with("draftable", String.valueOf(draftable.getDisplayName()))
                             .build(game));

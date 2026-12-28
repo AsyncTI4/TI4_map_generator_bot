@@ -10,7 +10,6 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperHeroes;
 import ti4.helpers.Helper;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -42,7 +41,7 @@ class GlimmerButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Msg.of("homebrew.glimmer.choseToDuplicateAIn")
-                        .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR))
+                        .withFaction(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                         .with("detail", Msg.of("common.unit.label.button").with("unit", unit))
                         .with("system", game.getTileByPosition(pos).getRepresentationForButtons(game, player))
                         .build(game));

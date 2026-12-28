@@ -54,7 +54,7 @@ class AddPlanetServiceTextTest extends BaseTi4Test {
         int tg = 1234;
         String fac = "F";
         assertThat(msg("planet.addPlanet.scavenge")
-                        .with("emoji", fac)
+                        .with("faction", fac)
                         .with("before", String.valueOf(tg))
                         .with("after", String.valueOf(tg + 1))
                         .build(SupportedLanguage.EN))
@@ -62,7 +62,7 @@ class AddPlanetServiceTextTest extends BaseTi4Test {
                         fac + " gained 1 trade good from **Scavenge** (" + tg + "->" + (tg + 1)
                                 + "). Reminder that you do not legally have this trade good prior to exploring, and that this was mandatory.");
         assertThat(msg("planet.addPlanet.ministerExploration")
-                        .with("emoji", fac)
+                        .with("faction", fac)
                         .with("before", String.valueOf(tg))
                         .with("after", String.valueOf(tg + 1))
                         .build(SupportedLanguage.EN))

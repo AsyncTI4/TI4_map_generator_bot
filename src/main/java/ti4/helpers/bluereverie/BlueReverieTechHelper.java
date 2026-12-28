@@ -1268,7 +1268,7 @@ public class BlueReverieTechHelper {
             return;
         }
         String msg1 = Msg.of("homebrew.blueReverieTech.usedSelfAssemblyRoutinesToPlace")
-                .with("faction", player.getFactionEmoji())
+                .withFaction(player)
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .build(game);
         AddUnitService.addUnits(event, tile, game, player.getColor(), "mech " + planet);

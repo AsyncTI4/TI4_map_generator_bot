@@ -302,9 +302,7 @@ public class ShowGameService {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("game.showGame.mapImageSent")
-                            .with(
-                                    "game",
-                                    String.valueOf(game.getBotMapUpdatesThread().getJumpUrl()))
+                            .with("game", game.getBotMapUpdatesThread().getJumpUrl())
                             .build(game));
         } else {
             Optional<MessageChannel> privateChannel = redirectedPrivateChannel(game, event);
@@ -313,7 +311,7 @@ public class ShowGameService {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Msg.of("game.showGame.mapImageSentByChannel")
-                                .with("channel", String.valueOf(channel.getJumpUrl()))
+                                .with("channel", channel.getJumpUrl())
                                 .build(game));
             }
         }

@@ -47,9 +47,8 @@ final class HeaderSection {
 
         g2.setColor(Color.WHITE);
         g2.setFont(Fonts.ti(64));
-        String roundString = Msg.of("image.header.round")
-                .with("round", String.valueOf(game.getRound()))
-                .build(ctx.language());
+        String roundString =
+                Msg.of("image.header.round").with("round", game.getRound()).build(ctx.language());
         int roundLen = ImageText.stringWidth(g2, roundString);
 
         TurnOrderTracker.Order turnOrder = TurnOrderTracker.order(ctx);

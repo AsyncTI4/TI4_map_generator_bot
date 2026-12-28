@@ -100,7 +100,7 @@ public class AddBorderAnomaly extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Msg.of("map.addBorderAnomaly.unknownBorderAnomalyTypeValid")
-                        .with("anomalyTypeString", String.valueOf(anomalyTypeString))
+                        .with("type", String.valueOf(anomalyTypeString))
                         .with("validTypes", String.valueOf(validTypes))
                         .build(Lang.of(event, null)));
     }

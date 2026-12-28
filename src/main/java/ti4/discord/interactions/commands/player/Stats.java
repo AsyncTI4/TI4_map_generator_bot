@@ -177,8 +177,8 @@ class Stats extends GameStateSubcommand {
                         event,
                         Msg.of("command.stats.tokens")
                                 .withPlayer(player)
-                                .with("originalCCString", originalCCString)
-                                .with("newCCString", newCCString)
+                                .with("before", originalCCString)
+                                .with("after", newCCString)
                                 .build(game));
             }
             if (optionT != null || optionF != null || optionS != null) {

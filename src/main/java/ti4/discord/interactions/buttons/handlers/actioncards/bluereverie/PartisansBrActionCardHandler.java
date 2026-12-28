@@ -133,7 +133,7 @@ public class PartisansBrActionCardHandler {
                 game,
                 target.owner(),
                 Msg.of("ac.partisansBrActionCard.anotherPlayerPlacedIntoCoexistenceOn")
-                        .with("player", target.owner().getRepresentation())
+                        .withPlayer(target.owner())
                         .with("unitCount", unitCount(unit))
                         .with("detail", Msg.of("common.unit.label.button").with("unit", unit))
                         .with("planet", Helper.getPlanetRepresentation(target.planetId(), game))

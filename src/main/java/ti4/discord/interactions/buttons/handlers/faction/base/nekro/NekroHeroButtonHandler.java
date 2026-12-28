@@ -16,8 +16,6 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.Helper;
 import ti4.helpers.Units;
-import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -56,7 +54,7 @@ class NekroHeroButtonHandler {
             }
             if (!emoji.isEmpty()) {
                 message.append(Msg.of("leader.nekroHero.casualties")
-                        .with("player", Arg.player(p2, PlayerForm.REPRESENTATION))
+                        .withPlayer(p2)
                         .with("units", emoji.toString())
                         .with("planet", planetRep)
                         .build(game));
@@ -74,10 +72,10 @@ class NekroHeroButtonHandler {
         int count = unitHolder.getResources() + unitHolder.getInfluence();
         player.setTg(oldTg + count);
         message.append(Msg.of("leader.nekroHero.scoured")
-                .with("emoji", player.getFactionEmoji())
+                .withFaction(player)
                 .with("count", count)
-                .with("before", String.valueOf(oldTg))
-                .with("after", String.valueOf(player.getTg()))
+                .with("before", oldTg)
+                .with("after", player.getTg())
                 .with("planet", planetRep)
                 .build(game));
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message.toString());

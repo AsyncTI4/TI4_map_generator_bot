@@ -26,8 +26,8 @@ class SwapStage2 extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Msg.of("status.swapStage1.objectivesAtPositionAndPosition")
-                        .with("loc1", String.valueOf(loc1))
-                        .with("loc2", String.valueOf(loc2))
+                        .with("loc1", loc1)
+                        .with("loc2", loc2)
                         .build(game));
     }
 

@@ -84,7 +84,7 @@ public class UnlockLeaderService {
         if (leaderID.contains("bentorcommander")) {
             MessageHelper.sendMessageToChannel(
                     channel,
-                    player.getFactionEmoji() + ", your commodity value has been set to " + player.getCommoditiesTotal()
+                    player.fogSafeEmoji() + ", your commodity value has been set to " + player.getCommoditiesTotal()
                             + ".");
         }
 

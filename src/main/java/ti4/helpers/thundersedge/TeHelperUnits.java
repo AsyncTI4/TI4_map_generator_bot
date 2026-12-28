@@ -25,8 +25,10 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -79,11 +81,11 @@ public final class TeHelperUnits {
             String planetRep = Helper.getPlanetRepresentation(planet, game);
             String boringMsg = Msg.of("faction.deployedARevenantOn")
                     .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
-                    .with("planetRep", planetRep)
+                    .with("planet", planetRep)
                     .build(game);
             String flavorMsg = Msg.of("faction.revenantLanding")
                     .with("origin", tkRevenant ? "space" : "breach")
-                    .with("planetRep", planetRep)
+                    .with("planet", planetRep)
                     .build(game);
 
             String msg = RandomHelper.isOneInX(20) ? flavorMsg : boringMsg;
@@ -155,8 +157,8 @@ public final class TeHelperUnits {
                 matcher -> {
                     Tile tile = game.getTileByPosition(matcher.group("pos"));
                     List<Button> buttons = getForerunnerSystemButtons(game, player, tile, forerunnerMap);
-                    String message = player.getRepresentation()
-                            + ", please choose the system to move ground forces from using your Alarum, or click \"Done Moving\".";
+                    String message = alarumMessage("faction.teAbilities.alarum.chooseSystem", player)
+                            .build(game);
                     message += TeHelperAbilities.unitSummary(game, player, forerunnerMap);
                     MessageHelper.editMessageWithButtons(event, message, buttons);
                 },
@@ -171,8 +173,8 @@ public final class TeHelperUnits {
             Tile source = game.getTileByPosition(matcher.group("source"));
             List<Button> buttons = getForerunnerUnitButtonsForSystem(
                     game, player, tile, source, forerunnerMap.get(matcher.group("source")));
-            String message = player.getRepresentation()
-                    + ", please choose the ground forces to move with your Alarum, or click \"Done Moving\" to move from a different system.";
+            String message = alarumMessage("faction.teAbilities.alarum.chooseUnits", player)
+                    .build(game);
             message += TeHelperAbilities.unitSummary(game, player, forerunnerMap);
             MessageHelper.editMessageWithButtons(event, message, buttons);
         });
@@ -205,8 +207,8 @@ public final class TeHelperUnits {
 
             List<Button> buttons =
                     getForerunnerUnitButtonsForSystem(game, player, destination, source, forerunnerMap.get(pos));
-            String message = player.getRepresentation()
-                    + ", please choose the ground forces to move with your Alarum, or click \"Done Moving\" to move from a different system.";
+            String message = alarumMessage("faction.teAbilities.alarum.chooseUnits", player)
+                    .build(game);
             message += TeHelperAbilities.unitSummary(game, player, forerunnerMap);
             MessageHelper.editMessageWithButtons(event, message, buttons);
         });
@@ -242,12 +244,19 @@ public final class TeHelperUnits {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), unitStrTo);
             }
             game.removeStoredValue("forerunnerMovementMap");
-            String msg = player.getRepresentation()
-                    + " moved the following units into the active system with an Alarum:"
-                    + TeHelperAbilities.unitSummary(game, player, forerunnerMap);
+            String msg =
+                    alarumMessage("faction.teAbilities.alarum.moved", player).build(game)
+                            + TeHelperAbilities.unitSummary(game, player, forerunnerMap);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             ButtonHelper.deleteMessage(event);
         });
+    }
+
+    private static Msg alarumMessage(String key, Player player) {
+        return Msg.of(key)
+                .withPlayer(player)
+                .with("mech", Arg.model(ModelType.UNIT, "ralnel_mech"))
+                .with("done", Msg.of("faction.teAbilities.survival.doneMoving.button"));
     }
 
     public static List<Button> getForerunnerSystemButtons(

@@ -936,7 +936,7 @@ public class ArcanumPrimordialTechHandler {
         String message = Msg.of("homebrew.arcanumPrimordialTech.useTheNormalProductionButtonsTo")
                 .withPlayer(player)
                 .with("system", destination.getRepresentationForButtons(game, player))
-                .with("getFabricateProductionLimit", getFabricateProductionLimit(game, player, source))
+                .with("limit", getFabricateProductionLimit(game, player, source))
                 .with("system2", source.getRepresentationForButtons(game, player))
                 .build(game);
         String buttonPrefix = player.factionButtonChecker() + placePrefix;

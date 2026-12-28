@@ -3,10 +3,13 @@ package ti4.helpers;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
+import ti4.helpers.Units.UnitState;
+import ti4.helpers.Units.UnitType;
 import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.i18n.Texts;
+import ti4.service.unit.UnitMessages;
 import ti4.testUtils.BaseTi4Test;
 
 /**
@@ -30,11 +33,12 @@ class UnitPickLabelTextTest extends BaseTi4Test {
     void labelsMatchTheOldConcatenation() {
         for (String[] action : ACTIONS) {
             for (boolean dummy : new boolean[] {false, true}) {
-                for (String state : new String[] {"", "Damaged ", "Dmg+Galv "}) {
+                for (UnitState state : UnitState.values()) {
                     for (String planet : new String[] {null, "Jord"}) {
                         for (String color : new String[] {null, "red"}) {
                             for (int amt : new int[] {1, 2}) {
-                                String old = (dummy ? "(For Dummy) " : "") + action[1] + " " + amt + " " + state
+                                String old = (dummy ? "(For Dummy) " : "") + action[1] + " " + amt + " "
+                                        + (state == UnitState.none ? "" : state.humanDescr() + " ")
                                         + "Dreadnought" + (planet == null ? "" : " from " + planet)
                                         + (color == null ? "" : " (" + color + ")");
                                 assertThat(render(action[0], dummy, amt, state, planet, color))
@@ -58,12 +62,11 @@ class UnitPickLabelTextTest extends BaseTi4Test {
     }
 
     // Mirrors the argument shape ButtonHelper.unitPickLabel builds.
-    private static String render(String key, boolean dummy, int amt, String state, String planet, String color) {
+    private static String render(String key, boolean dummy, int amt, UnitState state, String planet, String color) {
         return en(Msg.of(key)
                 .with("dummy", dummy ? "yes" : "no")
                 .with("count", String.valueOf(amt))
-                .with("state", Arg.raw(state))
-                .with("unit", Arg.raw("Dreadnought"))
+                .with("unit", UnitMessages.withState(state, UnitType.Dreadnought))
                 .with("where", planet == null ? "space" : "planet")
                 .with("planet", Arg.raw(planet == null ? "" : planet))
                 .with("whose", color == null ? "own" : "ally")

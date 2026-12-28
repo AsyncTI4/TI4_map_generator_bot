@@ -6,6 +6,7 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
@@ -19,6 +20,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -30,11 +32,14 @@ import ti4.service.regex.RegexService;
 @UtilityClass
 public class GalvanizeService {
 
+    private static final String PHOENIX_STANDARD = "phoenixStandard_";
+
     @ButtonHandler("getToggleGalvanizeTiles")
     public static void postToggleGalvanizeTiles(Game game, Player player) {
         List<Button> buttons = ButtonHelper.getTilesWithUnitsForAction(player, game, "toggleGalvanize", true);
-        String message = player.getRepresentationUnfogged()
-                + ", please choose the system containing the unit you with to galvanize. ";
+        String message = Msg.of("common.galvanize.chooseSystem")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
     }
 
@@ -44,7 +49,9 @@ public class GalvanizeService {
         Tile tile = game.getTileByPosition(buttonID.replace("toggleGalvanize_", ""));
         List<Button> buttons = getToggleGalvanizeButtons(player, game, tile);
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(), player.getRepresentation(true, true) + " Use buttons to resolve", buttons);
+                event.getMessageChannel(),
+                Msg.of("tech.resolve").withPlayer(player, PlayerForm.UNFOGGED).build(game),
+                buttons);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -82,6 +89,30 @@ public class GalvanizeService {
         buttons.add(
                 Buttons.blue("deleteButtons", Msg.of("common.galvanize.doneGalvanizingUnits.button"), Lang.of(game)));
         return buttons;
+    }
+
+    public static Button phoenixStandardButton(Player player, Tile tile, String unitHolderName) {
+        return Buttons.green(
+                player.factionButtonChecker() + PHOENIX_STANDARD + tile.getPosition() + "_" + unitHolderName,
+                Msg.of("combat.reminder.phoenixStandard.button"),
+                Lang.of(player));
+    }
+
+    @ButtonHandler(PHOENIX_STANDARD)
+    public static void offerPhoenixStandard(ButtonInteractionEvent event, Player player, Game game, String buttonID) {
+        String[] place = StringUtils.removeStart(buttonID, PHOENIX_STANDARD).split("_", 2);
+        Tile tile = game.getTileByPosition(place[0]);
+        List<Button> buttons = getToggleGalvanizeButtons(player, game, tile).stream()
+                .filter(button -> !button.getCustomId().contains("galvanize_")
+                        || button.getCustomId().endsWith("_" + place[1]))
+                .toList();
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCorrectChannel(),
+                Msg.of("combat.phoenixStandard.choose")
+                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .build(player),
+                buttons);
+        ButtonHelper.deleteMessage(event);
     }
 
     @ButtonHandler("ungalvanize_") // ungalvanize_pos_unit(_planet)?

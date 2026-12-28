@@ -250,13 +250,13 @@ public class VeiledHeartService {
                     String.format(buttonIdFormat, veiledCard),
                     Msg.of("common.veiled.foreign.numbered.button")
                             .with("type", typeArg(type))
-                            .with("number", String.valueOf(i)),
+                            .with("number", i),
                     Lang.of(activePlayer)));
             msgForTarget
                     .append("\n")
                     .append(Msg.of("common.veiled.foreign.line")
                             .with("type", typeArg(type))
-                            .with("number", String.valueOf(i))
+                            .with("number", i)
                             .with("card", getRepresentation(type, veiledCard))
                             .build(targetPlayer));
             i++;

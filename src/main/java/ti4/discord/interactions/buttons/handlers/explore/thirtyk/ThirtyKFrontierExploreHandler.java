@@ -169,8 +169,8 @@ public class ThirtyKFrontierExploreHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("explore.thirtyKFrontierExplore.answeringFaultyRecallSends1")
-                            .with("player", String.valueOf(player.getRepresentationNoPing()))
-                            .with("type", String.valueOf(type.humanReadableName()))
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("type", type.humanReadableName())
                             .build(game));
         }
         ButtonHelper.deleteMessage(event);
@@ -197,7 +197,7 @@ public class ThirtyKFrontierExploreHandler {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("explore.thirtyKFrontierExplore.fuelSourceTopsUpEvery")
-                        .with("affected", String.valueOf(affected.size()))
+                        .with("affected", affected.size())
                         .build(game));
         for (Player other : affected) {
             if (other == player || !game.isFowMode()) continue;
@@ -630,7 +630,7 @@ public class ThirtyKFrontierExploreHandler {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("explore.thirtyKFrontierExplore.asteroidFieldNoSensorCould")
-                        .with("player", String.valueOf(player.getRepresentationNoPing()))
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .build(game));
         if (!destroyedAny || player.hasTech("amd")) return;
         MessageHelper.sendMessageToEventChannelWithButtons(

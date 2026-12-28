@@ -27,7 +27,6 @@ import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -97,7 +96,8 @@ public class SilverFlameService {
                 .withPlayer(flamePlayer)
                 .with("relic", rep())
                 .build(flamePlayer);
-        DrumrollService.doDrumroll(flamePlayer.getCorrectChannel(), drumrollMessage, 5, onCompletion);
+        DrumrollService.doDrumroll(
+                flamePlayer.getCorrectChannel(), drumrollMessage, Lang.of(flamePlayer), 5, onCompletion);
     }
 
     private void resolveSilverFlameRoll(Game game, Player flamePlayer, int target) {
@@ -209,7 +209,7 @@ public class SilverFlameService {
         DisasterWatchHelper.sendMessageInFlameWatch(game, message);
         String localMessage = Msg.of("explore.relic.silverFlame.purged")
                 .with("relic", rep())
-                .with("emoji", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                .withFaction(player)
                 .with("game", game.getName())
                 .with("units", Arg.yesNo(!allUnitsCount.isEmpty()))
                 .build(player);

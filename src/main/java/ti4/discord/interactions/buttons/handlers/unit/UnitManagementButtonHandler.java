@@ -34,9 +34,7 @@ class UnitManagementButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("common.unitManagement.removingUnitsFrom")
-                        .with(
-                                "game",
-                                String.valueOf(game.getTileByPosition(pos).getRepresentationForButtons(game, player)))
+                        .with("game", game.getTileByPosition(pos).getRepresentationForButtons(game, player))
                         .build(game));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
@@ -106,7 +104,7 @@ class UnitManagementButtonHandler {
                 event.getMessageChannel(),
                 Msg.of("common.unitManagement.removedAllUnits")
                         .with("planet", String.valueOf(planet))
-                        .with("player", String.valueOf(player.getRepresentation()))
+                        .withPlayer(player)
                         .build(game));
         AddPlanetToPlayAreaService.addPlanetToPlayArea(event, game.getTileFromPlanet(planet), planet, game);
     }

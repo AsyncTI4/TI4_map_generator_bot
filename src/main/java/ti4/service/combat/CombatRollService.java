@@ -533,10 +533,7 @@ public class CombatRollService {
         if (game.isFowMode() && rollType == CombatRollType.AFB && ButtonHelper.isTileSmothered(game, tile, player)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    notice(
-                            Msg.of("combat.notes.afbSmothered")
-                                    .with("player", Arg.player(player, PlayerForm.REPRESENTATION)),
-                            player));
+                    notice(Msg.of("combat.notes.afbSmothered").withPlayer(player), player));
             return 0;
         }
         if (XytherisLeadersHandler.offerHeroUnitAbilityRoll(event, game, player, tile, combatOnHolder, rollType)) {
@@ -785,7 +782,7 @@ public class CombatRollService {
                                     .with("planet", planetName)
                                     .with("tile", tile.getPosition())
                                     .with("color", Arg.color(player.getColor()))
-                                    .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                                    .withPlayer(player, PlayerForm.FACTION_EMOJI)
                                     .with("type", CombatMessageHelper.rollTypeName(rollType)),
                             player));
             return 0;
@@ -2318,7 +2315,7 @@ public class CombatRollService {
                 if (hitRolls > hitsBeforeLeviathan) {
                     maximumHits += numRolls;
                     resultBuilder
-                            .append(player.getFactionEmoji())
+                            .append(player.fogSafeEmoji())
                             .append(" doubled ")
                             .append(hitsBeforeLeviathan)
                             .append(" hit")
@@ -2540,7 +2537,7 @@ public class CombatRollService {
 
                     if (misses > 0 && !extraRollsCount) {
                         extra.append(Msg.of("combat.notes.thalnosDestroyed")
-                                .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                                .withPlayer(player, PlayerForm.FACTION_EMOJI)
                                 .with("count", misses)
                                 .with("unit", unitModel.getName())
                                 .build(lang));
@@ -2557,7 +2554,7 @@ public class CombatRollService {
                             MessageHelper.sendMessageToChannel(
                                     event.getMessageChannel(),
                                     Msg.of("combat.notes.thalnosMissesKept")
-                                            .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
                                             .with("count", misses)
                                             .with("unit", unitModel.getName())
                                             .build(lang));
@@ -3125,8 +3122,8 @@ public class CombatRollService {
                 && rollType != CombatRollType.combatround
                 && game.playerHasLeaderUnlockedOrAlliance(player, "xytheriscommander")) {
             totalHits++;
-            result += "\n" + player.getFactionEmoji()
-                    + " produced 1 additional hit from _Zythrix_ the Xytheris Commander.";
+            result +=
+                    "\n" + player.fogSafeEmoji() + " produced 1 additional hit from _Zythrix_ the Xytheris Commander.";
         }
         String totalLine = CombatMessageHelper.displayHitResults(totalHits, useDoubleBoomEmoji, lang);
         String afterTotal = "";
@@ -3135,7 +3132,7 @@ public class CombatRollService {
         if (totalHits > 0 && usesX89c4) {
             afterTotal += "\n"
                     + Msg.of("combat.notes.x89Hits")
-                            .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
                             .with("count", totalHits / 2)
                             .with("tech", Mapper.getTech("x89c4").getNameRepresentation())
                             .build(lang);
@@ -3151,7 +3148,7 @@ public class CombatRollService {
             thalnosRerollOffered = true;
             afterTotal += "\n"
                     + Msg.of("combat.notes.crownOfThalnos")
-                            .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
                             .with("count", totalMisses)
                             .build(lang);
             payloadBuilder.addNote(new CombatRollPayload.CombatRollNote(
@@ -3163,11 +3160,11 @@ public class CombatRollService {
                     Map.of("actorEmoji", player.getFactionEmoji())));
         }
         if (totalHits > 0 && rollType == CombatRollType.bombardment && player.hasTech("dszelir")) {
-            afterTotal += "\n" + player.getFactionEmoji()
+            afterTotal += "\n" + player.fogSafeEmoji()
                     + " You have _Shard Volley_ and thus produced an additional hit to the ones rolled above.";
         }
         if (totalHits > 0 && rollType != CombatRollType.combatround && player.hasTech("tf-shardsaturation")) {
-            afterTotal += "\n" + player.getFactionEmoji()
+            afterTotal += "\n" + player.fogSafeEmoji()
                     + " You have _Shard Saturation_ and thus produced an additional hit to the ones rolled above.";
         }
         delayedAfterTotalNotes.forEach(payloadBuilder::addNote);
@@ -3438,6 +3435,7 @@ public class CombatRollService {
                 .map(game::getPlayerByColorID)
                 .filter(Optional::isPresent)
                 .map(Optional::get)
+                .sorted(Comparator.comparing(candidate -> !hasShipsToFight(candidate, unitHolders.getFirst())))
                 .toList();
 
         if (!opponents.isEmpty()) {
@@ -3479,11 +3477,19 @@ public class CombatRollService {
                 for (Player p2 : opponents) {
                     if (p2 != player && !player.getAllianceMembers().contains(p2.getFaction())) {
                         opponent = p2;
+                        break;
                     }
                 }
             }
         }
         return opponent;
+    }
+
+    private static boolean hasShipsToFight(Player candidate, UnitHolder holder) {
+        if (holder instanceof Planet) return true;
+        return holder.getUnitKeysForPlayer(candidate).stream()
+                .map(key -> candidate.getUnitFromAsyncID(key.asyncID()))
+                .anyMatch(unit -> unit != null && unit.getIsShip());
     }
 
     public static Map<Pair<UnitModel, UnitHolder>, Integer> getUnitsInCombatByHolder(
@@ -3939,7 +3945,7 @@ public class CombatRollService {
             } else {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        player.getFactionEmoji()
+                        player.fogSafeEmoji()
                                 + ", a reminder that due to the **Starfall Gunnery** ability, the SPACE CANNON of only 1 unit should be counted at this point."
                                 + " Hopefully you declared beforehand what that unit was, but by default it's probably the best one. Only look at/count the rolls of that one unit.");
             }

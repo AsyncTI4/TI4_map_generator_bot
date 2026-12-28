@@ -84,7 +84,8 @@ public class TacticalActionOutputService {
                             getTileButtons(systemButtons),
                             getControlButtons(systemButtons),
                             page,
-                            player.factionButtonChecker() + "moveFromTilePage"),
+                            player.factionButtonChecker() + "moveFromTilePage",
+                            Lang.of(game)),
                     List.of());
         }
     }
@@ -232,10 +233,7 @@ public class TacticalActionOutputService {
                     lines.add(unitStr);
                     continue;
                 }
-                String color = "";
-                if (!key.getColor().equalsIgnoreCase(player.getColor())) {
-                    color = " " + key.getColor() + " ";
-                }
+                String allyColor = key.getColor().equalsIgnoreCase(player.getColor()) ? null : key.getColor();
                 for (UnitState state : UnitState.values()) {
                     int amt = UnitHolder.getUnitStateCount(states, state);
                     if (amt == 0) continue;
@@ -243,7 +241,7 @@ public class TacticalActionOutputService {
                     String stateStr = (state == UnitState.none) ? "" : " " + state.stateEmoji();
                     String planet = uh instanceof Planet p ? p.getRepresentation(game) : null;
                     String unitMoveStr = TacticalMessages.moved(
-                                    amt, color, stateStr, String.valueOf(key.unitEmoji()), planet)
+                                    amt, allyColor, stateStr, String.valueOf(key.unitEmoji()), planet)
                             .build(lang);
 
                     String distanceStr =

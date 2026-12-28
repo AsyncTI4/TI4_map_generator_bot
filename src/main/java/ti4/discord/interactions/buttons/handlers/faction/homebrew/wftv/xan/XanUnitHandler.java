@@ -27,7 +27,7 @@ public class XanUnitHandler {
         Tile flagshipTile = flagshipTiles.getFirst();
         MessageHelper.sendMessageToChannelWithButtons(
                 game.isFowMode() ? player.getCorrectChannel() : event.getMessageChannel(),
-                player.getFactionEmoji() + " **Aegis Ascendant**: you may replace the flagship with a war sun.",
+                player.fogSafeEmoji() + " **Aegis Ascendant**: you may replace the flagship with a war sun.",
                 List.of(
                         Buttons.green(
                                 player.factionButtonChecker() + "xanFlagshipReplace_" + flagshipTile.getPosition(),
@@ -44,7 +44,7 @@ public class XanUnitHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.xanUnit.replacedAegisAscendantWithAWar")
-                        .with("faction", player.getFactionEmoji())
+                        .withFaction(player)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);

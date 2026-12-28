@@ -35,8 +35,6 @@ class Ping extends GameStateSubcommand {
         }
         MessageHelper.sendMessageToChannel(
                 channel,
-                Msg.of("setup.ping.pingGame")
-                        .with("game", String.valueOf(game.getPing()))
-                        .build(game));
+                Msg.of("setup.ping.pingGame").with("game", game.getPing()).build(game));
     }
 }

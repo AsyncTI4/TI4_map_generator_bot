@@ -55,13 +55,13 @@ public final class BookOfLatviniaService {
                 prevSpeaker,
                 Msg.of("explore.relic.bookOfLatvinia.speakerTaken")
                         .withPlayer(prevSpeaker)
-                        .with("emoji", String.valueOf(MiscEmojis.SpeakerToken)));
+                        .with("emoji", MiscEmojis.SpeakerToken));
         if (game.isFowMode()) {
             MessageHelper.sendMessageToCorrectChannel(
                     player,
                     Msg.of("explore.relic.bookOfLatvinia.speakerGained")
                             .withPlayer(player)
-                            .with("emoji", String.valueOf(MiscEmojis.SpeakerToken)));
+                            .with("emoji", MiscEmojis.SpeakerToken));
         }
     }
 

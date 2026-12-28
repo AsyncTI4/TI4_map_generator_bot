@@ -25,13 +25,13 @@ class CombatHitAssignmentTextTest extends BaseTi4Test {
     }
 
     private static String en(String key, int hits) {
-        return en(Msg.of(key).with("player", Arg.raw(P)).with("count", Arg.count(hits)));
+        return en(Msg.of(key).with("player", Arg.raw(P)).with("count", hits));
     }
 
     private static String enRound(String key, int hits, int round) {
         return en(Msg.of(key)
                 .with("player", Arg.raw(P))
-                .with("count", Arg.count(hits))
+                .with("count", hits)
                 .with("round", Arg.raw(String.valueOf(round))));
     }
 
@@ -82,7 +82,7 @@ class CombatHitAssignmentTextTest extends BaseTi4Test {
                     .isEqualTo(P + ", assign the SPACE CANNON DEFENCE hit" + (h == 1 ? "" : "s") + ".");
             assertThat(en(Msg.of("combat.hits.assignProducedBy")
                             .with("player", Arg.raw(P))
-                            .with("count", Arg.count(h))
+                            .with("count", h)
                             .with("source", Arg.raw(SOURCE))))
                     .isEqualTo(P + ", please assign " + (h == 1 ? "the hit" : "the hits") + " produced by " + SOURCE);
             assertThat(en("combat.hits.assignBombardment", h))

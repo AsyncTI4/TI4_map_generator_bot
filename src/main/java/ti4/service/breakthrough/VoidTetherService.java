@@ -37,7 +37,7 @@ public class VoidTetherService {
     }
 
     Msg direction(int dir) {
-        return Msg.of("faction.voidTether.direction").with("dir", String.valueOf(dir));
+        return Msg.of("faction.voidTether.direction").with("dir", dir);
     }
 
     public boolean meetsCriteria(Game game, Player player, Tile activeSystem) {
@@ -274,7 +274,7 @@ public class VoidTetherService {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("faction.voidTether.chooseTokenOpenOrClose")
-                        .with("tetherRep", String.valueOf(tetherRep()))
+                        .with("tether", String.valueOf(tetherRep()))
                         .build(game),
                 buttons);
     }

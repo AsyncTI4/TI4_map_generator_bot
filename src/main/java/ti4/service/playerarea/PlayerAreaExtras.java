@@ -86,9 +86,7 @@ public final class PlayerAreaExtras {
                 Msg.of("image.tile.genSynthesis").build(language),
                 player,
                 UnitType.Infantry,
-                Msg.of("image.tile.toRevive")
-                        .with("count", String.valueOf(infantry))
-                        .build(language)));
+                Msg.of("image.tile.toRevive").with("count", infantry).build(language)));
     }
 
     private static boolean ownsInfantryII(Player player) {
@@ -108,9 +106,7 @@ public final class PlayerAreaExtras {
                 Msg.of("image.tile.corsairsCove").build(language),
                 player,
                 UnitType.Fighter,
-                Msg.of("image.tile.inStasis")
-                        .with("count", String.valueOf(fighters))
-                        .build(language)));
+                Msg.of("image.tile.inStasis").with("count", fighters).build(language)));
     }
 
     private static Extra stasis(String caption, Player player, UnitType type, String value) {
@@ -235,7 +231,7 @@ public final class PlayerAreaExtras {
         Part part = new Part(
                 List.of(new Token(image, emoji)),
                 "",
-                Msg.of("image.tile.left").with("count", String.valueOf(shown)).build(language),
+                Msg.of("image.tile.left").with("count", shown).build(language),
                 shown == 0);
         return new Extra(caption, List.of(part), false);
     }

@@ -22,7 +22,7 @@ class ArgentButtonHandler {
         Tile tile = game.getTileByPosition(position);
         var language = Lang.of(player);
         String message = Msg.of("tactical.wingTransfer.placed")
-                .with("player", Arg.player(player, Arg.PlayerForm.UNFOGGED))
+                .withPlayer(player, Arg.PlayerForm.UNFOGGED)
                 .with("system", tile.getRepresentationForButtons(language))
                 .build(language);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);

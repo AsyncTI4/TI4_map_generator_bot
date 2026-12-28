@@ -168,7 +168,8 @@ public class MahactKingDraftable extends SinglePickDraftable {
                 }
             }
             if (informFactions.isEmpty()) {
-                return DraftButtonService.USER_MISTAKE_PREFIX + "No factions remain to show info for.";
+                return DraftButtonService.USER_MISTAKE_PREFIX
+                        + Msg.of("setup.draft.keleres.none").build(draftManager.getGame());
             } else {
                 sendFactionInfo(draftManager, playerUserId, informFactions);
             }
@@ -186,7 +187,8 @@ public class MahactKingDraftable extends SinglePickDraftable {
                 }
             }
             if (informFactions.isEmpty()) {
-                return DraftButtonService.USER_MISTAKE_PREFIX + "No factions have been picked yet to show info for.";
+                return DraftButtonService.USER_MISTAKE_PREFIX
+                        + Msg.of("setup.draft.keleres.empty").build(draftManager.getGame());
             } else {
                 sendFactionInfo(draftManager, playerUserId, informFactions);
             }

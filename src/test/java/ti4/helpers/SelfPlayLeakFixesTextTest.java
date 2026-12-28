@@ -162,7 +162,7 @@ class SelfPlayLeakFixesTextTest extends BaseTi4Test {
     void nekroHeroExploreAndRoundOne() {
         assertBoth(
                 Msg.of("leader.nekroHero.scoured")
-                        .with("emoji", Arg.raw("<N>"))
+                        .with("faction", Arg.raw("<N>"))
                         .with("count", 6)
                         .with("before", "21")
                         .with("after", "27")
@@ -170,7 +170,7 @@ class SelfPlayLeakFixesTextTest extends BaseTi4Test {
                 "<N> gained 6 trade goods (21->27) from scouring Meer.");
         assertBoth(
                 Msg.of("leader.nekroHero.scoured")
-                        .with("emoji", Arg.raw("<N>"))
+                        .with("faction", Arg.raw("<N>"))
                         .with("count", 1)
                         .with("before", "0")
                         .with("after", "1")

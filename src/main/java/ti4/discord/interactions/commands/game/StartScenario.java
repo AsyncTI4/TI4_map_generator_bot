@@ -28,6 +28,7 @@ import ti4.helpers.settingsFramework.menus.DraftSystemSettings;
 import ti4.helpers.settingsFramework.menus.NucleusSliceDraftableSettings;
 import ti4.helpers.settingsFramework.menus.SliceDraftableSettings;
 import ti4.helpers.settingsFramework.menus.SourceSettings;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -232,7 +233,7 @@ public class StartScenario extends GameStateSubcommand {
                 MessageHelper.sendMessageToChannel(
                         game.getMainGameChannel(),
                         Msg.of("setup.startScenario.multiplePeopleTiedAuctionBid")
-                                .with("highest", String.valueOf(highest))
+                                .with("highest", highest)
                                 .build(game));
                 List<Button> buttons = new ArrayList<>();
                 Player mentak = game.getPlayerFromColorOrFaction("hacan");
@@ -248,7 +249,7 @@ public class StartScenario extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     game.getActionsChannel(),
                     Msg.of("setup.startScenario.therePlayersRemainingWhoNeed")
-                            .with("amountRemaining", String.valueOf(amountRemaining))
+                            .with("amountRemaining", amountRemaining)
                             .build(game));
         }
     }
@@ -354,7 +355,7 @@ public class StartScenario extends GameStateSubcommand {
             nomad.addRelic(relicID);
             RelicModel relicModel = Mapper.getRelic(relicID);
             String message = Msg.of("game.startScenario.relic")
-                    .with("player", nomad.getFactionEmoji())
+                    .withPlayer(nomad, PlayerForm.FACTION_EMOJI)
                     .with("name", relicModel.localizedName(Lang.of(game)))
                     .build(game);
             MessageHelper.sendMessageToChannelWithEmbed(
@@ -368,7 +369,7 @@ public class StartScenario extends GameStateSubcommand {
             naaz.addRelic(relicID);
             RelicModel relicModel = Mapper.getRelic(relicID);
             String message = Msg.of("game.startScenario.relic")
-                    .with("player", naaz.getFactionEmoji())
+                    .withPlayer(naaz, PlayerForm.FACTION_EMOJI)
                     .with("name", relicModel.localizedName(Lang.of(game)))
                     .build(game);
             MessageHelper.sendMessageToChannelWithEmbed(
@@ -590,7 +591,7 @@ public class StartScenario extends GameStateSubcommand {
                 mentak.addRelic(relicID);
                 RelicModel relicModel = Mapper.getRelic(relicID);
                 String message = Msg.of("game.startScenario.relic")
-                        .with("player", mentak.getFactionEmoji())
+                        .withPlayer(mentak, PlayerForm.FACTION_EMOJI)
                         .with("name", relicModel.localizedName(Lang.of(game)))
                         .build(game);
                 MessageHelper.sendMessageToChannelWithEmbed(
@@ -601,7 +602,7 @@ public class StartScenario extends GameStateSubcommand {
                 mentak.addTech(tech);
                 TechnologyModel tM = Mapper.getTech(tech);
                 String message2 = Msg.of("game.startScenario.tech")
-                        .with("player", mentak.getFactionEmoji())
+                        .withPlayer(mentak, PlayerForm.FACTION_EMOJI)
                         .with("name", tM.localizedName(Lang.of(game)))
                         .build(game);
                 MessageHelper.sendMessageToChannelWithEmbed(

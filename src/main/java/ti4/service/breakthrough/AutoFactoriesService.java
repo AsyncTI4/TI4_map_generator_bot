@@ -8,7 +8,6 @@ import ti4.helpers.AliasHandler;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
@@ -47,7 +46,7 @@ public class AutoFactoriesService {
         // Check if Fleet Regulations is in play and player already has 4+ effective fleet CC
         if (ButtonHelper.isLawInPlay(game, "regulations") && player.getEffectiveFleetCC() >= 4) {
             String msg = Msg.of("faction.autoFactories.regulations")
-                    .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                    .withPlayer(player)
                     .with("breakthrough", autoFactories(game))
                     .with("law", Arg.model(ModelType.AGENDA, "regulations"))
                     .build(game);

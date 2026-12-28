@@ -41,7 +41,7 @@ class StrandedShipAcd2ButtonHandler {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getFactionEmoji() + " put 1 cruiser in " + tile.getRepresentation() + ".");
+                player.fogSafeEmoji() + " put 1 cruiser in " + tile.getRepresentation() + ".");
 
         // If Empyrean Commander is in game check if unlock condition exists
         Player p2 = game.getPlayerFromLeader("empyreancommander");

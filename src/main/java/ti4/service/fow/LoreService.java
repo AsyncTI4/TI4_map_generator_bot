@@ -547,7 +547,8 @@ public final class LoreService {
         if (FoWHelper.refusesNonGmInFog(game, event)) return;
         String page = StringUtils.substringAfter(buttonID, "page");
         int pageNum = StringUtils.isBlank(page) ? 1 : Integer.parseInt(page);
-        List<ActionRow> buttons = Buttons.paginateButtons(getLoreButtons(game), loreButtons(game), pageNum, "gmLore");
+        List<ActionRow> buttons =
+                Buttons.paginateButtons(getLoreButtons(game), loreButtons(game), pageNum, "gmLore", Lang.of(game));
 
         if (StringUtils.isBlank(page)) {
             event.getMessageChannel()
@@ -844,7 +845,7 @@ public final class LoreService {
                 // Stale button: the entry was deleted or renamed after this Lore Management message was
                 // rendered. Refresh the list in place (dropping the dead entry) and tell the GM why.
                 List<ActionRow> refreshed =
-                        Buttons.paginateButtons(getLoreButtons(game), loreButtons(game), 1, "gmLore");
+                        Buttons.paginateButtons(getLoreButtons(game), loreButtons(game), 1, "gmLore", Lang.of(game));
                 event.editComponents(refreshed).queue(Consumers.nop(), BotLogger::catchRestError);
                 event.getHook()
                         .sendMessage("That lore entry no longer exists (it was likely deleted or renamed)."

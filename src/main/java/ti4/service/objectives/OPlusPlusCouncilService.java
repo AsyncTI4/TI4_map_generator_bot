@@ -321,7 +321,7 @@ public class OPlusPlusCouncilService {
             MessageHelper.sendMessageToChannel(
                     game.getActionsChannel(),
                     Msg.of("common.oplusPlusCouncil.couldnTFindOrCreate")
-                            .with("player", String.valueOf(player.getRepresentation()))
+                            .withPlayer(player)
                             .build(game));
             return;
         }

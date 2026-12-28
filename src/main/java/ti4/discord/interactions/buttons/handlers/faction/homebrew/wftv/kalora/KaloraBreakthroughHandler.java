@@ -29,7 +29,7 @@ public class KaloraBreakthroughHandler {
         RemoveCommandCounterService.fromTile(player.getColor(), activeTile, game);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getFactionEmoji()
+                player.fogSafeEmoji()
                         + " returned 1 command token from the active system to their reinforcements via **Bypass Operations**.");
     }
 

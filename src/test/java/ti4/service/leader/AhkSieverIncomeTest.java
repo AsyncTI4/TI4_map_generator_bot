@@ -21,6 +21,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelperStats;
 import ti4.message.MessageHelper;
 import ti4.service.combat.StartCombatService;
+import ti4.service.emoji.ColorEmojis;
 import ti4.testUtils.BaseTi4Test;
 
 class AhkSieverIncomeTest extends BaseTi4Test {
@@ -72,6 +73,19 @@ class AhkSieverIncomeTest extends BaseTi4Test {
         assertThat(AhkSieverIncome.totalNote(game, crimson))
                 .contains("has gained 2 commodities with Ahk Siever.")
                 .doesNotContain("converted");
+    }
+
+    @Test
+    void totalShowsTheColorInsteadOfTheFactionInFog() {
+        AhkSieverIncome.recordGained(crimson, 2);
+        String factionEmoji = crimson.getFactionEmoji();
+        assertThat(AhkSieverIncome.totalNote(game, crimson)).contains(factionEmoji);
+
+        game.setFowMode(true);
+
+        assertThat(AhkSieverIncome.totalNote(game, crimson))
+                .contains(ColorEmojis.getColorEmoji("red").toString())
+                .doesNotContain(factionEmoji);
     }
 
     @Test

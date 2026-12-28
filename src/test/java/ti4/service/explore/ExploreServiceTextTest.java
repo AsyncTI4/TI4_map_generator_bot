@@ -36,7 +36,8 @@ class ExploreServiceTextTest extends BaseTi4Test {
             for (String planet : new String[] {null, "Jord"}) {
                 String old = "<F> found " + oldArticle(article) + "_Core Mine_"
                         + (planet == null ? "" : " on " + planet) + ".";
-                assertThat(en(ExploreService.foundMessage("<F>", article, "Core Mine", planet)))
+                assertThat(en(ExploreService.foundMessage(article, "Core Mine", planet)
+                                .with("faction", "<F>")))
                         .isEqualTo(old);
             }
         }
@@ -86,10 +87,10 @@ class ExploreServiceTextTest extends BaseTi4Test {
                             + ", " + comm + "/3 commodit" + (comm == 1 ? "y" : "ies") + ", and " + ac + " action card"
                             + (ac == 1 ? "" : "s") + ".";
                     assertThat(en(Msg.of("explore.functioningBase.resolve")
-                                    .with("tg", Arg.count(tg))
+                                    .with("tg", tg)
                                     .with("commodities", Arg.raw(comm + "/3"))
-                                    .with("comm", Arg.count(comm))
-                                    .with("ac", Arg.count(ac))))
+                                    .with("comm", comm)
+                                    .with("ac", ac)))
                             .isEqualTo(old);
                 }
                 String oldLocal = "<P> please resolve _Local Fabricators_:\n-# You currently have "
@@ -97,22 +98,22 @@ class ExploreServiceTextTest extends BaseTi4Test {
                         + ".";
                 assertThat(en(Msg.of("explore.localFabricators.resolve")
                                 .with("player", Arg.raw("<P>"))
-                                .with("tg", Arg.count(tg))
+                                .with("tg", tg)
                                 .with("commodities", Arg.raw(comm + "/3"))
-                                .with("comm", Arg.count(comm))))
+                                .with("comm", comm)))
                         .isEqualTo(oldLocal);
             }
         }
         for (int commod : new int[] {1, 2}) {
             String old = "Convert " + commod + " Commodit" + (commod == 1 ? "y" : "ies") + " Into "
                     + (commod == 1 ? "a " : "") + "Trade Good" + (commod == 1 ? "" : "s");
-            assertThat(en(Msg.of("explore.abandonedWarehouses.convert.button").with("count", Arg.count(commod))))
+            assertThat(en(Msg.of("explore.abandonedWarehouses.convert.button").with("count", commod)))
                     .isEqualTo(old);
             String oldResolve = "Resolve _Abandoned Warehouses_:\n-# You currently have " + commod + "/3 commodit"
                     + (commod == 1 ? "y" : "ies") + ".";
             assertThat(en(Msg.of("explore.abandonedWarehouses.resolve")
                             .with("commodities", Arg.raw(commod + "/3"))
-                            .with("comm", Arg.count(commod))))
+                            .with("comm", commod)))
                     .isEqualTo(oldResolve);
         }
         for (int ccs : new int[] {1, 2}) {
@@ -121,7 +122,7 @@ class ExploreServiceTextTest extends BaseTi4Test {
             assertThat(en(Msg.of("explore.commandTokens.gain")
                             .with("player", Arg.raw("<P>"))
                             .with("tokens", Arg.raw("3/3/2"))
-                            .with("count", Arg.count(ccs))))
+                            .with("count", ccs)))
                     .isEqualTo(old);
         }
     }
@@ -177,9 +178,9 @@ class ExploreServiceTextTest extends BaseTi4Test {
                 .with("player", Arg.raw("<P2>"))
                 .with("kind", kind)
                 .with("ground", Arg.raw(String.join("", ground)))
-                .with("groundCount", Arg.count(ground.size()))
+                .with("groundCount", ground.size())
                 .with("structures", Arg.raw(String.join("", structures)))
-                .with("structureCount", Arg.count(structures.size()));
+                .with("structureCount", structures.size());
     }
 
     // The old StringBuilder logic, minus the leading newline the code still appends itself.
