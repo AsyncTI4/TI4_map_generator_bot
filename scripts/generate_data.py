@@ -128,6 +128,15 @@ CONFIGS = {
         "is_array_data": True,
         "blacklist": [],
     },
+    "galactic_events": {
+        "input_folder": "src/main/resources/data/galactic_events",
+        "output_file": "galacticEvents.ts",
+        "type_import": "GalacticEvent",
+        "export_name": "galacticEvents",
+        "sort_key": "alias",
+        "is_array_data": True,
+        "blacklist": [],
+    },
     "systems": {
         "input_folder": "src/main/resources/systems",
         "output_file": "systems.ts",

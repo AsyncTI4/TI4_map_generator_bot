@@ -20,6 +20,7 @@ import ti4.website.model.WebBorderAnomalies;
 import ti4.website.model.WebCardPool;
 import ti4.website.model.WebCustomHyperlanes;
 import ti4.website.model.WebExpeditions;
+import ti4.website.model.WebGalacticEvents;
 import ti4.website.model.WebGameState;
 import ti4.website.model.WebLaw;
 import ti4.website.model.WebObjectives;
@@ -101,6 +102,8 @@ public class GameWebDataService {
             lawsInPlay.add(WebLaw.fromGameLaw(lawEntry.getKey(), lawEntry.getValue(), game));
         }
 
+        List<String> galacticEvents = WebGalacticEvents.fromGame(game);
+
         List<WebStrategyCard> strategyCards = new ArrayList<>();
         for (Integer scNumber : game.getScTradeGoods().keySet()) {
             if (scNumber == 0) continue;
@@ -116,11 +119,12 @@ public class GameWebDataService {
         }
 
         Map<String, Object> webData = new LinkedHashMap<>();
-        webData.put("versionSchema", 7);
+        webData.put("versionSchema", 8);
         webData.put("gameState", WebGameState.fromGame(game));
         webData.put("objectives", webObjectives);
         webData.put("playerData", playerDataList);
         webData.put("lawsInPlay", lawsInPlay);
+        webData.put("galacticEvents", galacticEvents);
         webData.put("cardPool", webCardPool);
         webData.put("strategyCards", strategyCards);
         webData.put("strategyCardIdMap", strategyCardIdMap);
