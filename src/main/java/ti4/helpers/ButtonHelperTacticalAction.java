@@ -25,6 +25,7 @@ import ti4.discord.interactions.buttons.handlers.faction.discordantstars.cheiran
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.mykomentori.MykomentoriTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.nivyn.NivynPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.vaylerian.VaylerianPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.veldyr.VeldyrUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.crystellum.CrystellumTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepBreakthroughHandler;
@@ -1082,6 +1083,7 @@ public final class ButtonHelperTacticalAction {
         ThirtyKSecretHooks.onSystemActivated(game, player);
         FogSecretHooks.onSystemActivated(game, player);
         TacticalActionService.spendAndPlaceTokenIfNecessary(event, game, player, tile);
+        VeldyrUnitHandler.offerMechReplacement(game, tile);
         FlorzenBreakthroughService.offerOnActivation(game, player, tile);
         VaettirUnitHandler.offerGrovewardenDeploy(game, player, tile);
         CrystellumTechHandler.offerResonanceDrive(player);

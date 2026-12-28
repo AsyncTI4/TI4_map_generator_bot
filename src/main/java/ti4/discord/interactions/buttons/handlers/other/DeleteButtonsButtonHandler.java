@@ -257,6 +257,7 @@ class DeleteButtonsButtonHandler {
                 } else {
                     ButtonHelper.sendMessageToRightStratThread(player, game, editedMessage, buttonID);
                 }
+                Helper.clearDesperadosProductionContext(game, player, buttonID);
                 // Only tactical-action builds belong to the tactical draft; the draft is game-global, so an
                 // unscoped stage would swallow other players' warfare/construction builds into the active
                 // player's tactical action.

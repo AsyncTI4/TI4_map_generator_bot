@@ -35,8 +35,10 @@ import ti4.discord.interactions.buttons.handlers.faction.discordantstars.cymiae.
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.freesystems.FreeSystemsTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.ghemina.GheminaLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.ghemina.GheminaTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.kjalengard.KjalengardUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.tnelis.TnelisTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.vaylerian.VaylerianPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.vaylerian.VaylerianUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.veldyr.VeldyrTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.BeansRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ashen.AshenAbilityHandler;
@@ -285,6 +287,7 @@ public class StartCombatService {
             Tile tile,
             GenericInteractionCreateEvent event,
             String specialCombatTitle) {
+        VaylerianUnitHandler.clearCombat(game, tile.getPosition());
         GheminaBreakthroughService.clearSelection(game, player);
         GheminaBreakthroughService.clearSelection(game, player2);
         if ("-war-games".equals(specialCombatTitle)) {
@@ -1998,6 +2001,10 @@ public class StartCombatService {
 
     private static List<Button> getStartOfSpaceCombatButtons(Game game, Player p1, Player p2, Tile tile) {
         List<Button> buttons = new ArrayList<>();
+        VaylerianUnitHandler.addFlagshipButton(buttons, p1, p2, tile);
+        if (!game.isFowMode() && p1 != p2) {
+            VaylerianUnitHandler.addFlagshipButton(buttons, p2, p1, tile);
+        }
         if (game.isFowMode()) return buttons;
         SupportedLanguage lang = Lang.of(game);
 
@@ -2236,6 +2243,10 @@ public class StartCombatService {
         SupportedLanguage lang = Lang.of(p1);
         UnitHolder space = tile.getUnitHolders().get("space");
         boolean isSpaceCombat = "space".equalsIgnoreCase(groundOrSpace);
+        KjalengardUnitHandler.addFlagshipButton(buttons, p1, tile);
+        if (!game.isFowMode() && p2 != p1) {
+            KjalengardUnitHandler.addFlagshipButton(buttons, p2, tile);
+        }
         CurrentCombat currentCombat = getCurrentCombat(game);
         UnitHolder combatHolder = isSpaceCombat
                 ? space

@@ -21,6 +21,9 @@ import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.BorrowedTi
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.PoliticalMarriageLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.explore.beans.BeansExploreHandler;
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.ghoti.GhotiPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.lizho.LizhoUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.mirveda.MirvedaPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.vaylerian.VaylerianUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ashen.AshenUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirLeadersHandler;
@@ -123,6 +126,7 @@ public class StartTurnService {
     private static final String FOW_FOLLOW_REMINDERS = "fowFollowReminders";
 
     public static void turnStart(GenericInteractionCreateEvent event, Game game, Player player) {
+        VaylerianUnitHandler.clearAll(game);
         WarGamesBrActionCardHandler.clear(game);
         player.setInRoundTurnCount(player.getInRoundTurnCount() + 1);
         VanguardPromissoryHandler.returnGuildCallAtOwnerTurnStart(event, game, player);
@@ -217,6 +221,7 @@ public class StartTurnService {
         PlayerAreaWarningService.warnPlayer(game, player);
         AeternaPromissoryHandler.offerStasisFighterPlacement(event, game, player);
         GhotiPromissoryHandler.offerAtTurnStart(player);
+        MirvedaPromissoryHandler.offerAtTurnStart(player);
         ThirtyKSecretHooks.onTurnStart(game, player);
         ThirtyKRelicHooks.onTurnStart(game, player);
         VisionOfElepharHandler.offerAtStartOfTurn(game, player);
@@ -975,6 +980,9 @@ public class StartTurnService {
             }
         } else {
             game.setJustPlayedComponentAC(false);
+            if (player.hasUnit("lizho_mech")) {
+                startButtons.add(LizhoUnitHandler.startTurnButton(player));
+            }
             Player nomad = Helper.getPlayerFromUnlockedBreakthrough(game, "nomadbt");
             if (nomad != null && (!game.isFowMode() || player.hasUnlockedBreakthrough("nomadbt"))) {
                 startButtons.add(Buttons.gray(
