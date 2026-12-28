@@ -8,6 +8,7 @@ import software.amazon.awssdk.utils.StringUtils;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MentionGuard;
 import ti4.message.MessageHelper;
@@ -60,8 +61,8 @@ public class WhisperService {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
                             Msg.of("fow.whisper.first")
-                                    .with("sender", player.getFactionEmoji())
-                                    .with("target", player_.getFactionEmoji())
+                                    .with("sender", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                                    .with("target", Arg.player(player_, PlayerForm.FACTION_EMOJI))
                                     .build(game));
                     game.setStoredValue(key, "1");
                 } else {
@@ -72,8 +73,8 @@ public class WhisperService {
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
                                 Msg.of("fow.whisper.count")
-                                        .with("sender", player.getFactionEmoji())
-                                        .with("target", player_.getFactionEmoji())
+                                        .with("sender", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                                        .with("target", Arg.player(player_, PlayerForm.FACTION_EMOJI))
                                         .with("count", num)
                                         .build(game));
                     }

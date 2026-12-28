@@ -1098,13 +1098,13 @@ public final class AgendaHelper {
                                 if (winningR.hasUnlockedBreakthrough("nekrobt")
                                         && !game.playerHasLeaderUnlockedOrAlliance(techGiver, "bastioncommander")) {
                                     if (!game.getStoredValue("valefarZ").contains(techGiver.getFaction())) {
-                                        String vfzID =
-                                                winningR.factionButtonChecker() + "valefarZ_" + techGiver.getFaction();
+                                        String vfzID = winningR.factionButtonChecker() + "valefarZ_"
+                                                + FoWHelper.factionOrColorForButtonId(techGiver);
                                         nekroBs.add(Buttons.blue(
                                                 vfzID,
                                                 Msg.of("common.copyFlagship.button"),
                                                 Lang.of(winningR),
-                                                techGiver.getFactionEmoji()));
+                                                techGiver.fogSafeEmoji()));
                                     }
                                 }
                             }
@@ -1360,7 +1360,7 @@ public final class AgendaHelper {
                             }
                         }
                         if (specificVote.contains("Tarrock Ability")) {
-                            String message = winningR.getFactionEmoji() + " "
+                            String message = winningR.fogSafeEmoji() + " "
                                     + Msg.of("common.drewSecretObjective").build(game);
                             game.drawSecretObjective(winningR.getUserID());
                             if (winningR.hasAbility("plausible_deniability")) {
@@ -3642,7 +3642,6 @@ public final class AgendaHelper {
 
     public static void doSwords(Player player, GenericInteractionCreateEvent event, Game game) {
         List<String> planets = player.getPlanets();
-        String ident = player.getFactionEmoji();
         StringBuilder message = new StringBuilder();
         int oldTg = player.getTg();
         for (Tile tile : game.getTileMap().values()) {
@@ -3656,7 +3655,7 @@ public final class AgendaHelper {
                         int fTG = cTG + numTG;
                         player.setTg(fTG);
                         message.append(Msg.of("agenda.plowshares.converted")
-                                        .with("player", ident)
+                                        .withPlayer(player, PlayerForm.FACTION_EMOJI)
                                         .with("count", numTG)
                                         .with("planet", Helper.getPlanetRepresentation(unitHolder.getName(), game))
                                         .with("before", cTG)

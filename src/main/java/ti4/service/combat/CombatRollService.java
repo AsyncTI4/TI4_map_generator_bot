@@ -2315,7 +2315,7 @@ public class CombatRollService {
                 if (hitRolls > hitsBeforeLeviathan) {
                     maximumHits += numRolls;
                     resultBuilder
-                            .append(player.getFactionEmoji())
+                            .append(player.fogSafeEmoji())
                             .append(" doubled ")
                             .append(hitsBeforeLeviathan)
                             .append(" hit")
@@ -3122,8 +3122,8 @@ public class CombatRollService {
                 && rollType != CombatRollType.combatround
                 && game.playerHasLeaderUnlockedOrAlliance(player, "xytheriscommander")) {
             totalHits++;
-            result += "\n" + player.getFactionEmoji()
-                    + " produced 1 additional hit from _Zythrix_ the Xytheris Commander.";
+            result +=
+                    "\n" + player.fogSafeEmoji() + " produced 1 additional hit from _Zythrix_ the Xytheris Commander.";
         }
         String totalLine = CombatMessageHelper.displayHitResults(totalHits, useDoubleBoomEmoji, lang);
         String afterTotal = "";
@@ -3160,11 +3160,11 @@ public class CombatRollService {
                     Map.of("actorEmoji", player.getFactionEmoji())));
         }
         if (totalHits > 0 && rollType == CombatRollType.bombardment && player.hasTech("dszelir")) {
-            afterTotal += "\n" + player.getFactionEmoji()
+            afterTotal += "\n" + player.fogSafeEmoji()
                     + " You have _Shard Volley_ and thus produced an additional hit to the ones rolled above.";
         }
         if (totalHits > 0 && rollType != CombatRollType.combatround && player.hasTech("tf-shardsaturation")) {
-            afterTotal += "\n" + player.getFactionEmoji()
+            afterTotal += "\n" + player.fogSafeEmoji()
                     + " You have _Shard Saturation_ and thus produced an additional hit to the ones rolled above.";
         }
         delayedAfterTotalNotes.forEach(payloadBuilder::addNote);
@@ -3945,7 +3945,7 @@ public class CombatRollService {
             } else {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        player.getFactionEmoji()
+                        player.fogSafeEmoji()
                                 + ", a reminder that due to the **Starfall Gunnery** ability, the SPACE CANNON of only 1 unit should be counted at this point."
                                 + " Hopefully you declared beforehand what that unit was, but by default it's probably the best one. Only look at/count the rolls of that one unit.");
             }

@@ -2224,14 +2224,14 @@ public final class ButtonHelperModifyUnits {
                 && !CommandCounterHelper.hasCC(event, player.getColor(), tile1)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.getFactionEmoji()
+                    player.fogSafeEmoji()
                             + " did not place a command token in system they retreated to due to Kado S'mah-Qar, the Kollecc commander.");
         } else {
             if (!player.hasAbility("eusociality") || !KaloraAbilityHandler.eusocialityRetreat(player, event, tile1)) {
                 if (buttonID.contains("hydromorphicEbbing")) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            player.getFactionEmoji() + " did not place a command token due to _Ebbing Flow_.");
+                            player.fogSafeEmoji() + " did not place a command token due to _Ebbing Flow_.");
                 } else if (game.isTwilightsFallMode() && buttonID.contains("skilled") && buttonID.contains("feint")) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
@@ -3197,7 +3197,7 @@ public final class ButtonHelperModifyUnits {
                             + ", you have no trade goods, and thus cannot use _Krovoz Strike Teams_.");
             return;
         }
-        String msg = player.getFactionEmoji() + " spent 1 trade good " + player.gainTG(-1)
+        String msg = player.fogSafeEmoji() + " spent 1 trade good " + player.gainTG(-1)
                 + " to generate 1 additional hit using _Krovoz Strike Teams_. " + p2.getRepresentation()
                 + ", please assign it with the \"Assign Hits\" button.";
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
@@ -3260,7 +3260,7 @@ public final class ButtonHelperModifyUnits {
         }
         List<Button> buttons = ButtonHelper.getButtonsForRemovingAllUnitsInSystem(opponent, game, tile, "spacecombat");
         if (cause.contains("dihmohn")) {
-            msg = opponent.getRepresentationUnfogged() + " " + player.getFactionEmoji()
+            msg = opponent.getRepresentationUnfogged() + " " + player.fogSafeEmoji()
                     + " used Clona Bathru, the Dih-Mohn Commander, to generate a hit against you. Please assign it with buttons.";
         } else if (cause.contains("ds")) {
             MessageHelper.sendMessageToChannel(
@@ -3381,7 +3381,7 @@ public final class ButtonHelperModifyUnits {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("common.moved1FromToWithAn")
-                        .with("faction", player.getFactionEmoji())
+                        .withFaction(player)
                         .with("detail", Msg.of("common.unit.label.button").with("unit", unit))
                         .with("system", tile1.getRepresentationForButtons(game, player))
                         .with("system2", tile2.getRepresentationForButtons(game, player))

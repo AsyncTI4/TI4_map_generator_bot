@@ -94,7 +94,7 @@ class MuaatAndMahactReasonsTextTest extends BaseTi4Test {
         String reason = "due to _Neuroglaive_";
         assertThat(en(Msg.of("faction.mahactTokens.fleetPool.forcedLoss")
                         .with("player", P)
-                        .with("emoji", ":red:")
+                        .with("faction", ":red:")
                         .with("reason", reason)))
                 .isEqualTo(P + " has been forced to lose the " + ":red:" + " command token from their fleet pool "
                         + reason + ".");
@@ -114,7 +114,7 @@ class MuaatAndMahactReasonsTextTest extends BaseTi4Test {
                 .isEqualTo("Lose " + "sol" + " token");
         assertThat(en(Msg.of("faction.mahactTokens.removedOther")
                         .with("player", P)
-                        .with("emoji", ":red:")))
+                        .with("faction", ":red:")))
                 .isEqualTo(P + " removed " + "the " + ":red:" + " token from their fleet pool.");
         assertThat(en(Msg.of("faction.mahactTokens.removedOwn")
                         .with("player", P)

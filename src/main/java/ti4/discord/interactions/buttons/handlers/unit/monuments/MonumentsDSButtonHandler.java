@@ -1126,9 +1126,11 @@ public class MonumentsDSButtonHandler {
 
         List<Button> buttons = game.getRealPlayers().stream()
                 .map(target -> Buttons.gray(
-                        player.factionButtonChecker() + SELECT_VERDANT_HALO_PLAYER + target.getFaction(),
-                        "Choose " + target.getFactionModel().getShortName(),
-                        target.getFactionEmoji()))
+                        player.factionButtonChecker()
+                                + SELECT_VERDANT_HALO_PLAYER
+                                + FoWHelper.factionOrColorForButtonId(target),
+                        "Choose " + FoWHelper.fogSafeTargetName(target),
+                        target.fogSafeEmoji()))
                 .toList();
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),

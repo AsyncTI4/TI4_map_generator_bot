@@ -1280,7 +1280,7 @@ public final class Helper {
         Set<String> set = new HashSet<>(spentThings);
         SupportedLanguage lang = Lang.of(game);
         StringBuilder msg = new StringBuilder(Msg.of("agenda.spentVotes.header")
-                        .with("player", player.getFactionEmoji())
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI)
                         .build(lang))
                 .append('\n');
         int votes = 0;

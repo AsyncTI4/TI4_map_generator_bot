@@ -38,7 +38,7 @@ class WinnuButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("faction.winnu.structurePlaced")
-                        .with("player", player.getFactionEmoji())
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI)
                         .with("unit", unit)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));

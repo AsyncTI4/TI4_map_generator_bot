@@ -11,7 +11,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -64,7 +63,7 @@ public class MahactTokenService {
                 Player p2 = game.getPlayerFromColorOrFaction(color);
                 Msg message = Msg.of("faction.mahactTokens.fleetPool.forcedLoss")
                         .withPlayer(player)
-                        .with("emoji", Arg.player(p2, PlayerForm.FACTION_EMOJI))
+                        .withFaction(p2)
                         .with("reason", reason);
                 removeMahactToken(player, color);
                 MessageHelper.sendMessageToCorrectChannel(player, message);
@@ -99,7 +98,7 @@ public class MahactTokenService {
         String emoji;
 
         if (includeSelf && player.getFleetCC() > 0) {
-            emoji = player.getFactionEmoji();
+            emoji = player.fogSafeEmoji();
             buttons.add(Buttons.gray(
                     prefix + player.getColor() + suffix, Msg.of("faction.mahactTokens.loseOwn.button"), lang, emoji));
         }
@@ -136,7 +135,7 @@ public class MahactTokenService {
             Player p2 = game.getPlayerFromColorOrFaction(color);
             msg = Msg.of("faction.mahactTokens.removedOther")
                     .with("player", remover)
-                    .with("emoji", Arg.player(p2, PlayerForm.FACTION_EMOJI));
+                    .withFaction(p2);
             delOne = true;
 
         } else if (color.equals(player.getColor())) {

@@ -23,6 +23,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.model.UnitModel;
 import ti4.service.emoji.MiscEmojis;
@@ -248,7 +249,7 @@ public class AgendaRevealNotesService {
                     int fleet = player.getFleetCC();
                     int over = Math.max(fleet - FLEET_REGULATIONS_LIMIT, 0);
                     return Msg.of("agenda.revealNotes.regulations.fleet")
-                            .with("player", player.getFactionEmoji())
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
                             .with("fleet", fleet)
                             .with("exceeds", Arg.yesNo(over > 0))
                             .with("over", over)
@@ -295,7 +296,7 @@ public class AgendaRevealNotesService {
         List<String> owners = game.getRealPlayers().stream()
                 .filter(AgendaRevealNotesService::ownsWarSunTech)
                 .map(player -> Msg.of("agenda.revealNotes.schematics.owner")
-                        .with("player", player.getFactionEmoji())
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI)
                         .with("count", player.getAcCount())
                         .build(game))
                 .toList();

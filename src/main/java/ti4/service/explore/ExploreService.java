@@ -191,7 +191,7 @@ public class ExploreService {
             String exploreNameI = exploreModelI.getName();
             String indefiniteArticleI = englishArticle(articleKind(cardIDI, exploreNameI));
 
-            String reportMessage = player.getFactionEmoji() + " explored " + MiscEmojis.LegendaryPlanet
+            String reportMessage = player.fogSafeEmoji() + " explored " + MiscEmojis.LegendaryPlanet
                     + "Bozgarbia ability and found " + indefiniteArticleC + "_" + exploreNameC + "_, "
                     + indefiniteArticleH + "_" + exploreNameH + "_ and " + indefiniteArticleI + "_" + exploreNameI
                     + "_.";
@@ -281,7 +281,7 @@ public class ExploreService {
             String reportMessage;
             if (player.hasAbility("distant_suns")) {
                 reportMessage = Msg.of("explore.distantSuns.found")
-                        .with("faction", player.getFactionEmoji())
+                        .withFaction(player)
                         .with("naaz", FactionEmojis.Naaz)
                         .with("article1", article1)
                         .with("card1", Arg.model(ModelType.EXPLORE, cardID1))
@@ -292,7 +292,7 @@ public class ExploreService {
                         .build(player);
             } else {
                 reportMessage = Msg.of("explore.usedAGolemStonebornMechAnd")
-                        .with("faction", player.getFactionEmoji())
+                        .withFaction(player)
                         .with("englishArticle", englishArticle(article1))
                         .with("exploreName", exploreName1)
                         .with("englishArticle2", englishArticle(article2))
@@ -372,7 +372,7 @@ public class ExploreService {
                     Msg.of("explore.choices.public")
                             .with("card", name1)
                             .with("planet", planetName)
-                            .with("player", player.getFactionEmoji())
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
                             .build(game),
                     Msg.of("explore.choices.private")
                             .with("card", name1)
@@ -405,7 +405,7 @@ public class ExploreService {
                     Msg.of("explore.choices.public")
                             .with("card", name1)
                             .with("planet", planetName)
-                            .with("player", player.getFactionEmoji())
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
                             .build(game),
                     Msg.of("explore.choices.private")
                             .with("card", name1)
@@ -437,7 +437,7 @@ public class ExploreService {
                     Msg.of("explore.choices.public")
                             .with("card", name1)
                             .with("planet", planetName)
-                            .with("player", player.getFactionEmoji())
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
                             .build(game),
                     Msg.of("explore.choices.private")
                             .with("card", name1)
@@ -469,7 +469,7 @@ public class ExploreService {
                     Msg.of("explore.choices.public")
                             .with("card", name1)
                             .with("planet", planetName)
-                            .with("player", player.getFactionEmoji())
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
                             .build(game),
                     Msg.of("explore.choices.private")
                             .with("card", name1)
@@ -678,10 +678,10 @@ public class ExploreService {
         StringBuilder message;
         String exploreName = exploreModel.getName();
         Msg found = foundMessage(
-                player.getFactionEmoji(),
-                articleKind(cardID, exploreName),
-                exploreModel.localizedName(Lang.of(player)),
-                planetID == null ? null : Helper.getPlanetRepresentation(planetID, game));
+                        articleKind(cardID, exploreName),
+                        exploreModel.localizedName(Lang.of(player)),
+                        planetID == null ? null : Helper.getPlanetRepresentation(planetID, game))
+                .withFaction(player);
         message = new StringBuilder(found.build(player));
         if (!game.isFowMode() && (event.getChannel() != game.getActionsChannel())) {
             MessageHelper.sendMessageToChannel(game.getActionsChannel(), message.toString());
@@ -1121,7 +1121,7 @@ public class ExploreService {
                             event.getMessageChannel(), message.toString(), buttons);
                 } else {
                     message = new StringBuilder(Msg.of("explore.abandonedWarehouses.gainedAutomatically")
-                            .with("faction", player.getFactionEmoji())
+                            .withFaction(player)
                             .build(player));
                     MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message.toString());
                     ButtonHelperStats.gainComms(event, game, player, 2, true, true);
@@ -1135,7 +1135,7 @@ public class ExploreService {
                     if (!containsDMZ) {
                         AddUnitService.addUnits(event, tile, game, player.getColor(), "inf " + planetID);
                         message = new StringBuilder(Msg.of("explore.mercenaryOutfit.added")
-                                .with("faction", player.getFactionEmoji())
+                                .withFaction(player)
                                 .with("color", player.getColorEmojiWithName())
                                 .with("infantry", UnitEmojis.infantry)
                                 .with("planet", Helper.getPlanetRepresentationPlusEmoji(planetID, Lang.of(game)))
@@ -2054,7 +2054,7 @@ public class ExploreService {
                     "gain_1_comms", Msg.of("explore.choices.gainOne.button"), Lang.of(game), MiscEmojis.comm));
             gainComm.add(Buttons.declineDeleteButtons(Lang.of(player)));
             String sb = Msg.of("explore.choices.fortune")
-                    .with("faction", player.getFactionEmoji())
+                    .withFaction(player)
                     .withPlayer(player, PlayerForm.UNFOGGED)
                     .build(game);
             MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), sb, gainComm);
@@ -2449,9 +2449,8 @@ public class ExploreService {
         };
     }
 
-    static Msg foundMessage(String factionEmoji, String article, String card, @Nullable String planet) {
+    static Msg foundMessage(String article, String card, @Nullable String planet) {
         return Msg.of("explore.found")
-                .with("faction", factionEmoji)
                 .with("article", article)
                 .with("card", card)
                 .with("where", planet == null ? "none" : "planet")

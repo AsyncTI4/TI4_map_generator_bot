@@ -544,7 +544,7 @@ public class PlayHeroService {
                         .size();
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        player.getFactionEmoji() + " may resolve " + StringHelper.pluralize(size, "agenda")
+                        player.fogSafeEmoji() + " may resolve " + StringHelper.pluralize(size, "agenda")
                                 + " because that's how many Sigils they got."
                                 + " After putting the agendas on top in the order you wish (don't bottom any), please press the button to reveal an agenda.");
                 AgendaHelper.drawAgenda(size, game, player);
@@ -569,7 +569,7 @@ public class PlayHeroService {
                 }
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        player.getFactionEmoji() + " may gain " + StringHelper.pluralize(size, "command token") + ".");
+                        player.fogSafeEmoji() + " may gain " + StringHelper.pluralize(size, "command token") + ".");
                 List<Button> buttons = ButtonHelper.getGainCCButtons(player);
                 String trueIdentity = player.getRepresentationUnfogged();
                 String message2 = trueIdentity + ", your current command tokens are " + player.getCCRepresentation()
@@ -587,7 +587,7 @@ public class PlayHeroService {
                 }
                 game.setStoredValue("vaylerianHeroActive", "true");
                 MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(), player.getFactionEmoji() + " may gain 1 command token.");
+                        player.getCorrectChannel(), player.fogSafeEmoji() + " may gain 1 command token.");
                 List<Button> buttons = ButtonHelper.getGainCCButtons(player);
                 String trueIdentity = player.getRepresentationUnfogged();
                 String message2 = trueIdentity + "! Your current command tokens are " + player.getCCRepresentation()
@@ -754,7 +754,7 @@ public class PlayHeroService {
                 ButtonHelperHeroes.resolveBentorHero(game, player);
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        player.getFactionEmoji() + " has been offered buttons to explore all their planets.");
+                        player.fogSafeEmoji() + " has been offered buttons to explore all their planets.");
             }
             case "kaltrimhero" -> {
                 List<Button> buttons = ButtonHelper.getGainCCButtons(player);
@@ -764,7 +764,7 @@ public class PlayHeroService {
                 game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        player.getFactionEmoji()
+                        player.fogSafeEmoji()
                                 + " has been offered buttons to gain command tokens and look at Shrines.");
                 if (game.isFowMode()) {
                     // One prompt, not one per opponent: the fog list is built from what this player knows
@@ -800,7 +800,7 @@ public class PlayHeroService {
                 ButtonHelperHeroes.resolveNivynHeroSustainEverything(game, player);
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        player.getFactionEmoji() + " has sustained each unit on the game board, except their mechs.");
+                        player.fogSafeEmoji() + " has sustained each unit on the game board, except their mechs.");
             }
             case "jolnarhero" -> {
                 List<Button> buttons = ButtonHelperHeroes.getJolNarHeroSwapOutOptions(player);

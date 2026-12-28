@@ -23,8 +23,7 @@ public class ValefarZService {
 
     @ButtonHandler("valefarZ_")
     public void resolveValefarZ(ButtonInteractionEvent event, Game game, Player nekro, String buttonID) {
-        String faction = buttonID.replace("valefarZ_", "");
-        Player victim = game.getPlayerFromColorOrFaction(faction);
+        Player victim = game.getPlayerFromColorOrFaction(buttonID.replace("valefarZ_", ""));
         if (victim == null) return;
         UnitModel fs = victim.getUnitByBaseType("flagship");
         if (fs == null) {
@@ -41,19 +40,20 @@ public class ValefarZService {
                         .build(lang));
         String msg = Msg.of("faction.valefarZ.placed")
                 .with("breakthrough", Arg.model(ModelType.BREAKTHROUGH, "nekrobt"))
-                .with("faction", shortFactionName(victim, lang))
+                .with("faction", shortFactionNameOrColorInFog(victim, lang))
                 .with("flagship", flagship)
                 .with(
                         "ability",
                         Mapper.getLocalizedText().field(ModelType.UNIT, fs.getAlias(), "ability", englishAbility, lang))
                 .build(lang);
 
-        game.setStoredValue("valefarZ", game.getStoredValue("valefarZ") + faction + "|");
+        game.setStoredValue("valefarZ", game.getStoredValue("valefarZ") + victim.getFaction() + "|");
         MessageHelper.sendMessageToChannel(nekro.getCorrectChannel(), msg);
         ButtonHelper.deleteMessage(event);
     }
 
-    private String shortFactionName(Player player, SupportedLanguage lang) {
+    private String shortFactionNameOrColorInFog(Player player, SupportedLanguage lang) {
+        if (player.getGame().isFowMode()) return player.getLocalizedColorName();
         String englishName = player.getFactionModel().getShortName();
         return Mapper.getLocalizedText().shortName(ModelType.FACTION, player.getFaction(), englishName, lang);
     }

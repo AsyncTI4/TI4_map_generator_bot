@@ -47,7 +47,7 @@ class RelicButtonHandler {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Msg.of("explore.relicUse.notReady")
-                            .with("player", player.getFactionEmoji())
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
                             .with("relic", relic)
                             .build(game));
             return;
@@ -56,7 +56,7 @@ class RelicButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("explore.relicUse.exhausted")
-                        .with("player", player.getFactionEmoji())
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI)
                         .with("relic", Mapper.getRelic(relic).localizedName(Lang.of(game)))
                         .build(game));
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
@@ -81,7 +81,7 @@ class RelicButtonHandler {
                     event.getMessageChannel(),
                     Msg.of("explore.relic.topCardRelicDeckHas")
                             .with("exploreEmojis", ExploreEmojis.Relic)
-                            .with("player", player.getFactionEmojiOrColor())
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                             .build(game));
         } else {
             MessageHelper.sendMessageToChannel(
@@ -170,7 +170,7 @@ class RelicButtonHandler {
     static void exhaustE6G0Network(ButtonInteractionEvent event, Player player, Game game) {
         player.addExhaustedRelic("e6-g0_network");
         MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(), player.getFactionEmoji() + " chose to exhaust _E6-G0 Network_.");
+                player.getCorrectChannel(), player.fogSafeEmoji() + " chose to exhaust _E6-G0 Network_.");
 
         ActionCardHelper.drawActionCards(player, 1);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);

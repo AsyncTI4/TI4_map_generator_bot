@@ -603,8 +603,7 @@ public class ButtonHelper {
         String msg;
         if (game.isTwilightsFallMode()) {
             Die d1 = new Die(5);
-            msg = player.getFactionEmoji() + UnitEmojis.mech + " rolled a "
-                    + d1.getGreenDieIfSuccessOrRedDieIfFailure();
+            msg = player.fogSafeEmoji() + UnitEmojis.mech + " rolled a " + d1.getGreenDieIfSuccessOrRedDieIfFailure();
             if (d1.isSuccess()) {
                 msg +=
                         " and revived. You will be prompted to place 1 mech on a home system planet at the start of your turn.";
@@ -614,8 +613,7 @@ public class ButtonHelper {
             }
         } else {
             Die d1 = new Die(6);
-            msg = player.getFactionEmoji() + UnitEmojis.mech + " rolled a "
-                    + d1.getGreenDieIfSuccessOrRedDieIfFailure();
+            msg = player.fogSafeEmoji() + UnitEmojis.mech + " rolled a " + d1.getGreenDieIfSuccessOrRedDieIfFailure();
             if (d1.isSuccess()) {
                 msg +=
                         " and revived. You will be prompted to replace 1 infantry with 1 mech at the start of your turn.";
@@ -700,7 +698,7 @@ public class ButtonHelper {
         sendToCorrectChannel(
                 player,
                 Msg.of("combat.infantry.placedRevived")
-                        .with("player", player.getFactionEmoji())
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI)
                         .with("amount", amount)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .with("left", player.getStasisInfantry()));
@@ -2791,7 +2789,7 @@ public class ButtonHelper {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("turn.psychoarcheology.exhausted")
-                        .with("player", player.getFactionEmoji())
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .with("before", oldTg)
                         .with("after", player.getTg()),
@@ -3912,7 +3910,9 @@ public class ButtonHelper {
     public static void offerMMBoon(Player p1, Game game) {
         MessageHelper.sendMessageToChannel(
                 p1.getCorrectChannel(),
-                Msg.of("common.earnedBoon").with("player", p1.getFactionEmoji()).build(game));
+                Msg.of("common.earnedBoon")
+                        .withPlayer(p1, PlayerForm.FACTION_EMOJI)
+                        .build(game));
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.gray("redeemMMBoon_5tg", Msg.of("common.gain5Tg.button"), Lang.of(game), MiscEmojis.tg));
         buttons.add(Buttons.gray("redeemMMBoon_secondary", Msg.of("common.resolveScSecondary.button"), Lang.of(game)));
@@ -4113,7 +4113,7 @@ public class ButtonHelper {
             if ((privateGame != null && privateGame) || player == null) {
                 sb.append(" (").append(color).append(") ");
             } else {
-                sb.append(player.getFactionEmoji())
+                sb.append(player.fogSafeEmoji())
                         .append(' ')
                         .append(" (")
                         .append(color)
@@ -5436,7 +5436,7 @@ public class ButtonHelper {
 
         String mechOrInf = buttonID.split("_")[3];
         String msg = Msg.of("common.usedSpecialMecatolRexPower")
-                .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR))
+                .withFaction(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                 .with("detail", Msg.of("common.unit.label.button").with("unit", mechOrInf))
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .build(game);
@@ -5514,7 +5514,7 @@ public class ButtonHelper {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("common.placedFrontierToken")
-                        .with("faction", player.getFactionEmoji())
+                        .withFaction(player)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
         deleteMessage(event);
@@ -6697,7 +6697,7 @@ public class ButtonHelper {
                     }
                 }
                 String msg = player.getRepresentationUnfogged() + ", all of the units sold to you by "
-                        + nokar.getFactionEmoji()
+                        + nokar.fogSafeEmoji()
                         + " that remained in the active system were converted into your ships.";
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             }
@@ -6908,7 +6908,7 @@ public class ButtonHelper {
             MessageHelper.sendMessageToChannel(
                     channel,
                     Msg.of("explore.frontier.foundOne")
-                            .with("player", player.getFactionEmoji())
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
                             .with("card", name1)
                             .with("system", tile.getRepresentation(Lang.of(game)))
                             .build(game));
@@ -7108,7 +7108,7 @@ public class ButtonHelper {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "plenaryorbital " + uH.getName());
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getFactionEmoji() + " added an Plenary Orbital to "
+                player.fogSafeEmoji() + " added an Plenary Orbital to "
                         + Mapper.getPlanet(uH.getName()).getName() + ".");
         player.addOwnedUnitByID("plenaryorbital");
         deleteMessage(event);

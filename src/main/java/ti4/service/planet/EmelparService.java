@@ -54,7 +54,7 @@ public class EmelparService {
                         prefix + bt,
                         readyLabel("breakthrough", btModel.localizedName(Lang.of(game))),
                         Lang.of(game),
-                        player.getFactionEmoji()));
+                        player.fogSafeEmoji()));
             }
         }
 

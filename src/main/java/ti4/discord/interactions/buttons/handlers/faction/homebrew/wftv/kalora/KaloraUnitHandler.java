@@ -37,8 +37,7 @@ public class KaloraUnitHandler {
         buttons.add(Buttons.gray(player.factionButtonChecker() + "deleteButtons", "Delete These Buttons"));
         MessageHelper.sendMessageToChannelWithButtons(
                 channel,
-                player.getFactionEmoji()
-                        + " **Razor's Edge**: you may reroll all bombardment dice against each planet.",
+                player.fogSafeEmoji() + " **Razor's Edge**: you may reroll all bombardment dice against each planet.",
                 buttons);
     }
 

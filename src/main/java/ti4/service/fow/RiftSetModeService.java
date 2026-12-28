@@ -303,7 +303,6 @@ public final class RiftSetModeService {
             ButtonInteractionEvent event, String buttonID, Game game, Player player) {
         String pos = buttonID.replace("rollSacrifice_", "");
         Tile tile = game.getTileByPosition(pos);
-        String ident = player.getFactionEmoji();
         int totalTGsGained = 0;
         for (Map.Entry<String, UnitHolder> entry : tile.getUnitHolders().entrySet()) {
             UnitHolder unitHolder = entry.getValue();
@@ -337,7 +336,7 @@ public final class RiftSetModeService {
                             sacrificedUnits++;
                         }
                         MessageHelper.sendMessageToChannel(
-                                player.getCorrectChannel(), RiftUnitsHelper.rolledInSystem(game, ident, roll));
+                                player.getCorrectChannel(), RiftUnitsHelper.rolledInSystem(game, player, roll));
                     }
                     totalUnits -= damagedUnits;
                     for (int x = 1; x < totalUnits + 1; x++) {
@@ -347,7 +346,7 @@ public final class RiftSetModeService {
                             sacrificedUnits++;
                         }
                         MessageHelper.sendMessageToChannel(
-                                player.getCorrectChannel(), RiftUnitsHelper.rolledInSystem(game, ident, roll));
+                                player.getCorrectChannel(), RiftUnitsHelper.rolledInSystem(game, player, roll));
                     }
 
                     totalTGsGained += (int) (sacrificedUnits * unitModel.getCost());

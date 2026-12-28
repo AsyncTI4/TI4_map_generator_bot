@@ -251,7 +251,7 @@ class RelicTextTest extends BaseTi4Test {
     private static Msg purged(String units) {
         return Msg.of("explore.relic.silverFlame.purged")
                 .with("relic", Arg.raw("Flame"))
-                .with("emoji", Arg.raw("<:f:1>"))
+                .with("faction", Arg.raw("<:f:1>"))
                 .with("game", Arg.raw("pbd1"))
                 .with("units", units);
     }

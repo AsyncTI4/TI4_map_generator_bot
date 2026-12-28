@@ -72,7 +72,7 @@ class NekroHeroButtonHandler {
         int count = unitHolder.getResources() + unitHolder.getInfluence();
         player.setTg(oldTg + count);
         message.append(Msg.of("leader.nekroHero.scoured")
-                .with("emoji", player.getFactionEmoji())
+                .withFaction(player)
                 .with("count", count)
                 .with("before", oldTg)
                 .with("after", player.getTg())

@@ -47,7 +47,7 @@ class BrutalOccupationAcd2ButtonHandler {
                 game, ButtonHelper.getUnitHolderFromPlanetName(planet, game), player);
         if (!buttons.isEmpty()) {
             String message = Msg.of("ac.brutalOccupationAcd2.pleasePressTheButtonToExplore")
-                    .with("faction", player.getFactionEmoji())
+                    .withFaction(player)
                     .with("planet", Helper.getPlanetRepresentation(planet, game))
                     .build(game);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);

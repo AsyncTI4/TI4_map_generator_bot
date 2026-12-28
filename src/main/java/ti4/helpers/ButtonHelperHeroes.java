@@ -564,7 +564,7 @@ public class ButtonHelperHeroes {
         int size = revealedRelics.size();
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getFactionEmoji() + " may gain " + StringHelper.pluralize(size, "command token") + ".");
+                player.fogSafeEmoji() + " may gain " + StringHelper.pluralize(size, "command token") + ".");
         List<Button> buttons = ButtonHelper.getGainCCButtons(player);
         String trueIdentity = player.getRepresentationUnfogged();
         String message2 = trueIdentity + ", your current command tokens are " + player.getCCRepresentation()
@@ -1139,7 +1139,7 @@ public class ButtonHelperHeroes {
         DestroyUnitService.destroyAllUnits(event, game.getTileFromPlanet(planetName), game, unitHolder, false);
         String planetRep = Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game);
         String msg = Msg.of("leader.destroyedAllUnitsOnThePlanet")
-                .with("faction", player.getFactionEmoji())
+                .withFaction(player)
                 .with("destroyedUnits", destroyedUnits.toString())
                 .with("planet", planetRep)
                 .build(game);
@@ -1154,7 +1154,7 @@ public class ButtonHelperHeroes {
         PlanetService.refreshPlanet(player, planetID);
         String planetRep = Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetID, game);
         String msg = Msg.of("leader.claimedThePlanetUsingTheLord")
-                .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR))
+                .withFaction(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                 .with("planet", planetRep)
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -1267,7 +1267,7 @@ public class ButtonHelperHeroes {
         Leader playerLeader = player.unsafeGetLeader("celdaurihero");
         if (playerLeader == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), player.getFactionEmoji() + "You don't have Titus Flavius, the Celdauri hero.");
+                    event.getChannel(), player.fogSafeEmoji() + "You don't have Titus Flavius, the Celdauri hero.");
             return;
         }
         StringBuilder message = new StringBuilder(player.getRepresentation())
@@ -1353,7 +1353,7 @@ public class ButtonHelperHeroes {
         Leader playerLeader = player.unsafeGetLeader("belkoseahero");
         if (playerLeader == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), player.getFactionEmoji() + "You don't have the Belkosea hero.");
+                    event.getChannel(), player.fogSafeEmoji() + "You don't have the Belkosea hero.");
             return;
         }
         String message =
@@ -1369,7 +1369,7 @@ public class ButtonHelperHeroes {
         Leader playerLeader = player.unsafeGetLeader("belkoseahero");
         if (playerLeader == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), player.getFactionEmoji() + "You don't have the Belkosea hero.");
+                    event.getChannel(), player.fogSafeEmoji() + "You don't have the Belkosea hero.");
             return;
         }
         String message =

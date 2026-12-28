@@ -359,7 +359,7 @@ class ActionCardHandButtonHandler {
     @ButtonHandler("draw2 AC")
     static void draw2AC(ButtonInteractionEvent event, Player player, Game game) {
         String message = player.hasAbility("autonetic_memory")
-                ? player.getFactionEmoji() + " triggered **Autonetic Memory** option."
+                ? player.fogSafeEmoji() + " triggered **Autonetic Memory** option."
                 : Msg.of("ac.draw.drewTwo")
                         .with("scheming", Arg.yesNo(player.hasAbility("scheming")))
                         .build(Lang.of(game));

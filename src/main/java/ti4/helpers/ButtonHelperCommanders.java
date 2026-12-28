@@ -190,7 +190,7 @@ public class ButtonHelperCommanders {
     public static void cymiaeCommanderRes(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         String planet = buttonID.split("_")[1];
         String msg = Msg.of("leader.willDiscard1ActionCardTo")
-                .with("faction", player.getFactionEmoji())
+                .withFaction(player)
                 .with("emoji", UnitEmojis.mech)
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .build(game);
@@ -310,7 +310,7 @@ public class ButtonHelperCommanders {
 
     @ButtonHandler("resolveMykoCommander")
     public static void mykoCommanderUsage(Player player, Game game, ButtonInteractionEvent event) {
-        String msg = player.getFactionEmoji() + " spent 1 ";
+        String msg = player.fogSafeEmoji() + " spent 1 ";
         if (player.getCommodities() > 0) {
             msg += MiscEmojis.comm + " commodity (" + player.getCommodities() + "->" + (player.getCommodities() - 1)
                     + ") ";
@@ -550,16 +550,15 @@ public class ButtonHelperCommanders {
         Tile tile = game.getTileByPosition(pos);
         AddUnitService.addUnits(event, tile, game, player.getColor(), "fighter");
         player.setGhostCommanderCounter(player.getGhostCommanderCounter() + 1);
-        String factionEmoji = player.getFactionEmoji();
 
         // isTwilightKart is Deprecated. Once removed, just check for DestroyerCup here
         String method = game.isTwilightKart() || game.isTkDestroyerCup() ? "iffSupportWing" : "creussCommander";
         Msg placed = Msg.of("leader.creuss.placed")
-                .with("player", factionEmoji)
+                .withPlayer(player, PlayerForm.FACTION_EMOJI)
                 .with("system", tile.getRepresentation(Lang.of(game)))
                 .with("method", method);
         Msg total = Msg.of("leader.creuss.total")
-                .with("player", factionEmoji)
+                .withPlayer(player, PlayerForm.FACTION_EMOJI)
                 .with("count", player.getGhostCommanderCounter());
         String msg = placed.build(Lang.of(player)) + "\n" + total.build(Lang.of(player));
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -574,7 +573,7 @@ public class ButtonHelperCommanders {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("leader.khrask.placed")
-                        .with("player", player.getFactionEmoji())
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI)
                         .with("system", tile.getRepresentation(Lang.of(game)))
                         .build(game));
         List<Button> systemButtons = TacticalActionService.getLandingTroopsButtons(
@@ -1024,7 +1023,7 @@ public class ButtonHelperCommanders {
 
         if (player.hasUnit("tk-genesiscorps")) {
             String msg = Msg.of("leader.placed1InfantryOnUsingGenesis")
-                    .with("faction", player.getFactionEmoji())
+                    .withFaction(player)
                     .with("planet", Helper.getPlanetRepresentation(planet, game))
                     .with("emoji", UnitEmojis.infantry)
                     .with("emoji2", FactionEmojis.Sol)
@@ -1045,7 +1044,7 @@ public class ButtonHelperCommanders {
         String planet = buttonID.split("_")[1];
         Die d1 = new Die(7);
         Msg msg = Msg.of("leader.dreamwalkersRoll")
-                .with("faction", player.getFactionEmoji())
+                .withFaction(player)
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                 .with("result", d1.getResult())
                 .with("placed", Arg.yesNo(d1.isSuccess()));
@@ -1080,7 +1079,7 @@ public class ButtonHelperCommanders {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("leader.destroyed1OpposingInfantryOnUsing")
-                        .with("faction", player.getFactionEmoji())
+                        .withFaction(player)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
     }

@@ -45,7 +45,7 @@ public class TaBreakthroughHandler {
                 Buttons.green(
                         player.factionButtonChecker() + SAFE_HAVENS_PLACE + tile.getPosition() + "|" + planetName,
                         "Place 1 Infantry",
-                        player.getFactionEmoji()),
+                        player.fogSafeEmoji()),
                 Buttons.DECLINE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
@@ -98,7 +98,7 @@ public class TaBreakthroughHandler {
         return Buttons.green(
                 player.factionButtonChecker() + "taSafeHavensCoexistence_" + planetName,
                 "Use Safe Havens",
-                player.getFactionEmoji());
+                player.fogSafeEmoji());
     }
 
     @ButtonHandler("taSafeHavensCoexistence_")

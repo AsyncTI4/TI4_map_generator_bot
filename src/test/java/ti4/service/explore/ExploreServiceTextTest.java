@@ -36,7 +36,8 @@ class ExploreServiceTextTest extends BaseTi4Test {
             for (String planet : new String[] {null, "Jord"}) {
                 String old = "<F> found " + oldArticle(article) + "_Core Mine_"
                         + (planet == null ? "" : " on " + planet) + ".";
-                assertThat(en(ExploreService.foundMessage("<F>", article, "Core Mine", planet)))
+                assertThat(en(ExploreService.foundMessage(article, "Core Mine", planet)
+                                .with("faction", "<F>")))
                         .isEqualTo(old);
             }
         }
