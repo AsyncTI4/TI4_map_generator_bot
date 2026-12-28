@@ -8,10 +8,14 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
-import ti4.helpers.FoWHelper;
 import ti4.helpers.Units;
+import ti4.i18n.Arg;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
+import ti4.model.Mapper;
 import ti4.model.UnitModel;
 
 @UtilityClass
@@ -28,13 +32,30 @@ public class ValefarZService {
                     Msg.of("faction.targetNoFlagship").build(game));
             return;
         }
-        String ability = fs.getAbility().orElse("Cataclysmic Error: " + fs.getName() + " has no text ability.");
-        String msg = "Placed a Valefar Z token on the " + FoWHelper.factionOrColorForButtonId(victim) + " flagship, "
-                + fs.getNameRepresentation() + ", gaining this ability:\n> " + ability;
+        SupportedLanguage lang = Lang.of(game);
+        String flagship = fs.getNameRepresentation(null, lang);
+        String englishAbility = fs.getAbility()
+                .orElseGet(() -> Msg.of("faction.valefarZ.noAbility")
+                        .with("flagship", flagship)
+                        .build(lang));
+        String msg = Msg.of("faction.valefarZ.placed")
+                .with("breakthrough", Arg.model(ModelType.BREAKTHROUGH, "nekrobt"))
+                .with("faction", shortFactionNameOrColorInFog(victim, lang))
+                .with("flagship", flagship)
+                .with(
+                        "ability",
+                        Mapper.getLocalizedText().field(ModelType.UNIT, fs.getAlias(), "ability", englishAbility, lang))
+                .build(lang);
 
         game.setStoredValue("valefarZ", game.getStoredValue("valefarZ") + victim.getFaction() + "|");
         MessageHelper.sendMessageToChannel(nekro.getCorrectChannel(), msg);
         ButtonHelper.deleteMessage(event);
+    }
+
+    private String shortFactionNameOrColorInFog(Player player, SupportedLanguage lang) {
+        if (player.getGame().isFowMode()) return player.getLocalizedColorName();
+        String englishName = player.getFactionModel().getShortName();
+        return Mapper.getLocalizedText().shortName(ModelType.FACTION, player.getFaction(), englishName, lang);
     }
 
     public boolean hasFlagshipAbility(Game game, Player player, String flagship) {

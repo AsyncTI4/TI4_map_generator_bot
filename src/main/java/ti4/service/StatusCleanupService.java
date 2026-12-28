@@ -289,9 +289,12 @@ public class StatusCleanupService {
                             && tech != null) {
                         game.removeStoredValue(shareKnowledgeConst);
                         player.removeTech(sharedKnowledge);
-                        String msg = player.getRepresentation() + ", " + tech.getRepresentation(false)
-                                + " has been removed, and _Share Knowledge_ has been returned to "
-                                + (game.isFrankenGame() ? "the owner" : "the Deepwrought player") + ".";
+                        String msg = Msg.of("status.shareKnowledge.returned")
+                                .withPlayer(player)
+                                .with("tech", tech.getRepresentation(false, Lang.of(game)))
+                                .with("note", pnModel.localizedName(Lang.of(game)))
+                                .with("franken", Arg.yesNo(game.isFrankenGame()))
+                                .build(game);
                         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
                     }
                 }

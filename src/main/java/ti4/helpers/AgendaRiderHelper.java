@@ -241,7 +241,7 @@ public class AgendaRiderHelper {
         if (!game.isFowMode()) {
             return all;
         }
-        return NewStuffHelper.buttonPagination(all, null, navPrefix, 25, page, false);
+        return NewStuffHelper.buttonPagination(all, null, navPrefix, 25, page, false, Lang.of(game));
     }
 
     public static List<Button> getAgendaButtons(String riderName, Game game, String prefix) {

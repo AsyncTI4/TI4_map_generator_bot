@@ -222,7 +222,9 @@ public final class ButtonHelperAbilities {
     @ButtonHandler("autoneticMemoryStep3b")
     public static void autoneticMemoryStep3b(ButtonInteractionEvent event, Game game, Player player) {
         List<Button> buttons = Helper.getPlanetPlaceUnitButtons(player, game, "gf", "placeOneNDone_skipbuild");
-        String message = player.getRepresentationUnfogged() + " Use buttons to drop 1 infantry on a planet";
+        String message = Msg.of("faction.memory.placeInfantry")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }

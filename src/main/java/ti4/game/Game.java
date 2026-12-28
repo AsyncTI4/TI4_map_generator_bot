@@ -100,6 +100,7 @@ import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.FracturePositions;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.json.JsonMapperManager;
@@ -4583,7 +4584,10 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
             String marrow = "A Song Like Marrow";
             for (Player p : players.values()) {
                 if (unscorePublicObjective(p.getUserID(), marrow)) {
-                    String msg = p.getRepresentation() + " lost 1 victory point because Styx is gone.";
+                    String msg = Msg.of("planet.styx.lost")
+                            .withPlayer(p)
+                            .with("planet", Arg.model(ModelType.PLANET, "styx"))
+                            .build(this);
                     MessageHelper.sendMessageToChannel(p.getCorrectChannel(), msg);
                 }
             }

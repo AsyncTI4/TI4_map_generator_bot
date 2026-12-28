@@ -38,11 +38,23 @@ import org.junit.jupiter.api.Test;
  *   <li>For Buttons the first argument is the custom_id, which stays English, so only the later arguments count.
  *   <li>An argument that builds a {@code Msg.of(...)} chain does not count: its literals are a key and argument names.
  * </ul>
+ *
+ * Text built in a variable first ({@code String message = player + ", please choose ..."; send(channel, message)}) is
+ * counted apart, against src/test/resources/i18n-ratchet-variables.txt. An entry of i18n-ratchet.txt that is not listed
+ * there has a floor of 0. The variable is followed only inside its own method, so text returned by a helper method is
+ * not seen.
  */
 class I18nRatchetTest {
 
     private static final Path MAIN_SOURCES = Path.of("src", "main", "java");
     private static final String BASELINE_RESOURCE = "/i18n-ratchet.txt";
+    private static final String VARIABLE_BASELINE_RESOURCE = "/i18n-ratchet-variables.txt";
+    private static final Pattern VARIABLE = Pattern.compile("\\s*(\\w+)(?:\\.toString\\(\\))?\\s*");
+    private static final Pattern STRING_LITERAL = Pattern.compile("\"((?:\\\\.|[^\"\\\\])*)\"");
+
+    /** Two words in a row: ids, separators and single tokens are not text a player reads. */
+    private static final Pattern PROSE = Pattern.compile("[A-Za-z']{2,},? [A-Za-z']{2,}");
+
     private static final Pattern CALL =
             Pattern.compile("\\b(?:MessageHelper\\.send\\w*|Buttons\\.(?:blue|gray|green|red))\\s*\\(");
 
@@ -70,6 +82,70 @@ class I18nRatchetTest {
             }
         }
         assertThat(failures).isEmpty();
+    }
+
+    @Test
+    void migratedPackagesDoNotGainTextBuiltInVariables() throws IOException {
+        Map<String, Integer> variableFloors = readBaseline(VARIABLE_BASELINE_RESOURCE);
+        Map<String, Integer> counts = countVariableSends(MAIN_SOURCES);
+
+        List<String> failures = new ArrayList<>();
+        for (String entry : readBaseline().keySet()) {
+            int floor = variableFloors.getOrDefault(entry, 0);
+            int count = counts.getOrDefault(entry, 0);
+            if (count > floor) {
+                failures.add(entry + ": " + count + " sends of English text built in a variable, floor is " + floor
+                        + ". Build the variable with Msg.of(\"<area>.<key>\") instead of String literals.");
+            } else if (count < floor) {
+                System.out.println("I18nRatchetTest hint: " + entry + " is down to " + count + " (floor " + floor
+                        + "); lower its line in src/test/resources/i18n-ratchet-variables.txt to " + count + ".");
+            }
+        }
+        assertThat(failures).isEmpty();
+    }
+
+    @Test
+    void variableFloorsBelongToListedEntries() throws IOException {
+        assertThat(readBaseline().keySet())
+                .containsAll(readBaseline(VARIABLE_BASELINE_RESOURCE).keySet());
+    }
+
+    @Test
+    void variableCounterSelfTest() {
+        String sample = String.join(
+                "\n",
+                "class Sample {",
+                "    void assigned() {",
+                "        String message = player.getRepresentation() + \", please choose a planet.\";",
+                "        MessageHelper.sendMessageToChannel(channel, message);",
+                "    }",
+                "",
+                "    void appended() {",
+                "        StringBuilder sb = new StringBuilder();",
+                "        sb.append(name).append(\" was placed; on top\");",
+                "        MessageHelper.sendMessageToChannel(channel, sb.toString());",
+                "    }",
+                "",
+                "    void label() {",
+                "        String label = \"Use Discount\";",
+                "        label += suffix;",
+                "        Buttons.gray(id, label, emoji);",
+                "    }",
+                "",
+                "    void migrated() {",
+                "        String message = Msg.of(\"a.b\").with(\"some name\", x).build(game) + \"\\n> \";",
+                "        String id = \"not sent text\";",
+                "        MessageHelper.sendMessageToChannel(channel, message);",
+                "        Buttons.gray(id, Msg.of(\"a.b.button\"), game);",
+                "    }",
+                "",
+                "    void otherMethodsVariable(String message) {",
+                "        if (message == null) return;",
+                "        MessageHelper.sendMessageToChannel(channel, message);",
+                "    }",
+                "}");
+
+        assertThat(countVariableSends(sample)).isEqualTo(3);
     }
 
     @Test
@@ -169,6 +245,67 @@ class I18nRatchetTest {
             }
         }
         return count;
+    }
+
+    /** Counts per package and per class in one map: the names never collide. */
+    private static Map<String, Integer> countVariableSends(Path root) throws IOException {
+        Map<String, Integer> counts = new TreeMap<>();
+        try (Stream<Path> files = Files.walk(root)) {
+            for (Path file : files.filter(p -> p.toString().endsWith(".java")).toList()) {
+                int count = countVariableSends(Files.readString(file, StandardCharsets.UTF_8));
+                if (count > 0) {
+                    String name = file.getFileName().toString();
+                    String owner = packageOf(root, file);
+                    counts.merge(owner, count, Integer::sum);
+                    counts.put(owner + "." + name.substring(0, name.length() - ".java".length()), count);
+                }
+            }
+        }
+        return counts;
+    }
+
+    static int countVariableSends(String source) {
+        String code = blankComments(source);
+        Matcher matcher = CALL.matcher(code);
+        int count = 0;
+        while (matcher.find()) {
+            List<String> arguments = arguments(code, matcher.end());
+            boolean buttonFactory = matcher.group().startsWith("Buttons");
+            int methodStart = Math.max(0, code.lastIndexOf("\n    }\n", matcher.start()));
+            String before = code.substring(methodStart, matcher.start());
+            if (arguments.stream()
+                    .skip(buttonFactory ? 1 : 0)
+                    .map(VARIABLE::matcher)
+                    .anyMatch(variable -> variable.matches() && holdsProse(before, variable.group(1)))) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private static boolean holdsProse(String code, String variable) {
+        Matcher write = Pattern.compile("(?<![\\w.])" + variable + "\\s*(?:\\+?=(?!=)|\\.append\\()")
+                .matcher(code);
+        while (write.find()) {
+            String value = code.substring(write.end(), statementEnd(code, write.end()));
+            if (!value.contains("Msg.of(")
+                    && STRING_LITERAL
+                            .matcher(value)
+                            .results()
+                            .anyMatch(literal -> PROSE.matcher(literal.group(1)).find())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static int statementEnd(String code, int start) {
+        int i = start;
+        while (i < code.length() && code.charAt(i) != ';') {
+            char c = code.charAt(i);
+            i = c == '"' ? stringEnd(code, i) : c == '\'' ? charEnd(code, i) : i + 1;
+        }
+        return Math.min(i, code.length());
     }
 
     private static boolean isLiteralText(String argument) {
@@ -337,8 +474,12 @@ class I18nRatchetTest {
     }
 
     private static Map<String, Integer> readBaseline() throws IOException {
-        try (InputStream in = I18nRatchetTest.class.getResourceAsStream(BASELINE_RESOURCE)) {
-            assertThat(in).as("src/test/resources" + BASELINE_RESOURCE).isNotNull();
+        return readBaseline(BASELINE_RESOURCE);
+    }
+
+    private static Map<String, Integer> readBaseline(String resource) throws IOException {
+        try (InputStream in = I18nRatchetTest.class.getResourceAsStream(resource)) {
+            assertThat(in).as("src/test/resources" + resource).isNotNull();
             String text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
             return parseBaseline(text.lines().toList());
         }

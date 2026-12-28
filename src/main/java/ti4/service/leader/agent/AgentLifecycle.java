@@ -21,8 +21,10 @@ import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
@@ -71,10 +73,13 @@ public class AgentLifecycle {
         if (!leader.isExhausted()) {
             return false;
         }
-        String message = leader.getLeaderModel().map(LeaderModel::getName).orElse(leader.getId())
-                + " is already exhausted, so it cannot be used again until it is readied.";
+        String message = Msg.of("leader.agentAlreadyExhausted")
+                .with("named", Arg.yesNo(event == null))
+                .withPlayer(player)
+                .with("agent", Arg.model(ModelType.LEADER, leader.getId()))
+                .build(player);
         if (event == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), player.getRepresentation() + " " + message);
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
         } else {
             MessageHelper.sendEphemeralMessageToEventChannel(event, message);
         }

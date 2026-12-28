@@ -107,7 +107,7 @@ class FogTargetButtonsTest extends BaseTi4Test {
 
         ValefarZService.resolveValefarZ(event, game, actor, "valefarZ_blue");
         assertThat(game.getStoredValue("valefarZ")).isEqualTo("hacan|");
-        assertThat(sent.texts()).anyMatch(text -> text.startsWith("Placed a Valefar Z token on the blue flagship"));
+        assertThat(sent.texts()).anyMatch(text -> text.contains("token on the blue flagship"));
     }
 
     @Test

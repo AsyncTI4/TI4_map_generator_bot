@@ -12,6 +12,7 @@ import ti4.game.Player;
 import ti4.helpers.AgendaHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.PromissoryNoteHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -28,24 +29,22 @@ public class NaaluCommanderService {
             return;
         }
 
-        StringBuilder sb = new StringBuilder();
-        sb.append(player.getRepresentationUnfogged()).append(" you are using the M'aban, the Naalu Commander:");
-        MessageHelper.sendMessageToPlayerCardsInfoThread(player, sb.toString());
+        MessageHelper.sendMessageToPlayerCardsInfoThread(
+                player, Msg.of("leader.naaluCommander.using").withPlayer(player, PlayerForm.UNFOGGED));
 
         // Top Agenda
         AgendaHelper.sendTopAgendaToCardsInfoSkipCovert(game, player);
 
         // Bottom Agenda
         MessageEmbed embed = null;
-        sb.setLength(0);
-        sb.append("__**Bottom Agenda:**__\n");
+        StringBuilder sb = new StringBuilder(Msg.of("agenda.look.bottomHeader").build(player)).append('\n');
         String agendaID = game.lookAtBottomAgenda(0);
         if (game.getSentAgendas().get(agendaID) != null) {
             embed = AgendaModel.agendaIsInSomeonesHandEmbed(Lang.of(player));
         } else if (agendaID != null) {
             embed = Mapper.getAgenda(agendaID).getRepresentationEmbed(Lang.of(player));
         } else {
-            sb.append("Could not find agenda");
+            sb.append(Msg.of("agenda.look.notFound").build(player));
         }
         if (embed != null) {
             MessageHelper.sendMessageToChannelWithEmbed(player.getCardsInfoThread(), sb.toString(), embed);
@@ -56,8 +55,7 @@ public class NaaluCommanderService {
         if (!game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    player.getRepresentation()
-                            + " is using M'aban, the Naalu Commander, to look at the top & bottom agenda, and their neighbour's promissory notes.");
+                    Msg.of("leader.naaluCommander.looked").withPlayer(player).build(game));
         }
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.blue("naaluCPN", Msg.of("leader.viewPromissoryNotes.button"), Lang.of(game)));
@@ -78,8 +76,12 @@ public class NaaluCommanderService {
         for (Player player_ : player.getAbilityNeighbours()) {
             if (!first) sb.append("\n\n");
             first = false;
-            sb.append("## ").append(player_.getRepresentation(false, false)).append("'s ");
-            sb.append(PromissoryNoteHelper.getPromissoryNoteCardInfo(game, player_, false, true));
+            sb.append(Msg.of("leader.naaluCommander.neighborNotes")
+                    .withPlayer(player_, PlayerForm.REPRESENTATION_NO_PING)
+                    .with(
+                            "notes",
+                            PromissoryNoteHelper.getPromissoryNoteCardInfo(game, player_, false, true, Lang.of(player)))
+                    .build(player));
         }
 
         MessageHelper.sendMessageToPlayerCardsInfoThread(player, sb.toString());

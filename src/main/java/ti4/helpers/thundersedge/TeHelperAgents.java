@@ -25,7 +25,10 @@ import ti4.helpers.RegexHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -62,8 +65,10 @@ public final class TeHelperAgents {
         String part1 = "handleRalNelAgent_" + RegexHelper.acRegex(game, player);
         RegexService.runMatcher(part1, buttonID, matcher -> {
             String acID = matcher.group("ac");
-            String msg = player.getRepresentation(true, true) + ", please choose the player you wish to give _"
-                    + Mapper.getActionCard(acID).getName() + "_ to.";
+            String msg = Msg.of("faction.ralnelAgent.chooseRecipient")
+                    .withPlayer(player, PlayerForm.UNFOGGED)
+                    .with("card", Arg.model(ModelType.ACTION_CARD, acID))
+                    .build(game);
             List<Button> buttons = new ArrayList<>();
             String prefix = "handleRalNelAgentPt2_" + acID + "_";
             for (Player p2 : game.getRealPlayers()) {
@@ -91,13 +96,20 @@ public final class TeHelperAgents {
                 ActionCardHelper.sendActionCard(event, game, player, game.getPlayerFromColorOrFaction(faction), acID);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        player.getRepresentation(true, true) + " sent an action card to " + p2.getRepresentation()
-                                + ".");
+                        Msg.of("faction.ralnelAgent.sentCard")
+                                .withPlayer(player, PlayerForm.UNFOGGED)
+                                .with("target", Arg.player(p2))
+                                .build(game));
                 if (game.isFowMode())
                     MessageHelper.sendMessageToChannel(
                             p2.getCorrectChannel(),
-                            FoWHelper.identityOrColorIfCanSeeStats(game, player, p2, player.getRepresentation())
-                                    + " sent an action card to " + p2.getRepresentation(true, true) + ".");
+                            Msg.of("faction.ralnelAgent.sentCard")
+                                    .with(
+                                            "player",
+                                            FoWHelper.identityOrColorIfCanSeeStats(
+                                                    game, player, p2, player.getRepresentation()))
+                                    .with("target", Arg.player(p2, PlayerForm.UNFOGGED))
+                                    .build(game));
             } else {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),

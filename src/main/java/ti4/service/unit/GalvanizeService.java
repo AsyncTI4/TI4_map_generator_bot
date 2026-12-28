@@ -37,8 +37,9 @@ public class GalvanizeService {
     @ButtonHandler("getToggleGalvanizeTiles")
     public static void postToggleGalvanizeTiles(Game game, Player player) {
         List<Button> buttons = ButtonHelper.getTilesWithUnitsForAction(player, game, "toggleGalvanize", true);
-        String message = player.getRepresentationUnfogged()
-                + ", please choose the system containing the unit you with to galvanize. ";
+        String message = Msg.of("common.galvanize.chooseSystem")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
     }
 
@@ -48,7 +49,9 @@ public class GalvanizeService {
         Tile tile = game.getTileByPosition(buttonID.replace("toggleGalvanize_", ""));
         List<Button> buttons = getToggleGalvanizeButtons(player, game, tile);
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(), player.getRepresentation(true, true) + " Use buttons to resolve", buttons);
+                event.getMessageChannel(),
+                Msg.of("tech.resolve").withPlayer(player, PlayerForm.UNFOGGED).build(game),
+                buttons);
         ButtonHelper.deleteMessage(event);
     }
 
