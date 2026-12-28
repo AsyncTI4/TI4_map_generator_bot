@@ -25,6 +25,7 @@ import ti4.logging.LogOrigin;
 import ti4.message.GameMessageManager;
 import ti4.message.MessageHelper;
 import ti4.service.draft.DraftManager;
+import ti4.service.game.GameThreadNames;
 import ti4.service.game.GameUndoNameService;
 import ti4.service.info.CardsInfoService;
 import ti4.spring.websocket.GameWebStatePipeline;
@@ -212,7 +213,7 @@ class GameUndoService {
                     .append(undoCommands.get(i))
                     .append('\n');
         }
-        ButtonHelper.findOrCreateThreadWithMessage(game, gameName + "-undo-log", sb.toString());
+        ButtonHelper.findOrCreateThreadWithMessage(game, GameThreadNames.undoLog(game), sb.toString());
     }
 
     private static void generateSavedButtons(Game game) {

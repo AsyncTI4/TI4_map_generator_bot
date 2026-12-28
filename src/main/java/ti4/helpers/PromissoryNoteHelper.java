@@ -15,7 +15,9 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.actioncards.bluereverie.EscapeClauseActionCardHandler;
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.axis.AxisPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.ghoti.GhotiPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.mirveda.MirvedaPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.nivyn.NivynPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.zealots.RhodunPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.crystellum.CrystellumPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepPromissoryHandler;
@@ -59,11 +61,11 @@ import ti4.model.PromissoryNoteModel;
 import ti4.model.TemporaryCombatModifierModel;
 import ti4.service.abilities.MahactTokenService;
 import ti4.service.emoji.CardEmojis;
-import ti4.service.emoji.ColorEmojis;
 import ti4.service.emoji.MiscEmojis;
 import ti4.service.game.StartPhaseService;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.objectives.DrawSecretService;
+import ti4.service.player.StatusTokenGainService;
 import ti4.service.transaction.SendDebtService;
 import ti4.service.unit.AddUnitService;
 import ti4.spring.service.gameevent.GameEventService;
@@ -183,7 +185,7 @@ public class PromissoryNoteHelper {
     }
 
     public static String ownerColorPrefix(Player owner, String pnID) {
-        return isFactionPromissoryNote(pnID) ? "" : owner.getColor() + " ";
+        return isFactionPromissoryNote(pnID) ? "" : owner.getLocalizedColorName() + " ";
     }
 
     public static String ownerEmoji(Game game, Player owner, String pnID) {
@@ -191,9 +193,7 @@ public class PromissoryNoteHelper {
     }
 
     public static String ownerColorTag(Game game, Player owner, String pnID) {
-        return game.isFowMode() && isFactionPromissoryNote(pnID)
-                ? ""
-                : ColorEmojis.getColorEmojiWithName(owner.getColor());
+        return game.isFowMode() && isFactionPromissoryNote(pnID) ? "" : owner.getColorEmojiWithName();
     }
 
     public static void checkAndAddPNs(Game game, Player player) {
@@ -342,6 +342,8 @@ public class PromissoryNoteHelper {
             // PN Info is refreshed later
         }
 
+        StatusTokenGainService.recordPromissoryNotePlayed(game, player, id);
+
         if (owner.hasUnlockedBreakthrough("vadenbt")) {
             if (game.getDebtPoolIcon(Constants.VADEN_DEBT_POOL) == null) {
                 game.setDebtPoolIcon(Constants.VADEN_DEBT_POOL, MiscEmojis.SharkLoan.toString());
@@ -384,6 +386,12 @@ public class PromissoryNoteHelper {
         }
         if (GhotiPromissoryHandler.NOTE.equalsIgnoreCase(id)) {
             GhotiPromissoryHandler.offerSystems(game, player);
+        }
+        if (MirvedaPromissoryHandler.NOTE.equalsIgnoreCase(id)) {
+            MirvedaPromissoryHandler.offerPlanets(game, player);
+        }
+        if (RhodunPromissoryHandler.NOTE.equalsIgnoreCase(id)) {
+            RhodunPromissoryHandler.announceUse(player);
         }
         if (NivynPromissoryHandler.NOTE.equalsIgnoreCase(id)) {
             MessageHelper.sendMessageToChannel(
@@ -921,14 +929,14 @@ public class PromissoryNoteHelper {
         }
     }
 
-    public void showAll(Player player, Player targetPlayer, Game game) {
+    public boolean showAll(Player player, Player targetPlayer, Game game) {
         if (XinTechHandler.hasAstromanticCloakSteel(player) && player != targetPlayer) {
             MessageHelper.sendMessageToChannel(
                     targetPlayer.getCorrectChannel(),
                     targetPlayer.getRepresentation()
                             + ", you cannot look at " + player.getRepresentationNoPing() + "'s"
                             + " Promissory Notes because they have _Astromantic Cloak (Steel)!");
-            return;
+            return false;
         }
         SupportedLanguage lang = Lang.of(targetPlayer);
         StringBuilder sb = new StringBuilder();
@@ -953,6 +961,7 @@ public class PromissoryNoteHelper {
 
         MessageHelper.sendMessageToPlayerCardsInfoThread(targetPlayer, sb.toString());
         MessageHelper.sendMessageToPlayerCardsInfoThread(player, Msg.of("transaction.pn.showAll.done"));
+        return true;
     }
 
     public void sendRandom(GenericInteractionCreateEvent event, Game game, Player sourcePlayer, Player targetPlayer) {
@@ -1011,7 +1020,7 @@ public class PromissoryNoteHelper {
             return Msg.of("transaction.pn.play.button").with("pn", name);
         }
         return Msg.of("transaction.pn.play.colored.button")
-                .with("color", Arg.raw(owner.getColor()))
+                .with("color", Arg.color(owner.getColor()))
                 .with("pn", name);
     }
 

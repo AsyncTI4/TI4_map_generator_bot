@@ -80,6 +80,7 @@ import ti4.service.actioncard.OracleDrawService;
 import ti4.service.actioncard.SabotageService;
 import ti4.service.agenda.IsPlayerElectedService;
 import ti4.service.breakthrough.DeepgloomService;
+import ti4.service.combat.CombatThreadNames;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.LeaderEmojis;
@@ -1116,7 +1117,7 @@ public class ActionCardHelper {
 
         MessageEmbed acEmbed = actionCard.getRepresentationEmbed(false, true, game, Lang.of(game));
         if (!game.isFowMode() && event instanceof ButtonInteractionEvent bEvent) {
-            if (bEvent.getChannel().getName().toLowerCase().contains("-vs-")) {
+            if (CombatThreadNames.isCombatThread(bEvent.getChannel().getName())) {
                 MessageHelper.sendMessageToChannelWithEmbed(bEvent.getChannel(), message, acEmbed);
             }
         }
@@ -1860,11 +1861,6 @@ public class ActionCardHelper {
                 MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
             }
 
-            if ("settlements".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveSettlements", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
-            }
-
             if ("privateers".equals(automationID)) {
                 codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolvePrivateers", buttonLabel));
                 MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
@@ -1902,11 +1898,6 @@ public class ActionCardHelper {
 
             if ("liquidation".equals(automationID)) {
                 codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveLiquidation", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
-            }
-
-            if ("public_outrage".equals(automationID)) {
-                codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolvePublicOutrage", buttonLabel));
                 MessageHelper.sendMessageToChannelWithButtons(channel2, introMsg, codedButtons);
             }
 
@@ -2985,14 +2976,14 @@ public class ActionCardHelper {
                         Mapper.getActionCard(acID).getName()));
     }
 
-    public static void showAll(Player player, Player player2, Game game) {
+    public static boolean showAll(Player player, Player player2, Game game) {
         if (XinTechHandler.hasAstromanticCloakSteel(player) && player != player2) {
             MessageHelper.sendMessageToChannel(
                     player2.getCorrectChannel(),
                     player2.getRepresentation()
                             + ", you cannot look at " + player.getRepresentationNoPing() + "'s"
                             + " Action Cards because they have _Astromantic Cloak (Steel)!");
-            return;
+            return false;
         }
         KnownCardsService.recordHandShown(player2, player, KnownCardType.ACTION_CARD);
         SupportedLanguage ownerLanguage = Lang.of(player);
@@ -3006,7 +2997,7 @@ public class ActionCardHelper {
                 .append('\n');
         sb.append(Msg.of("ac.show.shownToYou")
                         .with("game", Arg.raw(game.getName()))
-                        .with("owner", Arg.raw(game.isFowMode() ? player.getColor() : player.getUserName()))
+                        .with("owner", game.isFowMode() ? Arg.color(player.getColor()) : Arg.raw(player.getUserName()))
                         .build(viewerLanguage))
                 .append('\n');
         List<String> actionCards = new ArrayList<>(player.getActionCards().keySet());
@@ -3026,6 +3017,7 @@ public class ActionCardHelper {
         }
         MessageHelper.sendMessageToPlayerCardsInfoThread(player, sa.toString());
         MessageHelper.sendMessageToPlayerCardsInfoThread(player2, sb.toString());
+        return true;
     }
 
     public static String actionCardListCondensedNoIds(List<String> discards, String title) {

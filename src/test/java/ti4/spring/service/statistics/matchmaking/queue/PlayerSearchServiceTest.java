@@ -2,6 +2,7 @@ package ti4.spring.service.statistics.matchmaking.queue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -11,6 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.dv8tion.jda.api.entities.Guild;
+import net.dv8tion.jda.api.entities.Member;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,6 +35,7 @@ class PlayerSearchServiceTest extends BaseTi4Test {
     private final List<QueuedParty> queued = new ArrayList<>();
     private final MatchmakingQueueStore store = mock(MatchmakingQueueStore.class);
     private final PlayerSearchService service = new PlayerSearchService(store, new PendingMatchPosts());
+    private final Guild guild = mock(Guild.class);
     private MockedStatic<MatchmakingRatingEventService> ratingService;
 
     @BeforeEach
@@ -41,6 +45,8 @@ class PlayerSearchServiceTest extends BaseTi4Test {
         ratingService = Mockito.mockStatic(MatchmakingRatingEventService.class);
         ratingService.when(MatchmakingRatingEventService::get).thenReturn(ratings);
         when(store.loadQueuedParties()).thenReturn(queued);
+        Member member = mock(Member.class);
+        when(guild.getMemberById(anyString())).thenReturn(member);
     }
 
     @AfterEach
@@ -73,8 +79,18 @@ class PlayerSearchServiceTest extends BaseTi4Test {
         assertThat(search(tigl, List.of(), Set.of())).isEmpty();
     }
 
+    @Test
+    void playerWhoOnlyAcceptsRussianIsNotAddedToAnEnglishThread() {
+        queue("russianPlayer", false);
+        queued.getLast().party().setAcceptedPools(List.of(MatchmakingPool.RU));
+        queue("bilingualPlayer", false);
+        queued.getLast().party().setAcceptedPools(List.of(MatchmakingPool.EN, MatchmakingPool.RU));
+
+        assertThat(search(CASUAL, List.of(), Set.of())).containsExactly("bilingualPlayer");
+    }
+
     private List<String> search(PlayerSearchCriteria criteria, List<String> roster, Set<String> exempt) {
-        return service.searchAndAdd(criteria, roster, exempt, Duration.ZERO);
+        return service.searchAndAdd(criteria, roster, exempt, Duration.ZERO, guild, MatchmakingPool.EN);
     }
 
     private void queue(String userId, boolean tigl) {

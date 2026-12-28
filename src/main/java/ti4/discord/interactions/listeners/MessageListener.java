@@ -6,9 +6,9 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 import javax.annotation.Nonnull;
 import net.dv8tion.jda.api.components.buttons.Button;
-import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.Role;
+import net.dv8tion.jda.api.entities.channel.ChannelType;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
@@ -16,9 +16,9 @@ import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
+import ti4.discord.DiscordLanguageConstants;
 import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.Buttons;
-import ti4.discord.utility.DiscordRoleUtility;
 import ti4.executors.ExecutionLockManager;
 import ti4.executors.ExecutionLockType;
 import ti4.executors.ExecutorServiceManager;
@@ -26,17 +26,18 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
-import ti4.game.persistence.ManagedPlayer;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.async.RoundSummaryHelper;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MentionGuard;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
-import ti4.service.async.BanCleanupService;
+import ti4.service.async.LfgPingService;
+import ti4.service.combat.CombatThreadNames;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.ColorEmojis;
 import ti4.service.emoji.MiscEmojis;
@@ -44,16 +45,16 @@ import ti4.service.fow.AnonymousCommsService;
 import ti4.service.fow.FOWCombatThreadMirroring;
 import ti4.service.fow.WhisperService;
 import ti4.service.game.GameNameService;
+import ti4.service.game.GameThreadNames;
 import ti4.service.testbed.TestBedService;
 import ti4.spring.service.deploy.ActiveLeaseService;
 import ti4.spring.service.messagecache.SavedBotMessagesService;
-import ti4.spring.service.statistics.UserGameInfoService;
 
 class MessageListener extends ListenerAdapter {
 
     private static final int EXECUTION_TIME_WARNING_THRESHOLD_SECONDS = 1;
     private static final Pattern FUTURE = Pattern.compile("future");
-    private static final Pattern TRAILING_NON_ALPHANUMERIC_PATTERN = Pattern.compile("[^a-zA-Z0-9]+$");
+    private static final Pattern TRAILING_NON_ALPHANUMERIC_PATTERN = Pattern.compile("[^\\p{L}\\p{N}]+$");
     // The mention itself is 23 characters long
     private static final int BOTHELPER_MENTION_REMINDER_MESSAGE_LENGTH_THRESHOLD = 53;
     private static final String BOTHELPER_MENTION_REMINDER_TEXT = """
@@ -120,9 +121,10 @@ class MessageListener extends ListenerAdapter {
                 if (respondToBotHelperPing(message)) return;
                 if (checkForFogOfWarInvitePrompt(message)) return;
                 if (checkForCalmDownBot(message)) return;
-                if (copyLFGPingsToLFGPingsChannel(event, message)) return;
-
-                reportInterestingMessages(message);
+                if (LfgPingService.handle(event)) return;
+                if (!DiscordLanguageConstants.RUSSIAN.contains(message.getChannel())) {
+                    reportInterestingMessages(message);
+                }
 
                 if (isValidGameMessage) {
                     if (handleAnonymousComms(event, message, gameName)) return;
@@ -151,7 +153,38 @@ class MessageListener extends ListenerAdapter {
         }
     }
 
+    private static boolean respondToLocalHelperPing(Message message, DiscordLanguageConstants hub) {
+        Role helper = hub.helper(message.getGuild());
+        var mentions = message.getMentions().getRoles();
+        boolean localPing = helper != null && mentions.contains(helper);
+        if (!localPing && mentions.stream().noneMatch(JdaService.bothelperRoles::contains)) return false;
+        TextChannel log = hub.staffLog(JdaService.guildPrimary);
+        Role primaryHelper = hub.helper(JdaService.guildPrimary);
+        if (log != null && !message.getChannel().getId().equals(log.getId())) {
+            String link = "<" + message.getJumpUrl() + ">";
+            if (primaryHelper != null
+                    && (!localPing
+                            || !primaryHelper.equals(helper)
+                            || message.getChannel().getType() == ChannelType.GUILD_PRIVATE_THREAD)) {
+                link = primaryHelper.getAsMention() + " " + link;
+            }
+            MessageHelper.sendMessageToChannelWithButtons(
+                    log,
+                    link,
+                    List.of(Buttons.green("markResolved", Msg.of("common.support.resolved"), hub.language())));
+        }
+        if (message.getContentRaw().length() < BOTHELPER_MENTION_REMINDER_MESSAGE_LENGTH_THRESHOLD) {
+            message.reply(Msg.of("common.support.explain").build(hub.language()))
+                    .queue(Consumers.nop(), BotLogger::catchRestError);
+        }
+        return true;
+    }
+
     private static boolean respondToBotHelperPing(Message message) {
+        if (message.getMentions().getRoles().isEmpty()) return false;
+        if (DiscordLanguageConstants.RUSSIAN.isHost(message.getGuild())
+                && Lang.forChannel(message.getChannel()) == DiscordLanguageConstants.RUSSIAN.language())
+            return respondToLocalHelperPing(message, DiscordLanguageConstants.RUSSIAN);
         boolean messageLikelyMissingExplanation =
                 message.getContentRaw().length() < BOTHELPER_MENTION_REMINDER_MESSAGE_LENGTH_THRESHOLD;
         boolean messageMentionsBotHelper = message.getMentions().getRoles().stream()
@@ -159,10 +192,12 @@ class MessageListener extends ListenerAdapter {
                         .anyMatch(bothelperRole -> bothelperRole.getIdLong() == mentionedRole.getIdLong()));
         boolean shouldRespondToBotHelperPing = messageLikelyMissingExplanation && messageMentionsBotHelper;
         if (messageMentionsBotHelper) {
-            TextChannel bothelperLogChannel =
-                    JdaService.guildPrimary.getTextChannelsByName("bothelper-ping-log", true).stream()
-                            .findFirst()
-                            .orElse(null);
+            TextChannel bothelperLogChannel = JdaService.guildPrimary
+                    .getTextChannelsByName(
+                            DiscordLanguageConstants.ENGLISH.names().staffLog(), true)
+                    .stream()
+                    .findFirst()
+                    .orElse(null);
             if (bothelperLogChannel != null) {
                 List<Button> buttons = new ArrayList<>();
                 buttons.add(Buttons.green("markResolved", "Resolved?"));
@@ -176,7 +211,7 @@ class MessageListener extends ListenerAdapter {
             }
         }
         if (messageMentionsBotHelper
-                && message.getChannel().getName().toLowerCase().contains("cards info")
+                && GameThreadNames.isCardsInfo(message.getChannel().getName())
                 && !message.getAuthor().isBot()) {
             message.reply(
                             withOnlyBothelperMentions(message)
@@ -249,33 +284,6 @@ class MessageListener extends ListenerAdapter {
         return true;
     }
 
-    private static boolean copyLFGPingsToLFGPingsChannel(MessageReceivedEvent event, Message message) {
-
-        Role lfgRole = DiscordRoleUtility.getRole("LFG", event.getGuild()); // 947310962485108816
-        if (lfgRole == null || !message.getContentRaw().contains(lfgRole.getAsMention())) {
-            return false;
-        }
-        if (!message.getAttachments().isEmpty() && !(event.getChannel() instanceof ThreadChannel)) {
-            Member member = event.getMember();
-            ManagedPlayer managedPlayer = GameManager.getManagedPlayer(member.getId());
-            if (!UserGameInfoService.hasSeatInAnUnabandonedGame(managedPlayer)) {
-                BanCleanupService.banSpamAccount(event, event.getAuthor());
-                return true;
-            }
-        }
-        if (!(event.getChannel() instanceof ThreadChannel)) {
-            return false;
-        }
-        String msg2 = lfgRole.getAsMention()
-                + " this game is looking for more members (it's old if it has -launched [FULL] in its title) "
-                + message.getJumpUrl();
-        TextChannel lfgPings = JdaService.guildPrimary.getTextChannelsByName("lfg-pings", true).stream()
-                .findFirst()
-                .orElse(null);
-        MessageHelper.sendMessageToChannel(lfgPings, msg2);
-        return true;
-    }
-
     private static boolean endOfRoundSummary(MessageReceivedEvent event, Message message, String gameName) {
         if (!message.getContentRaw().toLowerCase().startsWith("endofround")) {
             return false;
@@ -332,8 +340,7 @@ class MessageListener extends ListenerAdapter {
         // Prevent whispers from fow combat threads
         if (managedGame.isFowMode()
                 && event.getChannel() instanceof ThreadChannel
-                && event.getChannel().getName().contains("vs")
-                && event.getChannel().getName().contains("private")) {
+                && CombatThreadNames.isFogCombatThread(event.getChannel().getName())) {
             return false;
         }
 
@@ -362,7 +369,8 @@ class MessageListener extends ListenerAdapter {
                         return;
                     }
 
-                    receivingColorOrFaction = AliasHandler.resolveFaction(receivingColorOrFaction);
+                    receivingColorOrFaction =
+                            AliasHandler.resolveColor(AliasHandler.resolveFaction(receivingColorOrFaction));
                     if (!Mapper.isValidColor(receivingColorOrFaction)
                             && !Mapper.isValidFaction(receivingColorOrFaction)) {
                         return;

@@ -20,7 +20,6 @@ import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.model.BreakthroughModel;
-import ti4.model.ColorModel;
 import ti4.model.ExploreModel;
 import ti4.model.FactionModel;
 import ti4.model.LeaderModel;
@@ -60,13 +59,11 @@ class PlayerAreaText {
     private static final int EXTRAS_MAX_CHARACTERS = 3800;
 
     static String seatLabel(Player seat) {
-        return seat.getFactionEmoji() + " " + factionName(seat) + SEPARATOR
-                + ColorEmojis.getColorEmojiWithName(seat.getColor());
+        return seat.getFactionEmoji() + " " + factionName(seat) + SEPARATOR + seat.getColorEmojiWithName();
     }
 
     static String seatName(Player seat) {
-        ColorModel color = Mapper.getColor(seat.getColor());
-        return factionName(seat) + " (" + (color == null ? seat.getColor() : color.getName()) + ")";
+        return factionName(seat) + " (" + seat.getLocalizedColorName() + ")";
     }
 
     private static String factionName(Player seat) {

@@ -20,9 +20,12 @@ import ti4.game.Game;
 import ti4.game.persistence.GameManager;
 import ti4.helpers.Constants;
 import ti4.helpers.ThreadArchiveHelper;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
+import ti4.service.game.ActionsChannelNames;
 import ti4.service.game.CreateGameService;
+import ti4.service.game.GameThreadNames;
 import ti4.service.game.GameUndoNameService;
 
 final class AiGameLauncher {
@@ -98,8 +101,9 @@ final class AiGameLauncher {
             Setup setup) {
         ThreadArchiveHelper.checkThreadLimitAndArchive(guild);
         TextChannel tableTalk = createChannel(guild, category, name + "-table-talk", owner);
-        TextChannel actions = createChannel(guild, category, name + Constants.ACTIONS_CHANNEL_SUFFIX, owner);
-        ThreadChannel mapUpdates = actions.createThreadChannel(name + Constants.BOT_CHANNEL_SUFFIX)
+        TextChannel actions =
+                createChannel(guild, category, ActionsChannelNames.forGame(name, SupportedLanguage.EN), owner);
+        ThreadChannel mapUpdates = actions.createThreadChannel(GameThreadNames.botMap(name, SupportedLanguage.EN))
                 .setAutoArchiveDuration(ThreadChannel.AutoArchiveDuration.TIME_1_WEEK)
                 .complete();
         try {

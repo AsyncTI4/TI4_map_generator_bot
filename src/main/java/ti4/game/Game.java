@@ -43,6 +43,7 @@ import net.dv8tion.jda.internal.utils.tuple.Pair;
 import org.apache.commons.collections4.ListUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
+import ti4.discord.DiscordLanguageConstants.ThreadNames;
 import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.AncientMapsLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.ExtensionRefitLLButtonHandler;
@@ -126,6 +127,8 @@ import ti4.service.draft.DraftManager;
 import ti4.service.draft.DraftTileManager;
 import ti4.service.emoji.MiscEmojis;
 import ti4.service.emoji.SourceEmojis;
+import ti4.service.game.ActionsChannelNames;
+import ti4.service.game.GameThreadNames;
 import ti4.service.game.MonumentsService;
 import ti4.service.info.KnownCardsService;
 import ti4.service.info.KnownCardsService.KnownCardType;
@@ -1248,18 +1251,20 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         try {
             return JdaService.jda.getTextChannelById(getTableTalkChannelID());
         } catch (Exception e) {
-            TextChannel tableTalkChannel;
-            List<TextChannel> gameChannels = JdaService.jda.getTextChannels().stream()
-                    .filter(c -> c.getName().startsWith(getName()))
-                    .filter(not(c -> c.getName().contains(Constants.ACTIONS_CHANNEL_SUFFIX)))
-                    .toList();
-            if (gameChannels.size() == 1) {
-                tableTalkChannel = gameChannels.getFirst();
-                setTableTalkChannelID(tableTalkChannel.getId());
-                return tableTalkChannel;
-            }
+            return findTableTalkChannelByName();
         }
-        return null;
+    }
+
+    @Nullable
+    private TextChannel findTableTalkChannelByName() {
+        List<TextChannel> gameChannels = JdaService.jda.getTextChannels().stream()
+                .filter(c -> c.getName().startsWith(getName() + "-"))
+                .filter(not(c -> ActionsChannelNames.isActionsChannel(c.getName())))
+                .toList();
+        if (gameChannels.size() != 1) return null;
+        TextChannel tableTalkChannel = gameChannels.getFirst();
+        setTableTalkChannelID(tableTalkChannel.getId());
+        return tableTalkChannel;
     }
 
     public TextChannel getMainGameChannel() {
@@ -1267,15 +1272,19 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         try {
             return JdaService.jda.getTextChannelById(getMainChannelID());
         } catch (Exception e) {
-            List<TextChannel> gameChannels =
-                    JdaService.jda.getTextChannelsByName(getName() + Constants.ACTIONS_CHANNEL_SUFFIX, true);
-            if (gameChannels.size() == 1) {
-                TextChannel mainGameChannel = gameChannels.getFirst();
-                setMainChannelID(mainGameChannel.getId());
-                return mainGameChannel;
-            }
+            return findMainGameChannelByName();
         }
-        return null;
+    }
+
+    @Nullable
+    private TextChannel findMainGameChannelByName() {
+        List<TextChannel> gameChannels = ActionsChannelNames.inAnyLanguage(getName()).stream()
+                .flatMap(name -> JdaService.jda.getTextChannelsByName(name, true).stream())
+                .toList();
+        if (gameChannels.size() != 1) return null;
+        TextChannel mainGameChannel = gameChannels.getFirst();
+        setMainChannelID(mainGameChannel.getId());
+        return mainGameChannel;
     }
 
     public MessageChannel getSavedChannel() {
@@ -1312,8 +1321,9 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         }
 
         // FIND BY NAME
-        List<ThreadChannel> botChannels =
-                JdaService.jda.getThreadChannelsByName(getName() + Constants.BOT_CHANNEL_SUFFIX, true);
+        List<ThreadChannel> botChannels = GameThreadNames.inAnyLanguage(ThreadNames::botMapSuffix)
+                .flatMap(suffix -> JdaService.jda.getThreadChannelsByName(getName() + suffix, true).stream())
+                .toList();
         if (botChannels.size() == 1) {
             return botChannels.getFirst();
         } else if (botChannels.size() > 1) {
@@ -1332,7 +1342,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         }
         for (ThreadChannel archivedChannel : getActionsChannel().retrieveArchivedPublicThreadChannels()) {
             if (archivedChannel.getId().equals(getBotMapUpdatesThreadID())
-                    || archivedChannel.getName().equals(getName() + Constants.BOT_CHANNEL_SUFFIX)) {
+                    || GameThreadNames.isBotMapOf(getName(), archivedChannel.getName())) {
                 setBotMapUpdatesThreadID(archivedChannel.getId());
                 return archivedChannel;
             }

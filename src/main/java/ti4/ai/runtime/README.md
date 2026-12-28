@@ -537,7 +537,7 @@ flowchart TD
 - **Rules written in `StandardBrain` itself:**
   - `finishCommandTokenGain` (6): in `statusHomework`, on a private `increase_tactic_cc` prompt with a "Done
     Redistributing" button: press the pool from `CommandTokenPolicy.poolToGrow` while the net gain is below
-    `statusPhaseGainWithinReinforcements`; otherwise move a surplus token (`poolToRedistributeFrom`); otherwise press
+    `StatusTokenGainService.allowedGain(...).max()`; otherwise move a surplus token (`poolToRedistributeFrom`); otherwise press
     Done.
   - `queueProveEndurance` (74): holding secret `pe`, press `autoProveEndurance_yes`.
   - `discardExcessSecret` (76): more unscored secrets than allowed (1 in round 1 before any real public objective is

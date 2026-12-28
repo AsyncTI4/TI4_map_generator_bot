@@ -26,6 +26,7 @@ class CheckChannels extends GameStateSubcommand {
             return;
         }
 
+        boolean showIdentities = FoWHelper.isGameMasterInGmRoom(getGame(), event);
         List<Button> createChannelButtons = new ArrayList<>();
         StringBuilder output = new StringBuilder();
         output.append("**__Currently set channels:__**\n>>> ");
@@ -36,8 +37,10 @@ class CheckChannels extends GameStateSubcommand {
             first = false;
 
             output.append(player.getUserName());
-            output.append(' ');
-            output.append(player.getFactionEmojiOrColor());
+            if (showIdentities) {
+                output.append(' ');
+                output.append(player.getFactionEmojiOrColor());
+            }
             output.append(" - ");
             MessageChannel channel = player.getPrivateChannel();
             if (channel == null) {
@@ -56,8 +59,10 @@ class CheckChannels extends GameStateSubcommand {
                 Role roleForCommunity = player.getRoleForCommunity();
                 if (roleForCommunity == null) {
                     output.append("No community role");
-                } else {
+                } else if (showIdentities) {
                     output.append(roleForCommunity.getAsMention());
+                } else {
+                    output.append("Has community role");
                 }
             }
 

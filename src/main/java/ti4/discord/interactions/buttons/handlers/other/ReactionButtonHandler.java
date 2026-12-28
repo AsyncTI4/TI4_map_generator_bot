@@ -10,6 +10,7 @@ import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.service.button.ReactionService;
 import ti4.service.game.StartPhaseService;
+import ti4.service.player.StatusTokenGainService;
 
 @UtilityClass
 class ReactionButtonHandler {
@@ -21,6 +22,7 @@ class ReactionButtonHandler {
 
     @ButtonHandler("pass_on_abilities")
     public static void passOnAbilities(ButtonInteractionEvent event, Game game, Player player) {
+        if (StatusTokenGainService.refusesReadyForNextPhase(event, game, player)) return;
         ReactionService.addStatusDoneReaction(event, game, player, readyForNextPhaseText(game, player));
     }
 

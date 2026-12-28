@@ -9,6 +9,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import ti4.json.JsonMapperManager;
 import tools.jackson.core.JacksonException;
@@ -27,20 +28,26 @@ public final class DataTranslations {
 
     private record Key(SupportedLanguage language, ModelType type, String id) {}
 
-    private static final Comparator<Map.Entry<Key, Map<String, String>>> TWILIGHTS_FALL_LAST =
-            Comparator.comparing(entry -> isTwilightsFallId(entry.getKey().id()));
+    private static final String HOMEBREW_FILE_PREFIX = "homebrew_";
+
+    private enum NamePriority {
+        OFFICIAL,
+        TWILIGHTS_FALL,
+        HOMEBREW
+    }
 
     private record NameKey(SupportedLanguage language, ModelType type, String name) {}
 
     private final Map<Key, Map<String, String>> entries;
     private final Map<NameKey, String> idsByUnambiguousName;
 
-    private DataTranslations(Map<Key, Map<String, String>> entries) {
+    private DataTranslations(Map<Key, Map<String, String>> entries, Set<Key> homebrewKeys) {
         this.entries = Map.copyOf(entries);
-        Map<NameKey, String> idsByName = new HashMap<>();
+        Map<NameKey, Key> keysByName = new HashMap<>();
         Set<NameKey> ambiguousNames = new HashSet<>();
         List<String> aliasFields = List.of("name", "artworkName");
-        entries.entrySet().stream().sorted(TWILIGHTS_FALL_LAST).forEach(entry -> {
+        Comparator<Key> byPriority = Comparator.comparing(key -> priority(key, homebrewKeys));
+        entries.entrySet().stream().sorted(Map.Entry.comparingByKey(byPriority)).forEach(entry -> {
             Key key = entry.getKey();
             for (String field : aliasFields) {
                 String name = entry.getValue().get(field);
@@ -48,14 +55,21 @@ public final class DataTranslations {
                 String normalized = SearchText.normalize(name);
                 if (normalized.isEmpty()) continue;
                 NameKey nameKey = new NameKey(key.language(), key.type(), normalized);
-                String existing = idsByName.putIfAbsent(nameKey, key.id());
-                if (existing == null || existing.equals(key.id())) continue;
-                if (isTwilightsFallId(key.id()) && !isTwilightsFallId(existing)) continue;
+                Key existing = keysByName.putIfAbsent(nameKey, key);
+                if (existing == null || existing.equals(key)) continue;
+                if (byPriority.compare(existing, key) < 0) continue;
                 ambiguousNames.add(nameKey);
             }
         });
-        idsByName.keySet().removeAll(ambiguousNames);
-        idsByUnambiguousName = Map.copyOf(idsByName);
+        keysByName.keySet().removeAll(ambiguousNames);
+        idsByUnambiguousName = keysByName.entrySet().stream()
+                .collect(Collectors.toUnmodifiableMap(
+                        Map.Entry::getKey, entry -> entry.getValue().id()));
+    }
+
+    private static NamePriority priority(Key key, Set<Key> homebrewKeys) {
+        if (homebrewKeys.contains(key)) return NamePriority.HOMEBREW;
+        return isTwilightsFallId(key.id()) ? NamePriority.TWILIGHTS_FALL : NamePriority.OFFICIAL;
     }
 
     private static boolean isTwilightsFallId(String id) {
@@ -68,7 +82,7 @@ public final class DataTranslations {
     }
 
     public static DataTranslations empty() {
-        return new DataTranslations(Map.of());
+        return new DataTranslations(Map.of(), Set.of());
     }
 
     public static DataTranslations load(Path root) throws IOException {
@@ -76,18 +90,20 @@ public final class DataTranslations {
             return empty();
         }
         Map<Key, Map<String, String>> entries = new HashMap<>();
+        Set<Key> homebrewKeys = new HashSet<>();
         try (var paths = Files.walk(root)) {
             for (Path file : paths.filter(Files::isRegularFile)
                     .filter(path -> path.getFileName().toString().endsWith(".json"))
                     .sorted()
                     .toList()) {
-                loadFile(file, root.relativize(file), entries);
+                loadFile(file, root.relativize(file), entries, homebrewKeys);
             }
         }
-        return new DataTranslations(entries);
+        return new DataTranslations(entries, homebrewKeys);
     }
 
-    private static void loadFile(Path file, Path relative, Map<Key, Map<String, String>> entries) throws IOException {
+    private static void loadFile(Path file, Path relative, Map<Key, Map<String, String>> entries, Set<Key> homebrewKeys)
+            throws IOException {
         if (relative.getNameCount() != 3) {
             throw invalid(relative, "expected a language directory and a model folder");
         }
@@ -108,15 +124,18 @@ public final class DataTranslations {
         if (!document.isObject()) {
             throw invalid(relative, "expected an object keyed by model ID");
         }
+        boolean homebrew = relative.getFileName().toString().startsWith(HOMEBREW_FILE_PREFIX);
         for (var entry : document.properties()) {
             String id = entry.getKey();
             if (!id.equals(type.baseId(id))) {
                 throw invalid(relative, "unknown or generated model ID " + id);
             }
             Map<String, String> fields = readFields(relative, type, id, entry.getValue());
-            if (entries.putIfAbsent(new Key(language, type, id), fields) != null) {
+            Key key = new Key(language, type, id);
+            if (entries.putIfAbsent(key, fields) != null) {
                 throw invalid(relative, "duplicate model ID " + id);
             }
+            if (homebrew) homebrewKeys.add(key);
         }
     }
 

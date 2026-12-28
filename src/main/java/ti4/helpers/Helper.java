@@ -157,6 +157,8 @@ import ti4.service.unit.CheckUnitContainmentService;
 import ti4.service.unit.RemoveUnitService;
 
 public final class Helper {
+    private static final String DESPERADOS_PRODUCTION = "desperadosProduction_";
+
     public static int getCurrentHour() {
         long currentTime = System.currentTimeMillis();
         currentTime /= 1000;
@@ -961,10 +963,7 @@ public final class Helper {
             TI4Emoji scEmoji = CardEmojis.getSCBackFromInteger(sc);
             Button button;
             String label = game.getSCName(sc, language);
-            if (game.getScTradeGoods().get(sc) > 0 && !game.isFowMode()) {
-                label +=
-                        " [Has " + StringHelper.pluralize(game.getScTradeGoods().get(sc), "Trade Good") + "]";
-            }
+            label += strategyCardPickNotes(game, sc, language);
             if (game.isTwilightsFallMode() && game.getStoredValue("deflectedSC").equalsIgnoreCase(sc + "")) {
                 label += " [Has Tartarus On It]";
                 if (checkTart
@@ -986,6 +985,20 @@ public final class Helper {
             scButtons.add(button);
         }
         return scButtons;
+    }
+
+    private static String strategyCardPickNotes(Game game, int sc, SupportedLanguage language) {
+        if (game.isFowMode()) return "";
+
+        List<String> notes = new ArrayList<>();
+        int tradeGoods = game.getScTradeGoods().get(sc);
+        if (tradeGoods > 0) {
+            notes.add(StringHelper.pluralize(tradeGoods, "Trade Good"));
+        }
+        if (!game.isTwilightsFallMode() && game.getStoredValue("deflectedSC").equals(String.valueOf(sc))) {
+            notes.add(Mapper.getActionCard("deflection").localizedName(language));
+        }
+        return notes.isEmpty() ? "" : " [" + String.join(", ", notes) + "]";
     }
 
     public static List<Integer> getRemainingSCs(Game game) {
@@ -2074,6 +2087,13 @@ public final class Helper {
         appendFleetAndCapacitySummaries(msg, player, game, uniquePlaces);
         int cost = calculateCostOfProducedUnits(player, game, true);
         int unitCount = calculateCostOfProducedUnits(player, game, false);
+        boolean desperadosExemption = player.hasAbility("desperados")
+                && !game.getStoredValue(DESPERADOS_PRODUCTION + player.getFaction())
+                        .isEmpty()
+                && producedUnits.entrySet().stream()
+                        .anyMatch(entry -> entry.getValue() > 0
+                                && Units.findUnitType(entry.getKey().split("_", 2)[0]) == UnitType.Destroyer);
+        int productionCount = unitCount - (desperadosExemption ? 1 : 0);
         if (unitCount <= 1) {
             msg.append(Msg.of("tactical.production.summary.cost")
                     .with("cost", Arg.count(cost))
@@ -2132,7 +2152,7 @@ public final class Helper {
                     msg.append(productionTotal("tactical.production.summary.totalProductionLimit", unitCount, cost)
                             .with("limit", String.valueOf(productionLimit))
                             .build(lang));
-                    if (productionLimit < unitCount) {
+                    if (productionLimit < productionCount) {
                         msg.append('\n')
                                 .append(Msg.of("tactical.production.summary.overProductionLimit")
                                         .with("limit", String.valueOf(productionLimit))
@@ -2143,6 +2163,12 @@ public final class Helper {
                 msg.append(productionTotal("tactical.production.summary.total", unitCount, cost)
                         .build(lang));
             }
+        }
+        if (desperadosExemption) {
+            msg.append('\n')
+                    .append(Msg.of("tactical.production.summary.desperados")
+                            .with("count", Arg.count(productionCount))
+                            .build(lang));
         }
         if (ArcanumBreakthroughHandler.hasPowerWordWishProductionDiscount(game, player)) {
             msg.append("\n-1 from Power Word: Wish");
@@ -3143,6 +3169,15 @@ public final class Helper {
             Tile tile,
             String warfareNOtherstuff,
             String placePrefix) {
+        String productionContext = warfareNOtherstuff.replace("asn", "");
+        boolean usesProduction = MyrrBreakthroughHandler.usedUnitProduction(productionContext)
+                || "nokarLocalContracts".equalsIgnoreCase(productionContext)
+                || "myrrBt".equalsIgnoreCase(productionContext);
+        if (player.hasAbility("desperados") && "place".equalsIgnoreCase(placePrefix) && usesProduction) {
+            game.setStoredValue(DESPERADOS_PRODUCTION + player.getFaction(), productionContext);
+        } else {
+            game.removeStoredValue(DESPERADOS_PRODUCTION + player.getFaction());
+        }
         BeansMonumentHandler.clearIronTideProduction(player);
         List<Button> veiledNetworkingButtons = XinTechHandler.getVeiledNetworkingStarProductionButtons(
                 game, player, tile, warfareNOtherstuff, placePrefix);
@@ -3605,6 +3640,13 @@ public final class Helper {
         BloomBreakthroughHandler.addMycelialBridgesProductionButtons(event, unitButtons, game, player, tile);
         BeansMonumentHandler.offerIronTideProduction(game, player, tile);
         return unitButtons;
+    }
+
+    public static void clearDesperadosProductionContext(Game game, Player player, String context) {
+        String key = DESPERADOS_PRODUCTION + player.getFaction();
+        if (context.equalsIgnoreCase(game.getStoredValue(key))) {
+            game.removeStoredValue(key);
+        }
     }
 
     private static Button produceShipButton(

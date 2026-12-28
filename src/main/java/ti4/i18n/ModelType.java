@@ -10,6 +10,7 @@ import ti4.model.ActionCardModel;
 import ti4.model.AgendaModel;
 import ti4.model.AttachmentModel;
 import ti4.model.BreakthroughModel;
+import ti4.model.ColorModel;
 import ti4.model.ColorableModelInterface;
 import ti4.model.ExploreModel;
 import ti4.model.FactionModel;
@@ -56,14 +57,15 @@ public enum ModelType {
             "unlock",
             "abilityName",
             "text"),
-    FACTION("factions", Mapper::getFaction, FactionModel::getFactionName, "shortName"),
+    FACTION("factions", Mapper::getFaction, FactionModel::getFactionName, "shortName", "wikiURL"),
     STRATEGY_CARD("strategy_cards", Mapper::getStrategyCard, StrategyCardModel::getName, "primary", "secondary"),
     ABILITY("abilities", Mapper::getAbility, AbilityModel::getName, "shortName", "text"),
     SYSTEM("systems", TileHelper::getTileById, TileModel::getNameNullSafe),
     GALACTIC_EVENT("galactic_events", Mapper::getGalacticEvent, GalacticEventModel::getName, "text"),
     BREAKTHROUGH("breakthroughs", Mapper::getBreakthrough, BreakthroughModel::getName, "shortName", "text"),
     ATTACHMENT("attachments", Mapper::getAttachmentInfo, AttachmentModel::getName),
-    GENERIC_CARD("genericcards", id -> Mapper.getGenericCards().get(id), GenericCardModel::getName, "text");
+    GENERIC_CARD("genericcards", id -> Mapper.getGenericCards().get(id), GenericCardModel::getName, "text"),
+    COLOR("colors", Mapper::getColor, ColorModel::getName);
 
     private final String dataFolder;
     private final Function<String, ? extends ModelInterface> modelLookup;
@@ -118,6 +120,7 @@ public enum ModelType {
             case BreakthroughModel ignored -> BREAKTHROUGH;
             case AttachmentModel ignored -> ATTACHMENT;
             case GenericCardModel ignored -> GENERIC_CARD;
+            case ColorModel ignored -> COLOR;
             default -> null;
         };
     }

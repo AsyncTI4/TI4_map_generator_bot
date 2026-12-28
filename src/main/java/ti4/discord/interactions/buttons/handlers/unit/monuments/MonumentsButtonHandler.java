@@ -647,7 +647,7 @@ public class MonumentsButtonHandler {
                     buttons.add(Buttons.red(
                             prefix + tile.getPosition() + "|" + target.getFaction(),
                             Msg.of("homebrew.monuments.hitIn.button")
-                                    .with("color", target.getColor())
+                                    .with("color", Arg.color(target.getColor()))
                                     .with("system", tile.getRepresentationForButtons(game, player))
                                     .build(game)));
                 }

@@ -167,7 +167,9 @@ flowchart TD
   player's own TIGL rank. A group of up to 6 may queue for TIGL; it is capped by its lowest-ranked member's rank, so
   a Minister queueing with a Hero can only play Minister games or lower.
 - **Leaving.** Leave Queue removes the player's whole party. Joining a game thread, being added to one, or
-  launching a game also takes a player out of the queue.
+  launching a game also takes a player out of the queue, whichever language section they queued in. The Leave
+  Queue button only works in a section the party belongs to, unless that section is unavailable
+  (`MatchmakingPool.available()`); then any section can remove it.
 
 ## Matching
 
@@ -206,8 +208,9 @@ back to 48 hours (both read `MatchmakingOptions.DEFAULT_MAX_QUEUE_TIME_OPTION`).
 
 **Forming games** (`MatchmakingGrouper.formGames`):
 
-1. Each party offers every combination of its leader's player counts, VP goals, expansions and paces, skipping
-   counts smaller than the party.
+1. Each party offers every combination of its leader's player counts, VP goals, expansions and paces and the
+   languages the whole party accepts, skipping counts smaller than the party. A game has one language, which
+   decides the forum it is posted in.
 2. `CompatibleGroupFinder` lists the full groups that contain a given party: every pair is compatible, they share a
    configuration, and for TIGL the whole game shares a rank. When several configurations fit, one is picked at random.
 3. `MatchPlanner` compares whole plans (sets of games), not one group at a time, so an early fit that blocks other
@@ -318,6 +321,8 @@ sequenceDiagram
   can still add that player; added players are exempt from the hour checks.
 - Each roster change drops player counts the roster has outgrown and narrows the TIGL ranks.
 - Launch is refused until the roster size is one of the queued player counts.
+- **While a post launches** its buttons are removed, and `LaunchPostClaims` refuses a second launch and any roster
+  change. If the game can't be created, the buttons come back.
 - **A search ends** when the game launches, the thread is deleted, archived or locked, the sign-up message is
   deleted, someone presses "Leave Matchmaking", or the roster outgrows every queued player count. A full roster
   doesn't end it; it just stops adding players.

@@ -259,7 +259,7 @@ The bot is being prepared for translation. Until a flow is migrated, keep writin
 - Build it with `Msg` and `Arg` from `ti4.i18n`, for example `Msg.of("turn.start.ping").with("player", Arg.player(player)).build(game)`. `build` also takes a `Player` or a `SupportedLanguage`. A `Msg` can be an argument of another `Msg`, and is built in the same language, so nested text needs no build call of its own; `Msg.EMPTY` stands for an absent optional part. Use `Plural` for counts.
 - Patterns use ICU MessageFormat: write a literal apostrophe as `''` (`Dok ''N Pic''s`), quote literal braces as `'{'`, and write a leading space as `\u0020`.
 - Only edit the English base file. Do not edit `*_ru` or other language files; missing keys fall back to English.
-- Never put display text into a button `custom_id` or select value, and keep channel and thread names English.
+- Never put display text into a button `custom_id` or select value, and build the actions channel and game thread names, which follow the game's language, only through `ActionsChannelNames`, `GameThreadNames`, `CombatThreadNames` and `StrategyCardThreads`.
 - Pass the `Msg` straight to a button or send when you can: `Buttons.green(id, Msg.of("common.done.button"), game)`, `MessageHelper.sendMessageToChannel(channel, msg, game)`, `MessageHelper.sendMessageToPlayerCardsInfoThread(player, msg, buttons)`. `msg.withPlayer(player, PlayerForm.REPRESENTATION)` fills a `{player}` argument.
 - `BundleIntegrityTest`, `UsedKeysTest` and `DiscordLimitsI18nTest` check the bundles, every literal key and label lengths, and run in every build. Checks of the translated text itself are off by default; run them with `mvn test -Plocalization-tests`. If you change or remove an English key, `BundleIntegrityTest` prints the translations to update but does not fail.
 
@@ -316,4 +316,4 @@ The container stores its data in memory; stopping it discards the test data. Dat
 
 - You can use `/game swap` to switch seats with another player (a bot) in the game
 - You can use `/bothelper list_buttons` to find the buttonIDs in that message, which you can use to search the repo for the code that created that button
-- You can spoof a button with a specific buttonID with `/button spoof_id:{spoofedID}`
+- You can spoof a button with a specific buttonID with `/button spoof_id:{spoofedID}`, if you have a Bothelper role or higher

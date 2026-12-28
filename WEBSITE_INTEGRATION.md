@@ -70,3 +70,13 @@ python scripts/convert_and_upload_to_s3.py
 ### Infrastructure
 
 AWS infrastructure is managed via Terraform in the `aws-resources` repository. The setup uses OIDC for keyless authentication via the `GithubActionsRole` IAM role.
+
+## Translated Game Data
+
+`scripts/generate_data.py all` also writes `translationsRu.ts`: the Russian component names and
+rules text from `src/main/resources/data/i18n/ru`, plus the tiles that have Russian art in
+`src/main/resources/tiles/ru`. The site falls back to English for anything missing from it.
+Each language folder under `data/i18n` gets its own file.
+
+The web data of a game names its language in `language`. Score breakdown entries carry
+`scoringOpportunities` and `supportColor`, so the site can write their descriptions in any language.

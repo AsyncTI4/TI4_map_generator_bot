@@ -20,6 +20,8 @@ import ti4.discord.interactions.commands.Subcommand;
 import ti4.helpers.Constants;
 import ti4.message.MessageHelper;
 import ti4.service.game.CreateGameService;
+import ti4.service.game.GameThreadNames;
+import ti4.service.strategycard.StrategyCardThreads;
 
 class ServerLimitStats extends Subcommand {
 
@@ -65,14 +67,14 @@ class ServerLimitStats extends Subcommand {
         int threadArchivedCount = threadChannelsArchived.size();
         long cardsInfoThreadCount = cachedThreadChannels.stream()
                 .filter(t -> !isFoWGuild
-                        ? t.getName().startsWith(Constants.CARDS_INFO_THREAD_PREFIX)
-                        : t.getName().contains("-cards-info"))
+                        ? GameThreadNames.isCardsInfo(t.getName())
+                        : GameThreadNames.isFogCardsInfo(t.getName()))
                 .count();
         long botThreadCount = cachedThreadChannels.stream()
-                .filter(t -> t.getName().contains("-bot-map-updates"))
+                .filter(t -> GameThreadNames.isBotMap(t.getName()))
                 .count();
         long roundThreadCount = cachedThreadChannels.stream()
-                .filter(t -> t.getName().contains("-round-"))
+                .filter(t -> StrategyCardThreads.isRoundThread(t.getName()))
                 .count();
         long privateThreadCount =
                 cachedThreadChannels.stream().filter(t -> !t.isPublic()).count();

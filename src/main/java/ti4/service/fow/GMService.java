@@ -49,6 +49,7 @@ import ti4.model.MapPositionMapper;
 import ti4.service.ShowGameService;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.explore.ExploreService;
+import ti4.service.game.GameThreadNames;
 import ti4.service.info.HandCheckService;
 import ti4.service.option.FOWOptionService.FOWOption;
 
@@ -84,9 +85,6 @@ public final class GMService {
     }
 
     private static final Set<String> SEATS_WARNED_ABOUT_PUBLIC_FALLBACK = ConcurrentHashMap.newKeySet();
-
-    private static final String ACTIVITY_LOG_THREAD = "-activity-log";
-    private static final String STATUS_SUMMARY_THREAD = "Status Summaries";
 
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MMM HH:mm:ss");
 
@@ -148,17 +146,21 @@ public final class GMService {
     public static ThreadChannel activityThreadOrNull(Game game) {
         TextChannel gmRoom = gmRoomOrNull(game);
         if (gmRoom == null) return null;
-        String name = game.getName() + ACTIVITY_LOG_THREAD;
+        String name = activityThreadName(game);
         return gmRoom.getThreadChannels().stream()
                 .filter(thread -> thread.getName().equals(name))
                 .findFirst()
                 .orElse(null);
     }
 
+    private static String activityThreadName(Game game) {
+        return game.getName() + GameThreadNames.in(Lang.of(game)).activityLogSuffix();
+    }
+
     private static void withActivityThread(Game game, Consumer<ThreadChannel> action) {
         TextChannel gmRoom = gmRoomOrNull(game);
         if (gmRoom == null) return;
-        ThreadGetter.getThreadInChannel(gmRoom, game.getName() + ACTIVITY_LOG_THREAD, true, false, action);
+        ThreadGetter.getThreadInChannel(gmRoom, activityThreadName(game), true, false, action);
     }
 
     public static void sendMessageToGMRoom(Game game, String msg) {
@@ -379,7 +381,11 @@ public final class GMService {
         if (!game.isFowMode() || !game.getFowOption(FOWOption.STATUS_SUMMARY) || FOWPlusService.isActive(game)) return;
 
         ThreadGetter.getThreadInChannel(
-                game.getMainGameChannel(), STATUS_SUMMARY_THREAD, true, false, threadChannel -> {
+                game.getMainGameChannel(),
+                GameThreadNames.in(Lang.of(game)).statusSummaries(),
+                true,
+                false,
+                threadChannel -> {
                     MessageHelper.sendMessageToChannel(
                             threadChannel, "# Round " + game.getRound() + " Status Summary " + game.getPing());
                     ExploreService.secondHalfOfExpInfo(

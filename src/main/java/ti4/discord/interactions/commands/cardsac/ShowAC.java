@@ -13,6 +13,8 @@ import ti4.helpers.Constants;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
+import ti4.service.game.SeatNoticeService;
+import ti4.service.game.SeatNoticeService.HandCards;
 import ti4.service.info.KnownCardsService;
 import ti4.service.info.KnownCardsService.KnownCardType;
 
@@ -66,5 +68,7 @@ class ShowAC extends GameStateSubcommand {
                 playerToShowTo, player, KnownCardType.ACTION_CARD, KnownCardsService.actionCardName(acID));
         ActionCardHelper.sendActionCardInfo(game, player);
         MessageHelper.sendMessageToPlayerCardsInfoThread(playerToShowTo, sb);
+        SeatNoticeService.notifyCardShownByOther(
+                event, player, playerToShowTo, HandCards.ACTION_CARDS, KnownCardsService.actionCardName(acID));
     }
 }

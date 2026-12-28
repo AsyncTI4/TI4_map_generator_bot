@@ -28,7 +28,6 @@ import ti4.helpers.Helper;
 @UtilityClass
 public class CommandTokenPolicy {
 
-    private static final int STATUS_PHASE_GAIN = 2;
     private static final int BASE_FLEET = 3;
     private static final int EARLY_ROUNDS = 2;
     private static final int EARLY_FLEET = 3;
@@ -94,24 +93,6 @@ public class CommandTokenPolicy {
             new Level(Pool.STRATEGY, 1),
             new Level(Pool.TACTIC, 4),
             new Level(Pool.STRATEGY, STRATEGY_TARGET));
-
-    public static int statusPhaseGain(Player seat) {
-        int gain = STATUS_PHASE_GAIN;
-        if (seat.hasAbility("versatile")) gain++;
-        if (seat.hasTech("hm")) gain++;
-        if (seat.hasTech("tf-inheritancesystems")) gain++;
-        if (holdsOthersNote(seat, "ce")) gain++;
-        if (holdsOthersNote(seat, "malevolency") && seat.getMahactCC().isEmpty()) gain--;
-        return gain;
-    }
-
-    private static boolean holdsOthersNote(Player seat, String note) {
-        return seat.getPromissoryNotes().containsKey(note) && !seat.ownsPromissoryNote(note);
-    }
-
-    public static int statusPhaseGainWithinReinforcements(Game game, Player seat) {
-        return Math.min(statusPhaseGain(seat), gainWithinReinforcements(game, seat));
-    }
 
     public static int gainWithinReinforcements(Game game, Player seat) {
         int reinforcementsBeforeGain =

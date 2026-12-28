@@ -190,13 +190,12 @@ flowchart TD
   `ProductionPlanner.heroFleetTarget`, `FractureCampaign`, `StallCount`, secrets (Adapt New Strategies route via
   `TechPath`), a held Strategize card.
 - **Outputs:** `poolToGrow` (handler id `increase_<pool>_cc`), `poolToRedistributeFrom`, `poolsToShrink` (ordered list
-  of `decrease_<pool>_cc`), `ideal`, `idealKeepingFleet`, `midRoundSurplus`, `poolToRefill`, `statusPhaseGain`,
+  of `decrease_<pool>_cc`), `ideal`, `idealKeepingFleet`, `midRoundSurplus`, `poolToRefill`,
   `gainWithinReinforcements`, `netGainSoFar`.
 - **Algorithm:**
-  - `statusPhaseGain = 2`, +1 each for ability `versatile`, tech `hm` (Hyper Metabolism), tech `tf-inheritancesystems`,
-    holding another player's `ce` note (Cybernetic Enhancements); −1 when holding another player's `malevolency` note
-    and the seat has no Mahact tokens. `statusPhaseGainWithinReinforcements = min(gain, gainWithinReinforcements)`, where
-    `gainWithinReinforcements = max(0, commandTokenLimit − tokens on board/pools + netGainSoFar)`.
+  - The status phase gain is not computed here: `StandardBrain` aims for `StatusTokenGainService.allowedGain(...).max()`,
+    the total the bot itself enforces on Done.
+  - `gainWithinReinforcements = max(0, commandTokenLimit − tokens on board/pools + netGainSoFar)`.
   - `netGainSoFar` compares the pools with the stored value `originalCCsFor<faction>` (`ButtonHelper.checkNetGain`); 0
     when that value is blank.
   - **Priority levels** (`priorities`): a list of (pool, target count). `poolToGrow` returns the first level whose pool is

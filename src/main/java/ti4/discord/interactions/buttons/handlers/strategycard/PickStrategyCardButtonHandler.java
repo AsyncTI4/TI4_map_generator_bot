@@ -26,7 +26,6 @@ import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
-import ti4.service.emoji.ColorEmojis;
 import ti4.service.game.StartPhaseService;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.megagame.MegagameGroupService;
@@ -299,7 +298,7 @@ public class PickStrategyCardButtonHandler {
                             .build(game));
             if (game.isFowMode()) {
                 String messageToSend = Msg.of("scs.pick.gain")
-                        .with("player", ColorEmojis.getColorEmojiWithName(player.getColor()))
+                        .with("player", player.getColorEmojiWithName())
                         .with("count", tgCount)
                         .with("card", Helper.getSCName(scPicked, game))
                         .build(game);

@@ -68,6 +68,7 @@ import ti4.service.emoji.UnitEmojis;
 import ti4.service.explore.ExploreService;
 import ti4.service.fow.PlanetTargetService;
 import ti4.service.fow.PlanetTargetService.PlanetTargetSpec;
+import ti4.service.game.GameThreadNames;
 import ti4.service.game.MonumentsService;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.agent.modules.MentakAgent;
@@ -262,7 +263,7 @@ public final class ButtonHelperAbilities {
                 buttons.add(validTile2);
             }
         }
-        if (event.getMessageChannel().getName().contains("cards-info")) {
+        if (GameThreadNames.isFogCardsInfo(event.getMessageChannel().getName())) {
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
         } else {
             MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg, buttons);
@@ -1852,7 +1853,7 @@ public final class ButtonHelperAbilities {
                         "returnAxisOrder_" + orderName + "_" + p3.getFaction(),
                         Msg.of("faction.axis.return.button")
                                 .with("order", Mapper.getRelic(orderName).localizedName(Lang.of(game)))
-                                .with("color", p3.getColor())
+                                .with("color", Arg.color(p3.getColor()))
                                 .build(game)));
             }
         }
@@ -2932,10 +2933,10 @@ public final class ButtonHelperAbilities {
                 game,
                 Msg.of("faction.indoctrination.poem.flowers").with("flowers", randomPoemFlowers()),
                 Msg.of("faction.indoctrination.poem.before")
-                        .with("color", Arg.raw(ColorEmojis.getColorEmojiWithName(oldColor))),
+                        .with("color", Arg.raw(ColorEmojis.getColorEmojiWithName(oldColor, Lang.of(game)))),
                 Msg.of("faction.indoctrination.poem.wololo").with("wololo", Arg.emoji(MiscEmojis.Wololo)),
                 Msg.of("faction.indoctrination.poem.after")
-                        .with("color", Arg.raw(ColorEmojis.getColorEmojiWithName(newColor))),
+                        .with("color", Arg.raw(ColorEmojis.getColorEmojiWithName(newColor, Lang.of(game)))),
                 Msg.of("faction.indoctrination.poem.excuse")
                         .with("count", Mapper.getColors().size()));
     }

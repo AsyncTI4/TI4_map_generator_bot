@@ -20,6 +20,7 @@ import ti4.discord.interactions.routing.ModalHandler;
 import ti4.discord.interactions.routing.SelectionHandler;
 import ti4.game.Game;
 import ti4.helpers.URLReaderHelper;
+import ti4.i18n.Lang;
 import ti4.logging.BotLogger;
 import ti4.message.componentsV2.ComponentPanel;
 import ti4.message.componentsV2.PanelForms;
@@ -166,19 +167,20 @@ final class FowSetupPanelDecks {
                 : "Could not set that deck (validation failed).";
     }
 
-    static Modal importModal() {
+    static Modal importModal(Game game) {
         return PanelForms.urlOrFileModal(
                 IMPORT_RESOLVE,
                 "Import Deck-editor Config",
                 "Applies a deck-set config exported from the Deck-editor"
-                        + " (https://stabar-ti.github.io/Ti-Async-Deckcard-tool/). It can set several decks and"
+                        + (Lang.of(game).isEnglish() ? " (https://stabar-ti.github.io/Ti-Async-Deckcard-tool/)" : "")
+                        + ". It can set several decks and"
                         + " exclude single cards in one go. Paste the export URL or upload the `.json` file.",
                 "https://.../export.json");
     }
 
     @ButtonHandler(IMPORT_MODAL)
-    static void openImportModal(ButtonInteractionEvent event) {
-        event.replyModal(importModal()).queue(Consumers.nop(), BotLogger::catchRestError);
+    static void openImportModal(ButtonInteractionEvent event, Game game) {
+        event.replyModal(importModal(game)).queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
     @ModalHandler(IMPORT_RESOLVE)

@@ -374,6 +374,9 @@ _Avoid_: Directional mode
 The Twilight Imperium Global Ladder, whose competitive Games report results and move Players through ranks.
 _Avoid_: Ladder game
 
+**Matchmaking pool**:
+Players, groups and recruitment posts seeking a Game in the same language. A recruitment post belongs to one pool. Players can select multiple languages in Additional Settings. An empty selection uses the matchmaking panel’s language. Games can run on any available host.
+
 **Tournament pool**:
 One round of a tournament run with `/tournament`: its sign-up posts, seated Players, Waitlist, groups and the Games created from them. Each round, such as Prelims or Semifinals, is its own pool, and several pools can run at once.
 _Avoid_: Tournament queue, matchmaking queue
@@ -437,6 +440,12 @@ _Avoid_: Nag, bump
 **Undo**:
 Restoring a Game to an earlier saved state.
 _Avoid_: Rollback
+
+**Recruitment hub**:
+A Discord server where players form games in a designated forum. The primary server is the only one; its [Russian section](docs/i18n/RUSSIAN_HUB.md) is a category there with Cyrillic channel names, and Russian games are placed on the same servers as English ones.
+
+**Local support role**:
+A trusted server role that players can ping for help with the bot or disputes. The Russian helper role can launch games from the Russian section, and repair channel access and replace players in Russian games on its own server.
 
 **Bothelper**:
 A trusted community role that can repair a Game's state with privileged commands.

@@ -4,6 +4,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -214,6 +215,8 @@ public final class AliasHandler {
 
     public static String resolveColor(String name) {
         return Optional.ofNullable(Mapper.getColor(name))
+                .or(() -> Optional.ofNullable(
+                        Mapper.getColor(Mapper.getLocalizedText().exactRussianId(ModelType.COLOR, name))))
                 .map(ColorModel::getName)
                 .orElse(name);
     }
@@ -257,6 +260,11 @@ public final class AliasHandler {
 
     public static String resolveTech(String name) {
         return resolveWithTranslation(name, techAliasList, ModelType.TECHNOLOGY);
+    }
+
+    public static String resolveTech(String name, Collection<String> techDeck) {
+        String idFromDeck = Mapper.getLocalizedText().exactRussianId(ModelType.TECHNOLOGY, name, techDeck);
+        return idFromDeck == null ? resolveTech(name) : idFromDeck;
     }
 
     public static String resolveActionCard(String name) {

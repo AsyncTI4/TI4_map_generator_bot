@@ -10,7 +10,6 @@ import ti4.game.Tile;
 import ti4.helpers.Units.UnitType;
 import ti4.testUtils.BaseTi4Test;
 
-// The status phase lets every player gain two command tokens; some abilities and technologies add one.
 class CommandTokenPolicyTest extends BaseTi4Test {
 
     private AiTestGame test;
@@ -25,32 +24,6 @@ class CommandTokenPolicyTest extends BaseTi4Test {
         for (Player other : test.game.getRealPlayers()) {
             if (other != test.nekro) other.setTacticalCC(tactics);
         }
-    }
-
-    @Test
-    void gainsTwoTokensByDefault() {
-        assertThat(CommandTokenPolicy.statusPhaseGain(test.nekro)).isEqualTo(2);
-    }
-
-    @Test
-    void solsVersatileGainsAThirdToken() {
-        assertThat(test.sol.hasAbility("versatile")).isTrue();
-
-        assertThat(CommandTokenPolicy.statusPhaseGain(test.sol)).isEqualTo(3);
-    }
-
-    @Test
-    void hyperMetabolismGainsAThirdToken() {
-        test.nekro.addTech("hm");
-
-        assertThat(CommandTokenPolicy.statusPhaseGain(test.nekro)).isEqualTo(3);
-    }
-
-    @Test
-    void versatileAndHyperMetabolismStack() {
-        test.sol.addTech("hm");
-
-        assertThat(CommandTokenPolicy.statusPhaseGain(test.sol)).isEqualTo(4);
     }
 
     // With few tokens and no rival able to out-stall it, one tactic token comes first, then two strategy tokens to

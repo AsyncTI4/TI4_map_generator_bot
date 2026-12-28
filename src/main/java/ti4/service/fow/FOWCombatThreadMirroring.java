@@ -4,8 +4,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
@@ -29,6 +27,7 @@ import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
+import ti4.service.combat.CombatThreadNames;
 import ti4.service.testbed.TestBedService;
 
 @UtilityClass
@@ -88,14 +87,7 @@ public class FOWCombatThreadMirroring {
     }
 
     private static boolean isFowCombatThread(Channel eventChannel) {
-        String threadName = eventChannel.getName();
-        return eventChannel instanceof ThreadChannel && threadName.contains("vs") && threadName.contains("private");
-    }
-
-    private static String matchPattern(String input, String regex) {
-        Pattern pattern = Pattern.compile(regex);
-        Matcher matcher = pattern.matcher(input);
-        return matcher.find() ? matcher.group(1).trim() : null;
+        return eventChannel instanceof ThreadChannel && CombatThreadNames.isFogCombatThread(eventChannel.getName());
     }
 
     private static Player getCommunityModePlayer(Member member, Channel channel, Game game) {
@@ -114,11 +106,12 @@ public class FOWCombatThreadMirroring {
 
     private static Set<Player> getCombatParticipants(ThreadChannel combatChannel, Game game) {
         String threadName = combatChannel.getName();
-        String systemPos = threadName.split("-")[4];
+        String systemPos = CombatThreadNames.systemPosition(threadName);
         Tile tile = game.getTileByPosition(systemPos);
 
-        Player p1 = game.getPlayerFromColorOrFaction(matchPattern(threadName, "(?<=-)([^-]+)(?=-vs-)"));
-        Player p2 = game.getPlayerFromColorOrFaction(matchPattern(threadName, "(?<=-vs-)([^-]+)(?=-)"));
+        CombatThreadNames.Opponents opponents = CombatThreadNames.opponents(threadName);
+        Player p1 = opponents == null ? null : game.getPlayerFromColorOrFaction(opponents.first());
+        Player p2 = opponents == null ? null : game.getPlayerFromColorOrFaction(opponents.second());
         List<Player> playersWithUnits = ButtonHelper.getPlayersWithUnitsInTheSystem(game, tile);
         Set<Player> combatParticipants = new HashSet<>(playersWithUnits);
         if (p1 != null) combatParticipants.add(p1);

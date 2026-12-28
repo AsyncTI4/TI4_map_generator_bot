@@ -15,6 +15,7 @@ import ti4.game.persistence.ManagedGame;
 import ti4.message.MessageHelper;
 import ti4.service.fow.GMService;
 import ti4.service.game.GameNameService;
+import ti4.service.game.GameThreadNames;
 import ti4.spring.service.messagecache.SavedBotMessagesService;
 
 @UtilityClass
@@ -37,8 +38,8 @@ public class SusSlashCommandService {
         boolean isPublicThread = event.getMessageChannel() instanceof ThreadChannel thread && thread.isPublic();
         boolean isNotGameChannel = event.getMessageChannel() != managedGame.getMainGameChannel()
                 && event.getMessageChannel() != managedGame.getTableTalkChannel()
-                && !event.getMessageChannel().getName().contains("bot-map-updates");
-        boolean isSinglePlayerGame = managedGame.getRealPlayers().size() <= 1;
+                && !GameThreadNames.isBotMap(event.getMessageChannel().getName());
+        boolean isSinglePlayerGame = isSinglePlayerGame(managedGame);
 
         if (isReplaceOrLeaveCommand(event)) {
             reportToModerationLog(event, jumpUrl);
@@ -70,6 +71,12 @@ public class SusSlashCommandService {
                         false);
             }
         }
+    }
+
+    static boolean isSinglePlayerGame(ManagedGame managedGame) {
+        int realPlayerCount = managedGame.getRealPlayers().size();
+        boolean nobodyIsSetUpYet = realPlayerCount == 0;
+        return (nobodyIsSetUpYet ? managedGame.getPlayers().size() : realPlayerCount) <= 1;
     }
 
     static String privateCommandNotice(String userName, String fullCommandName) {

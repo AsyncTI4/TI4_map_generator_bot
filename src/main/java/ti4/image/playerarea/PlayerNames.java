@@ -26,7 +26,7 @@ final class PlayerNames {
 
         ColorModel colorModel = Mapper.getColor(player.getColor());
         if (colorModel != null && !text.isEmpty())
-            text.append(" (").append(colorModel.getDisplayName()).append(")");
+            text.append(" (").append(player.getColorDisplayName()).append(")");
         return text.toString();
     }
 

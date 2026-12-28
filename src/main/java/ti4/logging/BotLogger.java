@@ -407,7 +407,8 @@ public class BotLogger {
     }
 
     public static void logSlashCommand(SlashCommandInteractionEvent event, Message commandResponseMessage) {
-        LogBufferManager.addLogMessage(new SlashCommandEventLog(new LogOrigin(event), commandResponseMessage));
+        LogBufferManager.addLogMessage(
+                new SlashCommandEventLog(new LogOrigin(event, commandResponseMessage), commandResponseMessage));
     }
 
     public static void logCron(String message) {

@@ -2,8 +2,6 @@ package ti4.service.testbed;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
@@ -13,14 +11,13 @@ import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
+import ti4.service.combat.CombatThreadNames;
 
 @UtilityClass
 public class TestBedCombatThreads {
 
-    private static final Pattern SYSTEM_POSITION = Pattern.compile("-system-([^-]+)-turn-");
-
     static boolean isCombatThread(Game game, String threadName) {
-        return threadName.startsWith(game.getName() + "-round-") && threadName.contains("-vs-");
+        return threadName.startsWith(game.getName() + "-") && CombatThreadNames.isCombatThread(threadName);
     }
 
     static boolean isCombatThread(Game game, ThreadChannel thread) {
@@ -43,7 +40,7 @@ public class TestBedCombatThreads {
         if (parent == null) return null;
         List<ThreadChannel> threads = parent.getThreadChannels().stream()
                 .filter(thread -> isCombatThread(game, thread))
-                .filter(thread -> game.isFowMode() || thread.getName().contains(seat.getFaction()))
+                .filter(thread -> game.isFowMode() || thread.getName().contains(CombatThreadNames.seatName(game, seat)))
                 .filter(thread -> !ongoingOnly || isOngoing(game, thread.getName()))
                 .toList();
         return threads.stream()
@@ -64,8 +61,7 @@ public class TestBedCombatThreads {
 
     @Nullable
     static String systemPosition(String threadName) {
-        Matcher matcher = SYSTEM_POSITION.matcher(threadName);
-        return matcher.find() ? matcher.group(1) : null;
+        return CombatThreadNames.systemPosition(threadName);
     }
 
     private static boolean hasOpposingSides(List<Player> players) {

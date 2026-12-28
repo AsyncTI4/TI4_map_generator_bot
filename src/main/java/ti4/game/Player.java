@@ -71,7 +71,6 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonument
 import ti4.discord.interactions.routing.ComponentIdEnvelope;
 import ti4.discord.utility.DiscordChannelUtility;
 import ti4.discord.utility.DiscordErrorUtility;
-import ti4.discord.utility.DiscordThreadUtility;
 import ti4.draft.DraftBag;
 import ti4.draft.DraftItem;
 import ti4.game.helper.StoredValueHelper;
@@ -136,6 +135,7 @@ import ti4.service.fow.FOWPlusService;
 import ti4.service.fow.GMService;
 import ti4.service.fow.LoreService;
 import ti4.service.franken.FrankenUnitService;
+import ti4.service.game.GameThreadNames;
 import ti4.service.info.KnownCardsService;
 import ti4.service.info.KnownCardsService.KnownCardType;
 import ti4.service.leader.CommanderUnlockCheckService;
@@ -814,10 +814,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
     private String getCardsInfoThreadName() {
         String userName = getUserName().replace("/", "");
-        return DiscordThreadUtility.fitThreadName(
-                game.isFowMode()
-                        ? String.format("%s-cards-info-%s-private", game.getName(), userName)
-                        : String.format("%s%s-%s", Constants.CARDS_INFO_THREAD_PREFIX, game.getName(), userName));
+        return GameThreadNames.cardsInfo(game, userName);
     }
 
     @Nullable
@@ -1943,7 +1940,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
         Game game = this.game;
         boolean privateGame = FoWHelper.isPrivateGame(game);
         if (privateGame && !overrideFow) {
-            return ColorEmojis.getColorEmojiWithName(getColor());
+            return getColorEmojiWithName();
         }
 
         if (game != null && game.isCommunityMode()) {
@@ -1963,19 +1960,19 @@ public class Player extends PlayerProperties implements StoredValueHelper {
                     }
                 }
                 if (getColor() != null && !"null".equals(getColor()) && !noColor) {
-                    sb.append(' ').append(ColorEmojis.getColorEmojiWithName(getColor()));
+                    sb.append(' ').append(getColorEmojiWithName());
                 }
                 return sb.toString();
             } else if (roleForCommunity != null) {
                 if (ping) {
                     return (noFactionIcon ? "" : getFactionEmoji() + " ") + roleForCommunity.getAsMention() + " "
-                            + ColorEmojis.getColorEmojiWithName(getColor());
+                            + getColorEmojiWithName();
                 } else {
                     return (noFactionIcon ? "" : getFactionEmoji() + " ") + roleForCommunity.getName() + " "
-                            + ColorEmojis.getColorEmojiWithName(getColor());
+                            + getColorEmojiWithName();
                 }
             } else {
-                return (noFactionIcon ? "" : getFactionEmoji() + " ") + ColorEmojis.getColorEmojiWithName(getColor());
+                return (noFactionIcon ? "" : getFactionEmoji() + " ") + getColorEmojiWithName();
             }
         }
 
@@ -1994,7 +1991,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
             }
         }
         if (getColor() != null && !"null".equals(getColor()) && !noColor) {
-            sb.append(' ').append(ColorEmojis.getColorEmojiWithName(getColor()));
+            sb.append(' ').append(getColorEmojiWithName());
         }
         return sb.toString();
     }
@@ -2081,14 +2078,14 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
     public String getFactionEmojiOrColor() {
         if (game.isFowMode() || FoWHelper.isPrivateGame(game)) {
-            return ColorEmojis.getColorEmojiWithName(getColor());
+            return getColorEmojiWithName();
         }
         return getFactionEmoji();
     }
 
     public String getFactionNameOrColor() {
         if (game.isFowMode() || FoWHelper.isPrivateGame(game)) {
-            return StringUtils.capitalize(getColor());
+            return StringUtils.capitalize(getLocalizedColorName());
         }
         return Mapper.getFaction(getFaction()).getFactionName();
     }
@@ -2097,7 +2094,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
         if (game.isFowMode() && !FoWHelper.canSeeStatsOfPlayer(game, this, viewingPlayer)) {
             return "???";
         }
-        return getColor();
+        return getLocalizedColorName();
     }
 
     public String getFactionEmojiRaw() {
@@ -2388,8 +2385,17 @@ public class Player extends PlayerProperties implements StoredValueHelper {
     }
 
     public String getColorDisplayName() {
-        String color = getColor();
-        return (color != null && !"null".equals(color)) ? Mapper.getColorDisplayName(color) : "null";
+        ColorModel color = Mapper.getColor(getColor());
+        return color == null ? "null" : color.localizedDisplayName(Lang.of(this));
+    }
+
+    public String getLocalizedColorName() {
+        ColorModel color = Mapper.getColor(getColor());
+        return color == null ? getColor() : color.localizedName(Lang.of(this));
+    }
+
+    public String getColorEmojiWithName() {
+        return ColorEmojis.getColorEmojiWithName(getColor(), Lang.of(this));
     }
 
     public void addAllianceMember(String color) {
@@ -3861,7 +3867,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
         String name = !"null".equals(displayName) ? displayName + " " + faction : faction;
 
         String emoji = getFactionEmoji();
-        String color = ColorEmojis.getColorEmojiWithName(getColor());
+        String color = getColorEmojiWithName();
         int commoditiesTotal = getCommoditiesTotal();
         String commods = commoditiesTotal + " Commodities " + MiscEmojis.comm(commoditiesTotal);
 

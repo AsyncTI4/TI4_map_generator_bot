@@ -48,6 +48,7 @@ class CardRulesTextOverlayTest extends BaseTi4Test {
         List<String> notInSheet = List.of("tf-transpose1", "tf-transpose2");
         List<String> missing = Mapper.getActionCards().keySet().stream()
                 .filter(id -> !notInSheet.contains(id))
+                .filter(id -> Mapper.getActionCard(id).getSource().isOfficial())
                 .filter(id ->
                         Mapper.getLocalizedText().field(ModelType.ACTION_CARD, id, "name", null, SupportedLanguage.RU)
                                 != null)

@@ -872,7 +872,7 @@ public class TeHelperActionCards {
                     buttons.add(Buttons.gray(
                             id,
                             Msg.of("ac.resolve.te.brilliance.unlockOneFog.button")
-                                    .with("color", Arg.raw(p.getColor()))
+                                    .with("color", Arg.color(p.getColor()))
                                     .build(player)));
                 } else {
                     String label = Msg.of("ac.resolve.te.brilliance.unlockNamed.button")

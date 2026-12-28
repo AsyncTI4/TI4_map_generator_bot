@@ -9,8 +9,10 @@ import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.Permission;
@@ -31,6 +33,7 @@ import net.dv8tion.jda.api.requests.restaction.ChannelAction;
 import net.dv8tion.jda.api.utils.FileUpload;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
+import ti4.discord.DiscordLanguageConstants;
 import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.commands.CommandHelper;
@@ -40,7 +43,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.helpers.ButtonHelper;
-import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.TIGLHelper;
@@ -86,6 +88,11 @@ public class CreateGameService {
 
     private static void reportNewGameCreated(Game game) {
         if (game == null) return;
+        if (DiscordLanguageConstants.RUSSIAN.supports(game)) {
+            DiscordLanguageConstants.RUSSIAN.reportGame(
+                    Msg.of("common.support.started").with("game", game.getName()));
+            return;
+        }
 
         TextChannel bothelperLoungeChannel =
                 JdaService.guildPrimary.getTextChannelsByName("staff-lounge", true).stream()
@@ -249,8 +256,8 @@ public class CreateGameService {
 
         // CREATE GAME
         Game newGame = rollback.game(createNewGame(gameName, gameOwner, language));
-        boolean isTiglGame = TiglSetupService.looksLikeTiglGame(gameFunName);
-        if (reportChannel instanceof ThreadChannel thread) {
+        boolean isTiglGame = language == SupportedLanguage.EN && TiglSetupService.looksLikeTiglGame(gameFunName);
+        if (language == SupportedLanguage.EN && reportChannel instanceof ThreadChannel thread) {
             isTiglGame = isTiglGame
                     || TiglSetupService.looksLikeTiglGame(thread.getName())
                     || CreateGameLaunchPostService.MAKING_TIGL_GAMES_CHANNEL.equals(
@@ -273,8 +280,8 @@ public class CreateGameService {
         gameFunName = gameFunName.replace(".", "");
         gameFunName = gameFunName.replace(":", "");
         String newChatChannelName = gameName + "-" + gameFunName;
-        String newActionsChannelName = gameName + Constants.ACTIONS_CHANNEL_SUFFIX;
-        String newBotThreadName = gameName + Constants.BOT_CHANNEL_SUFFIX;
+        String newActionsChannelName = ActionsChannelNames.forGame(gameName, language);
+        String newBotThreadName = GameThreadNames.botMap(gameName, language);
         long gameRoleID = role.getIdLong();
         long permission = Permission.PIN_MESSAGES.getRawValue() | Permission.VIEW_CHANNEL.getRawValue();
 
@@ -291,13 +298,19 @@ public class CreateGameService {
                 .addRolePermissionOverride(gameRoleID, permission, 0)
                 .complete());
         newGame.setMainChannelID(actionsChannel.getId());
+        newGame.setGuildID(guild.getId());
         List<Member> nonGameBothelpers = new ArrayList<>();
-        Role bothelperRole = DiscordRoleUtility.getRole("Bothelper", guild);
-        if (bothelperRole != null) {
-            for (Member botHelper : guild.getMembersWithRoles(bothelperRole)) {
+        Role bothelperRole = DiscordRoleUtility.getRole(
+                DiscordLanguageConstants.ENGLISH.names().helper(), guild);
+        Role languageHelper = LanguageHelperAccessService.helperNeedingAccess(guild, language);
+        for (Role helper : Stream.of(bothelperRole, languageHelper)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList()) {
+            for (Member botHelper : guild.getMembersWithRoles(helper)) {
                 boolean inGame =
                         members.stream().anyMatch(member -> member.getId().equals(botHelper.getId()));
-                if (!inGame) {
+                if (!inGame && !nonGameBothelpers.contains(botHelper)) {
                     nonGameBothelpers.add(botHelper);
                 }
             }
@@ -315,6 +328,11 @@ public class CreateGameService {
         long threadPermission = Permission.MANAGE_THREADS.getRawValue();
         TextChannelManager chatChannelManager = chatChannel.getManager();
         TextChannelManager actionsChannelManager = actionsChannel.getManager();
+        if (languageHelper != null) {
+            long view = Permission.VIEW_CHANNEL.getRawValue();
+            chatChannelManager.putRolePermissionOverride(languageHelper.getIdLong(), view, 0);
+            actionsChannelManager.putRolePermissionOverride(languageHelper.getIdLong(), view, 0);
+        }
         for (Member botHelper : nonGameBothelpers) {
             chatChannelManager =
                     chatChannelManager.putMemberPermissionOverride(botHelper.getIdLong(), threadPermission, 0);
@@ -361,7 +379,8 @@ public class CreateGameService {
 
         // AUTOCLOSE LAUNCH THREAD AFTER RUNNING COMMAND
         if (reportChannel instanceof ThreadChannel thread
-                && ("making-new-games".equals(thread.getParentChannel().getName())
+                && (DiscordLanguageConstants.RUSSIAN.isSignupForum(thread)
+                        || "making-new-games".equals(thread.getParentChannel().getName())
                         || "making-private-games"
                                 .equals(thread.getParentChannel().getName())
                         || "making-tigl-games".equals(thread.getParentChannel().getName())
@@ -497,7 +516,7 @@ public class CreateGameService {
         MessageHelper.sendMessageToChannelWithButtons(actionsChannel, expMsg, game, buttons);
     }
 
-    private static void introductionToBotMapUpdatesThread(Game game) {
+    static void introductionToBotMapUpdatesThread(Game game) {
         ThreadChannel botThread = game.getBotMapUpdatesThread();
         if (botThread == null) {
             return;
@@ -579,7 +598,7 @@ public class CreateGameService {
         }
 
         chatChannel
-                .createThreadChannel(Constants.NEW_PLAYER_THREAD_NAME)
+                .createThreadChannel(GameThreadNames.in(Lang.of(game)).newPlayers())
                 .setAutoArchiveDuration(ThreadChannel.AutoArchiveDuration.TIME_1_WEEK)
                 .queue(
                         introThread -> {
@@ -592,7 +611,9 @@ public class CreateGameService {
                                 String message = msg.toString();
                                 if (botThread != null) {
                                     message = message.replace("the bot-map-updates thread", botThread.getJumpUrl())
-                                            .replace("`#bot-map-updates`", botThread.getJumpUrl());
+                                            .replace(
+                                                    GameThreadNames.botMapMention(Lang.of(game)),
+                                                    botThread.getJumpUrl());
                                 }
                                 MessageHelper.sendMessageToChannel(introThread, message);
                                 BufferedImage colorsImage = ImageHelper.readScaled(
@@ -772,6 +793,10 @@ public class CreateGameService {
         return (1.0f * getChannelCountForNewCategory()) / (1.0f * getMaxGamesPerCategory());
     }
 
+    public static boolean hasRoomForGameAndCategory(Guild guild) {
+        return guild.getChannels().size() <= MAX_CHANNEL_COUNT - 3;
+    }
+
     private static boolean serverHasRoomForNewChannels(Guild guild) {
         int channelCount = guild.getChannels().size();
         int channelsCountRequiredForNewGame = 2;
@@ -839,13 +864,14 @@ public class CreateGameService {
             return categories.getFirst();
         }
 
-        return createGameCategory(guild, categoryName);
+        return hasRoomForGameAndCategory(guild) ? createGameCategory(guild, categoryName) : null;
     }
 
     public static Category createGameCategory(Guild guild, String categoryName) {
         EnumSet<Permission> allow = EnumSet.of(Permission.VIEW_CHANNEL);
         EnumSet<Permission> deny = EnumSet.of(Permission.VIEW_CHANNEL);
-        Role bothelperRole = DiscordRoleUtility.getRole("Bothelper", guild);
+        Role bothelperRole = DiscordRoleUtility.getRole(
+                DiscordLanguageConstants.ENGLISH.names().helper(), guild);
         Role spectatorRole = DiscordRoleUtility.getRole("Spectator", guild);
         Role everyoneRole = DiscordRoleUtility.getRole("@everyone", guild);
         ChannelAction<Category> createCategoryAction = guild.createCategory(categoryName);
@@ -870,7 +896,7 @@ public class CreateGameService {
     }
 
     public static boolean isLockedFromCreatingGames(GenericInteractionCreateEvent event) {
-        if (CommandHelper.hasRole(event, JdaService.bothelperRoles)) {
+        if (isExemptFromCreationLock(event)) {
             return false;
         }
 
@@ -878,12 +904,17 @@ public class CreateGameService {
     }
 
     public static void lockFromCreatingGames(GenericInteractionCreateEvent event) {
-        if (CommandHelper.hasRole(event, JdaService.bothelperRoles)) {
+        if (isExemptFromCreationLock(event)) {
             return;
         }
         var userSettings = UserSettingsManager.get(event.getUser().getId());
         userSettings.setLockedFromCreatingGamesUntil(LocalDateTime.now().plusMinutes(10));
         UserSettingsManager.save(userSettings);
+    }
+
+    private static boolean isExemptFromCreationLock(GenericInteractionCreateEvent event) {
+        return CommandHelper.hasRole(event, JdaService.bothelperRoles)
+                || DiscordLanguageConstants.RUSSIAN.canLaunch(event.getMember(), event.getChannel());
     }
 
     public static boolean isGameCreationAllowed() {

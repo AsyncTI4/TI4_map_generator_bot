@@ -42,8 +42,10 @@ import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.TitlesHelper;
 import ti4.helpers.Units;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
@@ -87,7 +89,7 @@ public class PlayerSetupService {
                             event.getMessageChannel(),
                             Msg.of("setup.afterDraft.color")
                                     .with("player", playerInfo.getUserName())
-                                    .with("color", color)
+                                    .with("color", Arg.color(color))
                                     .build(game));
                     // if color is null, we set it later
                     color = null;
@@ -113,7 +115,9 @@ public class PlayerSetupService {
         if (color != null && !ColorChangeHelper.isColorAllowedForPlayer(color, player)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("setup.afterDraft.reserved").with("color", color).build(game));
+                    Msg.of("setup.afterDraft.reserved")
+                            .with("color", Arg.color(color))
+                            .build(game));
             color = null;
         }
 
@@ -342,7 +346,7 @@ public class PlayerSetupService {
         }
 
         // SEND STUFF
-        MessageHelper.sendMessageToPlayerCardsInfoThread(player, factionModel.getFactionSheetMessage());
+        MessageHelper.sendMessageToPlayerCardsInfoThread(player, factionModel.getFactionSheetMessage(Lang.of(game)));
         AbilityInfoService.sendAbilityInfo(player, event);
         TechInfoService.sendTechInfo(player, event);
         if (!game.getStoredValue("useOldPok").isEmpty() && player.hasLeader("naaluagent-te")) {
@@ -424,6 +428,7 @@ public class PlayerSetupService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("setup.playerSetup.setUpFreePeopleAbility")
+                            .with("ability", Arg.model(ModelType.ABILITY, "free_people"))
                             .with("player", String.valueOf(player.getRepresentationUnfogged()))
                             .build(game));
         }
@@ -447,6 +452,7 @@ public class PlayerSetupService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("setup.playerSetup.setDestroyerMax12Due")
+                            .with("ability", Arg.model(ModelType.ABILITY, "private_fleet"))
                             .with("player", String.valueOf(player.getRepresentation()))
                             .build(game));
         }
@@ -456,6 +462,7 @@ public class PlayerSetupService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("setup.playerSetup.setSpaceDockMax4")
+                            .with("ability", Arg.model(ModelType.ABILITY, "industrialists"))
                             .with("player", String.valueOf(player.getRepresentation()))
                             .build(game));
         }
@@ -467,6 +474,7 @@ public class PlayerSetupService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("setup.playerSetup.setDreadnoughtUnitMax7")
+                            .with("ability", Arg.model(ModelType.ABILITY, "teeming"))
                             .with("player", String.valueOf(player.getRepresentation()))
                             .build(game));
         }
@@ -661,14 +669,13 @@ public class PlayerSetupService {
 
         if (!game.isFowMode()) {
             String username = player.getUserName();
-            StringBuilder sb = TitlesHelper.getPlayerTitles(player.getUserID(), username, false);
-            if (!sb.toString().contains("No titles yet")) {
-                String msg = Msg.of("setup.afterDraft.titles")
-                        .with("player", username)
-                        .with("titles", sb.toString())
-                        .build(game);
-                MessageHelper.sendMessageToChannel(game.getMainGameChannel(), msg);
-            }
+            TitlesHelper.getPlayerTitles(player.getUserID(), username, false, Lang.of(game))
+                    .ifPresent(titles -> MessageHelper.sendMessageToChannel(
+                            game.getMainGameChannel(),
+                            Msg.of("setup.afterDraft.titles")
+                                    .with("player", username)
+                                    .with("titles", titles)
+                                    .build(game)));
         }
         if ("d11".equalsIgnoreCase(hsTile)) {
             AddTokenCommand.addToken(event, tile, Constants.FRONTIER, game);

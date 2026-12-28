@@ -7,6 +7,7 @@ import net.dv8tion.jda.api.events.interaction.ModalInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.component.StringSelectInteractionEvent;
+import ti4.service.game.GameThreadNames;
 
 @UtilityClass
 public class EventAuditService {
@@ -20,10 +21,11 @@ public class EventAuditService {
             case SlashCommandInteractionEvent slash -> username + " used: " + slash.getCommandString();
             case ButtonInteractionEvent button -> {
                 boolean thread = button.getMessageChannel() instanceof ThreadChannel;
-                boolean cardThread =
-                        thread && button.getMessageChannel().getName().contains("Cards Info-");
-                boolean draftThread =
-                        thread && button.getMessageChannel().getName().contains("Draft Bag-");
+                boolean cardThread = thread
+                        && GameThreadNames.isCardsInfo(
+                                button.getMessageChannel().getName());
+                boolean draftThread = thread
+                        && GameThreadNames.isDraftBag(button.getMessageChannel().getName());
                 if (cardThread
                         || draftThread
                         || button.getButton().getCustomId().contains("anonDeclare")

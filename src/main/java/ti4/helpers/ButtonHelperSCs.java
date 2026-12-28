@@ -908,14 +908,14 @@ public final class ButtonHelperSCs {
                 Msg.of("scs.options.prepared")
                         .with("player", player.getFactionEmoji())
                         .with("agent", agent)
-                        .with("owner", owner.getColor())
+                        .with("owner", Arg.color(owner.getColor()))
                         .build(game));
         if (owner != player) {
             MessageHelper.sendMessageToChannel(
                     owner.getCorrectChannel(),
                     Msg.of("scs.options.owner")
                             .with("owner", Arg.player(owner, PlayerForm.UNFOGGED))
-                            .with("player", player.getColor())
+                            .with("player", Arg.color(player.getColor()))
                             .with("agent", agent)
                             .build(game));
         }

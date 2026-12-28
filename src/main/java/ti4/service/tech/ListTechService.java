@@ -10,6 +10,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.zealots.RhodunPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.IronSalvageRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersAbilityHandler;
@@ -331,6 +332,15 @@ public class ListTechService {
                     Buttons.gray("acquireATechWithSC_second", Msg.of("tech.getOtherTechnology.button"), Lang.of(game)));
         }
         String message = chooseTechnologyMessage(player);
+        if (RhodunPromissoryHandler.hasNote(player)) {
+            String reminder = RhodunPromissoryHandler.reminder(player);
+            if (player.getCardsInfoThread() != null
+                    && channel.getId().equals(player.getCardsInfoThread().getId())) {
+                message += "\n-# " + reminder;
+            } else {
+                MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), reminder);
+            }
+        }
         if (player.hasUnlockedBreakthrough("kyrobt") && !player.getActionCards().isEmpty()) {
             String reminder = Msg.of("tech.techChoice.strainDispersal").build(game);
             if (game.isFowMode()) {
@@ -394,6 +404,9 @@ public class ListTechService {
         Game game = player.getGame();
         String requirements = tech.getRequirements().orElse("");
         int wilds = 0;
+        if (RhodunPromissoryHandler.hasNote(player)) {
+            wilds++;
+        }
         if (player.hasUnlockedBreakthrough("kyrobt") && !player.getActionCards().isEmpty()) {
             wilds++;
         }

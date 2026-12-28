@@ -198,7 +198,7 @@ public class BloomLeadersHandler {
         if (NewStuffHelper.turnPage(
                 event,
                 buttonID,
-                player.getRepresentationNoPing() + ", choose an eligible planet for _Fungal Bloom_.",
+                player.getRepresentation() + ", choose an eligible planet for _Fungal Bloom_.",
                 () -> getHeroTargetButtons(game, player, sourcePlanet),
                 List.of(Buttons.DECLINE_DELETE_BUTTONS),
                 player.factionButtonChecker() + HERO_PLACE + sourcePlanet + "|")) {
@@ -238,7 +238,7 @@ public class BloomLeadersHandler {
             game.removeStoredValue(getHeroSourcesKey(player));
             game.removeStoredValue(getHeroUsedSourcesKey(player));
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), player.getRepresentationNoPing() + " resolved _Fungal Bloom_.");
+                    player.getCorrectChannel(), player.getRepresentation() + " resolved _Fungal Bloom_.");
             return;
         }
         NewStuffHelper.sendPaginated(

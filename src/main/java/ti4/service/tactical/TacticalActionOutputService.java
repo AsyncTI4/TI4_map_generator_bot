@@ -644,6 +644,11 @@ public class TacticalActionOutputService {
                 && model.getUnitType() == UnitType.Destroyer) {
             baseMoveValue++;
         }
+        if (player.hasAbility("desperados")
+                && game.getActivePlayer() != player
+                && model.getUnitType() == UnitType.Destroyer) {
+            baseMoveValue++;
+        }
         if (model.getIsShip() && player.hasAbility("sacred_passage") && isSacredPassageOrigin(game, player, tile)) {
             bonusMoveValue++;
         }

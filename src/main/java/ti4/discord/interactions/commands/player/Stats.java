@@ -14,6 +14,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import org.apache.commons.lang3.function.Consumers;
+import ti4.discord.DiscordLanguageConstants;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
@@ -32,6 +33,7 @@ import ti4.service.SusSlashCommandService;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.player.PlayerStatsService;
+import ti4.service.player.StatusTokenGainService;
 import ti4.settings.users.UserSettingsManager;
 
 class Stats extends GameStateSubcommand {
@@ -169,6 +171,7 @@ class Stats extends GameStateSubcommand {
                         event, game, player, optionS, player::setStrategicCC, player::getStrategicCC, true);
             }
             if (optionT != null || optionF != null || optionS != null || optionCC != null) {
+                StatusTokenGainService.recordTokensSetByCommand(game, player);
                 String newCCString = player.getTacticalCC() + "/" + player.getFleetCC() + "/" + player.getStrategicCC();
                 MessageHelper.sendMessageToEventChannel(
                         event,
@@ -384,9 +387,14 @@ class Stats extends GameStateSubcommand {
                         .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
 
-                msg = Msg.of("command.stats.notice")
-                        .with("actor", game.getPing())
-                        .build(game);
+                msg = DiscordLanguageConstants.RUSSIAN.supports(game)
+                        ? Msg.of("command.stats.localNotice")
+                                .with("actor", game.getPing())
+                                .with("channel", DiscordLanguageConstants.RUSSIAN.replacementLink())
+                                .build(game)
+                        : Msg.of("command.stats.notice")
+                                .with("actor", game.getPing())
+                                .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             }
         }

@@ -11,6 +11,7 @@ import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.abilities.MahactTokenService;
@@ -115,7 +116,7 @@ public class AddAllianceMember extends GameStateSubcommand {
                         .with("target", player.getFaction())
                         .build(game));
 
-        if (game.getStoredValue("allianceMsgSent").isEmpty()) {
+        if (Lang.of(game).isEnglish() && game.getStoredValue("allianceMsgSent").isEmpty()) {
             game.setStoredValue("allianceMsgSent", "Yes");
             String msg2 = Msg.of("command.addAllianceMember.handbook")
                     .with("actor", game.getPing())

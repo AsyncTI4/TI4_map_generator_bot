@@ -11,6 +11,8 @@ import ti4.helpers.Constants;
 import ti4.helpers.PromissoryNoteHelper;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
+import ti4.service.game.SeatNoticeService;
+import ti4.service.game.SeatNoticeService.HandCards;
 
 class ShowAllPN extends GameStateSubcommand {
 
@@ -34,6 +36,8 @@ class ShowAllPN extends GameStateSubcommand {
             return;
         }
 
-        PromissoryNoteHelper.showAll(getPlayer(), targetPlayer, game);
+        if (PromissoryNoteHelper.showAll(getPlayer(), targetPlayer, game)) {
+            SeatNoticeService.notifyHandShownByOther(event, getPlayer(), targetPlayer, HandCards.PROMISSORY_NOTES);
+        }
     }
 }

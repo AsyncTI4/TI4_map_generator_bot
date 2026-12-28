@@ -127,6 +127,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.service.player.StatusTokenGainService;
 
 public class StandardBrain implements FactionBrain {
 
@@ -451,7 +452,7 @@ public class StandardBrain implements FactionBrain {
     }
 
     private static int gainTarget(Game game, Player seat) {
-        return CommandTokenPolicy.statusPhaseGainWithinReinforcements(game, seat);
+        return StatusTokenGainService.allowedGain(game, seat).max();
     }
 
     private static boolean isDoneRedistributing(PromptButton button) {

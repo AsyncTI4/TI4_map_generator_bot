@@ -12,7 +12,6 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MentionGuard;
 import ti4.message.MessageHelper;
-import ti4.service.emoji.ColorEmojis;
 
 @UtilityClass
 public class WhisperService {
@@ -31,7 +30,7 @@ public class WhisperService {
         }
 
         String realIdentity = player_.getRepresentationUnfogged();
-        String player1 = ColorEmojis.getColorEmojiWithName(player.getColor());
+        String player1 = player.getColorEmojiWithName();
         if (!game.isFowMode() && !(feedbackChannel instanceof ThreadChannel)) {
             feedbackChannel = player.getCardsInfoThread();
             MessageHelper.sendMessageToChannel(
@@ -54,7 +53,7 @@ public class WhisperService {
         boolean anonymous = "y".equalsIgnoreCase(anonY);
         String message = received(game, realIdentity, player1, anonymous, msg);
         String fail = Msg.of("fow.whisper.failed").build(game);
-        String player2 = ColorEmojis.getColorEmojiWithName(player_.getColor());
+        String player2 = player_.getColorEmojiWithName();
         if (!game.isFowMode()) {
             player2 = player_.getFactionEmoji() + "(" + StringUtils.capitalize(player_.getFaction()) + ") " + player2;
             String key = player.getFaction() + "whisperHistoryTo" + player_.getFaction();
