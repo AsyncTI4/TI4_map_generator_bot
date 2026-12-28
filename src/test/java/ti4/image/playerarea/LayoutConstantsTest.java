@@ -26,7 +26,8 @@ class LayoutConstantsTest extends BaseTi4Test {
     void needsToFollowLabelKeepsItsOldWidth(boolean antialiased) {
         Graphics2D g2 = graphics(antialiased);
         for (SupportedLanguage language : ENGLISH_LABEL_LANGUAGES) {
-            assertEquals(165, FollowAndNeighboursLine.followLabelWidth(language, g2), language.tag());
+            assertEquals(
+                    165, FollowAndNeighboursLine.followLabelWidth(language, g2, "Needs to Follow: "), language.tag());
         }
         g2.dispose();
     }

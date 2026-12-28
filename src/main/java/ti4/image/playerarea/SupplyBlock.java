@@ -9,6 +9,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.HydromorphicHelper;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.FactionIcons;
 import ti4.image.draw.ImageText;
 import ti4.image.draw.OutlinedText;
@@ -39,7 +41,7 @@ final class SupplyBlock {
 
     static void draw(PlayerAreaContext ctx, Player player, int areaLeft, int y) {
         int x = areaLeft + OFFSET_FROM_ICON;
-        drawCommandCounters(ctx.g2(), player, x, y);
+        drawCommandCounters(ctx.g2(), player, ctx.language(), x, y);
         int xOffset = drawCards(ctx, player, x, y);
         drawFragmentPair(
                 ctx,
@@ -61,11 +63,11 @@ final class SupplyBlock {
                 "pa_fragment_crf.png");
     }
 
-    private static void drawCommandCounters(Graphics2D g2, Player player, int x, int y) {
+    private static void drawCommandCounters(Graphics2D g2, Player player, SupportedLanguage language, int x, int y) {
         g2.setFont(Fonts.ti(32));
         g2.setColor(Color.WHITE);
         ImageText.drawString(g2, player.getCCRepresentation(), x + 40, y + 75);
-        ImageText.drawString(g2, "T/F/S", x + 40, y + 35);
+        ImageText.drawString(g2, Msg.of("image.supply.tokenPools").build(language), x + 40, y + 35);
 
         int additionalFleetSupply = 0;
         if (player.hasAbility("edict") || player.hasAbility("edict_y")) {
@@ -75,7 +77,13 @@ final class SupplyBlock {
             additionalFleetSupply += 2;
         }
         if (additionalFleetSupply > 0) {
-            ImageText.drawString(g2, "+" + additionalFleetSupply + " FS", x + 40, y + 105);
+            ImageText.drawString(
+                    g2,
+                    Msg.of("image.supply.extraFleet")
+                            .with("count", String.valueOf(additionalFleetSupply))
+                            .build(language),
+                    x + 40,
+                    y + 105);
         }
     }
 

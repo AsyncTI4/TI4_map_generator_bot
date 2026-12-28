@@ -8,10 +8,14 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import ti4.game.Game;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.service.playerarea.PlayerAreaExtras.Extra;
 import ti4.service.playerarea.PlayerAreaExtras.Icon;
 import ti4.service.playerarea.PlayerAreaExtras.Part;
 import ti4.service.playerarea.PlayerAreaFacts.Item;
+import ti4.service.playerarea.PlayerAreaText;
 
 final class DossierFooter {
 
@@ -30,7 +34,6 @@ final class DossierFooter {
     private static final int PART_GAP = 10;
     private static final float DIM_ALPHA = 0.35f;
     private static final String SEPARATOR = "  ·  ";
-    private static final String ABILITIES = "ABILITIES";
 
     private enum Kind {
         EXTRA,
@@ -56,7 +59,13 @@ final class DossierFooter {
     private final List<Line> lines;
     private final int separatorWidth;
 
-    private DossierFooter(Graphics2D measuring, DossierExtras extras, List<Item> abilities, int width) {
+    private DossierFooter(
+            Graphics2D measuring,
+            Game game,
+            DossierExtras extras,
+            List<Item> abilities,
+            int width,
+            SupportedLanguage language) {
         this.extras = extras;
         this.separatorWidth = DossierPaint.width(measuring, SEPARATOR, ABILITY_SIZE);
         List<Piece> extraPieces = new ArrayList<>();
@@ -65,9 +74,9 @@ final class DossierFooter {
         }
         List<Piece> abilityPieces = new ArrayList<>();
         if (!abilities.isEmpty()) {
-            abilityPieces.add(labelPiece(measuring));
+            abilityPieces.add(labelPiece(measuring, language));
             for (Item ability : abilities) {
-                abilityPieces.add(abilityPiece(measuring, ability));
+                abilityPieces.add(abilityPiece(measuring, game, ability));
             }
         }
         this.lines = layout(extraPieces, abilityPieces, width);
@@ -101,8 +110,14 @@ final class DossierFooter {
         return total;
     }
 
-    static DossierFooter of(Graphics2D measuring, DossierExtras extras, List<Item> abilities, int width) {
-        return new DossierFooter(measuring, extras, abilities, width);
+    static DossierFooter of(
+            Graphics2D measuring,
+            Game game,
+            DossierExtras extras,
+            List<Item> abilities,
+            int width,
+            SupportedLanguage language) {
+        return new DossierFooter(measuring, game, extras, abilities, width, language);
     }
 
     int height() {
@@ -179,18 +194,19 @@ final class DossierFooter {
         return lineTop + lineHeight / 2 + 7;
     }
 
-    private static Piece labelPiece(Graphics2D measuring) {
-        int width = DossierPaint.width(measuring, ABILITIES, 15);
+    private static Piece labelPiece(Graphics2D measuring, SupportedLanguage language) {
+        String label = Msg.of("image.dossier.abilities").build(language);
+        int width = DossierPaint.width(measuring, label, 15);
         return new Piece(
                 Kind.LABEL,
                 width,
                 false,
                 (g2, x, lineTop, lineHeight) ->
-                        DossierPaint.text(g2, ABILITIES, 15, DossierPaint.MUTED, x, baseline(lineTop, lineHeight)));
+                        DossierPaint.text(g2, label, 15, DossierPaint.MUTED, x, baseline(lineTop, lineHeight)));
     }
 
-    private static Piece abilityPiece(Graphics2D measuring, Item ability) {
-        String name = ability.name().toUpperCase(Locale.ROOT);
+    private static Piece abilityPiece(Graphics2D measuring, Game game, Item ability) {
+        String name = PlayerAreaText.itemName(game, ability).toUpperCase(Locale.ROOT);
         Color colour = ability.isSpent() ? DossierPaint.DIM : DossierPaint.TEXT;
         int width = DossierPaint.width(measuring, name, ABILITY_SIZE);
         return new Piece(

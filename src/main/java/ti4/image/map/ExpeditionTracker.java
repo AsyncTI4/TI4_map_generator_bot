@@ -5,6 +5,7 @@ import java.util.List;
 import ti4.game.Expeditions;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
 import ti4.image.draw.PaImage;
 import ti4.image.draw.PlayerTokens;
 import ti4.service.game.ArtificialGodsService;
@@ -34,7 +35,7 @@ final class ExpeditionTracker {
         }
         Expeditions exp = game.getExpeditions();
 
-        PaImage.drawGeneral(g2, x, y, "Expeditions.png");
+        PaImage.drawGeneral(g2, x, y, "Expeditions.png", Lang.of(game));
         List<Claim> claims = List.of(
                 new Claim(exp.getTradeGoods(), 47, 101),
                 new Claim(exp.getFiveRes(), 114, 5),

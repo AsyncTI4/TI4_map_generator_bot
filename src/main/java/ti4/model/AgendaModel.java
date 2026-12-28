@@ -113,6 +113,11 @@ public class AgendaModel implements ModelInterface, EmbeddableModel {
         return Optional.ofNullable(mapText).orElse("");
     }
 
+    public String localizedMapText(SupportedLanguage language) {
+        String translated = Mapper.getLocalizedText().field(ModelType.AGENDA, alias, "text1", null, language);
+        return translated == null ? getMapText() : translated.replace('\n', ' ');
+    }
+
     public String footnote() {
         return switch (alias) {
             case "mutiny" ->

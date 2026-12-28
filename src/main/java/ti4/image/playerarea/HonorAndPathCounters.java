@@ -5,6 +5,8 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsTEButto
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TwilightsFallMonumentsButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.OutlinedText;
 import ti4.service.VeiledHeartService;
 import ti4.service.game.MonumentsService;
@@ -36,48 +38,94 @@ final class HonorAndPathCounters {
         if (!hasCounters) {
             int tokenOffset = 50;
             if (hasAuraVault) {
-                OutlinedText.drawCenteredWhiteOnBlack(g2, auraTokens(game, player), x, y + tokenOffset);
+                OutlinedText.drawCenteredWhiteOnBlack(g2, auraTokens(game, player, ctx.language()), x, y + tokenOffset);
                 tokenOffset += 50;
             }
             if (hasPharusIustitiae) {
-                OutlinedText.drawCenteredWhiteOnBlack(g2, pharusTokens(game, player), x, y + tokenOffset);
+                OutlinedText.drawCenteredWhiteOnBlack(
+                        g2, pharusTokens(game, player, ctx.language()), x, y + tokenOffset);
             }
             return xDeltaFromRight + BLOCK_WIDTH;
         }
         if (game.isVeiledHeartMode()) {
             OutlinedText.drawCenteredWhiteOnBlack(
-                    g2, "Veiled Cards: " + VeiledHeartService.countVeiledCards(player), x, y + 50);
+                    g2,
+                    Msg.of("image.counter.veiled")
+                            .with("count", String.valueOf(VeiledHeartService.countVeiledCards(player)))
+                            .build(ctx.language()),
+                    x,
+                    y + 50);
         } else {
-            drawCounters(g2, player, x, y);
+            drawCounters(g2, player, ctx.language(), x, y);
         }
         if (hasAuraVault) {
-            OutlinedText.drawCenteredWhiteOnBlack(g2, auraTokens(game, player), x, y + 150);
+            OutlinedText.drawCenteredWhiteOnBlack(g2, auraTokens(game, player, ctx.language()), x, y + 150);
         }
         if (hasPharusIustitiae) {
-            OutlinedText.drawCenteredWhiteOnBlack(g2, pharusTokens(game, player), x, y + (hasAuraVault ? 200 : 150));
+            OutlinedText.drawCenteredWhiteOnBlack(
+                    g2, pharusTokens(game, player, ctx.language()), x, y + (hasAuraVault ? 200 : 150));
         }
         return xDeltaFromRight + BLOCK_WIDTH;
     }
 
-    private static void drawCounters(Graphics2D g2, Player player, int x, int y) {
+    private static void drawCounters(Graphics2D g2, Player player, SupportedLanguage language, int x, int y) {
         if (player.getHonorCounter() > 0 || player.getDishonorCounter() > 0) {
-            OutlinedText.drawCenteredWhiteOnBlack(g2, "Honor Count: " + player.getHonorCounter(), x, y + 50);
+            OutlinedText.drawCenteredWhiteOnBlack(
+                    g2,
+                    Msg.of("image.counter.honor")
+                            .with("count", String.valueOf(player.getHonorCounter()))
+                            .build(language),
+                    x,
+                    y + 50);
         } else if (player.getSteelbalanceCounter() > 0 || player.getStarbalanceCounter() > 0) {
-            OutlinedText.drawCenteredWhiteOnBlack(g2, "Steel Count: " + player.getSteelbalanceCounter(), x, y + 50);
-            OutlinedText.drawCenteredWhiteOnBlack(g2, "Star Count: " + player.getStarbalanceCounter(), x, y + 100);
+            OutlinedText.drawCenteredWhiteOnBlack(
+                    g2,
+                    Msg.of("image.counter.steel")
+                            .with("count", String.valueOf(player.getSteelbalanceCounter()))
+                            .build(language),
+                    x,
+                    y + 50);
+            OutlinedText.drawCenteredWhiteOnBlack(
+                    g2,
+                    Msg.of("image.counter.star")
+                            .with("count", String.valueOf(player.getStarbalanceCounter()))
+                            .build(language),
+                    x,
+                    y + 100);
         } else {
-            OutlinedText.drawCenteredWhiteOnBlack(g2, "Path Token Count: " + player.getPathTokenCounter(), x, y + 50);
+            OutlinedText.drawCenteredWhiteOnBlack(
+                    g2,
+                    Msg.of("image.counter.path")
+                            .with("count", String.valueOf(player.getPathTokenCounter()))
+                            .build(language),
+                    x,
+                    y + 50);
         }
         if (player.getDishonorCounter() > 0) {
-            OutlinedText.drawCenteredWhiteOnBlack(g2, "Dishonor Count: " + player.getDishonorCounter(), x, y + 100);
+            OutlinedText.drawCenteredWhiteOnBlack(
+                    g2,
+                    Msg.of("image.counter.dishonor")
+                            .with("count", String.valueOf(player.getDishonorCounter()))
+                            .build(language),
+                    x,
+                    y + 100);
         }
     }
 
-    private static String auraTokens(Game game, Player player) {
-        return "Aura Tokens: " + TwilightsFallMonumentsButtonHandler.getYellowTfMonumentCommandTokenCount(game, player);
+    private static String auraTokens(Game game, Player player, SupportedLanguage language) {
+        return Msg.of("image.counter.aura")
+                .with(
+                        "count",
+                        String.valueOf(
+                                TwilightsFallMonumentsButtonHandler.getYellowTfMonumentCommandTokenCount(game, player)))
+                .build(language);
     }
 
-    private static String pharusTokens(Game game, Player player) {
-        return "Pharus Tokens: " + MonumentsTEButtonHandler.getKeleresMonumentCommandTokenCount(game, player);
+    private static String pharusTokens(Game game, Player player, SupportedLanguage language) {
+        return Msg.of("image.counter.pharus")
+                .with(
+                        "count",
+                        String.valueOf(MonumentsTEButtonHandler.getKeleresMonumentCommandTokenCount(game, player)))
+                .build(language);
     }
 }

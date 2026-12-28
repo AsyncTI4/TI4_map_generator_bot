@@ -53,7 +53,7 @@ import ti4.service.playerarea.PlayerAreaFacts.Kind;
 import ti4.service.playerarea.PlayerAreaFacts.State;
 
 @UtilityClass
-class PlayerAreaText {
+public class PlayerAreaText {
 
     private static final String SEPARATOR = " · ";
     private static final int EXTRAS_MAX_CHARACTERS = 3800;
@@ -331,7 +331,7 @@ class PlayerAreaText {
                 .collect(Collectors.joining());
     }
 
-    static String itemName(Game game, Item item) {
+    public static String itemName(Game game, Item item) {
         var lang = Lang.of(game);
         if (lang.isEnglish()) return item.name();
         ModelType type = switch (item.kind()) {

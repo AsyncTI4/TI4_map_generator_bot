@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Msg;
 import ti4.image.draw.ColorUtil;
 import ti4.image.draw.ImageText;
 import ti4.image.io.Fonts;
@@ -48,11 +49,17 @@ final class StrategyCardRow {
             int width = ImageText.stringWidth(g2, Integer.toString(sc));
             if (tradeGoods > 0) {
                 g2.setFont(Fonts.ti(24));
-                width = Math.max(width, ImageText.stringWidth(g2, "TG:" + tradeGoods));
+                width = Math.max(width, ImageText.stringWidth(g2, tradeGoodsText(ctx, tradeGoods)));
             }
             labels.add(new Label(sc, tradeGoods, width));
         }
         return labels;
+    }
+
+    private static String tradeGoodsText(RenderContext ctx, int count) {
+        return Msg.of("image.header.tradeGoods")
+                .with("count", String.valueOf(count))
+                .build(ctx.language());
     }
 
     private static void drawLabel(RenderContext ctx, Graphics2D g2, Label label, int x, int baseline) {
@@ -81,7 +88,7 @@ final class StrategyCardRow {
             if (label.tradeGoods() > 0) {
                 g2.setFont(Fonts.ti(24));
                 g2.setColor(Color.WHITE);
-                String tgMsg = "TG:" + label.tradeGoods();
+                String tgMsg = tradeGoodsText(ctx, label.tradeGoods());
                 int tgMsgTextWidth = ImageText.stringWidth(g2, tgMsg);
                 ImageText.drawString(g2, tgMsg, x + textWidth / 2 - tgMsgTextWidth / 2, baseline + 30);
             }

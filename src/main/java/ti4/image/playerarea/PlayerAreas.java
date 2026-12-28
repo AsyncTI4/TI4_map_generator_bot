@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Msg;
 import ti4.image.io.Fonts;
 
 public final class PlayerAreas {
@@ -74,7 +75,12 @@ public final class PlayerAreas {
         Graphics2D g2 = ctx.g2();
         g2.setFont(Fonts.ti(32));
         g2.setColor(Color.WHITE);
-        return drawWrapped(g2, "Spectators: " + spectatorNames, x, y + SPECTATORS_GAP, totalWidth - x);
+        return drawWrapped(
+                g2,
+                Msg.of("image.spectators").build(ctx.language()) + " " + spectatorNames,
+                x,
+                y + SPECTATORS_GAP,
+                totalWidth - x);
     }
 
     private static int drawWrapped(Graphics2D g2, String text, int x, int y, float maxWidth) {

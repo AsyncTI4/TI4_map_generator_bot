@@ -19,6 +19,8 @@ import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.HydromorphicHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.model.AbilityModel;
@@ -445,7 +447,9 @@ public record PlayerAreaFacts(
         if (hiddenOwners.test(owner)) {
             return Item.of(Kind.BORROWED_COMMANDER, HIDDEN_COMMANDER_ID + index, HIDDEN_COMMANDER_NAME, state);
         }
-        String name = commander.getName(game) + " (" + source + ")";
+        String name = Mapper.getLocalizedText()
+                        .field(ModelType.LEADER, commander.getId(), "name", commander.getName(game), Lang.of(game))
+                + " (" + source + ")";
         return Item.of(Kind.BORROWED_COMMANDER, commander.getId(), name, state);
     }
 
@@ -513,12 +517,12 @@ public record PlayerAreaFacts(
     }
 
     private static Item allianceItem(Game game, String noteId, @Nullable PromissoryNoteModel model) {
-        String noteName = model == null ? noteId : model.getName();
+        String noteName = model == null ? noteId : model.localizedName(Lang.of(game));
         Player owner = game.getPNOwner(noteId);
         Optional<Leader> commander = owner == null ? Optional.empty() : owner.getLeader(Constants.COMMANDER);
         String name = commander
                 .flatMap(Leader::getLeaderModel)
-                .map(leader -> noteName + ": " + leader.getName())
+                .map(leader -> noteName + ": " + leader.localizedName(Lang.of(game)))
                 .orElse(noteName);
         State state = commander.map(Leader::isLocked).orElse(false) ? State.LOCKED : State.READY;
         return Item.of(Kind.PROMISSORY, noteId, name, state);
@@ -532,7 +536,7 @@ public record PlayerAreaFacts(
             boolean shown =
                     game.isShowOwnedPNsInPlayerArea() || model.getFaction().isPresent() || model.getPlayImmediately();
             if (shown) {
-                notes.add(Item.of(Kind.OWN_PROMISSORY, noteId, model.getName(), State.READY));
+                notes.add(Item.of(Kind.OWN_PROMISSORY, noteId, model.localizedName(Lang.of(game)), State.READY));
             }
         }
         notes.sort(BY_NAME);

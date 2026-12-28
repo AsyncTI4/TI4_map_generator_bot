@@ -7,6 +7,7 @@ import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 
 /**
@@ -61,5 +62,15 @@ class ImageLabelsTest {
         assertThat(ImageLabels.npc(language)).isEqualTo("НИП");
         assertThat(ImageLabels.out(language)).isEqualTo("ВНЕ ИГРЫ");
         assertThat(ImageLabels.victoryPoints(language)).isEqualTo("ПО");
+    }
+
+    @Test
+    void mapAndPlayerAreaLabelsRenderTheOldEnglishText() {
+        assertThat(Msg.of("image.header.round").with("round", "4").build(SupportedLanguage.EN))
+                .isEqualTo("ROUND: 4");
+        assertThat(Msg.of("image.dossier.tokens").build(SupportedLanguage.EN))
+                .isEqualTo("COMMAND TOKENS T/F/S · SUPPLY");
+        assertThat(Msg.of("image.tile.corsairsCove").build(SupportedLanguage.EN))
+                .isEqualTo("Corsairs' Cove");
     }
 }

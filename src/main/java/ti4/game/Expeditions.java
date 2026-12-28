@@ -132,7 +132,7 @@ public class Expeditions {
         Player player = game.getPlayerFromColorOrFaction(faction);
         return player != null
                 ? (game.isFowMode() && !FoWHelper.canSeeStatsOfPlayer(game, player, viewingPlayer)
-                        ? "Someone"
+                        ? Msg.of("fow.someoneCapital").build(game)
                         : player.getRepresentation(false, false))
                 : "-";
     }
@@ -150,7 +150,7 @@ public class Expeditions {
     }
 
     public String printExpeditionInfo(Game game, Player player) {
-        StringBuilder sb = new StringBuilder("Thunder's Edge Expedition Status:");
+        StringBuilder sb = new StringBuilder(Msg.of("common.expeditions.status").build(game));
         for (Entry<String, String> exp : expeditionFactions.entrySet()) {
             sb.append("\n> ").append(getExpeditionEmoji(exp.getKey(), game));
             sb.append(' ').append(playerInfo(game, player, exp.getValue()));

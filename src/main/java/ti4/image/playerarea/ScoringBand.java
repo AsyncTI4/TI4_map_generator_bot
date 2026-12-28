@@ -16,6 +16,9 @@ import java.util.Locale;
 import java.util.Map;
 import javax.annotation.Nullable;
 import ti4.game.Player;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.image.draw.ImageLabels;
 import ti4.image.draw.ImageText;
 import ti4.image.draw.PlayerTokens;
 import ti4.image.io.Fonts;
@@ -100,10 +103,11 @@ public final class ScoringBand {
             int highestScore,
             Map<Integer, List<Token>> track,
             List<Card> cards,
-            List<OrderRow> turnOrder) {
+            List<OrderRow> turnOrder,
+            SupportedLanguage language) {
 
         public Data(int goal, int extendedGoal, int highestScore, Map<Integer, List<Token>> track, List<Card> cards) {
-            this(goal, extendedGoal, highestScore, track, cards, List.of());
+            this(goal, extendedGoal, highestScore, track, cards, List.of(), SupportedLanguage.EN);
         }
     }
 
@@ -144,10 +148,10 @@ public final class ScoringBand {
         drawTrack(g2, style, data, x + PAD, y + PAD, boxWidth, boxes, trackTokens);
         for (int index = 0; index < data.cards().size(); index++) {
             Rectangle box = bounds.get(index);
-            drawCard(g2, style, data.cards().get(index), box);
+            drawCard(g2, style, data.cards().get(index), box, data.language());
         }
         if (strip != null) {
-            drawTurnOrder(g2, data.turnOrder(), strip);
+            drawTurnOrder(g2, data.turnOrder(), strip, data.language());
         }
         return new Drawn(y + height, bounds);
     }
@@ -189,8 +193,8 @@ public final class ScoringBand {
         return Math.max(1, (width + SEAT_GAP) / (SEAT_MIN + SEAT_GAP));
     }
 
-    private static void drawTurnOrder(Graphics2D g2, List<OrderRow> rows, Rectangle strip) {
-        DossierPaint.caption(g2, "TURN ORDER", strip.x, strip.y + 15);
+    private static void drawTurnOrder(Graphics2D g2, List<OrderRow> rows, Rectangle strip, SupportedLanguage language) {
+        DossierPaint.caption(g2, Msg.of("image.scoring.turnOrder").build(language), strip.x, strip.y + 15);
         int top = strip.y + ORDER_CAPTION;
         int perLine = seatsPerLine(strip.width);
         int seatHeight = seatHeight(rows, strip, perLine);
@@ -439,7 +443,8 @@ public final class ScoringBand {
         }
     }
 
-    private static void drawCard(Graphics2D g2, PlayerAreaStyle style, Card card, Rectangle box) {
+    private static void drawCard(
+            Graphics2D g2, PlayerAreaStyle style, Card card, Rectangle box, SupportedLanguage language) {
         Color accent = switch (card.stage()) {
             case STAGE_ONE -> STAGE_ONE;
             case STAGE_TWO -> STAGE_TWO;
@@ -461,18 +466,18 @@ public final class ScoringBand {
             g2.setColor(card.revealed() ? DossierPaint.withAlpha(accent, 150) : DossierPaint.EDGE);
             g2.draw(frame);
         }
-        String caption = stageLabel(card) + " · " + card.worth() + " VP";
+        String caption = stageLabel(card, language) + " · " + card.worth() + " " + ImageLabels.victoryPoints(language);
         DossierPaint.caption(g2, caption.toUpperCase(Locale.ROOT), box.x + 10, box.y + 24);
         drawTitle(g2, card, box.x + 10, box.y + 50, box.width - 20);
         drawCardTokens(g2, card.scorers(), box.x + 10, box.y + CARD_TOKENS_TOP, cardTokenColumns(box.width));
     }
 
-    private static String stageLabel(Card card) {
+    private static String stageLabel(Card card, SupportedLanguage language) {
         String number = card.number() > 0 ? " (" + card.number() + ")" : "";
         return switch (card.stage()) {
-            case STAGE_ONE -> "Stage I" + number;
-            case STAGE_TWO -> "Stage II" + number;
-            case CUSTOM -> "Other";
+            case STAGE_ONE -> Msg.of("image.scoring.stageOne").build(language) + number;
+            case STAGE_TWO -> Msg.of("image.scoring.stageTwo").build(language) + number;
+            case CUSTOM -> Msg.of("image.scoring.other").build(language);
         };
     }
 
