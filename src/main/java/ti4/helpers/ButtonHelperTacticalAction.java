@@ -481,10 +481,7 @@ public final class ButtonHelperTacticalAction {
         String message = TacticalActionMessages.representation("scs.production.promptUnits", player)
                 .build(player);
         String message3 = Msg.of("scs.production.value")
-                        .with(
-                                "value",
-                                String.valueOf(
-                                        Helper.getProductionValue(player, game, game.getTileByPosition(pos), false)))
+                        .with("value", Helper.getProductionValue(player, game, game.getTileByPosition(pos), false))
                         .build(player)
                 + "\n";
         Tile buildTile = game.getTileByPosition(pos);

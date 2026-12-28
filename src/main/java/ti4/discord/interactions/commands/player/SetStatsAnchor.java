@@ -36,7 +36,7 @@ class SetStatsAnchor extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Msg.of("command.setStatsAnchor.tileIdNotValid")
-                            .with("tileID", String.valueOf(tileID))
+                            .with("tileID", tileID)
                             .build(getGame()));
             return;
         }

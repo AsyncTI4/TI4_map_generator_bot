@@ -54,7 +54,7 @@ class SCPick extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Msg.of("command.scPick.playerMayNotPickAnother")
-                            .with("maxSCsPerPlayer", String.valueOf(maxSCsPerPlayer))
+                            .with("maxSCsPerPlayer", maxSCsPerPlayer)
                             .build(game));
             return;
         }

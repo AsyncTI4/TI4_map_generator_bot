@@ -232,7 +232,7 @@ public class StartScenario extends GameStateSubcommand {
                 MessageHelper.sendMessageToChannel(
                         game.getMainGameChannel(),
                         Msg.of("setup.startScenario.multiplePeopleTiedAuctionBid")
-                                .with("highest", String.valueOf(highest))
+                                .with("highest", highest)
                                 .build(game));
                 List<Button> buttons = new ArrayList<>();
                 Player mentak = game.getPlayerFromColorOrFaction("hacan");
@@ -248,7 +248,7 @@ public class StartScenario extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     game.getActionsChannel(),
                     Msg.of("setup.startScenario.therePlayersRemainingWhoNeed")
-                            .with("amountRemaining", String.valueOf(amountRemaining))
+                            .with("amountRemaining", amountRemaining)
                             .build(game));
         }
     }

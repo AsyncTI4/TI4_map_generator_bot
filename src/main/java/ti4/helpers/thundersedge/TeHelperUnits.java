@@ -79,11 +79,11 @@ public final class TeHelperUnits {
             String planetRep = Helper.getPlanetRepresentation(planet, game);
             String boringMsg = Msg.of("faction.deployedARevenantOn")
                     .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
-                    .with("planetRep", planetRep)
+                    .with("planet", planetRep)
                     .build(game);
             String flavorMsg = Msg.of("faction.revenantLanding")
                     .with("origin", tkRevenant ? "space" : "breach")
-                    .with("planetRep", planetRep)
+                    .with("planet", planetRep)
                     .build(game);
 
             String msg = RandomHelper.isOneInX(20) ? flavorMsg : boringMsg;

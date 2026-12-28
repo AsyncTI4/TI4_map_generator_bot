@@ -2374,7 +2374,7 @@ public class ExploreService {
             kind = "both";
         }
         return Msg.of("explore.dmz.yoted")
-                .with("player", Arg.player(owner, PlayerForm.UNFOGGED))
+                .withPlayer(owner, PlayerForm.UNFOGGED)
                 .with("kind", kind)
                 .with("ground", String.join("", groundForces))
                 .with("groundCount", groundForces.size())

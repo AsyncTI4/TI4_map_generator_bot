@@ -36,8 +36,8 @@ class AgendaResolveTextTest extends BaseTi4Test {
                 old += ".";
                 assertThat(en(Msg.of("agenda.resolve.armsReduction.remove")
                                 .with("player", Arg.raw(REP))
-                                .with("cruisers", Arg.count(cruisers))
-                                .with("dreadnoughts", Arg.count(dreads))))
+                                .with("cruisers", cruisers)
+                                .with("dreadnoughts", dreads)))
                         .isEqualTo(old);
             }
         }
@@ -70,7 +70,7 @@ class AgendaResolveTextTest extends BaseTi4Test {
                                 .with("player", Arg.raw(REP))
                                 .with("units", Arg.raw("UU"))
                                 .with("planet", Arg.raw("jord"))
-                                .with("count", Arg.count(count))
+                                .with("count", count)
                                 .with("fow", fow ? "yes" : "no")))
                         .isEqualTo(old);
             }

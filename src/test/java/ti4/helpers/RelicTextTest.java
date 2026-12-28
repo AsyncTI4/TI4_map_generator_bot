@@ -25,7 +25,7 @@ class RelicTextTest extends BaseTi4Test {
             assertThat(en(Msg.of("explore.relic.fragments.sent")
                             .with("sender", Arg.raw(P))
                             .with("receiver", Arg.raw("<@2> Other"))
-                            .with("count", Arg.count(count))
+                            .with("count", count)
                             .with("trait", Arg.raw("cultural"))
                             .with("emoji", Arg.raw("<:cf:1>"))))
                     .isEqualTo(old);

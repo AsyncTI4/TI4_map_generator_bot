@@ -185,8 +185,7 @@ public class SabotageService {
     }
 
     private static Msg withPlayerOrFog(Msg msg, Game game, Player player) {
-        return msg.with("fog", Arg.yesNo(game.isFowMode()))
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING));
+        return msg.with("fog", Arg.yesNo(game.isFowMode())).withPlayer(player, PlayerForm.REPRESENTATION_NO_PING);
     }
 
     public static boolean wasWindowCanceled(Game game, String messageId) {

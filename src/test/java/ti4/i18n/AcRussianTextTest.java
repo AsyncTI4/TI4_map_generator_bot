@@ -24,7 +24,7 @@ class AcRussianTextTest {
     void randomDiscardUsesRussianPluralForms(long count, String expected) {
         assertThat(ru(Msg.of("ac.discard.discardedRandom")
                         .with("player", Arg.raw("@Ann"))
-                        .with("count", Arg.count(count))))
+                        .with("count", count)))
                 .isEqualTo("@Ann сбрасывает " + expected + ".");
     }
 
@@ -34,7 +34,7 @@ class AcRussianTextTest {
         assertThat(ru(Msg.of("ac.resolve.salvage.stole")
                         .with("player", Arg.raw("@Ann"))
                         .with("target", Arg.raw("@Bob"))
-                        .with("count", Arg.count(count))))
+                        .with("count", count)))
                 .isEqualTo("@Ann крадёт " + expected + " у игрока @Bob картой _«Трофеи»_.");
     }
 
@@ -58,7 +58,7 @@ class AcRussianTextTest {
         return Msg.of("ac.resolve.cripple.actor")
                 .with("player", Arg.raw("@Ann"))
                 .with("planet", Arg.raw("Mecatol Rex"))
-                .with("count", Arg.count(count));
+                .with("count", count);
     }
 
     @Test

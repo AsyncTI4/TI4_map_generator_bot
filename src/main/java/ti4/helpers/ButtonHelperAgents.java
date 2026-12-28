@@ -132,9 +132,7 @@ public final class ButtonHelperAgents {
                 for (int x = 1; x < totalUnits + 1 && x < 2; x++) {
                     Button validTile2 = Buttons.red(
                             factionChecker + "arboAgentOn_" + tile.getPosition() + "_" + unitName,
-                            Msg.of("common.remove.button")
-                                    .with("count", String.valueOf(x))
-                                    .with("unit", prettyName),
+                            Msg.of("common.remove.button").with("count", x).with("unit", prettyName),
                             Lang.of(player),
                             unitKey.unitEmoji());
                     buttons.add(validTile2);

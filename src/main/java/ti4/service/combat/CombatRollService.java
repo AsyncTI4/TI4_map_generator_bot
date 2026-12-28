@@ -533,10 +533,7 @@ public class CombatRollService {
         if (game.isFowMode() && rollType == CombatRollType.AFB && ButtonHelper.isTileSmothered(game, tile, player)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    notice(
-                            Msg.of("combat.notes.afbSmothered")
-                                    .with("player", Arg.player(player, PlayerForm.REPRESENTATION)),
-                            player));
+                    notice(Msg.of("combat.notes.afbSmothered").withPlayer(player), player));
             return 0;
         }
         if (XytherisLeadersHandler.offerHeroUnitAbilityRoll(event, game, player, tile, combatOnHolder, rollType)) {
@@ -785,7 +782,7 @@ public class CombatRollService {
                                     .with("planet", planetName)
                                     .with("tile", tile.getPosition())
                                     .with("color", Arg.color(player.getColor()))
-                                    .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                                    .withPlayer(player, PlayerForm.FACTION_EMOJI)
                                     .with("type", CombatMessageHelper.rollTypeName(rollType)),
                             player));
             return 0;
@@ -2540,7 +2537,7 @@ public class CombatRollService {
 
                     if (misses > 0 && !extraRollsCount) {
                         extra.append(Msg.of("combat.notes.thalnosDestroyed")
-                                .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                                .withPlayer(player, PlayerForm.FACTION_EMOJI)
                                 .with("count", misses)
                                 .with("unit", unitModel.getName())
                                 .build(lang));
@@ -2557,7 +2554,7 @@ public class CombatRollService {
                             MessageHelper.sendMessageToChannel(
                                     event.getMessageChannel(),
                                     Msg.of("combat.notes.thalnosMissesKept")
-                                            .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
                                             .with("count", misses)
                                             .with("unit", unitModel.getName())
                                             .build(lang));
@@ -3135,7 +3132,7 @@ public class CombatRollService {
         if (totalHits > 0 && usesX89c4) {
             afterTotal += "\n"
                     + Msg.of("combat.notes.x89Hits")
-                            .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
                             .with("count", totalHits / 2)
                             .with("tech", Mapper.getTech("x89c4").getNameRepresentation())
                             .build(lang);
@@ -3151,7 +3148,7 @@ public class CombatRollService {
             thalnosRerollOffered = true;
             afterTotal += "\n"
                     + Msg.of("combat.notes.crownOfThalnos")
-                            .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
                             .with("count", totalMisses)
                             .build(lang);
             payloadBuilder.addNote(new CombatRollPayload.CombatRollNote(

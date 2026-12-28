@@ -6,7 +6,6 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -34,7 +33,7 @@ class RelicExhaust extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Msg.of("explore.relic.command.exhausted")
-                            .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .with("relic", relicName),
                     getGame());
         } else {

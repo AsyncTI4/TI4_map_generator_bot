@@ -89,7 +89,7 @@ class AddToSplice extends GameStateSubcommand {
                         Msg.of("tf.addToSplice.spliceHasFollowingOrderParticipants")
                                 .with(
                                         "buttonHelperTwilightsFall",
-                                        String.valueOf(ButtonHelperTwilightsFall.getSpliceOrderString(participants)))
+                                        ButtonHelperTwilightsFall.getSpliceOrderString(participants))
                                 .build(game));
             }
         }

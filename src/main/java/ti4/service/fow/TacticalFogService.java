@@ -160,9 +160,7 @@ public class TacticalFogService {
         MessageHelper.sendMessageToChannel(
                 GMService.getGMChannel(game),
                 Msg.of("fow.tacticalFog.tacticalFogChartedSystemsEvery")
-                        .with(
-                                "chartedSystems",
-                                String.valueOf(chartedSystems(game).size()))
+                        .with("chartedSystems", chartedSystems(game).size())
                         .build(game));
     }
 

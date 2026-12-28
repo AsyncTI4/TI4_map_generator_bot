@@ -6,6 +6,7 @@ import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.Test;
 import ti4.game.Player;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 
@@ -18,7 +19,7 @@ class ButtonHelperTextsTest {
         when(player.getFactionEmoji()).thenReturn("<faction>");
 
         String text = Msg.of("faction.distantSuns.declined")
-                .with("player", ButtonHelperTexts.emojiArg(player))
+                .withPlayer(player, PlayerForm.FACTION_EMOJI)
                 .build(SupportedLanguage.EN);
 
         assertThat(text).contains("<color>").doesNotContain("<faction>");

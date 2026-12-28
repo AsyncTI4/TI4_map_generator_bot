@@ -76,8 +76,8 @@ public class ThirtyKAttachmentHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("explore.thirtyKAttachment.factoriesTurnTidyProfitGains")
-                        .with("planet", String.valueOf(Helper.getPlanetRepresentation(planetID, game)))
-                        .with("player", String.valueOf(player.getRepresentationNoPing()))
+                        .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .build(game));
         ButtonHelperStats.gainTGs(event, game, player, 1, false);
     }
@@ -116,9 +116,9 @@ public class ThirtyKAttachmentHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("explore.thirtyKAttachment.colonyRalliesReadiesAnd1")
-                        .with("player", String.valueOf(player.getRepresentationNoPing()))
-                        .with("planet", String.valueOf(Helper.getPlanetRepresentation(planetID, game)))
-                        .with("planet3", String.valueOf(planet.getResources()))
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planetID, game))
+                        .with("planet3", planet.getResources())
                         .build(game),
                 buttons);
     }
@@ -198,9 +198,9 @@ public class ThirtyKAttachmentHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("explore.thirtyKAttachment.hostileWorldTakesItsToll")
-                        .with("player", String.valueOf(player.getRepresentationNoPing()))
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("results", String.valueOf(results))
-                        .with("destroyed", String.valueOf(destroyed))
+                        .with("destroyed", destroyed)
                         .build(game));
     }
 

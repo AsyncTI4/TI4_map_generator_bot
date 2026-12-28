@@ -24,7 +24,7 @@ class HitAssignmentResultTextTest extends BaseTi4Test {
     }
 
     private static String line(String key, int amount) {
-        return en(Msg.of(key).with("count", Arg.count(amount)).with("unit", Arg.raw(UNIT)));
+        return en(Msg.of(key).with("count", amount).with("unit", Arg.raw(UNIT)));
     }
 
     @Test
@@ -32,9 +32,9 @@ class HitAssignmentResultTextTest extends BaseTi4Test {
         for (int hits : COUNTS) {
             assertThat(en(Msg.of("combat.assign.header")
                             .with("player", Arg.raw(P))
-                            .with("count", Arg.count(hits))))
+                            .with("count", hits)))
                     .isEqualTo(P + " assigned " + (hits == 1 ? "the hit" : "hits") + " in the following way:");
-            assertThat(en(Msg.of("combat.assign.summaryHeader").with("count", Arg.count(hits))))
+            assertThat(en(Msg.of("combat.assign.summaryHeader").with("count", hits)))
                     .isEqualTo("The hit" + (hits == 1 ? "" : "s") + " would be assigned in the following way:");
         }
         assertThat(en(Msg.of("combat.assign.noHits").with("player", Arg.raw(P))))
@@ -52,9 +52,9 @@ class HitAssignmentResultTextTest extends BaseTi4Test {
             assertThat(line("combat.assign.wouldRemove", min)).isEqualTo("Would remove " + min + ' ' + UNIT);
             assertThat(line("combat.assign.madeSustained", min)).isEqualTo("Made " + min + ' ' + UNIT + " sustained");
             assertThat(line("combat.assign.booBoo", min)).isEqualTo(min + " " + UNIT + " got a boo boo 🤕");
-            assertThat(en(Msg.of("combat.assign.valkyrieExoskeleton").with("count", Arg.count(min))))
+            assertThat(en(Msg.of("combat.assign.valkyrieExoskeleton").with("count", min)))
                     .isEqualTo("Valkyrie Exoskeleton mech generated " + min + " hit" + (min == 1 ? "" : "s"));
-            assertThat(en(Msg.of("combat.assign.destroyedMechs").with("count", Arg.count(min))))
+            assertThat(en(Msg.of("combat.assign.destroyedMechs").with("count", min)))
                     .isEqualTo("Destroyed " + min + " mech" + (min == 1 ? "" : "s"));
         }
         assertThat(line("combat.assign.repairedDuranium", 1))

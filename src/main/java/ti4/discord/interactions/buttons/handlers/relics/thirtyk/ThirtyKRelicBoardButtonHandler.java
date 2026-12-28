@@ -76,7 +76,7 @@ class ThirtyKRelicBoardButtonHandler {
                                 "player2",
                                 FoWHelper.identityOrColorIfCanSeeStats(
                                         game, owner, player, owner.getRepresentationNoPing()))
-                        .with("planetRep", planetRep)
+                        .with("planet", planetRep)
                         .build(game));
         if (owner != player) {
             String actor =
@@ -86,7 +86,7 @@ class ThirtyKRelicBoardButtonHandler {
                     Msg.of("homebrew.thirtyKRelicBoard.caught1OfYourInfantryOn")
                             .withPlayer(owner, PlayerForm.UNFOGGED)
                             .with("actor", actor)
-                            .with("planetRep", planetRep)
+                            .with("planet", planetRep)
                             .build(game));
         }
         ButtonHelper.deleteMessage(event);
@@ -109,8 +109,8 @@ class ThirtyKRelicBoardButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.thirtyKRelicBoard.chronoStasisFieldCollapsesPlaced")
-                        .with("player", String.valueOf(player.getRepresentationNoPing()))
-                        .with("planet", String.valueOf(Helper.getPlanetRepresentation(planetName, game)))
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);
     }
@@ -141,8 +141,8 @@ class ThirtyKRelicBoardButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.thirtyKRelicBoard.sleeperCellStirsPlaced1")
-                        .with("player", String.valueOf(player.getRepresentationNoPing()))
-                        .with("planet", String.valueOf(Helper.getPlanetRepresentation(choice, game)))
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(choice, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);
     }
@@ -163,7 +163,7 @@ class ThirtyKRelicBoardButtonHandler {
                     event.getMessageChannel(),
                     Msg.of("homebrew.thirtyKRelicBoard.packed4MoreInfantryOntoWith")
                             .withPlayer(player, PlayerForm.UNFOGGED)
-                            .with("planetRep", planetRep)
+                            .with("planet", planetRep)
                             .build(game),
                     pay);
         } else {
@@ -172,7 +172,7 @@ class ThirtyKRelicBoardButtonHandler {
                     event.getMessageChannel(),
                     Msg.of("homebrew.thirtyKRelicBoard.couldNotFeedTheCrowdsOn")
                             .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                            .with("planetRep", planetRep)
+                            .with("planet", planetRep)
                             .build(game));
         }
         removeOverpopulationChoicesFor(event, planetName);

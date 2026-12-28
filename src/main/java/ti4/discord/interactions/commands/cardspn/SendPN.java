@@ -148,7 +148,7 @@ class SendPN extends GameStateSubcommand {
         Msg message = (placeDirectlyInPlayArea
                         ? Msg.of("transaction.command.sentToPlayArea").with("pn", pnModel.getName())
                         : Msg.of("transaction.command.sentToHand"))
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("pnEmoji", CardEmojis.PN)
                 .with("target", Arg.player(targetPlayer, PlayerForm.REPRESENTATION_NO_PING));
         if (game.isFowMode()) {

@@ -21,7 +21,7 @@ public class TacticalMessages {
     }
 
     public static Msg buildButton(int productionValue) {
-        return Msg.of("tactical.move.build.button").with("value", String.valueOf(productionValue));
+        return Msg.of("tactical.move.build.button").with("value", productionValue);
     }
 
     public static Msg landButton(int count, String owner, String state, String unit, String planet) {
@@ -34,7 +34,7 @@ public class TacticalMessages {
 
     private static Msg landingButton(String key, int count, String owner, String state, String unit, String planet) {
         return Msg.of(key)
-                .with("count", String.valueOf(count))
+                .with("count", count)
                 .with("owner", owner)
                 .with("state", state)
                 .with("unit", unit)
@@ -52,7 +52,7 @@ public class TacticalMessages {
     private static Msg landing(String key, String playerEmoji, int count, String owner, String unit, String planet) {
         return Msg.of(key)
                 .with("player", playerEmoji)
-                .with("count", String.valueOf(count))
+                .with("count", count)
                 .with("owner", owner)
                 .with("unit", unit)
                 .with("planet", planet);
@@ -69,14 +69,14 @@ public class TacticalMessages {
 
     public static Msg distance(int distance, boolean condensed) {
         if (condensed) {
-            return Msg.of("tactical.summary.distanceCondensed").with("distance", String.valueOf(distance));
+            return Msg.of("tactical.summary.distanceCondensed").with("distance", distance);
         }
         return Msg.of("tactical.summary.distance").with("distance", distance);
     }
 
     public static Msg moved(int count, String owner, String state, String unitEmoji, @Nullable String planet) {
         return Msg.of("tactical.summary.moved")
-                .with("count", String.valueOf(count))
+                .with("count", count)
                 .with("owner", owner)
                 .with("state", state)
                 .with("unit", unitEmoji)
@@ -90,13 +90,13 @@ public class TacticalMessages {
 
     public static Msg exceedsMove(int distance, int moveValue, String bonus) {
         return Msg.of("tactical.summary.exceedsMove")
-                .with("distance", String.valueOf(distance))
-                .with("move", String.valueOf(moveValue))
+                .with("distance", distance)
+                .with("move", moveValue)
                 .with("bonus", bonus);
     }
 
     public static Msg gravityRifts(int bonus) {
-        return Msg.of("tactical.summary.gravityRifts").with("bonus", String.valueOf(bonus));
+        return Msg.of("tactical.summary.gravityRifts").with("bonus", bonus);
     }
 
     public static Msg deployMechButton(String planet) {

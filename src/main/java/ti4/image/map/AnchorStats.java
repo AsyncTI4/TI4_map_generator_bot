@@ -133,9 +133,7 @@ final class AnchorStats {
 
         int vpCount = player.getTotalVictoryPoints();
         point = MapPositionMapper.getPlayerStats(Constants.STATS_VP);
-        String vpLabel = Msg.of("image.stats.vpCount")
-                .with("vp", String.valueOf(vpCount))
-                .build(language);
+        String vpLabel = Msg.of("image.stats.vpCount").with("vp", vpCount).build(language);
         ImageText.drawString(g2, vpLabel, point.x + deltaX, point.y + deltaY);
 
         int totalSecrets = player.getSecrets().size();

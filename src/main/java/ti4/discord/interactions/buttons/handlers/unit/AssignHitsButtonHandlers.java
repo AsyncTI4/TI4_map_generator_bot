@@ -28,7 +28,6 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKActionCardHooks;
 import ti4.helpers.thirtyk.ThirtyKExploreHooks;
 import ti4.helpers.thirtyk.ThirtyKSecretHooks;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -337,7 +336,7 @@ class AssignHitsButtonHandlers {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("combat.hits.useButtons")
-                        .with("player", Arg.player(player, PlayerForm.UNFOGGED))
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(player),
                 buttons);
     }
@@ -377,7 +376,7 @@ class AssignHitsButtonHandlers {
     }
 
     private static Msg noPing(Msg key, Player player) {
-        return key.with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING));
+        return key.withPlayer(player, PlayerForm.REPRESENTATION_NO_PING);
     }
 
     private String getAssignHitsType(Game game, Player player) {

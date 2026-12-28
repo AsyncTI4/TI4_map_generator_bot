@@ -42,7 +42,7 @@ class PingActivePlayer extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("setup.pingActivePlayer.notFogWarGameJust")
-                            .with("activePlayer", String.valueOf(activePlayer.getRepresentationNoPing()))
+                            .with("activePlayer", activePlayer.getRepresentationNoPing())
                             .build(game));
             return;
         }

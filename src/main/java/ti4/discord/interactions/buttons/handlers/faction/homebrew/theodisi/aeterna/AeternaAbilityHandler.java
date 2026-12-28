@@ -351,7 +351,7 @@ public class AeternaAbilityHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("homebrew.aeternaAbility.chooseCapturedNeutralUnitsPlace")
-                        .with("tile", String.valueOf(tile.getRepresentationForButtons(game, player)))
+                        .with("tile", tile.getRepresentationForButtons(game, player))
                         .build(game),
                 buttons);
     }

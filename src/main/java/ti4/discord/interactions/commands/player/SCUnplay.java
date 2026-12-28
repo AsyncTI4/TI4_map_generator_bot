@@ -58,7 +58,7 @@ class SCUnplay extends GameStateSubcommand {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("command.scUnplay.strategyCardHasBeenFlipped")
-                        .with("cardEmojis", String.valueOf(CardEmojis.getSCFrontFromInteger(scToUnplay)))
+                        .with("cardEmojis", CardEmojis.getSCFrontFromInteger(scToUnplay))
                         .build(game));
     }
 }

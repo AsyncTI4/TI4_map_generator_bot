@@ -84,17 +84,17 @@ public class HacanFlagshipService {
         buttons.add(Buttons.doneDeleteButtons(Lang.of(game)).withLabel(closeLabel.build(game)));
 
         String message = Msg.of("common.hacanFlagship.prompt")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                .with("dice", String.valueOf(tot))
+                .withPlayer(player)
+                .with("dice", tot)
                 .with("flagship", flagship())
                 .with("fog", Arg.yesNo(game.isFowMode()))
-                .with("tg", String.valueOf(player.getTg()))
+                .with("tg", player.getTg())
                 .build(game);
         if (game.isFowMode()) {
             MessageHelper.sendMessageToCorrectChannel(
                     player,
                     Msg.of("common.hacanFlagship.fogTradeGoods")
-                            .with("tg", String.valueOf(player.getTg()))
+                            .with("tg", player.getTg())
                             .with("flagship", flagship()));
         }
         MessageHelper.sendMessageToEventChannelWithButtons(event, message, buttons);
@@ -132,7 +132,7 @@ public class HacanFlagshipService {
 
             String gain = player.gainTG(-1 * hits);
             String msg = Msg.of("common.hacanFlagship.spent")
-                    .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                     .with("hits", hits)
                     .with("gain", game.isFowMode() ? "" : " " + gain)
                     .build(game);

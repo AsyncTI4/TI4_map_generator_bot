@@ -1,10 +1,7 @@
 package ti4.helpers;
 
-import static ti4.helpers.ButtonHelperTexts.emojiArg;
-import static ti4.helpers.ButtonHelperTexts.nameArg;
 import static ti4.helpers.ButtonHelperTexts.planetArg;
 import static ti4.helpers.ButtonHelperTexts.sendToCorrectChannel;
-import static ti4.helpers.ButtonHelperTexts.unfoggedArg;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -133,7 +130,7 @@ public class ButtonHelperCommanders {
             MessageHelper.sendMessageToPlayerCardsInfoThread(
                     p2,
                     Msg.of("leader.mentak.hit")
-                            .with("player", unfoggedArg(p2))
+                            .withPlayer(p2, PlayerForm.UNFOGGED)
                             .with("struck", Arg.yesNo(RandomHelper.isOneInX(1000))),
                     stuffToTransButtons);
             sendToCorrectChannel(player, Msg.of("leader.mentak.sent").with("color", Arg.color(color)));
@@ -210,9 +207,8 @@ public class ButtonHelperCommanders {
         if (!game.playerHasLeaderUnlockedOrAlliance(player, "yincommander")) {
             return;
         }
-        StringBuilder summary = new StringBuilder(Msg.of("leader.yin.summary")
-                        .with("player", nameArg(player))
-                        .build(Lang.of(player)))
+        StringBuilder summary = new StringBuilder(
+                        Msg.of("leader.yin.summary").withPlayer(player).build(Lang.of(player)))
                 .append('\n');
         List<String> techsSummed = getVeldyrCommanderTechs(player, game, true);
         for (String tech : techsSummed) {
@@ -288,7 +284,7 @@ public class ButtonHelperCommanders {
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("leader.yin.chooseInfantry").with("player", unfoggedArg(player)),
+                Msg.of("leader.yin.chooseInfantry").withPlayer(player, PlayerForm.UNFOGGED),
                 game,
                 buttons);
     }
@@ -306,7 +302,7 @@ public class ButtonHelperCommanders {
         sendToCorrectChannel(
                 player,
                 Msg.of("leader.yin.removed")
-                        .with("player", emojiArg(player))
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI)
                         .with("place", ButtonHelper.getUnitHolderRep(unitHolder, tile, game)));
         RemoveUnitService.removeUnits(event, tile, game, player.getColor(), "1 infantry " + unitHName);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
@@ -511,7 +507,7 @@ public class ButtonHelperCommanders {
             switch (ButtonHelperAbilities.resolveOptionalTgGainMode(player, game)) {
                 case FOW_OPT_IN -> {
                     Msg mMessage = Msg.of("leader.letnev.mayGain")
-                            .with("player", unfoggedArg(player))
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("pillageRange", Arg.yesNo(false));
                     List<Button> buttons = new ArrayList<>();
                     buttons.add(Buttons.green(
@@ -524,7 +520,7 @@ public class ButtonHelperCommanders {
                 }
                 case RANGE_OPT_IN -> {
                     Msg mMessage = Msg.of("leader.letnev.mayGain")
-                            .with("player", unfoggedArg(player))
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("pillageRange", Arg.yesNo(true));
                     List<Button> buttons = new ArrayList<>();
                     buttons.add(Buttons.green(
@@ -537,7 +533,7 @@ public class ButtonHelperCommanders {
                 }
                 case AUTO -> {
                     Msg mMessage = Msg.of("leader.letnev.gained")
-                            .with("player", unfoggedArg(player))
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("tradeGoods", player.gainTG(1));
                     MessageHelper.sendMessageToChannel(event.getMessageChannel(), mMessage, game);
                     ButtonHelperAbilities.pillageCheck(player, game);
@@ -834,7 +830,7 @@ public class ButtonHelperCommanders {
                     sendToCorrectChannel(
                             player,
                             Msg.of("leader.muaat.gained")
-                                    .with("player", unfoggedArg(player))
+                                    .withPlayer(player, PlayerForm.UNFOGGED)
                                     .with("tradeGoods", player.gainTG(1))
                                     .with("reason", reason));
                     ButtonHelperAbilities.pillageCheck(player, game);
@@ -868,7 +864,7 @@ public class ButtonHelperCommanders {
             buttons.add(Buttons.declineDeleteButtons(Lang.of(player)));
             sendToCorrectChannel(
                     player,
-                    Msg.of("leader.galacticMovement.chooseActivePlayer").with("player", unfoggedArg(player)),
+                    Msg.of("leader.galacticMovement.chooseActivePlayer").withPlayer(player, PlayerForm.UNFOGGED),
                     buttons);
         }
         if (player.hasTech("tf-peaceaccords")) {
@@ -877,7 +873,9 @@ public class ButtonHelperCommanders {
             if (!buttons2.isEmpty()) {
                 buttons2.add(Buttons.declineDeleteButtons(Lang.of(player)));
                 sendToCorrectChannel(
-                        player, Msg.of("leader.peaceAccords.resolve").with("player", unfoggedArg(player)), buttons2);
+                        player,
+                        Msg.of("leader.peaceAccords.resolve").withPlayer(player, PlayerForm.UNFOGGED),
+                        buttons2);
             }
         }
         if (player.hasUnit("tk-sumerianrelay")) {
@@ -891,7 +889,7 @@ public class ButtonHelperCommanders {
 
     private static Msg muaatMayGain(Player player, Arg.Value reason, boolean pillageRange) {
         return Msg.of("leader.muaat.mayGain")
-                .with("player", unfoggedArg(player))
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("reason", reason)
                 .with("pillageRange", Arg.yesNo(pillageRange));
     }
@@ -958,11 +956,11 @@ public class ButtonHelperCommanders {
                 buttons.add(Buttons.drawOneActionCardDelete(Lang.of(game)));
                 buttons.add(Buttons.deleteButtons(Lang.of(game)));
                 sendToCorrectChannel(
-                        player, Msg.of("leader.nekro.drawActionCard").with("player", unfoggedArg(player)), buttons);
+                        player, Msg.of("leader.nekro.drawActionCard").withPlayer(player, PlayerForm.UNFOGGED), buttons);
             } else {
                 if (player.hasAbility("technological_singularity")) {
                     sendToCorrectChannel(
-                            player, Msg.of("leader.nekro.noActionCard").with("player", unfoggedArg(player)));
+                            player, Msg.of("leader.nekro.noActionCard").withPlayer(player, PlayerForm.UNFOGGED));
                     List<Button> removeTechButtons = new ArrayList<>();
                     for (String nekroTech : player.getTechs()) {
                         if ("vax".equalsIgnoreCase(nekroTech) || "vay".equalsIgnoreCase(nekroTech)) {
@@ -981,7 +979,7 @@ public class ButtonHelperCommanders {
                         removeTechButtons.add(Buttons.deleteButtons(Lang.of(game)));
                         sendToCorrectChannel(
                                 player,
-                                Msg.of("leader.nekro.thirdFactionTech").with("player", unfoggedArg(player)),
+                                Msg.of("leader.nekro.thirdFactionTech").withPlayer(player, PlayerForm.UNFOGGED),
                                 removeTechButtons);
                     }
                 }
@@ -1036,7 +1034,7 @@ public class ButtonHelperCommanders {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("leader.sol.placed")
-                            .with("player", emojiArg(player))
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
                             .with("planet", planetArg(planet, game)),
                     game);
         }
@@ -1112,7 +1110,7 @@ public class ButtonHelperCommanders {
             PromissoryNoteHelper.showAll(enemy, player, game);
         }
         Msg message = Msg.of("leader.yssaril.looked")
-                .with("player", emojiArg(player))
+                .withPlayer(player, PlayerForm.FACTION_EMOJI)
                 .with("type", type)
                 .with("target", Arg.player(enemy, PlayerForm.REPRESENTATION_NO_PING));
         MessageHelper.sendMessageToChannel(event.getChannel(), message, game);

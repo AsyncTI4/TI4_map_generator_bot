@@ -3,7 +3,6 @@ package ti4.helpers;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 
 public final class ActionCardResolvePrompts {
@@ -93,9 +92,7 @@ public final class ActionCardResolvePrompts {
     }
 
     public String strategyCardLabel(int sc, String name) {
-        return text(Msg.of("ac.resolve.strategyCard.button")
-                .with("sc", String.valueOf(sc))
-                .with("name", name));
+        return text(Msg.of("ac.resolve.strategyCard.button").with("sc", sc).with("name", name));
     }
 
     public String withPlayerText(Msg msg) {
@@ -115,6 +112,6 @@ public final class ActionCardResolvePrompts {
     }
 
     private Msg withPlayer(Msg msg) {
-        return msg.with("player", Arg.player(player, PlayerForm.REPRESENTATION));
+        return msg.withPlayer(player);
     }
 }

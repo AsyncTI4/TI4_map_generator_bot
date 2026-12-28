@@ -51,8 +51,6 @@ public class Texts {
     private Object resolve(@Nullable Object value, SupportedLanguage lang) {
         return switch (value) {
             case null -> "null";
-            case Arg.Count count -> count.value();
-            case Arg.Decimal decimal -> decimal.value();
             case Arg.Raw raw -> raw.text();
             case Arg.SlashCommand command -> CommandLocalization.displayCommand(command, lang);
             case Arg.Emoji emoji -> emoji.text();

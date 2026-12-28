@@ -307,10 +307,10 @@ public class TransactionHelper {
             shortfalls.add(new Shortfall(
                     sender,
                     Msg.of("transaction.shortfall.tradeGoods")
-                            .with("tgDemand", String.valueOf(tgDemand))
-                            .with("commDemand", String.valueOf(commDemand))
-                            .with("tg", String.valueOf(tg))
-                            .with("comms", String.valueOf(comms))));
+                            .with("tgDemand", tgDemand)
+                            .with("commDemand", commDemand)
+                            .with("tg", tg)
+                            .with("comms", comms)));
         }
         for (Map.Entry<String, Integer> demand : fragmentDemand.entrySet()) {
             addCountShortfall(
@@ -346,8 +346,8 @@ public class TransactionHelper {
     private static void addCountShortfall(
             List<Shortfall> shortfalls, Player sender, int demand, int held, Msg description) {
         if (demand > held) {
-            shortfalls.add(new Shortfall(
-                    sender, description.with("demand", String.valueOf(demand)).with("held", String.valueOf(held))));
+            shortfalls.add(
+                    new Shortfall(sender, description.with("demand", demand).with("held", held)));
         }
     }
 
@@ -976,7 +976,7 @@ public class TransactionHelper {
     private static String toBeSpecified(int amount, String emoji, SupportedLanguage lang, Game game) {
         return Msg.of("transaction.item.toBeSpecified")
                 .with("emoji", emoji)
-                .with("count", String.valueOf(amount))
+                .with("count", amount)
                 .build(lang);
     }
 
@@ -1475,7 +1475,7 @@ public class TransactionHelper {
                         Button transact = Buttons.green(
                                 "offerToTransact_ACs_" + p1.getColor() + "_" + p2.getColor() + "_generic" + x,
                                 Msg.of("transaction.new.actionCards.count.button")
-                                        .with("count", String.valueOf(x)),
+                                        .with("count", x),
                                 lang);
                         stuffToTransButtons.add(transact);
                     }
@@ -1627,7 +1627,7 @@ public class TransactionHelper {
                         stuffToTransButtons.add(Buttons.green(
                                 prefix + x,
                                 Msg.of("transaction.new.secretObjectives.count.button")
-                                        .with("count", String.valueOf(x)),
+                                        .with("count", x),
                                 lang,
                                 CardEmojis.SecretObjective));
                     }
@@ -1653,7 +1653,7 @@ public class TransactionHelper {
                 for (int x = 1; x <= fragmentPickerLimit(p1, Constants.CULTURAL, seeP1); x++) {
                     stuffToTransButtons.add(Buttons.blue(
                             prefix + "_CRF" + x,
-                            Msg.of("transaction.new.fragments.cultural.button").with("count", String.valueOf(x)),
+                            Msg.of("transaction.new.fragments.cultural.button").with("count", x),
                             lang,
                             ExploreEmojis.CFrag));
                 }
@@ -1661,21 +1661,21 @@ public class TransactionHelper {
                     stuffToTransButtons.add(Buttons.green(
                             prefix + "_IRF" + x,
                             Msg.of("transaction.new.fragments.industrial.button")
-                                    .with("count", String.valueOf(x)),
+                                    .with("count", x),
                             lang,
                             ExploreEmojis.IFrag));
                 }
                 for (int x = 1; x <= fragmentPickerLimit(p1, Constants.HAZARDOUS, seeP1); x++) {
                     stuffToTransButtons.add(Buttons.red(
                             prefix + "_HRF" + x,
-                            Msg.of("transaction.new.fragments.hazardous.button").with("count", String.valueOf(x)),
+                            Msg.of("transaction.new.fragments.hazardous.button").with("count", x),
                             lang,
                             ExploreEmojis.HFrag));
                 }
                 for (int x = 1; x <= fragmentPickerLimit(p1, Constants.FRONTIER, seeP1); x++) {
                     stuffToTransButtons.add(Buttons.gray(
                             prefix + "_URF" + x,
-                            Msg.of("transaction.new.fragments.unknown.button").with("count", String.valueOf(x)),
+                            Msg.of("transaction.new.fragments.unknown.button").with("count", x),
                             lang,
                             ExploreEmojis.UFrag));
                 }
@@ -2444,7 +2444,7 @@ public class TransactionHelper {
                     for (int x = 1; x < culturalFragments + 1; x++) {
                         Button transact = Buttons.blue(
                                 factionChecker + "send_Frags_" + FoWHelper.factionOrColorForButtonId(p2) + "_CRF" + x,
-                                Msg.of("common.actionMenu.cultural.button").with("count", String.valueOf(x)),
+                                Msg.of("common.actionMenu.cultural.button").with("count", x),
                                 lang);
                         stuffToTransButtons.add(transact);
                     }
@@ -2453,7 +2453,7 @@ public class TransactionHelper {
                     for (int x = 1; x < industrialFragments + 1; x++) {
                         Button transact = Buttons.green(
                                 factionChecker + "send_Frags_" + FoWHelper.factionOrColorForButtonId(p2) + "_IRF" + x,
-                                Msg.of("common.actionMenu.industrial.button").with("count", String.valueOf(x)),
+                                Msg.of("common.actionMenu.industrial.button").with("count", x),
                                 lang);
                         stuffToTransButtons.add(transact);
                     }
@@ -2462,7 +2462,7 @@ public class TransactionHelper {
                     for (int x = 1; x < hazardousFragments + 1; x++) {
                         Button transact = Buttons.red(
                                 factionChecker + "send_Frags_" + FoWHelper.factionOrColorForButtonId(p2) + "_HRF" + x,
-                                Msg.of("common.actionMenu.hazardous.button").with("count", String.valueOf(x)),
+                                Msg.of("common.actionMenu.hazardous.button").with("count", x),
                                 lang);
                         stuffToTransButtons.add(transact);
                     }
@@ -2472,7 +2472,7 @@ public class TransactionHelper {
                     for (int x = 1; x < frontierFragments + 1; x++) {
                         Button transact = Buttons.gray(
                                 factionChecker + "send_Frags_" + FoWHelper.factionOrColorForButtonId(p2) + "_URF" + x,
-                                Msg.of("common.actionMenu.frontier.button").with("count", String.valueOf(x)),
+                                Msg.of("common.actionMenu.frontier.button").with("count", x),
                                 lang);
                         stuffToTransButtons.add(transact);
                     }
@@ -2913,8 +2913,8 @@ public class TransactionHelper {
                 .with("count", washed)
                 .with("partner", Arg.player(partner, PlayerForm.FACTION_EMOJI_OR_COLOR))
                 .with("self", Arg.player(washer, PlayerForm.FACTION_EMOJI_OR_COLOR))
-                .with("before", String.valueOf(tradeGoodsBefore))
-                .with("after", String.valueOf(washer.getTg()));
+                .with("before", tradeGoodsBefore)
+                .with("after", washer.getTg());
     }
 
     private static Function<SupportedLanguage, String> lines(List<Msg> lines, Game game) {

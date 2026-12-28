@@ -2,7 +2,6 @@ package ti4.cron;
 
 import lombok.experimental.UtilityClass;
 import ti4.game.Player;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 
@@ -14,11 +13,11 @@ class CronMessages {
     static Msg turnPing(Player player, int pingNumber) {
         String key =
                 pingNumber > ROTATING_PING_COUNT ? "cron.autoping.ping.overflow" : "cron.autoping.ping." + pingNumber;
-        return Msg.of(key).with("player", unfogged(player));
+        return Msg.of(key).withPlayer(player, PlayerForm.UNFOGGED);
     }
 
     static Msg quickNudge(Player player) {
-        return Msg.of("cron.autoping.quickNudge").with("player", unfogged(player));
+        return Msg.of("cron.autoping.quickNudge").withPlayer(player, PlayerForm.UNFOGGED);
     }
 
     static Msg gaveUp() {
@@ -30,12 +29,11 @@ class CronMessages {
     }
 
     static Msg combatReminder(Player player) {
-        return Msg.of("cron.autoping.combat").with("player", unfogged(player));
+        return Msg.of("cron.autoping.combat").withPlayer(player, PlayerForm.UNFOGGED);
     }
 
     static Msg disablePingOffer(Player player) {
-        return Msg.of("cron.autoping.disableOffer")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING));
+        return Msg.of("cron.autoping.disableOffer").withPlayer(player, PlayerForm.REPRESENTATION_NO_PING);
     }
 
     static Msg disablePingButton() {
@@ -51,11 +49,11 @@ class CronMessages {
     }
 
     static Msg scorePublicReminder(Player player) {
-        return Msg.of("cron.autoping.scoring.public").with("player", unfogged(player));
+        return Msg.of("cron.autoping.scoring.public").withPlayer(player, PlayerForm.UNFOGGED);
     }
 
     static Msg scoreSecretReminder(Player player) {
-        return Msg.of("cron.autoping.scoring.secret").with("player", unfogged(player));
+        return Msg.of("cron.autoping.scoring.secret").withPlayer(player, PlayerForm.UNFOGGED);
     }
 
     static Msg scorePublicGroupReminder(String playerPings) {
@@ -76,15 +74,15 @@ class CronMessages {
 
     static Msg readyForNextPhaseReminder(Player player, boolean agendaNext) {
         String key = agendaNext ? "cron.autoping.homework.readyForAgenda" : "cron.autoping.homework.readyForStrategy";
-        return Msg.of(key).with("player", unfogged(player));
+        return Msg.of(key).withPlayer(player, PlayerForm.UNFOGGED);
     }
 
     static Msg drawActionCardsReminder(Player player) {
-        return Msg.of("cron.autoping.homework.drawActionCards").with("player", unfogged(player));
+        return Msg.of("cron.autoping.homework.drawActionCards").withPlayer(player, PlayerForm.UNFOGGED);
     }
 
     static Msg whensReminder(Player player) {
-        return Msg.of("cron.autoping.agenda.whens").with("player", unfogged(player));
+        return Msg.of("cron.autoping.agenda.whens").withPlayer(player, PlayerForm.UNFOGGED);
     }
 
     static Msg playWhenButton() {
@@ -92,7 +90,7 @@ class CronMessages {
     }
 
     static Msg aftersReminder(Player player) {
-        return Msg.of("cron.autoping.agenda.afters").with("player", unfogged(player));
+        return Msg.of("cron.autoping.agenda.afters").withPlayer(player, PlayerForm.UNFOGGED);
     }
 
     static Msg playAfterButton() {
@@ -100,12 +98,12 @@ class CronMessages {
     }
 
     static Msg voteReminder(Player player) {
-        return Msg.of("cron.autoping.agenda.vote").with("player", unfogged(player));
+        return Msg.of("cron.autoping.agenda.vote").withPlayer(player, PlayerForm.UNFOGGED);
     }
 
     static Msg strategyCardHalfTime(Player player, String strategyCardName) {
         return Msg.of("cron.fastScFollow.halfTime")
-                .with("player", unfogged(player))
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("strategyCard", strategyCardName);
     }
 
@@ -115,7 +113,7 @@ class CronMessages {
 
     static Msg markedNotFollowing(Player player, String strategyCardName) {
         return Msg.of("cron.fastScFollow.markedNotFollowing")
-                .with("player", unfogged(player))
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("strategyCard", strategyCardName);
     }
 
@@ -129,9 +127,5 @@ class CronMessages {
 
     static Msg techSummaryNoTechnology() {
         return Msg.of("cron.techSummary.noTechnology");
-    }
-
-    private static Arg.Value unfogged(Player player) {
-        return Arg.player(player, PlayerForm.UNFOGGED);
     }
 }

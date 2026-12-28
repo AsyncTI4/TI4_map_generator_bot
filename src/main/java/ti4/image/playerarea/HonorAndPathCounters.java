@@ -51,7 +51,7 @@ final class HonorAndPathCounters {
             OutlinedText.drawCenteredWhiteOnBlack(
                     g2,
                     Msg.of("image.counter.veiled")
-                            .with("count", String.valueOf(VeiledHeartService.countVeiledCards(player)))
+                            .with("count", VeiledHeartService.countVeiledCards(player))
                             .build(ctx.language()),
                     x,
                     y + 50);
@@ -73,7 +73,7 @@ final class HonorAndPathCounters {
             OutlinedText.drawCenteredWhiteOnBlack(
                     g2,
                     Msg.of("image.counter.honor")
-                            .with("count", String.valueOf(player.getHonorCounter()))
+                            .with("count", player.getHonorCounter())
                             .build(language),
                     x,
                     y + 50);
@@ -81,14 +81,14 @@ final class HonorAndPathCounters {
             OutlinedText.drawCenteredWhiteOnBlack(
                     g2,
                     Msg.of("image.counter.steel")
-                            .with("count", String.valueOf(player.getSteelbalanceCounter()))
+                            .with("count", player.getSteelbalanceCounter())
                             .build(language),
                     x,
                     y + 50);
             OutlinedText.drawCenteredWhiteOnBlack(
                     g2,
                     Msg.of("image.counter.star")
-                            .with("count", String.valueOf(player.getStarbalanceCounter()))
+                            .with("count", player.getStarbalanceCounter())
                             .build(language),
                     x,
                     y + 100);
@@ -96,7 +96,7 @@ final class HonorAndPathCounters {
             OutlinedText.drawCenteredWhiteOnBlack(
                     g2,
                     Msg.of("image.counter.path")
-                            .with("count", String.valueOf(player.getPathTokenCounter()))
+                            .with("count", player.getPathTokenCounter())
                             .build(language),
                     x,
                     y + 50);
@@ -105,7 +105,7 @@ final class HonorAndPathCounters {
             OutlinedText.drawCenteredWhiteOnBlack(
                     g2,
                     Msg.of("image.counter.dishonor")
-                            .with("count", String.valueOf(player.getDishonorCounter()))
+                            .with("count", player.getDishonorCounter())
                             .build(language),
                     x,
                     y + 100);
@@ -114,18 +114,13 @@ final class HonorAndPathCounters {
 
     private static String auraTokens(Game game, Player player, SupportedLanguage language) {
         return Msg.of("image.counter.aura")
-                .with(
-                        "count",
-                        String.valueOf(
-                                TwilightsFallMonumentsButtonHandler.getYellowTfMonumentCommandTokenCount(game, player)))
+                .with("count", TwilightsFallMonumentsButtonHandler.getYellowTfMonumentCommandTokenCount(game, player))
                 .build(language);
     }
 
     private static String pharusTokens(Game game, Player player, SupportedLanguage language) {
         return Msg.of("image.counter.pharus")
-                .with(
-                        "count",
-                        String.valueOf(MonumentsTEButtonHandler.getKeleresMonumentCommandTokenCount(game, player)))
+                .with("count", MonumentsTEButtonHandler.getKeleresMonumentCommandTokenCount(game, player))
                 .build(language);
     }
 }

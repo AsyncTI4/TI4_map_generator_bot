@@ -14,7 +14,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.StringHelper;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -34,9 +33,7 @@ public class DrawSecretService {
 
     public static void drawSO(
             GenericInteractionCreateEvent event, Game game, Player player, int count, boolean useTnelis) {
-        Msg drewMsg = Msg.of("status.secret.drew")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                .with("count", count);
+        Msg drewMsg = Msg.of("status.secret.drew").withPlayer(player).with("count", count);
         String tnelisNote = "";
         if (useTnelis && player.hasAbility("plausible_deniability")) {
             tnelisNote = "Drew a " + (count == 1 ? "second" : StringHelper.ordinal(count + 1))
@@ -115,7 +112,7 @@ public class DrawSecretService {
                         game,
                         player,
                         Msg.of("status.secret.dealtHeader")
-                                .with("player", Arg.player(player, PlayerForm.UNFOGGED))
+                                .withPlayer(player, PlayerForm.UNFOGGED)
                                 .build(player),
                         game.getRound() == 1,
                         false);

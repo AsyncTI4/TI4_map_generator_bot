@@ -374,7 +374,7 @@ public final class FOWPlusService {
                             player.getCorrectChannel(),
                             Msg.of("fow.fowPlus.vortex.fightersLost")
                                     .withPlayer(player, PlayerForm.UNFOGGED)
-                                    .with("count", String.valueOf(nonCarriedFF))
+                                    .with("count", nonCarriedFF)
                                     .with("emoji", UnitEmojis.fighter)
                                     .build(game));
                 }
@@ -449,8 +449,8 @@ public final class FOWPlusService {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("fow.fowPlus.destroyedAllGroundForces")
-                        .with("stringUtils", String.valueOf(StringUtils.repeat(UnitEmojis.mech.toString(), mechs)))
-                        .with("planet", String.valueOf(Helper.getPlanetRepresentation(planetID, game)))
+                        .with("stringUtils", StringUtils.repeat(UnitEmojis.mech.toString(), mechs))
+                        .with("planet", Helper.getPlanetRepresentation(planetID, game))
                         .build(game));
     }
 
@@ -478,7 +478,7 @@ public final class FOWPlusService {
                         .withPlayer(player)
                         .with("position", targetPos)
                         .with("left", Arg.yesNo(infs > 0))
-                        .with("count", String.valueOf(infs))
+                        .with("count", infs)
                         .with("emoji", StringUtils.repeat(UnitEmojis.infantry.toString(), infs))
                         .build(game));
 

@@ -80,7 +80,7 @@ final class SupplyBlock {
             ImageText.drawString(
                     g2,
                     Msg.of("image.supply.extraFleet")
-                            .with("count", String.valueOf(additionalFleetSupply))
+                            .with("count", additionalFleetSupply)
                             .build(language),
                     x + 40,
                     y + 105);
