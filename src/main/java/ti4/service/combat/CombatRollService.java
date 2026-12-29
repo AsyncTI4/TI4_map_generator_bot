@@ -2673,7 +2673,7 @@ public class CombatRollService {
                                     DieRollSource.REROLL_HIT);
                             resultBuilder
                                     .append(Msg.of("combat.notes.taZernRerollHits")
-                                            .with("count", Arg.count(hitRolls - hylarBonus))
+                                            .with("count", hitRolls - hylarBonus)
                                             .build(lang))
                                     .append('\n')
                                     .append(unitRoll2);

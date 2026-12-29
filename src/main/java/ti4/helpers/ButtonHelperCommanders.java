@@ -984,7 +984,7 @@ public class ButtonHelperCommanders {
                                                 player.hasTech("resnekro")
                                                         ? "leader.nekro.fourthFactionTech"
                                                         : "leader.nekro.thirdFactionTech")
-                                        .with("player", unfoggedArg(player)),
+                                        .withPlayer(player, PlayerForm.UNFOGGED),
                                 removeTechButtons);
                     }
                 }

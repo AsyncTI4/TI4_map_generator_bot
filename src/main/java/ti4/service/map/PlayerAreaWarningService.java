@@ -61,10 +61,12 @@ public final class PlayerAreaWarningService {
         }
         if (PLASTIC.equals(parts[1])) return parts.length < 3 ? null : plasticSystems(game, player, parts[2]);
         if (BREACH.equals(parts[1]))
-            return new AffectedSystems("Breach tokens", PlayerAreaSupplies.breachPositions(game));
-        if (SEVER.equals(parts[1])) return new AffectedSystems("Sever tokens", PlayerAreaSupplies.severPositions(game));
+            return new AffectedSystems(Msg.of("map.areaWarning.breach"), PlayerAreaSupplies.breachPositions(game));
+        if (SEVER.equals(parts[1]))
+            return new AffectedSystems(Msg.of("map.areaWarning.sever"), PlayerAreaSupplies.severPositions(game));
         if (GALVANIZE.equals(parts[1]))
-            return new AffectedSystems("Galvanized units", PlayerAreaSupplies.galvanizedPositions(game));
+            return new AffectedSystems(
+                    Msg.of("map.areaWarning.galvanized"), PlayerAreaSupplies.galvanizedPositions(game));
         return null;
     }
 
