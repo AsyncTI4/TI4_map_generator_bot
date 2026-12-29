@@ -431,5 +431,13 @@
         "subcanal": "lil homebrew",
         "credits": "Community",
         "description": "3 Factions from BigCityLeif and friends"
+    },
+    {
+        "source": "restrategising",
+        "name": "Restrategising",
+        "canal": "community",
+        "subcanal": "lil homebrew",
+        "credits": "Zackkyew",
+        "description": "A third faction tech for every official TI4 faction."
     }
 ]

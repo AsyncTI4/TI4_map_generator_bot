@@ -1,6 +1,7 @@
 package ti4.service.leader;
 
 import lombok.experimental.UtilityClass;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.AsynchronousLeviesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.revenant.RevenantBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.revenant.RevenantTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.revenant.RevenantUnitsHandler;
@@ -44,6 +45,7 @@ public class ExhaustLeaderService {
         }
 
         if (Constants.AGENT.equals(leader.getType())) {
+            AsynchronousLeviesHandler.offer(game, player);
             boolean isRevenantRisingAttachedAgent =
                     RevenantBreakthroughHandler.isRevenantRisingAttachedAgent(game, player, leader);
             if (!isRevenantRisingAttachedAgent && player.hasUnit("revenant_mech")) {

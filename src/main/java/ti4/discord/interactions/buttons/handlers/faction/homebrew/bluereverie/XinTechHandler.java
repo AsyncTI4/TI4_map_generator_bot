@@ -300,14 +300,15 @@ public class XinTechHandler {
             return;
         }
 
-        switch (parts[0]) {
-            case "ac" -> ActionCardHelper.showAll(endingPlayer, player, game);
-            case "pn" -> PromissoryNoteHelper.showAll(endingPlayer, player, game);
-            case "so" -> SecretObjectiveHelper.showAll(endingPlayer, player, game);
-            default -> {
-                ButtonHelper.deleteMessage(event);
-                return;
-            }
+        if ("ac".equals(parts[0])) {
+            ActionCardHelper.showAll(endingPlayer, player, game);
+        } else if ("pn".equals(parts[0])) {
+            PromissoryNoteHelper.showAll(endingPlayer, player, game);
+        } else if ("so".equals(parts[0])) {
+            SecretObjectiveHelper.showAll(endingPlayer, player, game);
+        } else {
+            ButtonHelper.deleteMessage(event);
+            return;
         }
         ButtonHelper.deleteMessage(event);
     }

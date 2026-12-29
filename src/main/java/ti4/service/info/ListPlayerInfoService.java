@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.Set;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.ImperialHeritageHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
@@ -518,7 +519,9 @@ public class ListPlayerInfoService {
     }
 
     public static boolean countsForAdaptNewStrategies(String techAlias, boolean twilightsFall) {
-        if ("vax".equalsIgnoreCase(techAlias) || "vay".equalsIgnoreCase(techAlias)) return false;
+        if ("vax".equalsIgnoreCase(techAlias)
+                || "vay".equalsIgnoreCase(techAlias)
+                || "resnekro".equalsIgnoreCase(techAlias)) return false;
         TechnologyModel tech = Mapper.getTech(techAlias);
         if (tech == null) return false;
         boolean factionTech = !tech.getFaction().orElse("").isEmpty();
@@ -619,11 +622,14 @@ public class ListPlayerInfoService {
                     synergyTotal += ButtonHelper.getNumberOfCertainTypeOfTech(player, type);
 
                 int numAbove1 = 0;
+                boolean imperialHeritageCanCompleteColor = false;
                 for (TechnologyType type : TechnologyType.mainFour) {
                     if (synergies.contains(type)) {
                         if (synergyTotal >= 2) {
                             synergyTotal -= 2;
                             numAbove1++;
+                        } else if (synergyTotal == 1) {
+                            imperialHeritageCanCompleteColor = true;
                         }
                     } else if (ButtonHelper.getNumberOfCertainTypeOfTech(player, type) >= 2) {
                         numAbove1++;
@@ -643,14 +649,22 @@ public class ListPlayerInfoService {
                             }
                             if (ButtonHelper.getNumberOfCertainTypeOfTech(player, type) + amount > 1) {
                                 numAbove1++;
+                            } else if (ButtonHelper.getNumberOfCertainTypeOfTech(player, type) + amount == 1) {
+                                imperialHeritageCanCompleteColor = true;
                             }
+                        } else if (ButtonHelper.getNumberOfCertainTypeOfTech(player, type) == 1) {
+                            imperialHeritageCanCompleteColor = true;
                         }
                     }
                 }
-                return numAbove1;
+                return numAbove1
+                        + (imperialHeritageCanCompleteColor && ImperialHeritageHandler.hasLegendaryAbility(player)
+                                ? 1
+                                : 0);
             }
             case "master_science_omegaphase" -> {
-                return ButtonHelper.getNumberOfNonUnitUpgrades(player);
+                return ButtonHelper.getNumberOfNonUnitUpgrades(player)
+                        + (ImperialHeritageHandler.hasLegendaryAbility(player) ? 1 : 0);
             }
             case "monument", "golden_age" -> {
                 int x = Helper.getPlayerResourcesAvailable(player, game) + player.getTg() + comms;
@@ -992,7 +1006,7 @@ public class ListPlayerInfoService {
                         maxNum = Math.max(maxNum, ButtonHelper.getNumberOfCertainTypeOfTech(player, type));
                     }
                 }
-                return maxNum;
+                return maxNum + (ImperialHeritageHandler.hasLegendaryAbility(player) ? 1 : 0);
             }
             case "mp" -> {
                 return ButtonHelper.getNumberOfXTypePlanets(player, game, "industrial", false, true); // 4 industrial

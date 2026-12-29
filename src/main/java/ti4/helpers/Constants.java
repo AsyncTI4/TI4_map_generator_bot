@@ -1393,6 +1393,7 @@ public final class Constants {
     public static final String HIDDEN_AGENDA_MODE = "hidden_agenda_mode";
     public static final String AGE_OF_COMMERCE_MODE = "age_of_commerce_mode";
     public static final String ARTIFICIAL_GODS_MODE = "artificial_gods_mode";
+    public static final String RESTRATEGISING_MODE = "restrategising_mode";
     public static final String TOTAL_WAR_MODE = "total_war_mode";
     public static final String DANGEROUS_WILDS_MODE = "dangerous_wilds_mode";
     public static final String CIVILIZED_SOCIETY_MODE = "civilized_society_mode";

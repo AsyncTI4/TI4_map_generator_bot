@@ -38,6 +38,7 @@ import ti4.ResourceHelper;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinIntrigues;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.RelayContingenciesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.revenant.RevenantBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumBreakthroughHandler;
@@ -4438,7 +4439,12 @@ public final class ButtonHelperFactionSpecific {
                 .filter(p -> p.getUnitCap(unitKey.asyncID()) != -1)
                 .map(p -> p.getUnitCap(unitKey.asyncID()))
                 .orElse(baseUnitCap);
-        return unitCap - ButtonHelper.getNumberOfUnitsOnTheBoard(game, unitKey);
+        int storedDocks = unitKey.unitType() == UnitType.Spacedock
+                ? game.getPlayerByColorID(unitKey.colorID())
+                        .map(player -> RelayContingenciesHandler.storedDocks(game, player))
+                        .orElse(0)
+                : 0;
+        return unitCap - ButtonHelper.getNumberOfUnitsOnTheBoard(game, unitKey) - storedDocks;
     }
 
     private static Button buildVortexButton(Game game, UnitKey unitKey) {

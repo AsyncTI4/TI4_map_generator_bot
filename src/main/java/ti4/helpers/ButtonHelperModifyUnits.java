@@ -32,6 +32,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.Mig
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.TnelisUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.ShaleriSymmetryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.ponthous.PonthousUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.revenant.RevenantTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.stoneborn.StonebornUnitHandler;
@@ -169,7 +170,8 @@ public final class ButtonHelperModifyUnits {
     private static int getNumberOfSustainableUnits(
             Player player, Game game, UnitHolder unitHolder, boolean space, boolean spacecannonoffence) {
         Tile tile = getTile(game, unitHolder);
-        if (tile != null
+        if (!player.hasTech("resjolr")
+                && tile != null
                 && (ButtonHelperAbilities.removesSustainDamage(game, player, tile)
                         || MonumentsBRButtonHandler.removesSustainDamage(game, player, tile))) {
             return 0;
@@ -177,7 +179,8 @@ public final class ButtonHelperModifyUnits {
         Map<UnitKey, Integer> units = new HashMap<>(unitHolder.getUnits());
         int sustains = 0;
         Player mentak = Helper.getPlayerFromUnit(game, "mentak_mech");
-        if (mentak != null
+        if (!player.hasTech("resjolr")
+                && mentak != null
                 && mentak != player
                 && !space
                 && unitHolder.getUnitCount(UnitType.Mech, mentak.getColor()) > 0
@@ -185,20 +188,23 @@ public final class ButtonHelperModifyUnits {
             return 0;
         }
         Player mentakFS = Helper.getPlayerFromUnit(game, "mentak_flagship");
-        if (mentakFS != null
+        if (!player.hasTech("resjolr")
+                && mentakFS != null
                 && mentakFS != player
                 && unitHolder.getUnitCount(UnitType.Flagship, mentakFS.getColor()) > 0) {
             return 0;
         }
-        if (TeHelperUnits.affectedByQuietus(game, player, unitHolder)) {
+        if (!player.hasTech("resjolr") && TeHelperUnits.affectedByQuietus(game, player, unitHolder)) {
             return 0;
         }
-        if (game.getActiveSystem() != null
+        if (!player.hasTech("resjolr")
+                && game.getActiveSystem() != null
                 && game.getTileByPosition(game.getActiveSystem()) != null
                 && ButtonHelper.isTileSmothered(game, game.getTileByPosition(game.getActiveSystem()), player)) {
             return 0;
         }
-        if (game.getActiveSystem() != null
+        if (!player.hasTech("resjolr")
+                && game.getActiveSystem() != null
                 && game.getTileByPosition(game.getActiveSystem()) != null
                 && game.getTileByPosition(game.getActiveSystem()).isScar(game)
                 && !player.hasUnlockedBreakthrough("nivynbt")
@@ -207,7 +213,8 @@ public final class ButtonHelperModifyUnits {
             return 0;
         }
         mentakFS = Helper.getPlayerFromUnit(game, "sigma_mentak_flagship_2");
-        if (space
+        if (!player.hasTech("resjolr")
+                && space
                 && mentakFS != null
                 && mentakFS != player
                 && hasFlagshipInOrAdjacentToSystem(game, tile, unitHolder, mentakFS)) {
@@ -219,9 +226,12 @@ public final class ButtonHelperModifyUnits {
             if (!player.unitBelongsToPlayer(unitEntry.getKey())) continue;
             UnitModel unitModel = player.getUnitFromUnitKey(unitEntry.getKey());
             if (unitModel == null) continue;
-            if (ThurvialiUnitHandler.isStructureUnitAbilitySuppressed(player, unitHolder, unitModel)) continue;
+            if (!player.hasTech("resjolr")
+                    && ThurvialiUnitHandler.isStructureUnitAbilitySuppressed(player, unitHolder, unitModel)) continue;
 
-            if ("warsun".equalsIgnoreCase(unitModel.getBaseType()) && ButtonHelper.isLawInPlay(game, "schematics")) {
+            if ("warsun".equalsIgnoreCase(unitModel.getBaseType())
+                    && !player.hasTech("resjolr")
+                    && ButtonHelper.isLawInPlay(game, "schematics")) {
                 continue;
             }
             if ("mech".equalsIgnoreCase(unitModel.getBaseType()) && spacecannonoffence) {
@@ -313,8 +323,11 @@ public final class ButtonHelperModifyUnits {
                 if (!player.unitBelongsToPlayer(unitEntry.getKey())) continue;
                 UnitModel unitModel = player.getUnitFromUnitKey(unitEntry.getKey());
                 if (unitModel == null) continue;
-                if (ThurvialiUnitHandler.isStructureUnitAbilitySuppressed(player, unitHolder, unitModel)) continue;
-                if ("warsun".equalsIgnoreCase(unitModel.getBaseType())
+                if (!player.hasTech("resjolr")
+                        && ThurvialiUnitHandler.isStructureUnitAbilitySuppressed(player, unitHolder, unitModel))
+                    continue;
+                if (!player.hasTech("resjolr")
+                        && "warsun".equalsIgnoreCase(unitModel.getBaseType())
                         && ButtonHelper.isLawInPlay(game, "schematics")) {
                     continue;
                 }
@@ -820,7 +833,7 @@ public final class ButtonHelperModifyUnits {
         int numSustains = getNumberOfSustainableUnits(player, game, unitHolder, true, spaceCannonOffence)
                 + oldGloryFighterSustains
                 + bulwarkSustains;
-        boolean noMechPowers = ButtonHelper.isLawInPlay(game, "articles_war");
+        boolean noMechPowers = !player.hasTech("resjolr") && ButtonHelper.isLawInPlay(game, "articles_war");
         boolean opponentCanDirectHit = opponentCanDirectHit(game, player, tile, spaceCannonOffence);
         String stuffNotToSustain = stuffNotToSustainFor(game, player);
 
@@ -848,11 +861,13 @@ public final class ButtonHelperModifyUnits {
 
                 UnitModel unitModel = player.getUnitFromUnitKey(unitKey);
                 if (unitModel == null
-                        || ThurvialiUnitHandler.isStructureUnitAbilitySuppressed(player, unitHolder, unitModel)
+                        || (!player.hasTech("resjolr")
+                                && ThurvialiUnitHandler.isStructureUnitAbilitySuppressed(player, unitHolder, unitModel))
                         || !unitModel.getSustainDamage()
                         || (!unitModel.getIsShip() && !isNomadMechApplicable(player, noMechPowers, unitKey))) continue;
-                if ("warsun".equalsIgnoreCase(unitModel.getBaseType()) && ButtonHelper.isLawInPlay(game, "schematics"))
-                    continue;
+                if (!player.hasTech("resjolr")
+                        && "warsun".equalsIgnoreCase(unitModel.getBaseType())
+                        && ButtonHelper.isLawInPlay(game, "schematics")) continue;
 
                 String unitName = unitKey.unitName();
                 if (!"dreadnought".equalsIgnoreCase(unitName) || !player.hasUpgradedUnit("dn2")) continue;
@@ -897,7 +912,8 @@ public final class ButtonHelperModifyUnits {
                 int bulwarkShipSustains = VanguardUnitHandler.getBulwarkSustainCount(game, player, tile, unitKey);
                 boolean bulwarkShip = bulwarkShipSustains > 0;
                 if (unitModel == null
-                        || ThurvialiUnitHandler.isStructureUnitAbilitySuppressed(player, unitHolder, unitModel)
+                        || (!player.hasTech("resjolr")
+                                && ThurvialiUnitHandler.isStructureUnitAbilitySuppressed(player, unitHolder, unitModel))
                         || (!unitModel.getSustainDamage()
                                 && !oldGloryFighter
                                 && !bulwarkShip
@@ -911,8 +927,9 @@ public final class ButtonHelperModifyUnits {
                 if (!unitModel.getIsShip() && spaceCannonOffence) {
                     continue;
                 }
-                if ("warsun".equalsIgnoreCase(unitModel.getBaseType()) && ButtonHelper.isLawInPlay(game, "schematics"))
-                    continue;
+                if (!player.hasTech("resjolr")
+                        && "warsun".equalsIgnoreCase(unitModel.getBaseType())
+                        && ButtonHelper.isLawInPlay(game, "schematics")) continue;
                 String unitName = unitKey.unitName();
 
                 if ("dreadnought".equalsIgnoreCase(unitName) && player.hasUpgradedUnit("dn2")) continue;
@@ -1084,9 +1101,10 @@ public final class ButtonHelperModifyUnits {
                         && unitModel.getSustainDamage()
                         && min > 0
                         && opponentCanDirectHit) {
-                    if (ThurvialiUnitHandler.isStructureUnitAbilitySuppressed(player, unitHolder, unitModel)
-                            || ("warsun".equalsIgnoreCase(unitModel.getBaseType())
-                                    && ButtonHelper.isLawInPlay(game, "schematics"))) {
+                    if (!player.hasTech("resjolr")
+                            && (ThurvialiUnitHandler.isStructureUnitAbilitySuppressed(player, unitHolder, unitModel)
+                                    || ("warsun".equalsIgnoreCase(unitModel.getBaseType())
+                                            && ButtonHelper.isLawInPlay(game, "schematics")))) {
                         continue;
                     }
                     if (!stuffNotToSustain.contains(unitName.toLowerCase())
@@ -2702,6 +2720,9 @@ public final class ButtonHelperModifyUnits {
                 BlueReverieArtifactRelicHandler.offerIndustrialArtifact(game, player, producedUnit);
             }
         }
+        if (!forConstruction) {
+            ShaleriSymmetryHandler.offer(game, player, tile, unitLong, unitLong.startsWith("2") ? 2 : 1);
+        }
         if ("sd".equalsIgnoreCase(unitID)) {
             tile = game.getTileFromPlanet(planetName);
             if (tile != null) {
@@ -3096,6 +3117,9 @@ public final class ButtonHelperModifyUnits {
                 BlueReverieArtifactRelicHandler.offerIndustrialArtifact(game, player, producedUnit);
             }
         }
+        if (!willSkipBuild) {
+            ShaleriSymmetryHandler.offer(game, player, tile, unitLong, unitLong.startsWith("2") ? 2 : 1);
+        }
         String placedNotice = unitsPlaced != null ? unitsPlaced.build(player) : playerRep + " " + monumentPlaced;
         MessageHelper.sendMessageToChannel(event.getChannel(), placedNotice);
         String message2 = TacticalActionMessages.unfogged("common.choosePlanetsExhaust", player)
@@ -3153,8 +3177,8 @@ public final class ButtonHelperModifyUnits {
             if (orbitalDrop) {
                 List<Button> orbFollowUp = new ArrayList<>();
                 if (player.hasUnit("sol_mech")
-                        && !tile.isScar()
-                        && !ButtonHelper.isLawInPlay(game, "articles_war")
+                        && (!tile.isScar(game) || player.hasTech("resjolr"))
+                        && (!ButtonHelper.isLawInPlay(game, "articles_war") || player.hasTech("resjolr"))
                         && ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "mech", true) < 4) {
                     orbFollowUp.add(Buttons.green(
                             "orbitalMechDrop_" + planetName,

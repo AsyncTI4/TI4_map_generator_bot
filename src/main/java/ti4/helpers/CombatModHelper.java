@@ -441,6 +441,9 @@ public class CombatModHelper {
             condition = modifier.getCondition();
         }
         switch (condition) {
+            case "own_warsun_in_system" ->
+                meetsCondition =
+                        combatTile != null && combatTile.getSpaceUnitHolder().getUnitCount(UnitType.Warsun, player) > 0;
             case "beans_fortifications" -> {
                 Tile source = unitHolder == null
                         ? combatTile

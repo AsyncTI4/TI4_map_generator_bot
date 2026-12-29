@@ -28,6 +28,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirRootCardHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.valdyrjur.ValdyrjurAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.valdyrjur.ValdyrjurLeadersHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.WarEconomiesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.ardentia.ArdentiaAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.myrr.MyrrAbilitiesHandler;
@@ -283,6 +284,8 @@ class DeleteButtonsButtonHandler {
                 boolean warM = player.getSpentThingsThisWindow().contains("warmachine");
                 boolean industrySecrets =
                         player.getSpentThingsThisWindow().contains(AxisPromissoryHandler.PRODUCTION_MARKER);
+                boolean warEconomies =
+                        player.getSpentThingsThisWindow().contains(WarEconomiesHandler.PRODUCTION_MARKER);
 
                 List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
 
@@ -417,6 +420,9 @@ class DeleteButtonsButtonHandler {
                 }
                 if (industrySecrets) {
                     AxisPromissoryHandler.applyProduction(player);
+                }
+                if (warEconomies) {
+                    player.addSpentThing(WarEconomiesHandler.PRODUCTION_MARKER);
                 }
                 if (!game.getStoredValue("manifestDiscount").isEmpty()) {
                     player.addSpentThing("manifest");

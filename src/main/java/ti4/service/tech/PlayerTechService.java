@@ -35,6 +35,17 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaFac
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.UydaiTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.jotunn.JotunnTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.CRadiumAttritionHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.DeepOrderHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.DefenseDivisionsHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.GuildSecretsHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.ImperialHeritageHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.MetaliSpaceThreadingHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.PersistenceHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.RelayContingenciesHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.SynergisticEnergiesHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.TacticsDivisionsHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.WarEconomiesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.tfbr.WhiteTfUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumPrimordialTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumPromissoryHandler;
@@ -56,6 +67,7 @@ import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ActionCardHelper;
+import ti4.helpers.AgendaHelper;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.BlueReverieHelper;
 import ti4.helpers.ButtonHelper;
@@ -140,6 +152,8 @@ public class PlayerTechService {
         }
         boolean gainedTech = !player.hasTech(techID);
         player.addTech(techID);
+        if (gainedTech) MetaliSpaceThreadingHandler.onGain(event, game, player, resolvedTechId);
+        if (gainedTech) DeepOrderHandler.onGain(event, game, player, resolvedTechId);
         if (gainedTech) CommanderUnlockCheckService.checkAllPlayersInGame(game, "netrunners");
         BlueReverieHelper.checkXinHarmony(game, player);
         if (gainedTech) {
@@ -233,7 +247,9 @@ public class PlayerTechService {
                 }
             } else {
                 for (String nekroTech : player.getTechs()) {
-                    if ("vax".equalsIgnoreCase(nekroTech) || "vay".equalsIgnoreCase(nekroTech)) {
+                    if ("vax".equalsIgnoreCase(nekroTech)
+                            || "vay".equalsIgnoreCase(nekroTech)
+                            || "resnekro".equalsIgnoreCase(nekroTech)) {
                         continue;
                     }
                     TechnologyModel techModel = Mapper.getTech(AliasHandler.resolveTech(nekroTech));
@@ -303,9 +319,24 @@ public class PlayerTechService {
         String broodPodPosition = "";
         String psychoactiveRoll = "";
         String localContractsUnit = "";
+        String cRadiumTarget = "";
+        String imperialHeritagePlanet = "";
+        if (tech.startsWith("reswiny_")) {
+            imperialHeritagePlanet = tech.substring("reswiny_".length());
+            tech = "reswiny";
+        }
+        boolean relayDestroyedDock = "ressaay_destroyed".equals(tech);
+        if (relayDestroyedDock) {
+            tech = "ressaay";
+            if (!player.hasTechReady(tech)) return;
+        }
         if (tech.startsWith("dsnokay_")) {
             localContractsUnit = tech.substring("dsnokay_".length());
             tech = "dsnokay";
+        }
+        if (tech.startsWith("resnaar_")) {
+            cRadiumTarget = tech.substring("resnaar_".length());
+            tech = "resnaar";
         }
         if (tech.startsWith("dsmykog_")) {
             psychoactiveRoll = tech.substring("dsmykog_".length());
@@ -445,6 +476,49 @@ public class PlayerTechService {
         }
 
         switch (tech) {
+            case "resyssy" -> {
+                GuildSecretsHandler.start(game, player, event);
+                deleteTheOneButtonIfButtonEvent(event);
+            }
+            case "reswiny" -> ImperialHeritageHandler.ready(game, player, imperialHeritagePlanet);
+            case "resnray" -> {
+                SynergisticEnergiesHandler.offer(player);
+                deleteTheOneButtonIfButtonEvent(event);
+            }
+            case "resnaar" -> CRadiumAttritionHandler.resolveForcedNote(event, game, player, cRadiumTarget);
+            case "ressolg" -> {
+                PersistenceHandler.resolve(game, player);
+                deleteTheOneButtonIfButtonEvent(event);
+            }
+            case "resempg" -> {
+                MetaliSpaceThreadingHandler.start(event, game, player);
+                deleteTheOneButtonIfButtonEvent(event);
+            }
+            case "reshacy" -> {
+                WarEconomiesHandler.resolve(player);
+                deleteTheOneButtonIfButtonEvent(event);
+            }
+            case "reskelg" -> {
+                MessageHelper.sendMessageToChannel(
+                        player.getCardsInfoThread(), "_Policy Divisions_: top of the agenda deck.");
+                AgendaHelper.drawAgenda(1, false, game, player);
+                MessageHelper.sendMessageToChannel(
+                        player.getCardsInfoThread(), "_Policy Divisions_: bottom of the agenda deck.");
+                AgendaHelper.drawAgenda(1, true, game, player);
+                ComponentActionHelper.serveNextComponentActionButtons(event, game, player);
+                deleteTheOneButtonIfButtonEvent(event);
+            }
+            case "reskelr" -> {
+                TacticsDivisionsHandler.start(game, player);
+                deleteTheOneButtonIfButtonEvent(event);
+            }
+            case "reskelb" -> {
+                DefenseDivisionsHandler.start(event, game, player);
+                deleteTheOneButtonIfButtonEvent(event);
+            }
+            case "ressaay" -> {
+                if (relayDestroyedDock) RelayContingenciesHandler.storeDock(game, player);
+            }
             case "dsghemg" -> GheminaTechHandler.resolveWarSong(event, player, game);
             case "dsnokay" -> {
                 if (!localContractsUnit.isEmpty()) NokarTechHandler.resolve(event, game, player, localContractsUnit);
@@ -1110,6 +1184,11 @@ public class PlayerTechService {
             return;
         }
         TechnologyModel techM = Mapper.getTech(techID);
+        if (isResearch && "resobsb".equals(techID)) {
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), "_Deep Order (Obsidian)_ cannot be researched.");
+            return;
+        }
         if (isResearch
                 && "arcanum".equalsIgnoreCase(techM.getFaction().orElse(""))
                 && !ListTechService.isTechResearchable(techM, player)) {
@@ -1129,7 +1208,10 @@ public class PlayerTechService {
         if (techM.getRequirements().isPresent() && techM.getRequirements().get().length() > 1) {
             CommanderUnlockCheckService.checkPlayer(player, "zealots");
         }
+        boolean gainedTech = !player.hasTech(techID);
         player.addTech(techID);
+        if (gainedTech) MetaliSpaceThreadingHandler.onGain(event, game, player, techID);
+        if (gainedTech) DeepOrderHandler.onGain(event, game, player, techID);
         CommanderUnlockCheckService.checkAllPlayersInGame(game, "netrunners");
         BlueReverieHelper.checkXinHarmony(game, player);
         NetrunnersAbilityHandler.resolveNeuralInstrumentsDebt(player, game, event);

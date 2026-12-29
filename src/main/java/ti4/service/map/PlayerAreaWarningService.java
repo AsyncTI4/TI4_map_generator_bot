@@ -59,15 +59,15 @@ public final class PlayerAreaWarningService {
         if (player == null) {
             return null;
         }
-        return switch (parts[1]) {
-            case PLASTIC -> parts.length < 3 ? null : plasticSystems(game, player, parts[2]);
-            case BREACH ->
-                new AffectedSystems(Msg.of("map.areaWarning.breach"), PlayerAreaSupplies.breachPositions(game));
-            case SEVER -> new AffectedSystems(Msg.of("map.areaWarning.sever"), PlayerAreaSupplies.severPositions(game));
-            case GALVANIZE ->
-                new AffectedSystems(Msg.of("map.areaWarning.galvanized"), PlayerAreaSupplies.galvanizedPositions(game));
-            default -> null;
-        };
+        if (PLASTIC.equals(parts[1])) return parts.length < 3 ? null : plasticSystems(game, player, parts[2]);
+        if (BREACH.equals(parts[1]))
+            return new AffectedSystems(Msg.of("map.areaWarning.breach"), PlayerAreaSupplies.breachPositions(game));
+        if (SEVER.equals(parts[1]))
+            return new AffectedSystems(Msg.of("map.areaWarning.sever"), PlayerAreaSupplies.severPositions(game));
+        if (GALVANIZE.equals(parts[1]))
+            return new AffectedSystems(
+                    Msg.of("map.areaWarning.galvanized"), PlayerAreaSupplies.galvanizedPositions(game));
+        return null;
     }
 
     private static AffectedSystems plasticSystems(Game game, Player player, String unitID) {

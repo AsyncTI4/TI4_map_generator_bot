@@ -74,6 +74,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.X
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixTomeHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.jotunn.JotunnAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.jotunn.JotunnLeadersHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.YinMonasteryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
@@ -843,6 +844,7 @@ public class ButtonHelper {
         if (whatIsItFor.contains("tgsonly")) {
             buttons = new ArrayList<>();
         }
+        buttons.addAll(YinMonasteryHandler.paymentButtons(game, player, whatIsItFor));
         SupportedLanguage lang = Lang.of(player);
         if (player.getTg() > 0
                 || (game.playerHasLeaderUnlockedOrAlliance(player, "titanscommander")
@@ -3589,8 +3591,8 @@ public class ButtonHelper {
                     Lang.of(game)));
             if (getNumberOfUnitsOnTheBoard(game, player, "mech") < 4
                     && player.hasUnit("titans_mech")
-                    && !tile.isScar()
-                    && !isLawInPlay(game, "articles_war")) {
+                    && (!tile.isScar(game) || player.hasTech("resjolr"))
+                    && (!isLawInPlay(game, "articles_war") || player.hasTech("resjolr"))) {
                 planetsWithSleepers.add(Buttons.green(
                         factionChecker + "replaceSleeperWith_mech_" + planet,
                         Msg.of("common.sleeper1MechInfantry.button")
@@ -8131,7 +8133,9 @@ public class ButtonHelper {
                 // All sustain damage buttons for all states
                 boolean canDamage = !"courageouscombat".equalsIgnoreCase(type)
                         && !"assaultcannoncombat".equalsIgnoreCase(type)
-                        && !ThurvialiUnitHandler.isStructureUnitAbilitySuppressed(player, unitHolder, unitModel)
+                        && (player.hasTech("resjolr")
+                                || !ThurvialiUnitHandler.isStructureUnitAbilitySuppressed(
+                                        player, unitHolder, unitModel))
                         && (unitCanSustainDamage(game, player, tile, unitModel)
                                 || VanguardUnitHandler.hasBulwarkSustain(game, player, tile, unitKey));
                 for (UnitState state : UnitState.values()) {
@@ -8193,12 +8197,13 @@ public class ButtonHelper {
 
     public static boolean unitCanSustainDamage(Game game, Player player, Tile tile, UnitModel unitModel) {
         String unitBaseType = unitModel.getBaseType();
-        return !ButtonHelperAbilities.removesSustainDamage(game, player, tile)
-                && !MonumentsBRButtonHandler.removesSustainDamage(game, player, tile)
-                && !("warsun".equalsIgnoreCase(unitBaseType) && isLawInPlay(game, "schematics"))
+        return (player.hasTech("resjolr")
+                        || (!ButtonHelperAbilities.removesSustainDamage(game, player, tile)
+                                && !MonumentsBRButtonHandler.removesSustainDamage(game, player, tile)
+                                && !("warsun".equalsIgnoreCase(unitBaseType) && isLawInPlay(game, "schematics"))))
                 && (unitModel.getSustainDamage()
                         || ("mech".equalsIgnoreCase(unitBaseType)
-                                && !isLawInPlay(game, "articles_war")
+                                && (!isLawInPlay(game, "articles_war") || player.hasTech("resjolr"))
                                 && player.hasUnit("nomad_mech"))
                         || ("mech".equalsIgnoreCase(unitBaseType)
                                 && (player.ownsUnit("purpletf_mech")

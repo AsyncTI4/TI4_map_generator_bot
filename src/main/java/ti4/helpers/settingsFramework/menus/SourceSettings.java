@@ -52,6 +52,7 @@ public class SourceSettings extends SettingsMenu {
     private final BooleanSetting monuments;
     private final BooleanSetting echoesOfYggdrasil;
     private final BooleanSetting refracture;
+    private final BooleanSetting restrategising;
 
     // ---------------------------------------------------------------------------------------------------------------------------------
     // Constructor & Initialization
@@ -89,6 +90,8 @@ public class SourceSettings extends SettingsMenu {
         monuments = new BooleanSetting("Monuments", "Monuments+", game.isMonumentsMode());
         echoesOfYggdrasil = new BooleanSetting("EchoesOfYggdrasil", "Echoes of Yggdrasil", false);
         refracture = new BooleanSetting("Refracture", "Refracture", game.isRefractureMode());
+        restrategising = new BooleanSetting(
+                "Restrategising", draftText("setup.setting.Restrategising"), game.isRestrategisingMode());
         actionCardDeck2 =
                 new BooleanSetting("ActionCardDeck2", draftText("setup.setting.ActionCardDeck2"), game.isAcd2());
         // Emojis
@@ -106,6 +109,7 @@ public class SourceSettings extends SettingsMenu {
         deepreaches.setEmoji(SourceEmojis.DeepReaches);
         lostLegacies.setEmoji(SourceEmojis.Theodisi);
         monuments.setEmoji(SourceEmojis.Monuments);
+        restrategising.setEmoji(SourceEmojis.Restrategising);
 
         // Other Initialization
         discoStars.setExtraInfo(draftText("setup.draft.ds.help"));
@@ -146,6 +150,7 @@ public class SourceSettings extends SettingsMenu {
             monuments.initialize(json.get("monuments"));
             echoesOfYggdrasil.initialize(json.get("echoesOfYggdrasil"));
             refracture.initialize(json.get("refracture"));
+            restrategising.initialize(json.get("restrategising"));
             actionCardDeck2.initialize(json.get("actionCardDeck2"));
         }
         base.setEditable(false);
@@ -175,6 +180,7 @@ public class SourceSettings extends SettingsMenu {
         ls.add(monuments);
         ls.add(echoesOfYggdrasil);
         ls.add(refracture);
+        ls.add(restrategising);
         ls.add(actionCardDeck2);
         return ls;
     }
@@ -338,11 +344,55 @@ public class SourceSettings extends SettingsMenu {
             case "Eronous" -> {}
             case "Monuments" -> game.setMonumentsMode(monuments.isVal());
             case "Refracture" -> game.setRefractureMode(refracture.isVal());
+            case "Restrategising" -> game.setRestrategisingMode(restrategising.isVal());
             case "EchoesOfYggdrasil" ->
                 game.setStoredValue(
                         ti4.helpers.Constants.INCLUDE_ECHOES_OF_YGGDRASIL_TILES,
                         Boolean.toString(echoesOfYggdrasil.isVal()));
         }
+        if (restrategising.isVal()
+                && (("Restrategising".equals(setting) && hasEnabledHomebrew()) || enabledHomebrewSetting(setting))) {
+            event.getHook()
+                    .sendMessage(Msg.of("setup.setting.restrategisingHomebrewWarning")
+                            .build(Lang.of(event, game)))
+                    .setEphemeral(true)
+                    .queue(Consumers.nop(), BotLogger::catchRestError);
+        }
+    }
+
+    private boolean hasEnabledHomebrew() {
+        return discoStars.isVal()
+                || unchartedSpace.isVal()
+                || lostLegaciesTiles.isVal()
+                || blueReverie.isVal()
+                || absol.isVal()
+                || ignis.isVal()
+                || eronous.isVal()
+                || whispers.isVal()
+                || deepreaches.isVal()
+                || lostLegacies.isVal()
+                || monuments.isVal()
+                || echoesOfYggdrasil.isVal()
+                || refracture.isVal();
+    }
+
+    private boolean enabledHomebrewSetting(String setting) {
+        return switch (setting) {
+            case "DiscoStars" -> discoStars.isVal();
+            case "UnchartSpace" -> unchartedSpace.isVal();
+            case "LostLegaciesTiles" -> lostLegaciesTiles.isVal();
+            case "BlueReverie" -> blueReverie.isVal();
+            case "Absol" -> absol.isVal();
+            case "Ignis" -> ignis.isVal();
+            case "Eronous" -> eronous.isVal();
+            case "WhispersVoid" -> whispers.isVal();
+            case "DeepReaches" -> deepreaches.isVal();
+            case "LostLegacies" -> lostLegacies.isVal();
+            case "Monuments" -> monuments.isVal();
+            case "EchoesOfYggdrasil" -> echoesOfYggdrasil.isVal();
+            case "Refracture" -> refracture.isVal();
+            default -> false;
+        };
     }
 
     private void matchActionDeck2ToExpansions(DeckSettings decks) {

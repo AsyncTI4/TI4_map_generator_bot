@@ -1,0 +1,54 @@
+[
+    {
+        "alias": "nova_flare_afb",
+        "type": "mods",
+        "value": "+1",
+        "scope": "dd",
+        "persistenceType": "ALWAYS",
+        "condition": "own_warsun_in_system",
+        "forCombatAbility": "AFB",
+        "related": [
+            {"type": "unit", "alias": "muaat_destroyer"},
+            {"type": "unit", "alias": "muaat_destroyer2"}
+        ]
+    },
+    {
+        "alias": "nova_flare_bombardment",
+        "type": "mods",
+        "value": "+1",
+        "scope": "dd",
+        "persistenceType": "ALWAYS",
+        "condition": "own_warsun_in_system",
+        "forCombatAbility": "bombardment",
+        "related": [
+            {"type": "unit", "alias": "muaat_destroyer"},
+            {"type": "unit", "alias": "muaat_destroyer2"}
+        ]
+    },
+    {
+        "alias": "nova_flare_space_cannon_offence",
+        "type": "mods",
+        "value": "+1",
+        "scope": "dd",
+        "persistenceType": "ALWAYS",
+        "condition": "own_warsun_in_system",
+        "forCombatAbility": "SpaceCannonOffence",
+        "related": [
+            {"type": "unit", "alias": "muaat_destroyer"},
+            {"type": "unit", "alias": "muaat_destroyer2"}
+        ]
+    },
+    {
+        "alias": "nova_flare_space_cannon_defence",
+        "type": "mods",
+        "value": "+1",
+        "scope": "dd",
+        "persistenceType": "ALWAYS",
+        "condition": "own_warsun_in_system",
+        "forCombatAbility": "SpaceCannonDefence",
+        "related": [
+            {"type": "unit", "alias": "muaat_destroyer"},
+            {"type": "unit", "alias": "muaat_destroyer2"}
+        ]
+    }
+]

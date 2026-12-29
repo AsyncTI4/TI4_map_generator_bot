@@ -522,23 +522,24 @@ public class BeansExploreHandler {
     public static void quantumPick(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         String[] parts = buttonID.substring("beansQuantumPick_".length()).split("\\|", 2);
         if (parts.length != 2) return;
-        switch (parts[0]) {
-            case "planet" -> player.refreshPlanet(parts[1]);
-            case "tech" -> player.refreshTech(parts[1]);
-            case "relic" -> player.removeExhaustedRelic(parts[1]);
-            case "ability" -> player.removeExhaustedAbility(parts[1]);
-            case "breakthrough" -> player.setBreakthroughExhausted(parts[1], false);
-            case "monument" -> {
-                if (!MonumentsService.readyMonument(game, player, parts[1])) return;
-            }
-            case "leader" -> {
-                Leader leader = player.getLeader(parts[1]).orElse(null);
-                if (leader == null) return;
-                RefreshLeaderService.refreshLeader(player, leader, game);
-            }
-            default -> {
-                return;
-            }
+        if ("planet".equals(parts[0])) {
+            player.refreshPlanet(parts[1]);
+        } else if ("tech".equals(parts[0])) {
+            player.refreshTech(parts[1]);
+        } else if ("relic".equals(parts[0])) {
+            player.removeExhaustedRelic(parts[1]);
+        } else if ("ability".equals(parts[0])) {
+            player.removeExhaustedAbility(parts[1]);
+        } else if ("breakthrough".equals(parts[0])) {
+            player.setBreakthroughExhausted(parts[1], false);
+        } else if ("monument".equals(parts[0])) {
+            if (!MonumentsService.readyMonument(game, player, parts[1])) return;
+        } else if ("leader".equals(parts[0])) {
+            Leader leader = player.getLeader(parts[1]).orElse(null);
+            if (leader == null) return;
+            RefreshLeaderService.refreshLeader(player, leader, game);
+        } else {
+            return;
         }
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),

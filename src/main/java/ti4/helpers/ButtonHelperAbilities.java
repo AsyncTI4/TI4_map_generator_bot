@@ -1094,7 +1094,7 @@ public final class ButtonHelperAbilities {
         buttons.add(Buttons.green("mitosisInf", Msg.of("faction.place1Infantry.button"), Lang.of(game)));
         if (ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "mech", true) < 4
                 && player.hasUnit("arborec_mech")
-                && !ButtonHelper.isLawInPlay(game, "articles_war")) {
+                && (!ButtonHelper.isLawInPlay(game, "articles_war") || player.hasTech("resjolr"))) {
             buttons.add(Buttons.blue("mitosisMech", Msg.of("faction.remove1InfantryDeploy1.button"), Lang.of(game)));
         }
         return buttons;
@@ -2300,6 +2300,8 @@ public final class ButtonHelperAbilities {
                     if (game.isTwilightsFallMode()
                             || (nekro.hasTech("vax") || nekro.getFactionTechs().contains("vax"))
                             || (nekro.hasTech("vay") || nekro.getFactionTechs().contains("vay"))
+                            || (nekro.hasTech("resnekro")
+                                    || nekro.getFactionTechs().contains("resnekro"))
                             || !Mapper.getTech(tech).isFactionTech()) {
                         if (game.isTwilightsFallMode()
                                 && ("wavelength".equalsIgnoreCase(tech) || "antimatter".equalsIgnoreCase(tech))) {
@@ -2857,8 +2859,8 @@ public final class ButtonHelperAbilities {
                 .withEmoji(UnitEmojis.infantry.asEmoji()));
         if (player.hasUnit("yin_mech")
                 && ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "mech", true) < 4
-                && !ButtonHelper.isLawInPlay(game, "articles_war")
-                && !game.getTileFromPlanet(planet).isScar()) {
+                && (!ButtonHelper.isLawInPlay(game, "articles_war") || player.hasTech("resjolr"))
+                && (!game.getTileFromPlanet(planet).isScar(game) || player.hasTech("resjolr"))) {
             options.add(Buttons.green(
                             "indoctrinate_" + planet + "_mech",
                             Msg.of("faction.indoctrinate1InfantryInto1.button"),

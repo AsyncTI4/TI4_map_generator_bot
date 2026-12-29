@@ -962,7 +962,9 @@ public class ButtonHelperCommanders {
                             player, Msg.of("leader.nekro.noActionCard").withPlayer(player, PlayerForm.UNFOGGED));
                     List<Button> removeTechButtons = new ArrayList<>();
                     for (String nekroTech : player.getTechs()) {
-                        if ("vax".equalsIgnoreCase(nekroTech) || "vay".equalsIgnoreCase(nekroTech)) {
+                        if ("vax".equalsIgnoreCase(nekroTech)
+                                || "vay".equalsIgnoreCase(nekroTech)
+                                || "resnekro".equalsIgnoreCase(nekroTech)) {
                             continue;
                         }
                         techModel = Mapper.getTech(AliasHandler.resolveTech(nekroTech));
@@ -974,11 +976,15 @@ public class ButtonHelperCommanders {
                                     player));
                         }
                     }
-                    if (removeTechButtons.size() > 2) {
+                    if (!game.isFrankenGame() && removeTechButtons.size() > (player.hasTech("resnekro") ? 3 : 2)) {
                         removeTechButtons.add(Buttons.deleteButtons(Lang.of(game)));
                         sendToCorrectChannel(
                                 player,
-                                Msg.of("leader.nekro.thirdFactionTech").withPlayer(player, PlayerForm.UNFOGGED),
+                                Msg.of(
+                                                player.hasTech("resnekro")
+                                                        ? "leader.nekro.fourthFactionTech"
+                                                        : "leader.nekro.thirdFactionTech")
+                                        .withPlayer(player, PlayerForm.UNFOGGED),
                                 removeTechButtons);
                     }
                 }

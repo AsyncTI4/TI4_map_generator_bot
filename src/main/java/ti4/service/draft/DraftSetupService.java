@@ -161,6 +161,7 @@ public class DraftSetupService {
         if (sourceSettings == null) {
             return Msg.of("setup.draft.problem.noSources").build(game);
         }
+        game.setRestrategisingMode(sourceSettings.getRestrategising().isVal());
         game.setStoredValue(
                 ti4.helpers.Constants.INCLUDE_ECHOES_OF_YGGDRASIL_TILES,
                 Boolean.toString(sourceSettings.getEchoesOfYggdrasil().isVal()));

@@ -19,7 +19,9 @@ final class IngressEgressRule implements AdjacencyRule {
         INGRESS,
         EGRESS,
         BREACH,
-        SCAR
+        SCAR,
+        DEEP_INGRESS,
+        DEEP_EGRESS
     }
 
     @Override
@@ -67,6 +69,7 @@ final class IngressEgressRule implements AdjacencyRule {
         private final boolean scarAsIngress;
         private final boolean wormholeAsIngress;
         private final boolean anomalyAsIngress;
+        private final boolean deepOrder;
         private final Map<String, Set<Feature>> links = new HashMap<>();
         private final Map<String, Set<Feature>> accepts = new HashMap<>();
 
@@ -78,6 +81,7 @@ final class IngressEgressRule implements AdjacencyRule {
             wormholeAsIngress =
                     player != null && (player.hasTech("tf-fraactalspikedrives") || player.hasTech("fsd")) || frameShift;
             anomalyAsIngress = player != null && game.playerHasLeaderUnlockedOrAlliance(player, "nataucommander");
+            deepOrder = player != null && player.hasTech("resobsb");
         }
 
         private Set<Feature> links(Tile tile) {
@@ -94,6 +98,8 @@ final class IngressEgressRule implements AdjacencyRule {
             if (actsAsIngress(tile)) features.add(Feature.EGRESS);
             if (game.isCosmicPhenomenaeMode() && tile.isScar(game)) features.add(Feature.SCAR);
             if (hasToken(tile, Constants.TOKEN_BREACH_ACTIVE)) features.add(Feature.BREACH);
+            if (deepOrder && hasToken(tile, Constants.TOKEN_INGRESS)) features.add(Feature.DEEP_INGRESS);
+            if (deepOrder && actsAsEgress(tile)) features.add(Feature.DEEP_EGRESS);
             return features;
         }
 
@@ -103,6 +109,8 @@ final class IngressEgressRule implements AdjacencyRule {
             if (actsAsIngress(tile)) features.add(Feature.INGRESS);
             if (game.isCosmicPhenomenaeMode() && tile.isScar(game)) features.add(Feature.SCAR);
             if (hasToken(tile, Constants.TOKEN_BREACH_ACTIVE)) features.add(Feature.BREACH);
+            if (deepOrder && hasToken(tile, Constants.TOKEN_INGRESS)) features.add(Feature.DEEP_INGRESS);
+            if (deepOrder && actsAsEgress(tile)) features.add(Feature.DEEP_EGRESS);
             return features;
         }
 

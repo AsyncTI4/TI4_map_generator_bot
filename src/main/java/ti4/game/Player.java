@@ -58,6 +58,9 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.Mig
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.SarcosaHeroHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixBreakthroughHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.AsynchronousLeviesHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.ImperialHeritageHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.RelayContingenciesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kryxos.KryxosUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.ponthous.PonthousAbilityHandler;
@@ -2964,7 +2967,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
     }
 
     public void clearExhaustedTechs() {
+        boolean readyRelay = getExhaustedTechs().contains("ressaay");
         getExhaustedTechs().clear();
+        if (readyRelay) RelayContingenciesHandler.offerPlacement(game, this);
     }
 
     public void clearExhaustedPlanets(boolean cleanAbilities) {
@@ -3168,6 +3173,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
         getExhaustedTechs().add(tech);
 
         TheodisiMonumentsHandler.readyMagiciansRest(game, this, tech);
+        AsynchronousLeviesHandler.offer(game, this);
 
         if (game != null && hasUnexhaustedLeader("revenantagent")) {
             RevenantAgent.offerAfterExhaustingTech(this, tech);
@@ -3180,7 +3186,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
     }
 
     public void refreshTech(String tech) {
+        boolean wasExhausted = getExhaustedTechs().contains(tech);
         getExhaustedTechs().removeAll(Collections.singleton(tech));
+        if (wasExhausted && "ressaay".equals(tech)) RelayContingenciesHandler.offerPlacement(game, this);
     }
 
     public void removeTech(String tech) {
@@ -3290,6 +3298,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
     public void exhaustPlanetAbility(String planet) {
         if (getPlanets().contains(planet) && !getExhaustedPlanetsAbilities().contains(planet)) {
             getExhaustedPlanetsAbilities().add(planet);
+            ImperialHeritageHandler.offer(this, planet);
         }
     }
 
@@ -3881,8 +3890,12 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
         // TITLE SECTION
         String title = getContainerTitle();
-        Thumbnail thumbnail = Thumbnail.fromUrl(getUser().getEffectiveAvatarUrl());
-        components.add(Section.of(thumbnail, TextDisplay.of(title)));
+        User user = getUser();
+        if (user == null) {
+            components.add(TextDisplay.of(title));
+        } else {
+            components.add(Section.of(Thumbnail.fromUrl(user.getEffectiveAvatarUrl()), TextDisplay.of(title)));
+        }
 
         if (getFactionModel() == null) {
             return Container.of(components).withAccentColor(accent);

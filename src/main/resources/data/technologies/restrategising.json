@@ -1,0 +1,374 @@
+[
+    {
+        "alias": "resarby",
+        "name": "Mycoharmonies",
+        "types": [
+            "CYBERNETIC"
+        ],
+        "requirements": "Y",
+        "faction": "arborec",
+        "source": "restrategising",
+        "text": "At the end of the strategy phase, you may resolve the PRODUCTION ability of any number of your units in 1 system that contains 1 or more of your ground forces."
+    },
+    {
+        "alias": "resargb",
+        "name": "Atharal Crusades",
+        "types": [
+            "PROPULSION"
+        ],
+        "requirements": "BB",
+        "faction": "argent",
+        "source": "restrategising",
+        "text": "When you move ships, you may increase the move value of your ships by 1 for each system they would move through that contains your structures."
+    },
+    {
+        "alias": "resletdn",
+        "name": "Dunlain Ravager II",
+        "types": [
+            "UNITUPGRADE"
+        ],
+        "requirements": "BBY",
+        "faction": "letnev",
+        "baseUpgrade": "dn2",
+        "source": "restrategising",
+        "text": "During combat in this system, you may destroy this unit or use this unit's SUSTAIN DAMAGE to cancel an action card played by your opponent.\nCost 4, Combat 5, Move 2, Capacity 1; SUSTAIN DAMAGE, BOMBARDMENT 5"
+    },
+    {
+        "alias": "ressaay",
+        "name": "Relay Contingencies",
+        "types": [
+            "CYBERNETIC"
+        ],
+        "requirements": "Y",
+        "faction": "saar",
+        "source": "restrategising",
+        "text": "When 1 of your space docks is destroyed, you may exhaust this card to place that space dock on this card instead of returning it to your reinforcements.\nWhen this card readies, place each unit on this card on a planet you control, or in a system that contains your ships, if able."
+    },
+    {
+        "alias": "reskelb",
+        "name": "Defense Divisions",
+        "types": [
+            "PROPULSION"
+        ],
+        "requirements": "B",
+        "faction": "keleresa",
+        "source": "restrategising",
+        "text": "ACTION: Exhaust this card and remove 1 or 2 of your ships from a system that contains 1 or more of your units with PRODUCTION; place the removed ships in another system that contains 1 or more of your units with PRODUCTION and no other players’ ships."
+    },
+    {
+        "alias": "reskelr",
+        "name": "Tactics Divisions",
+        "types": [
+            "WARFARE"
+        ],
+        "requirements": "R",
+        "faction": "keleresm",
+        "source": "restrategising",
+        "text": "ACTION: Exhaust this card to discard 1 action card. Then, draw 3 action cards; choose 1 to keep and discard the rest."
+    },
+    {
+        "alias": "reskelg",
+        "name": "Policy Divisions",
+        "types": [
+            "BIOTIC"
+        ],
+        "requirements": "G",
+        "faction": "keleresx",
+        "source": "restrategising",
+        "text": "ACTION: Exhaust this card to look at the top and bottom cards of the agenda deck. Place each card on the top or bottom of the agenda deck in any order."
+    },
+    {
+        "alias": "rescrir",
+        "name": "Rupture Networks",
+        "types": [
+            "WARFARE"
+        ],
+        "requirements": "RR",
+        "faction": "crimson",
+        "source": "restrategising",
+        "text": "At the start of a space combat in a system that contains an active breach that your units are participating in, you may move 1 of your units from another system that contains an active breach into the active system."
+    },
+    {
+        "alias": "resdwsb",
+        "name": "Aquatransference",
+        "types": [
+            "PROPULSION"
+        ],
+        "requirements": "BB",
+        "faction": "deepwrought",
+        "source": "restrategising",
+        "text": "At the start of your turn, you may exhaust a planet card in your play area to remove 1 of your ground forces from the game board and place it on a planet that contains your units."
+    },
+    {
+        "alias": "resmuadd",
+        "name": "Nova Flare II",
+        "types": [
+            "UNITUPGRADE"
+        ],
+        "requirements": "RR",
+        "faction": "muaat",
+        "baseUpgrade": "dd2",
+        "source": "restrategising",
+        "text": "When this unit rolls for a unit ability, if there are 1 or more of your war suns in this unit’s system, apply +1 to the result of each die.\nCost 1, Combat 8, Move 3; ANTI-FIGHTER BARRAGE 6x3"
+    },
+    {
+        "alias": "reshacy",
+        "name": "War Economies",
+        "types": [
+            "CYBERNETIC"
+        ],
+        "requirements": "Y",
+        "faction": "hacan",
+        "source": "restrategising",
+        "text": "When 1 or more of your units use PRODUCTION, you may exhaust this card to apply +4 to the total PRODUCTION value of your units."
+    },
+    {
+        "alias": "resempg",
+        "name": "Metali Space Threading",
+        "types": [
+            "BIOTIC"
+        ],
+        "requirements": "GG",
+        "faction": "empyrean",
+        "source": "restrategising",
+        "text": "When you gain this card, put The Fracture into play if it is not already in play.\nACTION: Exhaust this card to move 1 ingress token to a non-Fracture system that contains no planets. Then, place 1 frontier token in a system in The Fracture that contains no planets and no frontier tokens, if able."
+    },
+    {
+        "alias": "ressolg",
+        "name": "Persistence",
+        "types": [
+            "BIOTIC"
+        ],
+        "requirements": "GG",
+        "faction": "sol",
+        "source": "restrategising",
+        "text": "After you activate a system, you may choose 1 system that contains 1 or more of your non-fighter ships with a capacity value; you may transport your infantry and fighters out of that system, even if it contains 1 of your command tokens."
+    },
+    {
+        "alias": "resfirr",
+        "name": "Deep Order (Firmament)",
+        "types": [
+            "WARFARE"
+        ],
+        "requirements": "R",
+        "faction": "firmament",
+        "source": "restrategising",
+        "text": "When you gain this card, if The Obsidian relic is in another player’s play area, gain it; that player draws 1 relic. Otherwise, if The Obsidian is not in your play area, reveal relics from the relic deck until you reveal The Obsidian, then gain it and shuffle the rest back into the relic deck.\nFlip this card if the Obsidian faction is in play."
+    },
+    {
+        "alias": "resobsb",
+        "name": "Deep Order (Obsidian)",
+        "types": [
+            "PROPULSION"
+        ],
+        "requirements": "null",
+        "faction": "obsidian",
+        "source": "restrategising",
+        "text": "You may treat systems that contain an ingress token as adjacent to other systems that contain ingress tokens, and systems that contain an egress as adjacent to other systems that contain egresses.\nThis technology cannot be researched."
+    },
+    {
+        "alias": "resghoy",
+        "name": "Shaleri Symmetry",
+        "types": [
+            "CYBERNETIC"
+        ],
+        "requirements": "YYY",
+        "faction": "ghost",
+        "source": "restrategising",
+        "text": "When you produce a ship in the active system, you may produce 1 ship of that ship type in another system that contains 1 or more of the same wormhole types as the active system."
+    },
+    {
+        "alias": "resl1zg",
+        "name": "Vanquisher Biocircuitry",
+        "types": [
+            "BIOTIC"
+        ],
+        "requirements": "GGG",
+        "faction": "l1z1x",
+        "source": "restrategising",
+        "text": "When you gain control of a planet from another player, you may destroy any number of structures on that planet; for each structure you destroy, gain 1 unit upgrade technology matching 1 of your units in that system."
+    },
+    {
+        "alias": "reslbar",
+        "name": "Daybreak Battalions",
+        "types": [
+            "WARFARE"
+        ],
+        "requirements": "RR",
+        "faction": "bastion",
+        "source": "restrategising",
+        "notes": "Use the menu for galvanizing units in your cards info, remove the token that way and just dont assign the hit to the unit.",
+        "text": "When 1 of your galvanized units would be destroyed, you may instead remove the galvanize token from beneath it; that unit is no longer galvanized."
+    },
+    {
+        "alias": "resmahy",
+        "name": "Courts of Ixth",
+        "types": [
+            "CYBERNETIC"
+        ],
+        "requirements": "YY",
+        "faction": "mahact",
+        "source": "restrategising",
+        "notes": "This triggers upon use of the Mahact ability but not for normal fleet pool token gain, so that will need to be resolved manually.",
+        "text": "During the action phase, when you place 1 or more command tokens in your fleet pool, you may gain 1 commodity or convert your commodities to trade goods."
+    },
+    {
+        "alias": "resmenr",
+        "name": "Asymmetric Strikes",
+        "types": [
+            "WARFARE"
+        ],
+        "requirements": "RR",
+        "faction": "mentak",
+        "source": "restrategising",
+        "text": "While you are the active player, during each round of space combat, you may reroll up to 2 of any rolled dice."
+    },
+    {
+        "alias": "resnaar",
+        "name": "C-Radium Attrition",
+        "types": [
+            "WARFARE"
+        ],
+        "requirements": "R",
+        "faction": "naalu",
+        "source": "restrategising",
+        "text": "After you gain control of a planet controlled by another player, you may place the top card of the agenda deck on the bottom of that deck, or exhaust this card to force that player to give you 1 promissory note from their hand."
+    },
+    {
+        "alias": "resnray",
+        "name": "Synergistic Energies",
+        "types": [
+            "CYBERNETIC"
+        ],
+        "requirements": "YY",
+        "faction": "naaz",
+        "source": "restrategising",
+        "notes": "This will not track what frags are \"exhausted\". Button is in cards info. You will need to keep track of exhausted frags yourself.",
+        "text": "After you exhaust a technology, you may exhaust this card and a relic fragment in your play area to ready that technology."
+    },
+    {
+        "alias": "resnekro",
+        "name": "Valefar Assimilator W",
+        "types": [
+            "NONE"
+        ],
+        "requirements": "null",
+        "faction": "nekro",
+        "source": "restrategising",
+        "text": "When you would gain another player’s technology using 1 of your faction abilities, you may place the “W” assimilator token on a faction technology owned by that player instead. While that token is on a technology, this card gains that technology's text. You cannot place an assimilator token on a technology that already has an assimilator token."
+    },
+    {
+        "alias": "resnomg",
+        "name": "Asynchronous Levies",
+        "types": [
+            "BIOTIC"
+        ],
+        "requirements": "G",
+        "faction": "nomad",
+        "source": "restrategising",
+        "text": "After you exhaust an agent or a technology, you may produce 1 unit in a system that contains 1 or more of your space docks."
+    },
+    {
+        "alias": "resraly",
+        "name": "Ultradexterity",
+        "types": [
+            "CYBERNETIC"
+        ],
+        "requirements": "YY",
+        "faction": "ralnel",
+        "source": "restrategising",
+        "text": "Your non-fighter ships without capacity values instead have a capacity value of 1."
+    },
+    {
+        "alias": "ressarg",
+        "name": "Swarm Instinct",
+        "types": [
+            "BIOTIC"
+        ],
+        "requirements": "G",
+        "faction": "sardakk",
+        "source": "restrategising",
+        "text": "When you produce fighters and infantry, produce 1 additional fighter and infantry without spending resources; these units do not count against your production limit."
+    },
+    {
+        "alias": "restitanws",
+        "name": "Somnus Core II",
+        "types": [
+            "UNITUPGRADE"
+        ],
+        "requirements": "RRRY",
+        "faction": "titans",
+        "baseUpgrade": "ws",
+        "source": "restrategising",
+        "text": "Units in this system lose PLANETARY SHIELD.\nOnce per combat round, you may remove 1 sleeper token from a planet in or adjacent to this system to cancel 1 hit produced against your units.\nCost 12, Combat 3x3, Move 2, Capacity 6; SUSTAIN DAMAGE, BOMBARDMENT 3x3"
+    },
+    {
+        "alias": "resjolr",
+        "name": "Hylar Mastery",
+        "types": [
+            "WARFARE"
+        ],
+        "requirements": "RRR",
+        "faction": "jolnar",
+        "source": "restrategising",
+        "text": "When you roll dice for unit abilities, each unmodified result of 10 produces 1 additional hit.\nYour units cannot lose or be prevented from using unit abilities that you do not roll dice to use."
+    },
+    {
+        "alias": "resvuir",
+        "name": "Interdimensional Horror",
+        "types": [
+            "WARFARE"
+        ],
+        "requirements": "RRR",
+        "faction": "cabal",
+        "source": "restrategising",
+        "notes": "This won't be automated, to complex. There is a button that'll appear during combats though, so just have them assign extra hits for the units you return of theirs.",
+        "text": "After you roll combat dice, you may return up to 1 captured unit of each type owned by your opponent from your faction sheet to treat the result of each combat die rolled by 1 of your matching units as a 10.\nYou may treat captured fighters and infantry as owned by your opponent."
+    },
+    {
+        "alias": "reswiny",
+        "name": "Imperial Heritage",
+        "types": [
+            "CYBERNETIC"
+        ],
+        "requirements": "Y",
+        "faction": "winnu",
+        "source": "restrategising",
+        "text": "After you exhaust a legendary planet ability card, you may exhaust this card to ready that card.\nYou may treat 1 legendary planet ability card in your play area as a technology of any 1 color for the purposes of scoring objectives and researching technology."
+    },
+    {
+        "alias": "resxxcpds",
+        "name": "Keeper Carapace II",
+        "types": [
+            "UNITUPGRADE"
+        ],
+        "requirements": "RY",
+        "faction": "xxcha",
+        "baseUpgrade": "pds2",
+        "source": "restrategising",
+        "text": "The influence value of this planet is increased by 1.\nWhen you would place this unit, other players may instead allow you to place it into coexistence on a planet they control.\nYou may use this unit's SPACE CANNON against ships that are adjacent to this unit's system.\nPLANETARY SHIELD, SPACE CANNON 5"
+    },
+    {
+        "alias": "resyinsd",
+        "name": "Yin Monastery II",
+        "types": [
+            "UNITUPGRADE"
+        ],
+        "requirements": "YY",
+        "faction": "yin",
+        "baseUpgrade": "sd2",
+        "source": "restrategising",
+        "text": "This unit’s PRODUCTION value is equal to 4 more than the resource value of its planet.\nUp to 3 fighters do not count against your ships’ capacity in this system.\nWhen you spend influence, you may damage this unit to reduce the spent influence by 2.\nPRODUCTION X"
+    },
+    {
+        "alias": "resyssy",
+        "name": "Guild Secrets",
+        "types": [
+            "CYBERNETIC"
+        ],
+        "requirements": "YY",
+        "faction": "yssaril",
+        "source": "restrategising",
+        "text": "ACTION: Exhaust this card to show 1 or more of your unscored secret objectives in your hand to another player; for each secret objective shown, that player must show you 1 of their unscored secret objectives, if able."
+    }
+]

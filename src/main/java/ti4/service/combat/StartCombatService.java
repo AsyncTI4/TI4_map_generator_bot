@@ -71,6 +71,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.jotunn.J
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirRootCardHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.valdyrjur.ValdyrjurAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.RuptureNetworksHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.tfbr.WhiteTfUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaPromissoryHandler;
@@ -2102,6 +2103,10 @@ public class StartCombatService {
             CrystellumAbilityHandler.addPiecesOfAWholeButton(buttons, p2, tile);
         }
 
+        // Rupture Networks
+        RuptureNetworksHandler.addStartButton(buttons, p1, tile);
+        if (!game.isFowMode() && p2 != p1) RuptureNetworksHandler.addStartButton(buttons, p2, tile);
+
         return buttons;
     }
 
@@ -2191,6 +2196,20 @@ public class StartCombatService {
             }
         }
         SupportedLanguage lang = Lang.of(p1);
+        if (p1.hasTech("resvuir")) {
+            buttons.add(Buttons.gray(
+                    p1.factionButtonChecker() + "getReleaseButtons",
+                    Msg.of("common.releaseCapturedUnits.button"),
+                    lang,
+                    FactionEmojis.Cabal));
+        }
+        if (!game.isFowMode() && p2 != p1 && p2.hasTech("resvuir")) {
+            buttons.add(Buttons.gray(
+                    p2.factionButtonChecker() + "getReleaseButtons",
+                    Msg.of("common.releaseCapturedUnits.button"),
+                    lang,
+                    FactionEmojis.Cabal));
+        }
         UnitHolder space = tile.getUnitHolders().get("space");
         boolean isSpaceCombat = "space".equalsIgnoreCase(groundOrSpace);
         KjalengardUnitHandler.addFlagshipButton(buttons, p1, tile);

@@ -68,6 +68,7 @@ public class Source {
         frmisc,
         stellar_tiles,
         bigcityleif,
+        restrategising,
 
         // async homebrew
         draft,
@@ -215,6 +216,7 @@ public class Source {
                 case tk_destroyer_cup -> SourceEmojis.TwilightKart;
                 case tk_nova_cup -> SourceEmojis.TkNovaCup;
                 case twilight_ds -> SourceEmojis.DiscordantStars;
+                case restrategising -> SourceEmojis.Restrategising;
                 default -> null;
             };
         }
@@ -257,6 +259,7 @@ public class Source {
                 case stellar_tiles -> "Stellar Tiles - Anomaly Art Variants [Homebrew]";
                 case bigcityleif -> "BigCityLeif - Various Faction [Homebrew]";
                 case secrets_only -> "Secrets Only [Homebrew Game Mode]";
+                case restrategising -> "Zackkyew - 3rd faction techs [Homebrew]";
                 default -> toString();
             };
         }

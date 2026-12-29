@@ -23,11 +23,9 @@ public final class RetreatGroundUnitsIds {
     static Optional<Boolean> damagedFromId(String buttonID) {
         String[] parts = buttonID.split("_");
         if (parts.length != DAMAGE_FLAG_INDEX + 1) return Optional.empty();
-        return switch (parts[DAMAGE_FLAG_INDEX]) {
-            case DAMAGED -> Optional.of(true);
-            case UNDAMAGED -> Optional.of(false);
-            default -> Optional.empty();
-        };
+        if (DAMAGED.equals(parts[DAMAGE_FLAG_INDEX])) return Optional.of(true);
+        if (UNDAMAGED.equals(parts[DAMAGE_FLAG_INDEX])) return Optional.of(false);
+        return Optional.empty();
     }
 
     private static boolean legacyDamagedFromLabel(String label) {

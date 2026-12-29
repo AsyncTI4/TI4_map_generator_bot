@@ -9,6 +9,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.Mig
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.brynfolk.BrynfolkAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.KeeperCarapaceHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.verydith.VerydithLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.veylor.VeylorUnitHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
@@ -46,6 +47,7 @@ class TransientGameInfoUpdater {
             MigoUnitHandler.syncNevermen(game);
             MigoLeadersHandler.syncMigoCommanderBonus(game);
             VaettirAbilityHandler.syncOldGrowthRootCards(game);
+            KeeperCarapaceHandler.syncAttachments(game);
             for (Player player : game.getRealPlayers()) {
                 RohdhnaBreakthroughService.syncStations(game, player);
                 BrynfolkAbilityHandler.syncBlotLegendaryAbility(player, game);

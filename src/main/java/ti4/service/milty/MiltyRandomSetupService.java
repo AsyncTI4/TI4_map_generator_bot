@@ -49,7 +49,9 @@ public class MiltyRandomSetupService {
         Game game = settings.getGame();
 
         boolean success = game.loadGameSettingsFromSettings(event, settings);
-        if (!success) return Msg.of("setup.milty.run.fix").build(game);
+        if (!success) return "Fix the game settings before continuing";
+        game.setRestrategisingMode(
+                settings.getSourceSettings().getRestrategising().isVal());
         game.setStoredValue(
                 Constants.INCLUDE_ECHOES_OF_YGGDRASIL_TILES,
                 Boolean.toString(
