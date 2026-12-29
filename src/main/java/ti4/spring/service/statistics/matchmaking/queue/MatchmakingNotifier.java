@@ -158,6 +158,7 @@ class MatchmakingNotifier {
                                     MatchmakingQueueSearchService.get()
                                             .register(thread.getId(), message.getId(), toSearchCriteria(game), pool);
                                 }
+                                NewPlayerConfirmationService.getBean().askNewPlayersToConfirm(message, members);
                                 postLfgPing(thread, game);
                             };
                             CreateGameLaunchPostService.postLaunchButtons(thread, members, gameFunName, onLaunchPosted);
