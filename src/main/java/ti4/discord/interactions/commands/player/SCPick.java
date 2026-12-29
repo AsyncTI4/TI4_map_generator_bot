@@ -16,6 +16,7 @@ import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.game.StartPhaseService;
@@ -116,7 +117,9 @@ class SCPick extends GameStateSubcommand {
             }
             int playerScCount = currentPlayer.getSCs().size();
             if (nextCorrectPing && playerScCount < maxSCsPerPlayer && currentPlayer.getFaction() != null) {
-                msgExtra += currentPlayer.getRepresentationUnfogged() + " is up to pick their strategy card.";
+                msgExtra += Msg.of("status.transition.firstPick")
+                        .withPlayer(currentPlayer, PlayerForm.UNFOGGED)
+                        .build(game);
                 game.setPhaseOfGame("strategy");
                 privatePlayer = currentPlayer;
                 allPicked = false;
