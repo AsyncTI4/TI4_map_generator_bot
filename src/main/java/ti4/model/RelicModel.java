@@ -161,7 +161,8 @@ public class RelicModel implements ModelInterface, EmbeddableModel {
                     .with("source", String.valueOf(source))
                     .build(language));
         }
-        if (isFakeRelic()) footer.append("\nNOTE: NOT ACTUALLY A RELIC");
+        if (isFakeRelic())
+            footer.append('\n').append(Msg.of("common.embed.notARelic").build(language));
         if (!footer.isEmpty()) eb.setFooter(footer.toString());
 
         return eb.build();

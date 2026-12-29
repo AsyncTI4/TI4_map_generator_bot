@@ -32,6 +32,8 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
+import ti4.helpers.ButtonHelperCommanders;
+import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.Helper;
 import ti4.helpers.SearchGameHelper;
 import ti4.i18n.ModelType;
@@ -200,6 +202,39 @@ class RussianCardNotesAndGameListTest extends BaseTi4Test {
             messages.verify(
                     () -> MessageHelper.sendMessageToThread(eq(channel), any(Msg.class), eq(language), body.capture()));
             return body.getValue();
+        }
+    }
+
+    @Test
+    void enigmaticDeviceSaysInRussianThatItIsNotARelic() {
+        assertThat(Mapper.getRelic("enigmaticdevice")
+                        .getRepresentationEmbed(false, false, SupportedLanguage.RU)
+                        .getFooter()
+                        .getText())
+                .endsWith("ПРИМЕЧАНИЕ: НА САМОМ ДЕЛЕ ЭТО НЕ РЕЛИКВИЯ");
+    }
+
+    @Test
+    void veldyrCommanderSummaryIsRussian() {
+        Game game = Mockito.spy(russianGame());
+        Player player = game.addPlayer("1", "alice");
+        player.setFaction(game, "veldyr");
+        player.setColor("blue");
+        Player branchOfficeOwner = game.addPlayer("2", "bob");
+        branchOfficeOwner.setFaction(game, "sol");
+        branchOfficeOwner.setColor("red");
+        branchOfficeOwner.addTech("gd");
+        Mockito.doReturn(true).when(game).playerHasLeaderUnlockedOrAlliance(player, "veldyrcommander");
+
+        try (var offices = mockStatic(ButtonHelperFactionSpecific.class);
+                var messages = mockStatic(MessageHelper.class)) {
+            offices.when(() -> ButtonHelperFactionSpecific.getPlayersWithBranchOffices(game, player))
+                    .thenReturn(List.of(branchOfficeOwner));
+            ButtonHelperCommanders.veldyrCommanderSummary(player, game);
+            var body = ArgumentCaptor.forClass(String.class);
+            messages.verify(() -> MessageHelper.sendMessageToChannel(any(), body.capture()));
+            assertThat(body.getValue()).contains("Вера Кхаге");
+            assertThat(EnglishText.hasEnglishPhrase(body.getValue())).isFalse();
         }
     }
 
