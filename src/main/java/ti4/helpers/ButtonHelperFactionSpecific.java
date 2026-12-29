@@ -3489,8 +3489,9 @@ public final class ButtonHelperFactionSpecific {
     }
 
     public static void offerHoldingCompanyButtons(Player player, Game game) {
-        String message = player.getRepresentationUnfogged()
-                + ", please resolve **Holding Company** commodity gain using the buttons. Remember you get 1 commodity per attachment you've given out. ";
+        String message = Msg.of("homebrew.holdingCompany.resolve")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .build(game);
         List<Button> buttons = gainOrConvertCommButtons(player, false);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
     }
