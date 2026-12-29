@@ -126,7 +126,7 @@ public final class ButtonHelperAbilities {
         MessageHelper.sendMessageToChannelWithEmbed(
                 player.getCorrectChannel(),
                 player.getRepresentation() + " has revealed a Heist Objective.",
-                Mapper.getSecretObjective(so).getRepresentationEmbed());
+                Mapper.getSecretObjective(so).getRepresentationEmbed(Lang.of(game)));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -151,7 +151,7 @@ public final class ButtonHelperAbilities {
         MessageHelper.sendMessageToChannelWithEmbed(
                 player.getCorrectChannel(),
                 player.getRepresentation() + " has removed a Heist Objective.",
-                Mapper.getSecretObjective(so).getRepresentationEmbed());
+                Mapper.getSecretObjective(so).getRepresentationEmbed(Lang.of(game)));
         ButtonHelper.deleteMessage(event);
     }
 

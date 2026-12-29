@@ -27,6 +27,7 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
+import ti4.message.EmbedMessages;
 import ti4.message.MessageHelper;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
@@ -1167,7 +1168,7 @@ public final class ButtonHelperTwilightsFallActionCards {
                         .with("list", tileToPullFromUnshuffled.toString())
                         .build(game));
 
-        event.getMessageChannel().sendMessageEmbeds(tileEmbeds).queue(Consumers.nop(), BotLogger::catchRestError);
+        EmbedMessages.create(event.getMessageChannel(), tileEmbeds).queue(Consumers.nop(), BotLogger::catchRestError);
         UnitHolder space = tileOg.getUnitHolders().get(Constants.SPACE);
         String frontierFilename = Mapper.getTokenID(Constants.FRONTIER);
         boolean frontier = space.getTokenList().contains(frontierFilename);

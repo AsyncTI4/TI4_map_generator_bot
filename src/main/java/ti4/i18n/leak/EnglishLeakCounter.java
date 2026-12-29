@@ -15,6 +15,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
+import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.entities.channel.Channel;
 import org.apache.commons.lang3.StringUtils;
 import ti4.discord.interactions.commands.GameStateContainer;
@@ -35,7 +36,7 @@ public class EnglishLeakCounter {
     private static final Pattern GENERAL_REPLY_CLASSES =
             Pattern.compile("ti4\\.(?:service\\.statistics\\.(?!StatisticsOptInOut)|helpers\\.SearchGameHelper\\b"
                     + "|discord\\.interactions\\.buttons\\.handlers\\.options\\.PingIntervalButtonHandler\\b)");
-    private static final Set<String> SENDING_CLASSES = Set.of("MessageHelper", "EnglishLeakCounter");
+    private static final Set<String> SENDING_CLASSES = Set.of("MessageHelper", "EmbedMessages", "EnglishLeakCounter");
     private static final Set<String> CLASSES_SENDING_PLAYER_TEXT = Set.of(
             "AnonymousCommsService",
             "LoreEffects",
@@ -50,9 +51,21 @@ public class EnglishLeakCounter {
     private static final AtomicLong CHECKED_MESSAGES = new AtomicLong();
 
     public static void check(@Nullable Channel channel, @Nullable String text, @Nullable Collection<Button> buttons) {
+        check(channel, text, buttons, null);
+    }
+
+    public static void checkEmbeds(@Nullable Channel channel, @Nullable Collection<MessageEmbed> embeds) {
+        check(channel, null, null, embeds);
+    }
+
+    public static void check(
+            @Nullable Channel channel,
+            @Nullable String text,
+            @Nullable Collection<Button> buttons,
+            @Nullable Collection<MessageEmbed> embeds) {
         try {
             if (isInRussianGame(channel) && !answersInClientLanguage()) {
-                origin().ifPresent(origin -> count(origin, text, buttons));
+                origin().ifPresent(origin -> count(origin, text, buttons, embeds));
             }
         } catch (RuntimeException e) {
             BotLogger.error("Could not check a message for English text: " + e);
@@ -78,8 +91,13 @@ public class EnglishLeakCounter {
         return gameName != null && Lang.of(GameManager.getManagedGame(gameName)) == SupportedLanguage.RU;
     }
 
-    private static void count(String origin, @Nullable String text, @Nullable Collection<Button> buttons) {
-        boolean containsEnglish = EnglishText.hasEnglishPhrase(text) || hasEnglishLabel(buttons);
+    private static void count(
+            String origin,
+            @Nullable String text,
+            @Nullable Collection<Button> buttons,
+            @Nullable Collection<MessageEmbed> embeds) {
+        boolean containsEnglish =
+                EnglishText.hasEnglishPhrase(text) || hasEnglishLabel(buttons) || hasEnglishEmbed(embeds);
         CHECKED_MESSAGES.incrementAndGet();
         SREStats.incrementLocalizedMessageCount(containsEnglish);
         if (containsEnglish) {
@@ -93,6 +111,25 @@ public class EnglishLeakCounter {
                         .filter(Objects::nonNull)
                         .map(Button::getLabel)
                         .anyMatch(EnglishText::isEnglishLabel);
+    }
+
+    private static boolean hasEnglishEmbed(@Nullable Collection<MessageEmbed> embeds) {
+        return embeds != null
+                && embeds.stream()
+                        .filter(Objects::nonNull)
+                        .flatMap(EnglishLeakCounter::textsOf)
+                        .anyMatch(EnglishText::hasEnglishPhrase);
+    }
+
+    static Stream<String> textsOf(MessageEmbed embed) {
+        Stream<String> main = Stream.of(
+                embed.getTitle(),
+                embed.getDescription(),
+                embed.getAuthor() == null ? null : embed.getAuthor().getName(),
+                embed.getFooter() == null ? null : embed.getFooter().getText());
+        Stream<String> fields =
+                embed.getFields().stream().flatMap(field -> Stream.of(field.getName(), field.getValue()));
+        return Stream.concat(main, fields).filter(Objects::nonNull);
     }
 
     private static Optional<String> origin() {

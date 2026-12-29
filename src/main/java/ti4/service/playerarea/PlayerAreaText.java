@@ -25,8 +25,6 @@ import ti4.model.FactionModel;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
 import ti4.model.PlanetModel;
-import ti4.model.RelicModel;
-import ti4.model.SecretObjectiveModel;
 import ti4.model.TechSpecialtyModel;
 import ti4.model.TechnologyModel;
 import ti4.model.UnitModel;
@@ -514,7 +512,8 @@ public class PlayerAreaText {
         ComponentCards.View view = ComponentCards.View.inGame(game, seat, viewer, language);
         return switch (item.kind()) {
             case TECH, FACTION_TECH_NOT_RESEARCHED -> ComponentCards.techs(List.of(item.id()), view);
-            case PLANET -> single(Mapper.getPlanet(item.id()), PlanetModel::getRepresentationEmbed);
+            case PLANET ->
+                single(Mapper.getPlanet(item.id()), planet -> planet.getRepresentationEmbed(false, language));
             case LEADER ->
                 ComponentCards.leaders(
                         seat.getLeaders().stream()
@@ -530,14 +529,15 @@ public class PlayerAreaText {
                                 .limit(1)
                                 .toList(),
                         view);
-            case RELIC -> single(Mapper.getRelic(item.id()), RelicModel::getRepresentationEmbed);
+            case RELIC -> single(Mapper.getRelic(item.id()), relic -> relic.getRepresentationEmbed(language));
             case PROMISSORY, OWN_PROMISSORY ->
                 item.kind() == Kind.PROMISSORY && PlayerAreaFacts.isAlliance(item.id())
                         ? single(allianceCommanderEmbed(game, item.id()), embed -> embed)
                         : ComponentCards.promissoryNotes(List.of(item.id()), view);
             case UNIT -> ComponentCards.unitIds(List.of(item.id()), view);
             case ABILITY -> ComponentCards.abilities(List.of(item.id()), view);
-            case SECRET -> single(Mapper.getSecretObjective(item.id()), SecretObjectiveModel::getRepresentationEmbed);
+            case SECRET ->
+                single(Mapper.getSecretObjective(item.id()), secret -> secret.getRepresentationEmbed(language));
             case BREAKTHROUGH -> {
                 BreakthroughModel model = seat.getBreakthroughModel(item.id());
                 yield model == null ? List.of() : ComponentCards.breakthroughs(List.of(model), view);

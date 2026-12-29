@@ -9,6 +9,7 @@ import java.util.Map;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.Message;
+import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
@@ -54,6 +55,7 @@ import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.i18n.Texts;
+import ti4.i18n.leak.EnglishLeakCounter;
 import ti4.logging.BotLogger;
 import ti4.message.GameMessageManager;
 import ti4.message.MessageHelper;
@@ -258,7 +260,9 @@ public class PlayStrategyCardService {
                 BeansRelicHandler.offerTemporalDissidence(game, player, scToPlay);
                 scoreMaterCalyxaSovereignCrown(event, game, player, scModel);
                 if (!sendStrategyCardImage(mainGameChannel, scModel, lang)) {
-                    baseMessageObject.addEmbeds(scModel.getRepresentationEmbed(false, lang));
+                    MessageEmbed cardText = scModel.getRepresentationEmbed(false, lang);
+                    EnglishLeakCounter.checkEmbeds(mainGameChannel, List.of(cardText));
+                    baseMessageObject.addEmbeds(cardText);
                 }
             }
         }

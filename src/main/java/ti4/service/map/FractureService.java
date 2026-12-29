@@ -30,6 +30,7 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
+import ti4.message.EmbedMessages;
 import ti4.message.MessageHelper;
 import ti4.model.BreakthroughModel;
 import ti4.model.TechnologyModel.TechnologyType;
@@ -247,8 +248,7 @@ public class FractureService {
                             player.getRepresentation() + " drew 1 fracture tile from this list:\n> "
                                     + tileToPullFromUnshuffled);
 
-                    event.getMessageChannel()
-                            .sendMessageEmbeds(tileEmbeds)
+                    EmbedMessages.create(event.getMessageChannel(), tileEmbeds)
                             .queue(Consumers.nop(), BotLogger::catchRestError);
 
                     newTileID = ids.getFirst();

@@ -15,11 +15,12 @@ import ti4.game.Player;
 import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.StringHelper;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.leak.EnglishLeakCounter;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
-import ti4.model.SecretObjectiveModel;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.game.RoundOneService;
 import ti4.service.info.SecretObjectiveInfoService;
@@ -62,8 +63,9 @@ public class DrawSecretService {
             List<MessageEmbed> soEmbeds = idsDrawn.stream()
                     .map(Mapper::getSecretObjective)
                     .filter(Objects::nonNull)
-                    .map(SecretObjectiveModel::getRepresentationEmbed)
+                    .map(secret -> secret.getRepresentationEmbed(Lang.of(player)))
                     .toList();
+            EnglishLeakCounter.checkEmbeds(bevent.getChannel(), soEmbeds);
             bevent.getHook()
                     .setEphemeral(true)
                     .sendMessage(Msg.of("status.secret.drewList").build(player))

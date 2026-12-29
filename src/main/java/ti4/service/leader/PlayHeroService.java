@@ -81,6 +81,7 @@ import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
+import ti4.message.EmbedMessages;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
 import ti4.model.AgendaModel;
@@ -211,9 +212,10 @@ public class PlayHeroService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("leader.playHero.played").withPlayer(player).build(game));
-            player.getCorrectChannel()
-                    .sendMessageEmbeds(FrankenAlternateTextService.getLeaderEmbed(
-                            game, leaderModel, false, true, false, showFlavourText, game.isTwilightsFallMode()))
+            EmbedMessages.create(
+                            player.getCorrectChannel(),
+                            FrankenAlternateTextService.getLeaderEmbed(
+                                    game, leaderModel, false, true, false, showFlavourText, game.isTwilightsFallMode()))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
         } else {
             MessageHelper.sendMessageToChannel(
