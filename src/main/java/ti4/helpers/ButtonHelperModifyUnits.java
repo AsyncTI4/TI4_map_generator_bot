@@ -32,6 +32,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.Mig
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.TnelisUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.MycoharmoniesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.ShaleriSymmetryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.ponthous.PonthousUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.revenant.RevenantTechHandler;
@@ -2321,13 +2322,22 @@ public final class ButtonHelperModifyUnits {
      */
     @ButtonHandler("place_")
     public static void genericPlaceUnit(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
-        placeUnit(buttonID, event, game, player, legacyPromptMentionsConstruction(event));
+        boolean mycoProduction = buttonID.endsWith("~myco");
+        if (mycoProduction && !player.hasTech("resarby")) return;
+        String placeId = mycoProduction ? buttonID.substring(0, buttonID.length() - "~myco".length()) : buttonID;
+        placeUnit(
+                placeId,
+                event,
+                game,
+                player,
+                !mycoProduction && legacyPromptMentionsConstruction(event),
+                mycoProduction);
     }
 
     @ButtonHandler(ConstructionPlacementIds.PREFIX)
     public static void placeUnitForConstruction(
             String buttonID, ButtonInteractionEvent event, Game game, Player player) {
-        placeUnit(ConstructionPlacementIds.toPlaceId(buttonID), event, game, player, true);
+        placeUnit(ConstructionPlacementIds.toPlaceId(buttonID), event, game, player, true, false);
     }
 
     private static boolean legacyPromptMentionsConstruction(ButtonInteractionEvent event) {
@@ -2335,7 +2345,12 @@ public final class ButtonHelperModifyUnits {
     }
 
     private static void placeUnit(
-            String buttonID, ButtonInteractionEvent event, Game game, Player player, boolean forConstruction) {
+            String buttonID,
+            ButtonInteractionEvent event,
+            Game game,
+            Player player,
+            boolean forConstruction,
+            boolean mycoProduction) {
         String unitNPlanet = buttonID.replace("place_", "");
         boolean placingParturitionMonument = unitNPlanet.startsWith("parturitionMonument_");
         String unitLong = placingParturitionMonument ? "monument" : unitNPlanet.substring(0, unitNPlanet.indexOf('_'));
@@ -2417,6 +2432,7 @@ public final class ButtonHelperModifyUnits {
         }
         if ("sd".equalsIgnoreCase(unitID)) {
             if (!player.hasAbility("radiant_grafting_parturition")
+                    && !mycoProduction
                     && (player.hasUnit("absol_saar_spacedock")
                             || player.hasUnit("saar_spacedock")
                             || player.hasTech("ffac2")
@@ -2454,6 +2470,7 @@ public final class ButtonHelperModifyUnits {
             }
         } else if ("pds".equalsIgnoreCase(unitLong)) {
             if (!player.hasAbility("radiant_grafting_parturition")
+                    && !mycoProduction
                     && player.hasAnyUnit("mirveda_pds", "mirveda_pds2")) {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), unitID);
                 structurePlaced = structureInPlanetSystem(
@@ -2903,6 +2920,11 @@ public final class ButtonHelperModifyUnits {
     @ButtonHandler("placeOneNDone_")
     public static void placeUnitAndDeleteButton(
             String buttonID, ButtonInteractionEvent event, Game game, Player player) {
+        boolean mycoProduction = buttonID.endsWith("~myco");
+        if (mycoProduction) {
+            if (!player.hasTech("resarby")) return;
+            buttonID = buttonID.substring(0, buttonID.length() - "~myco".length());
+        }
         String unitNPlanet = buttonID.replace("placeOneNDone_", "");
         String skipbuild = unitNPlanet.substring(0, unitNPlanet.indexOf('_'));
         unitNPlanet = unitNPlanet.replace(skipbuild + "_", "");
@@ -2937,7 +2959,7 @@ public final class ButtonHelperModifyUnits {
                     && !player.getPlanetsAllianceMode().contains(planetName);
             monumentPlaced = placeMonument(event, game, player, tile, planetName, placingSarcosaMonumentInCoexistence);
         } else if ("sd".equalsIgnoreCase(unitID)) {
-            if (player.ownsUnit("saar_spacedock") || player.ownsUnit("saar_spacedock2")) {
+            if (!mycoProduction && (player.ownsUnit("saar_spacedock") || player.ownsUnit("saar_spacedock2"))) {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), unitID);
                 unitsPlaced = structureInPlanetSystem(
                         TacticalActionMessages.representation("tactical.production.placed.inPlanetSystem", player),
@@ -2955,7 +2977,7 @@ public final class ButtonHelperModifyUnits {
                         game);
             }
         } else if ("pd".equalsIgnoreCase(unitID)) {
-            if (player.ownsUnit("mirveda_pds") || player.ownsUnit("mirveda_pds2")) {
+            if (!mycoProduction && (player.ownsUnit("mirveda_pds") || player.ownsUnit("mirveda_pds2"))) {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), unitID);
                 unitsPlaced = structureInPlanetSystem(
                         TacticalActionMessages.representation("tactical.production.placed.inPlanetSystem", player),
@@ -3121,6 +3143,10 @@ public final class ButtonHelperModifyUnits {
             ShaleriSymmetryHandler.offer(game, player, tile, unitLong, unitLong.startsWith("2") ? 2 : 1);
         }
         String placedNotice = unitsPlaced != null ? unitsPlaced.build(player) : playerRep + " " + monumentPlaced;
+        if (mycoProduction) {
+            placedNotice += "\n"
+                    + Msg.of("tactical.production.summary.cost").with("cost", 3).build(player);
+        }
         MessageHelper.sendMessageToChannel(event.getChannel(), placedNotice);
         String message2 = TacticalActionMessages.unfogged("common.choosePlanetsExhaust", player)
                 .build(player);
@@ -3151,6 +3177,7 @@ public final class ButtonHelperModifyUnits {
         }
         buttons.add(DoneExhausting);
         if (!willSkipBuild) {
+            if (player.hasTech("resarby")) buttons.add(MycoharmoniesHandler.paymentButton(player));
             if (!"pd".equalsIgnoreCase(unitID) && !"sd".equalsIgnoreCase(unitID)) {
                 ParticleSynthesisService.applyProductionDiscount(game, player, tile);
             }

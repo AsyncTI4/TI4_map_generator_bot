@@ -64,6 +64,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirRootCardHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.valdyrjur.ValdyrjurAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.KeeperCarapaceHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.MycoharmoniesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.WarEconomiesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.YinMonasteryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
@@ -1736,6 +1737,7 @@ public final class Helper {
                     && !thing.contains("boon")
                     && !thing.contains("warmachine")
                     && !WarEconomiesHandler.PRODUCTION_MARKER.equals(thing)
+                    && !MycoharmoniesHandler.DISCOUNT.equals(thing)
                     && !thing.startsWith("broodpod_")
                     && !AxisPromissoryHandler.PRODUCTION_MARKER.equals(thing)
                     && !thing.contains("hydromorphicTidesOfCreation")
@@ -1901,6 +1903,10 @@ public final class Helper {
                     int discount = player.getSpentThingCount("broodpod") * 3;
                     msg.append("> Used _Brood Pod_ for a ").append(discount).append(" resource discount\n");
                     res += discount;
+                }
+                if (MycoharmoniesHandler.DISCOUNT.equals(thing)) {
+                    msg.append("> Used _Mycoharmonies_ for a 3-resource discount\n");
+                    res += 3;
                 }
                 if (thing.startsWith("hydromorphicTidesOfCreation_")) {
                     int discount = HydromorphicCardHandler.getTidesOfCreationCostDiscount(player);
@@ -3113,7 +3119,12 @@ public final class Helper {
                 if (!"flagship".equalsIgnoreCase(removedUnit.getBaseType())
                         || (!game.playerHasLeaderUnlockedOrAlliance(player, "nomadcommander")
                                 && !player.hasTech("tf-quantumdrive"))) {
-                    cost += (int) removedUnit.getCost() * entry.getValue();
+                    int unitCost = player.hasTech("resarby")
+                                    && (removedUnit.getUnitType() == UnitType.Spacedock
+                                            || removedUnit.getUnitType() == UnitType.Pds)
+                            ? 3
+                            : (int) removedUnit.getCost();
+                    cost += unitCost * entry.getValue();
                     if (ArvaxiBreakthroughHandler.hasEngineAttached(game)) {
                         cost += ArvaxiBreakthroughHandler.getCostMod(game, player, removedUnit) * entry.getValue();
                     }
@@ -3579,6 +3590,23 @@ public final class Helper {
                             lang,
                             UnitEmojis.pds);
                     unitButtons.add(pdsButton);
+                }
+                if (canProduceOnPlanet
+                        && ("place".equalsIgnoreCase(placePrefix) || placePrefix.startsWith("placeOneNDone_dontskip"))
+                        && !"genericBuild".equalsIgnoreCase(warfareNOtherstuff)
+                        && player.hasTech("resarby")
+                        && resourcelimit >= 3
+                        && !canProduceParturitionStructure) {
+                    unitButtons.add(Buttons.green(
+                            checker + placePrefix + "_sd_" + pp + "~myco",
+                            planetButtonLabel(Msg.of("common.blueReverieTech.place1SpaceDock.button"), pp, game),
+                            lang,
+                            UnitEmojis.spacedock));
+                    unitButtons.add(Buttons.green(
+                            checker + placePrefix + "_pds_" + pp + "~myco",
+                            planetButtonLabel(Msg.of("common.blueReverieTech.place1PdsOn.button"), pp, game),
+                            lang,
+                            UnitEmojis.pds));
                 }
                 if (canProduceParturitionStructure) {
                     int spacedockRemaining = ButtonHelperFactionSpecific.remainingUnitsOfType(

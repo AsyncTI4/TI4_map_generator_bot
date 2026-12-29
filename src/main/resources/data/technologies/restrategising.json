@@ -8,7 +8,7 @@
         "requirements": "Y",
         "faction": "arborec",
         "source": "restrategising",
-        "text": "At the end of the strategy phase, you may resolve the PRODUCTION ability of any number of your units in 1 system that contains 1 or more of your ground forces."
+        "text": "You may produce space docks and PDS on planets as if they were ground forces with a cost of 3.\nWhen you produce units, you may return up to 1 of your structures on the game board to your reinforcements to reduce the combined cost of the produced units by 3."
     },
     {
         "alias": "resargb",
