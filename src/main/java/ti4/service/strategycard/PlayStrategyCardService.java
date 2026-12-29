@@ -476,7 +476,7 @@ public class PlayStrategyCardService {
                 if (player3.hasRelic("emelpar") && !player3.getExhaustedRelics().contains("emelpar")) {
                     empNMahButtons.addFirst(Buttons.red(
                             "scepterE_follow_" + scToPlay,
-                            Msg.of("scs.followWith.emelpar.button").with("relic", sillySpelling),
+                            Msg.of("scs.followWith.emelpar.button").with("scrambledScepter", sillySpelling),
                             followerLang));
                     MessageHelper.sendMessageToChannelWithButtons(
                             player3.getCardsInfoThread(),

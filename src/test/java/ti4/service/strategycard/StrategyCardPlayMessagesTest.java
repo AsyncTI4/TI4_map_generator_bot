@@ -308,7 +308,7 @@ class StrategyCardPlayMessagesTest extends BaseTi4Test {
                 Map.entry("scs.twilightsFall.addSpliceCard.button", "Spend 3R And 3I To Add A Splice Card"),
                 Map.entry("common.drawParadigm.button", "Draw Paradigm"));
         oldLabels.forEach((key, label) -> assertThat(en(Msg.of(key))).as(key).isEqualTo(label));
-        assertThat(en(Msg.of("scs.followWith.emelpar.button").with("relic", "Scepter of Emelpar")))
+        assertThat(en(Msg.of("scs.followWith.emelpar.button").with("scrambledScepter", "Scepter of Emelpar")))
                 .isEqualTo("Exhaust " + "Scepter of Emelpar");
     }
 

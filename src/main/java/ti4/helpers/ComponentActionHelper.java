@@ -936,7 +936,7 @@ public class ComponentActionHelper {
                         p1.addExhaustedRelic("emelpar");
                         successMessage = Msg.of("turn.componentAction.orbitalDrop.scepter")
                                 .withFaction(p1)
-                                .with("relic", RelicHelper.sillySpelling())
+                                .with("scrambledScepter", RelicHelper.sillySpelling())
                                 .build(game);
                     }
                     MessageHelper.sendMessageToChannel(event.getMessageChannel(), successMessage);

@@ -881,7 +881,7 @@ public final class StatusHelper {
                         : Msg.of("status.middle.entropicScar.offer")
                                 .withPlayer(player, PlayerForm.UNFOGGED)
                                 .with("tokens", ccs)
-                                .with("relic", emelparReady ? RelicHelper.sillySpelling() : "none");
+                                .with("scrambledScepter", emelparReady ? RelicHelper.sillySpelling() : "none");
                 MessageHelper.sendMessageToCorrectChannelWithButtons(player, scarMessage, buttons);
             }
         }

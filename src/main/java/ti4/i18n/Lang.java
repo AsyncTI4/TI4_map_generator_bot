@@ -51,9 +51,9 @@ public final class Lang {
     }
 
     private static boolean isCommandWithoutGame(GenericInteractionCreateEvent event) {
-        return event instanceof CommandInteractionPayload command
-                && command.getFullCommandName() != null
-                && SlashCommandManager.isWithoutGame(command.getFullCommandName());
+        if (!(event instanceof CommandInteractionPayload command)) return false;
+        String fullCommandName = command.getFullCommandName();
+        return fullCommandName != null && SlashCommandManager.isWithoutGame(fullCommandName);
     }
 
     private static SupportedLanguage ofChannelOrClient(GenericInteractionCreateEvent event) {

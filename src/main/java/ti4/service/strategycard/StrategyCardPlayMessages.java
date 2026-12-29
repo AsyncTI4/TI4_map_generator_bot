@@ -94,7 +94,7 @@ class StrategyCardPlayMessages {
         return Msg.of("scs.followWith.emelpar")
                 .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("card", card)
-                .with("relic", relicName);
+                .with("scrambledScepter", relicName);
     }
 
     static Msg followWithMahactAgent(Player player, String card, boolean cleverClever, boolean withYssaril) {

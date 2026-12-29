@@ -2660,7 +2660,7 @@ public final class ButtonHelperAbilities {
             player.addExhaustedRelic("emelpar");
             return Msg.of("faction.starForge.relicExhausted")
                     .withPlayer(player, PlayerForm.UNFOGGED)
-                    .with("relic", RelicHelper.sillySpelling());
+                    .with("scrambledScepter", RelicHelper.sillySpelling());
         }
         Msg spent = Msg.of("faction.starForge.tokenSpent")
                 .withPlayer(player, PlayerForm.UNFOGGED)

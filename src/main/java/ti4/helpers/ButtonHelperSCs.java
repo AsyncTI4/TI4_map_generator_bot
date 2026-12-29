@@ -1778,9 +1778,9 @@ public final class ButtonHelperSCs {
         if (buttonID.contains("scepterE")) {
             MessageHelper.sendMessageToChannel(
                     channel,
-                    Msg.of("scs.options.exhausted")
+                    Msg.of("scs.options.scepterExhausted")
                             .withPlayer(player, PlayerForm.UNFOGGED)
-                            .with("name", RelicHelper.sillySpelling())
+                            .with("scrambledScepter", RelicHelper.sillySpelling())
                             .with("card", Helper.getSCName(scNum, game))
                             .build(game));
             player.addExhaustedRelic("emelpar");
