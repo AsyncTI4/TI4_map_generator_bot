@@ -16,7 +16,7 @@ import ti4.discord.JdaService;
 import ti4.helpers.DateTimeHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
-import ti4.helpers.StringHelper;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.model.MapPositionMapper;
@@ -26,9 +26,9 @@ import ti4.settings.GlobalSettings;
 @UtilityClass
 class GenerateSlicesService {
 
-    record Result(boolean slicesCreated, @Nullable String impossibleReason) {
+    record Result(boolean slicesCreated, @Nullable Msg impossibleReason) {
 
-        private static Result impossible(String reason) {
+        private static Result impossible(Msg reason) {
             return new Result(false, reason);
         }
 
@@ -36,9 +36,10 @@ class GenerateSlicesService {
             return new Result(slicesCreated, null);
         }
 
-        String impossibleSettingsMessage(int sliceCount) {
-            return "These slice settings can't produce " + StringHelper.pluralize(sliceCount, "slice") + ": "
-                    + impossibleReason + ". Adjust the slice settings and try again.";
+        Msg impossibleSettingsMessage(int sliceCount) {
+            return Msg.of("setup.milty.impossible.settings")
+                    .with("count", sliceCount)
+                    .with("reason", impossibleReason);
         }
     }
 
@@ -65,8 +66,7 @@ class GenerateSlicesService {
         int extraWHs = requiredExtraWormholes(draftManager, specs);
         List<List<MiltyDraftTile>> partitionedTiles = partitionIntoTiers(draftManager, mapTemplate);
 
-        Optional<String> impossibility =
-                SliceFeasibility.findImpossibility(partitionedTiles, sliceCount, extraWHs, specs);
+        Optional<Msg> impossibility = SliceFeasibility.findImpossibility(partitionedTiles, sliceCount, extraWHs, specs);
         if (impossibility.isPresent()) {
             draftManager.clear();
             return Result.impossible(impossibility.get());

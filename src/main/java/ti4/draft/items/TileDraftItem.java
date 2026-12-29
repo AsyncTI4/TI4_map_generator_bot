@@ -5,6 +5,8 @@ import java.util.List;
 import ti4.draft.DraftCategory;
 import ti4.draft.DraftItem;
 import ti4.game.Game;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.Mapper;
 import ti4.model.PlanetModel;
 import ti4.model.TileHelper;
@@ -38,29 +40,33 @@ public abstract class TileDraftItem extends DraftItem {
     @JsonIgnore
     @Override
     public String getLongDescriptionImpl(Game game) {
-        return getLongDescriptionImpl();
+        return describe(Lang.of(game));
     }
 
     @JsonIgnore
     @Override
     public String getLongDescriptionImpl() {
+        return describe(SupportedLanguage.EN);
+    }
+
+    private String describe(SupportedLanguage language) {
         StringBuilder sb = new StringBuilder();
         List<String> planetIds = getTileModel().getPlanets();
         if (planetIds.isEmpty()) {
-            return getTileModel().getName();
+            return getTileModel().localizedName(language);
         }
         for (int i = 0; i < planetIds.size() - 1; i++) {
-            buildPlanetString(Mapper.getPlanet(planetIds.get(i)), sb);
+            buildPlanetString(Mapper.getPlanet(planetIds.get(i)), sb, language);
             sb.append(", ");
         }
 
-        buildPlanetString(Mapper.getPlanet(planetIds.getLast()), sb);
+        buildPlanetString(Mapper.getPlanet(planetIds.getLast()), sb, language);
 
         return sb.toString();
     }
 
-    private void buildPlanetString(PlanetModel planet, StringBuilder sb) {
-        sb.append(planet.getName());
+    private void buildPlanetString(PlanetModel planet, StringBuilder sb, SupportedLanguage language) {
+        sb.append(planet.localizedName(language));
         planet.getPlanetTypes().stream()
                 .filter(type -> switch (type) {
                     case CULTURAL, HAZARDOUS, INDUSTRIAL -> true;
@@ -77,15 +83,19 @@ public abstract class TileDraftItem extends DraftItem {
         }
         sb.append(") ");
         if (planet.getBasicAbilityText() != null) {
-            sb.append('\n').append("**").append(planet.getName()).append("**: ").append(planet.getBasicAbilityText());
+            sb.append('\n')
+                    .append("**")
+                    .append(planet.localizedName(language))
+                    .append("**: ")
+                    .append(planet.getBasicAbilityText());
         }
         if (planet.isLegendary()) {
             sb.append('\n')
                     .append(MiscEmojis.LegendaryPlanet)
                     .append(" **")
-                    .append(planet.getLegendaryAbilityName())
+                    .append(planet.localizedLegendaryAbilityName(language))
                     .append("**: ")
-                    .append(planet.getLegendaryAbilityText());
+                    .append(planet.localizedLegendaryAbilityText(language));
         }
     }
 

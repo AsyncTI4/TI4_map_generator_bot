@@ -1,6 +1,7 @@
 package ti4.service.draft;
 
 import ti4.game.Game;
+import ti4.i18n.Msg;
 import ti4.model.MapTemplateModel;
 import ti4.model.Mapper;
 
@@ -53,38 +54,38 @@ public record NucleusSpecs(
                 );
     }
 
-    public static String validateSpecsForGame(NucleusSpecs specs, Game game) {
+    public static Msg validateSpecsForGame(NucleusSpecs specs, Game game) {
         String mapTemplateId = game.getMapTemplateID();
         if (mapTemplateId == null || mapTemplateId.isBlank()) {
-            return "No map template is set on the game.";
+            return Msg.of("setup.nucleusGeneration.noTemplate");
         }
         MapTemplateModel mapTemplate = Mapper.getMapTemplate(mapTemplateId);
         if (!mapTemplate.isNucleusTemplate()) {
-            return "Map template " + mapTemplate.getAlias()
-                    + " is not a nucleus template, but nucleus generation was requested.";
+            return Msg.of("setup.nucleusGeneration.notNucleusTemplate").with("template", mapTemplate.getAlias());
         }
         int players = mapTemplate.getPlayerCount();
         if (specs.numSlices < players) {
-            return "Number of slices (" + specs.numSlices + ") must be at least the number of players (" + players
-                    + ").";
+            return Msg.of("setup.nucleusGeneration.fewSlices")
+                    .with("slices", specs.numSlices)
+                    .with("players", players);
         }
         if (specs.minNucleusWormholes < 0
                 || specs.maxNucleusWormholes < 0
                 || specs.minNucleusWormholes > specs.maxNucleusWormholes) {
-            return "Nucleus wormhole counts must be non-negative and max >= min.";
+            return Msg.of("setup.nucleusGeneration.nucleusWormholes");
         }
         if (specs.minNucleusLegendaries < 0
                 || specs.maxNucleusLegendaries < 0
                 || specs.minNucleusLegendaries > specs.maxNucleusLegendaries) {
-            return "Nucleus legendary counts must be non-negative and max >= min.";
+            return Msg.of("setup.nucleusGeneration.nucleusLegendaries");
         }
         if (specs.minMapWormholes < 0 || specs.maxMapWormholes < 0 || specs.minMapWormholes > specs.maxMapWormholes) {
-            return "Map wormhole counts must be non-negative and max >= min.";
+            return Msg.of("setup.nucleusGeneration.mapWormholes");
         }
         if (specs.minMapLegendaries < 0
                 || specs.maxMapLegendaries < 0
                 || specs.minMapLegendaries > specs.maxMapLegendaries) {
-            return "Map legendary counts must be non-negative and max >= min.";
+            return Msg.of("setup.nucleusGeneration.mapLegendaries");
         }
         int nucleusTiles = mapTemplate.getTemplateTiles().stream()
                 .filter(tile -> tile.getNucleusNumbers() != null
@@ -92,9 +93,9 @@ public record NucleusSpecs(
                 .toList()
                 .size();
         if (specs.maxNucleusWormholes + specs.maxNucleusLegendaries > nucleusTiles) {
-            return "The maximum number of nucleus wormholes and legendaries ("
-                    + (specs.maxNucleusWormholes + specs.maxNucleusLegendaries)
-                    + ") exceeds the number of nucleus tiles (" + nucleusTiles + ").";
+            return Msg.of("setup.nucleusGeneration.nucleusFull")
+                    .with("count", specs.maxNucleusWormholes + specs.maxNucleusLegendaries)
+                    .with("tiles", nucleusTiles);
         }
         return null;
     }

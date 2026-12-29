@@ -196,7 +196,7 @@ public class MiltyRandomSetupService {
         } else {
             GenerateSlicesService.Result result = GenerateSlicesService.generateSlices(event, draftManager, specs);
             if (result.impossibleReason() != null) {
-                return result.impossibleSettingsMessage(specs.numSlices);
+                return result.impossibleSettingsMessage(specs.numSlices).build(specs.game);
             }
             slicesCreated = result.slicesCreated();
         }

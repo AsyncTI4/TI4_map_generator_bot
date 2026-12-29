@@ -471,7 +471,7 @@ public class StartScenario extends GameStateSubcommand {
         // Nucleus generation expects the map template to be set on the game
         game.setMapTemplateID(mapTemplate.getAlias());
 
-        String specError = NucleusSpecs.validateSpecsForGame(specs, game);
+        Msg specError = NucleusSpecs.validateSpecsForGame(specs, game);
         SliceGenerationPipeline.queue(event, game, specs, (NucleusOutcome outcome) -> {
             List<Player> players = new ArrayList<>(game.getPlayers().values());
             Collections.shuffle(players, RandomHelper.current());

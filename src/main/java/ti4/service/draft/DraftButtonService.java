@@ -8,6 +8,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -59,7 +60,7 @@ public class DraftButtonService {
         } else if (outcome.startsWith(USER_MISTAKE_PREFIX)) {
             String userMessage = outcome.substring(USER_MISTAKE_PREFIX.length());
             if (userMessage.isEmpty()) {
-                userMessage = "You can't use this button.";
+                userMessage = Msg.of("setup.draft.problem.notYourButton").build(Lang.of(event, null));
             }
             if (event instanceof ButtonInteractionEvent bevent) {
                 bevent.getHook()

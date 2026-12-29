@@ -9,6 +9,7 @@ import ti4.game.persistence.GameManager;
 import ti4.helpers.settingsFramework.menus.DraftSystemSettings;
 import ti4.helpers.settingsFramework.menus.MiltySettings;
 import ti4.helpers.settingsFramework.menus.SourceSettings;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Source.ComponentSource;
 import ti4.service.draft.draftables.FactionDraftable;
@@ -25,11 +26,11 @@ public class DraftSetupService {
 
         // Load the general game settings
         boolean success = game.loadGameSettingsFromSettings(event, settings);
-        if (!success) return "Fix the game settings before continuing";
+        if (!success) return Msg.of("setup.milty.run.fix").build(game);
         DraftSpec specs = DraftSpec.createFromMiltySettings(settings);
 
         if (specs.getTemplate().isNucleusTemplate()) {
-            return "Use the new settings menu to start a Nucleus draft!";
+            return Msg.of("setup.draft.problem.useNucleusMenu").build(game);
         } else {
             return startMiltyFromSpecs(event, specs);
         }
@@ -40,7 +41,7 @@ public class DraftSetupService {
 
         if (specs.presetSlices != null) {
             if (specs.presetSlices.size() < specs.playerIDs.size())
-                return "Not enough slices for the number of players. Please remove the preset slice string or include enough slices";
+                return Msg.of("setup.milty.run.few").build(game);
         }
 
         // Draft Manager Setup
@@ -93,19 +94,20 @@ public class DraftSetupService {
         int blueTiles = tileManager.getBlue().size();
         int maxSlices = Math.min(redTiles / 2, blueTiles / 3);
         if (specs.numSlices > maxSlices) {
-            String msg = "Milty draft in this bot does not support " + specs.numSlices
-                    + " slices. You can enable DS to allow building additional slices";
-            msg += "\n> The options you have selected enable a maximum of `" + maxSlices + "` slices. [" + blueTiles
-                    + "blue/" + redTiles + "red]";
+            String msg = Msg.of("setup.milty.run.limit")
+                    .with("requested", specs.numSlices)
+                    .with("limit", maxSlices)
+                    .with("blue", blueTiles)
+                    .with("red", redTiles)
+                    .build(game);
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
-            return "Could not start milty draft, fix the error and try again";
+            return Msg.of("setup.milty.run.retry").build(game);
         }
 
-        String startMsg = "## Generating the milty draft!!";
-        startMsg +=
-                "\n - Also clearing out any tiles that may have already been on the map so that the draft will fill in tiles properly.";
+        String startMsg = Msg.of("setup.milty.run.start").build(game)
+                + Msg.of("setup.milty.run.reset").build(game);
         if (specs.numSlices == maxSlices) {
-            startMsg += "\n - *You asked for the max number of slices, so this may take several seconds*";
+            startMsg += Msg.of("setup.milty.run.maximum").build(game);
         }
 
         game.clearTileMap();
@@ -125,9 +127,9 @@ public class DraftSetupService {
             event.getMessageChannel().sendMessage(startMsg).queue((ignore) -> {
                 boolean slicesCreated = SliceGeneratorService.generateSlices(event, sliceDraftable, tileManager, specs);
                 if (!slicesCreated) {
-                    String msg = "Generating slices was too hard so I gave up.... Please try again.";
+                    String msg = Msg.of("setup.milty.run.failed").build(game);
                     if (specs.numSlices == maxSlices) {
-                        msg += "\n*...and maybe consider asking for fewer slices*";
+                        msg += Msg.of("setup.milty.run.fewer").build(game);
                     }
                     MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
                 } else {
@@ -149,7 +151,7 @@ public class DraftSetupService {
 
         // Game object setup and validation
         boolean success = game.loadGameSettingsFromSettings(event, settings);
-        if (!success) return "Fix the game settings before continuing";
+        if (!success) return Msg.of("setup.milty.run.fix").build(game);
         // Setup managers and game state
         DraftManager draftManager = game.getDraftManager();
         draftManager.resetForNewDraft();
@@ -157,7 +159,7 @@ public class DraftSetupService {
 
         SourceSettings sourceSettings = settings.getSourceSettings();
         if (sourceSettings == null) {
-            return "Error: Could not find source settings.";
+            return Msg.of("setup.draft.problem.noSources").build(game);
         }
         game.setStoredValue(
                 ti4.helpers.Constants.INCLUDE_ECHOES_OF_YGGDRASIL_TILES,
@@ -195,7 +197,7 @@ public class DraftSetupService {
         DraftOrchestrator orchestrator = DraftComponentFactory.createOrchestrator(
                 settings.getDraftOrchestrator().getChosenKey());
         if (orchestrator == null) {
-            return "Error: Could not find orchestrator.";
+            return Msg.of("setup.draft.problem.noOrchestrator").build(game);
         }
         orchestrator.applySetupMenuChoices(event, settings);
         draftManager.setOrchestrator(orchestrator);

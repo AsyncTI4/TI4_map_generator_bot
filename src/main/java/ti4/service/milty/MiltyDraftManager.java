@@ -351,7 +351,10 @@ public class MiltyDraftManager {
             case "slice" -> draftSlice(Lang.of(game), userId, item);
             case "faction" -> draftFaction(Lang.of(game), userId, item);
             case "order" -> draftSpeakerOrder(Lang.of(game), userId, item);
-            default -> "Error parsing milty button press: " + buttonID;
+            default ->
+                Msg.of("setup.draft.problem.miltyButton")
+                        .with("button", buttonID)
+                        .build(game);
         };
 
         // Oopsiedoops
@@ -385,7 +388,10 @@ public class MiltyDraftManager {
                     Lang.of(game).isEnglish()
                             ? StringHelper.ordinal(Integer.parseInt(item)) + " pick"
                             : Msg.of("setup.draft.order").with("id", item).build(game);
-                default -> "Error parsing milty button press: " + buttonID;
+                default ->
+                    Msg.of("setup.draft.problem.miltyButton")
+                            .with("button", buttonID)
+                            .build(game);
             };
             MessageHelper.sendMessageToChannel(
                     mainGameChannel, announcement.with("pick", pick).build(game));
