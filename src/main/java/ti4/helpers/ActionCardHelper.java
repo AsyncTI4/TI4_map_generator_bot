@@ -1018,10 +1018,12 @@ public class ActionCardHelper {
         boolean hasUnyieldingWill = player.hasTech("baarvag");
         boolean actionCardIsCancelable = isActionCardCancelable(actionCard) && !twinned && !hasUnyieldingWill;
 
-        String pingGame = actionCardIsCancelable ? game.getPing() + ", " : "";
         String message = fromGarbozia
-                ? pingGame + FoWHelper.actorOrAnon(game, player, "someone") + " purged the action card _"
-                        + actionCardTitle + "_ using _Dok 'N Pic's Salvage Yard_."
+                ? withCard(Msg.of("planet.salvageYard.purged"), localizedTitle)
+                        .with("ping", Arg.yesNo(actionCardIsCancelable))
+                        .with("gamePing", game.getPing())
+                        .with("player", Arg.playerOrFog(player, Arg.FOG_SOMEONE))
+                        .build(Lang.of(game))
                 : withCard(Msg.of("ac.play.played"), localizedTitle)
                         .with("ping", Arg.yesNo(actionCardIsCancelable))
                         .with("gamePing", game.getPing())
@@ -1241,21 +1243,12 @@ public class ActionCardHelper {
 
             if ("planetary_rigs".equals(automationID)) {
                 List<Button> acbuttons = ButtonHelperHeroes.getAttachmentSearchButtons(game, player);
-                String msg = player.getRepresentation()
-                        + ", after checking for Sabos, first declare what planet you mean to put an attachment on, then hit the button to resolve.";
-                if (acbuttons.isEmpty()) {
-                    msg = player.getRepresentation()
-                            + ", there were no attachments found in the applicable exploration decks.";
-                }
-                MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, acbuttons);
+                Msg rigsPrompt = Msg.of(
+                        acbuttons.isEmpty() ? "ac.target.planetaryRigsNoAttachments" : "ac.target.planetaryRigs");
+                MessageHelper.sendMessageToChannelWithButtons(
+                        player.getCorrectChannel(), prompts.withPlayerText(rigsPrompt), acbuttons);
             }
-            String cancelReminder = actionCardIsCancelable ? "after checking for Sabos, " : "";
-            // The body (everything after "<rep>, ") is kept separate so the main-channel sender can
-            // omit the representation entirely under fog instead of stripping it back out afterwards.
-            String introBody = cancelReminder + "please use buttons to resolve _" + localizedTitle + "_.";
-            String introMsg = player.getRepresentation() + ", " + introBody;
-            String targetMsg =
-                    " A reminder that you should declare which %s you are targeting now, before other players choose whether they will Sabo.";
+            String introMsg = prompts.intro();
 
             if ("escape_clause".equals(automationID)) {
                 EscapeClauseActionCardHandler.offerResolution(game, player, introMsg);
@@ -1364,23 +1357,18 @@ public class ActionCardHelper {
 
             if ("side_project".equals(automationID)) {
                 codedButtons.add(Buttons.green(player.factionButtonChecker() + "sideProject", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2,
-                        introMsg + " A reminder that since you are researching,"
-                                + " you need not declare what technology you will get until after other players have chosen whether they will Sabo.",
-                        codedButtons);
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.researching(), codedButtons);
             }
 
             if ("brutal_occupation".equals(automationID)) {
                 codedButtons.add(Buttons.green(player.factionButtonChecker() + "brutalOccupation", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "planet"), codedButtons);
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLANET), codedButtons);
             }
 
             if ("stolen_prototype".equals(automationID)) {
                 codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveResearch", buttonLabel));
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "destroyed unit"), codedButtons);
+                        channel2, prompts.declare(Target.DESTROYED_UNIT), codedButtons);
             }
 
             if ("skilled_retreat".equals(automationID)) {
@@ -1441,7 +1429,7 @@ public class ActionCardHelper {
             if ("bounty".equals(automationID)) {
                 codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveBounty", buttonLabel));
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "destroyed unit"), codedButtons);
+                        channel2, prompts.declare(Target.DESTROYED_UNIT), codedButtons);
             }
 
             if ("heist".equals(automationID)) {
@@ -1488,14 +1476,13 @@ public class ActionCardHelper {
 
             if ("liberation".equals(automationID)) {
                 codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveLiberation", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "planet"), codedButtons);
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLANET), codedButtons);
             }
 
             if ("reconstruction".equals(automationID)) {
                 codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveReconstruction", buttonLabel));
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "planet in the active system"), codedButtons);
+                        channel2, prompts.declare(Target.PLANET_IN_ACTIVE_SYSTEM), codedButtons);
             }
 
             if ("ubiquity".equals(automationID)) {
@@ -1578,15 +1565,13 @@ public class ActionCardHelper {
                 codedButtons.add(Buttons.green(
                         player.factionButtonChecker() + "resolveShrapnelTurrets_" + game.getActiveSystem(),
                         buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "ships"), codedButtons);
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.SHIPS), codedButtons);
             }
 
             if ("micrometeoroid_storm".equals(automationID)) {
                 codedButtons.add(
                         Buttons.green(player.factionButtonChecker() + "resolveMicrometeoroidStormStep1", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "system"), codedButtons);
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.SYSTEM), codedButtons);
             }
 
             if ("upgrade".equals(automationID)) {
@@ -1668,14 +1653,12 @@ public class ActionCardHelper {
             if ("unexpected_strategy".equals(automationID)) {
                 codedButtons.add(
                         Buttons.green(player.factionButtonChecker() + "resolveUnexpectedStrategy", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "system"), codedButtons);
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.SYSTEM), codedButtons);
             }
 
             if ("data_archive".equals(automationID)) {
                 codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveDataArchive", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "planets"), codedButtons);
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLANETS), codedButtons);
             }
 
             if ("oracle".equals(automationID)) {
@@ -1691,14 +1674,12 @@ public class ActionCardHelper {
             if ("ancient_trade_routes".equals(automationID)) {
                 codedButtons.add(
                         Buttons.green(player.factionButtonChecker() + "resolveAncientTradeRoutes", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "players"), codedButtons);
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLAYERS), codedButtons);
             }
 
             if ("armistice".equals(automationID)) {
                 codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveArmistice", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "player"), codedButtons);
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLAYER), codedButtons);
             }
 
             if ("decisive_victory".equals(automationID)) {
@@ -1713,13 +1694,13 @@ public class ActionCardHelper {
             if ("refabrication".equals(automationID)) {
                 codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveSisterShip", buttonLabel));
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "destroyed ship"), codedButtons);
+                        channel2, prompts.declare(Target.DESTROYED_SHIP), codedButtons);
             }
 
             if ("boarding_party".equals(automationID)) {
                 codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveBoardingParty", buttonLabel));
                 MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "destroyed ship"), codedButtons);
+                        channel2, prompts.declare(Target.DESTROYED_SHIP), codedButtons);
             }
 
             if ("contingency".equals(automationID)) {
@@ -1754,20 +1735,17 @@ public class ActionCardHelper {
 
             if ("arms_deal".equals(automationID)) {
                 codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveArmsDeal", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "player"), codedButtons);
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLAYER), codedButtons);
             }
 
             if ("betrayal".equals(automationID)) {
                 codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveBetrayal", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "player"), codedButtons);
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLAYER), codedButtons);
             }
 
             if ("espionage".equals(automationID)) {
                 codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveEspionage", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "player"), codedButtons);
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLAYER), codedButtons);
             }
 
             if ("rehashed_debates".equals(automationID)) {
@@ -1777,21 +1755,18 @@ public class ActionCardHelper {
 
             if ("defectors".equals(automationID)) {
                 codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveDefectors", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "player"), codedButtons);
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLAYER), codedButtons);
             }
 
             if ("defense_installation".equals(automationID)) {
                 codedButtons.add(
                         Buttons.green(player.factionButtonChecker() + "resolveDefenseInstallation", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "planet"), codedButtons);
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLANET), codedButtons);
             }
 
             if ("cache".equals(automationID)) {
                 codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveCache", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "planet"), codedButtons);
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLANET), codedButtons);
             }
 
             if ("misallocated_funding".equals(automationID)) {
@@ -1832,8 +1807,7 @@ public class ActionCardHelper {
 
             if ("scorched_earth".equals(automationID)) {
                 codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveScorchedEarth", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "planet"), codedButtons);
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLANET), codedButtons);
             }
 
             if ("propaganda_te".equals(automationID)) {
@@ -1992,8 +1966,7 @@ public class ActionCardHelper {
             if ("classified_weapons".equals(automationID)) {
                 codedButtons.add(
                         Buttons.green(player.factionButtonChecker() + "resolveClassifiedWeapons", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "unit"), codedButtons);
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.UNIT), codedButtons);
             }
 
             if ("scuttle".equals(automationID)) {
@@ -2030,8 +2003,7 @@ public class ActionCardHelper {
             if ("renegotiation".equals(automationID)) {
                 codedButtons.add(
                         Buttons.green(player.factionButtonChecker() + "resolveDiplomaticPressureStep1", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "player"), codedButtons);
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLAYER), codedButtons);
             }
 
             if ("decoy".equals(automationID)) {
@@ -2077,14 +2049,12 @@ public class ActionCardHelper {
 
             if ("seized_research".equals(automationID)) {
                 codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveSeizedResearch", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "planet"), codedButtons);
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLANET), codedButtons);
             }
 
             if ("stranded_ship".equals(automationID)) {
                 codedButtons.add(Buttons.green(player.factionButtonChecker() + "strandedShipStep1", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "system"), codedButtons);
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.SYSTEM), codedButtons);
             }
 
             if ("tactical".equals(automationID)) {
@@ -2351,8 +2321,7 @@ public class ActionCardHelper {
 
             if ("psionic_hammer".equals(automationID)) {
                 codedButtons.add(Buttons.green(player.factionButtonChecker() + "psionicHammerStep1", buttonLabel));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        channel2, introMsg + String.format(targetMsg, "player"), codedButtons);
+                MessageHelper.sendMessageToChannelWithButtons(channel2, prompts.declare(Target.PLAYER), codedButtons);
             }
 
             if ("silence_space".equals(automationID)) {
@@ -2594,7 +2563,7 @@ public class ActionCardHelper {
                 if ("assassin".equals(automationID)) {
                     codedButtons.add(Buttons.green(player.factionButtonChecker() + "resolveAssRepsStep1", buttonLabel));
                     MessageHelper.sendMessageToChannelWithButtons(
-                            channel2, introMsg + String.format(targetMsg, "player"), codedButtons);
+                            channel2, prompts.declare(Target.PLAYER), codedButtons);
                     for (Player p2 : game.getRealPlayers()) {
                         if (!game.getStoredValue("preVoting" + p2.getFaction()).isEmpty()) {
                             AgendaWhensAftersHelper.erasePreVoteDueToAfterPlay(p2, game);

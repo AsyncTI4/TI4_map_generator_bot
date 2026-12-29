@@ -15,6 +15,10 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.unit.MoveUnitService;
@@ -29,15 +33,14 @@ public class VeldyrUnitHandler {
                             .noneMatch(planet -> planet.getUnitCount(UnitType.Mech, owner) > 0)) continue;
             MessageHelper.sendMessageToChannelWithButtons(
                     owner.getCorrectChannel(),
-                    owner.getRepresentation()
-                            + ", a system containing your Aurora Stormcaller (Veldyr mech) was activated. "
-                            + "You may remove your mechs there to place 1 PDS from your reinforcements on each mech's planet.",
+                    Msg.of("homebrew.auroraStormcaller.offer").withPlayer(owner).build(game),
                     List.of(
                             Buttons.green(
                                     owner.factionButtonChecker() + "veldyrMechChoose_" + tile.getPosition(),
-                                    "Replace Mechs With PDS",
+                                    Msg.of("homebrew.auroraStormcaller.replace.button"),
+                                    Lang.of(game),
                                     FactionEmojis.veldyr),
-                            Buttons.DECLINE_DELETE_BUTTONS));
+                            Buttons.declineDeleteButtons(Lang.of(game))));
         }
     }
 
@@ -53,14 +56,20 @@ public class VeldyrUnitHandler {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + "veldyrMechReplace_" + tile.getPosition() + "|"
                                 + planet.getName() + "|" + i,
-                        "Replace Mech on " + name + (count > 1 ? " (" + i + ")" : ""),
+                        Msg.of("homebrew.auroraStormcaller.replaceOn.button")
+                                .with("planet", name)
+                                .with("numbered", Arg.yesNo(count > 1))
+                                .with("number", i),
+                        Lang.of(game),
                         FactionEmojis.veldyr));
             }
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + ", choose each mech you wish to replace with a PDS.",
+                Msg.of("homebrew.auroraStormcaller.chooseMechs")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -76,24 +85,28 @@ public class VeldyrUnitHandler {
                         .findFirst()
                         .orElse(null);
         if (!player.hasUnit("veldyr_mech") || planet == null || planet.getUnitCount(UnitType.Mech, player) < 1) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "That mech is no longer available.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, Msg.of("homebrew.auroraStormcaller.mechUnavailable").build(game));
             ButtonHelper.deleteTheOneButton(event);
             return;
         }
         if (ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "pd", true) >= player.getUnitCap("pd")) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "You have no PDS in your reinforcements.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, Msg.of("homebrew.auroraStormcaller.noPds").build(game));
             return;
         }
         if (TwilightsFallMonumentsButtonHandler.blocksCoexistence(game, tile, "1 pd " + planet.getName())) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, "A PDS cannot be placed into coexistence in this system.");
+                    event, Msg.of("homebrew.auroraStormcaller.noCoexistence").build(game));
             return;
         }
         MoveUnitService.replaceUnit(event, game, player, tile, planet, UnitType.Mech, UnitType.Pds);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " replaced 1 mech with 1 PDS on "
-                        + Helper.getPlanetRepresentation(planet.getName(), game) + ".");
+                Msg.of("homebrew.auroraStormcaller.replaced")
+                        .withPlayer(player)
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game));
         ButtonHelper.deleteTheOneButton(event);
     }
 }

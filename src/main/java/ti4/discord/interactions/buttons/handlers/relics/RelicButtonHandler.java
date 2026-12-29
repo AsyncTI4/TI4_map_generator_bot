@@ -162,7 +162,10 @@ class RelicButtonHandler {
         StonebornLeadersHandler.resolveTempusAfterNonActionCardComponentPurge(game, player);
         player.removeExhaustedRelic(relicId);
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(), player.getRepresentationNoPing() + " has purged the _Eye of Vogul_.");
+                event.getMessageChannel(),
+                Msg.of("homebrew.eyeOfVogul.purged")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .build(game));
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }
 
@@ -170,7 +173,8 @@ class RelicButtonHandler {
     static void exhaustE6G0Network(ButtonInteractionEvent event, Player player, Game game) {
         player.addExhaustedRelic("e6-g0_network");
         MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(), player.fogSafeEmoji() + " chose to exhaust _E6-G0 Network_.");
+                player.getCorrectChannel(),
+                Msg.of("homebrew.e6g0Network.exhausted").withFaction(player).build(game));
 
         ActionCardHelper.drawActionCards(player, 1);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);

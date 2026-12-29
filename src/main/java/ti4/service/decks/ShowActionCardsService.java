@@ -163,7 +163,7 @@ public class ShowActionCardsService {
                 .toList();
         if (!garbozia.isEmpty()) {
             String title = Msg.of("common.actionCards")
-                    .with("card", MiscEmojis.LegendaryPlanet + " _Dok 'N Pic's Salvage Yard_")
+                    .with("card", Msg.of("planet.salvageYard.name").with("emoji", MiscEmojis.LegendaryPlanet))
                     .build(game);
             return acDiscardText(showFullText, garbozia, title, game);
         }

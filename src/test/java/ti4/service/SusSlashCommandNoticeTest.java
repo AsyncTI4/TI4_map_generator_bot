@@ -3,6 +3,7 @@ package ti4.service;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
+import ti4.i18n.SupportedLanguage;
 
 class SusSlashCommandNoticeTest {
 
@@ -14,7 +15,7 @@ class SusSlashCommandNoticeTest {
             // Oracle: the expression SusSlashCommandService built inline before the notice was cached by id.
             String old = userName + " privately used the command: " + "`" + fullCommandName + "`";
 
-            assertThat(SusSlashCommandService.privateCommandNotice(userName, fullCommandName))
+            assertThat(SusSlashCommandService.privateCommandNotice(userName, fullCommandName, SupportedLanguage.EN))
                     .isEqualTo(old);
         }
     }

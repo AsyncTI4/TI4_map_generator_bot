@@ -37,6 +37,7 @@ import ti4.helpers.thundersedge.DSHelperBreakthroughs;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -957,16 +958,17 @@ public class ButtonHelperHeroes {
         for (Map.Entry<String, Integer> entry : customPOs.entrySet()) {
             if (entry.getKey().contains("Tnelis Hero")) {
                 game.removeCustomPO(entry.getValue());
-                String sb = "Removed Turra Sveyar, the Tnelis hero, from a secret objective.";
+                String sb = Msg.of("leader.tnelisHero.removed").build(game);
                 MessageHelper.sendMessageToChannel(tnelis.getCorrectChannel(), sb);
             }
         }
         Integer poIndex = game.addCustomPO(
                 "Tnelis Hero (" + Mapper.getSecretObjectivesJustNames().get(soID) + ")", 1);
-        String sb = tnelis.getRepresentation() + " Attached Turra Sveyar, the Tnelis hero, to a secret objective ("
-                + Mapper.getSecretObjectivesJustNames().get(soID)
-                + "). This is represented in the bot as a custom objective (" + poIndex
-                + ") and should only be scored by them. This custom objective will be removed/changed automatically if the hero is attached to another secret objective via button.";
+        String sb = Msg.of("leader.tnelisHero.attached")
+                .withPlayer(tnelis)
+                .with("secret", Arg.model(ModelType.SECRET_OBJECTIVE, soID))
+                .with("number", poIndex)
+                .build(game);
         MessageHelper.sendMessageToChannel(tnelis.getCorrectChannel(), sb);
         ButtonHelper.deleteMessage(event);
     }

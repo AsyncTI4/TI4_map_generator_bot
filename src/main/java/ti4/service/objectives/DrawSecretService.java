@@ -13,7 +13,6 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.SecretObjectiveHelper;
-import ti4.helpers.StringHelper;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -37,8 +36,7 @@ public class DrawSecretService {
         Msg drewMsg = Msg.of("status.secret.drew").withPlayer(player).with("count", count);
         String tnelisNote = "";
         if (useTnelis && player.hasAbility("plausible_deniability")) {
-            tnelisNote = "Drew a " + (count == 1 ? "second" : StringHelper.ordinal(count + 1))
-                    + " secret objective due to **Plausible Deniability**.";
+            tnelisNote = " " + Msg.of("status.secret.plausibleDeniabilityExtra").build(game);
             count++;
         }
         List<String> idsDrawn = new ArrayList<>();
@@ -106,8 +104,9 @@ public class DrawSecretService {
                     game.drawSecretObjective(player.getUserID());
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
-                            player.getRepresentation()
-                                    + " due to **Plausible Deniability**, you were dealt an extra secret objective. Thus, you must also discard an extra secret objective.");
+                            Msg.of("status.secret.plausibleDeniabilityDealt")
+                                    .withPlayer(player)
+                                    .build(game));
                 }
                 offerSecretDrawAbilities(game, player);
                 SecretObjectiveInfoService.sendSecretObjectiveInfoWithHeaderText(

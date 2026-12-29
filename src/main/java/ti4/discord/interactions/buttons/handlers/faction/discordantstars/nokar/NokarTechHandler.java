@@ -19,6 +19,10 @@ import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -32,32 +36,38 @@ public class NokarTechHandler {
 
     public static Button cardsInfoButton(Player player) {
         return Buttons.gray(
-                player.factionButtonChecker() + "nokarLocalStart", "Use Local Contracts", FactionEmojis.nokar);
+                player.factionButtonChecker() + "nokarLocalStart",
+                Msg.of("homebrew.localContracts.use.button"),
+                Lang.of(player),
+                FactionEmojis.nokar);
     }
 
     @ButtonHandler("nokarLocalStart")
     public static void offer(Game game, Player player, ButtonInteractionEvent event) {
         if (!player.hasTechReady("dsnokay")) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "_Local Contracts_ is not ready.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, Msg.of("homebrew.localContracts.notReady").build(game));
             return;
         }
         List<Button> buttons = producerButtons(game, player);
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(), "You have no units with PRODUCTION on the board.");
+                    player.getCardsInfoThread(),
+                    Msg.of("explore.blueReverieExplore.noUnitsProductionBoard").build(game));
             return;
         }
         NewStuffHelper.sendPaginated(
                 player.getCorrectChannel(),
                 selectionMessage(player),
                 buttons,
-                List.of(Buttons.DECLINE_DELETE_BUTTONS),
+                List.of(Buttons.declineDeleteButtons(Lang.of(player))),
                 player.factionButtonChecker() + SELECT);
     }
 
     private static String selectionMessage(Player player) {
-        return player.getRepresentationNoPing()
-                + ", choose 1 of your units to use its PRODUCTION with _Local Contracts_.";
+        return Msg.of("homebrew.localContracts.chooseUnit")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .build(player);
     }
 
     private static List<Button> producerButtons(Game game, Player player) {
@@ -70,8 +80,16 @@ public class NokarTechHandler {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + SELECT + tile.getPosition() + "|" + holder.getName() + "|"
                                     + key.asyncID(),
-                            unit.getName() + " in " + tile.getRepresentationForButtons(game, player)
-                                    + (holder instanceof Planet ? " — " + holder.getName() : ""),
+                            Msg.of("homebrew.localContracts.unit.button")
+                                    .with("unit", unit.localizedName(Lang.of(player)))
+                                    .with("system", tile.getRepresentationForButtons(game, player))
+                                    .with("where", Arg.spaceOrPlanet(!(holder instanceof Planet)))
+                                    .with(
+                                            "planet",
+                                            holder instanceof Planet
+                                                    ? Helper.getPlanetRepresentationNoResInf(holder.getName(), game)
+                                                    : ""),
+                            Lang.of(player),
                             unit.getUnitEmoji()));
                 }
             }
@@ -101,12 +119,12 @@ public class NokarTechHandler {
                 buttonID,
                 selectionMessage(player),
                 () -> producerButtons(game, player),
-                List.of(Buttons.DECLINE_DELETE_BUTTONS),
+                List.of(Buttons.declineDeleteButtons(Lang.of(player))),
                 prefix)) return;
         String selection = buttonID.substring(SELECT.length());
         if (!player.hasTechReady("dsnokay") || findUnit(game, player, selection) == null) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, "That unit or _Local Contracts_ is no longer available.");
+                    event, Msg.of("homebrew.localContracts.unavailable").build(game));
             return;
         }
         PlayerTechService.exhaustTechAndResolve(event, game, player, "dsnokay_" + selection);
@@ -138,9 +156,12 @@ public class NokarTechHandler {
         List<Button> buttons = Helper.getPlaceUnitButtons(event, player, game, tile, CONTEXT, "place");
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation() + ", use only 1 " + unit.getName() + "'s PRODUCTION ability in "
-                        + tile.getRepresentationForButtons(game, player) + " with _Local Contracts_. Its PRODUCTION is "
-                        + production + ".",
+                Msg.of("homebrew.localContracts.produce")
+                        .withPlayer(player)
+                        .with("unit", unit.localizedName(Lang.of(game)))
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .with("production", production)
+                        .build(game),
                 buttons);
     }
 
@@ -151,16 +172,20 @@ public class NokarTechHandler {
         if (CommandCounterHelper.hasCC(player, tile)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationNoPing() + " already has a command token in "
-                            + tile.getRepresentationForButtons(game, player) + ".");
+                    Msg.of("homebrew.localContracts.tokenAlreadyThere")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .build(game));
             return;
         }
         CommandCounterHelper.addCC(event, player, tile);
         if (CommandCounterHelper.hasCC(player, tile)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationNoPing() + " placed a command token in "
-                            + tile.getRepresentationForButtons(game, player) + " using _Local Contracts_.");
+                    Msg.of("homebrew.localContracts.tokenPlaced")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("system", tile.getRepresentationForButtons(game, player))
+                            .build(game));
         }
     }
 }

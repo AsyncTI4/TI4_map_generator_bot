@@ -237,8 +237,7 @@ public final class NewStuffHelper {
     public static void resolveGarboziaTE(
             GenericInteractionCreateEvent event, Game game, Player player, String buttonID) {
         String buttonPrefix = player.factionButtonChecker() + "garbozia_";
-        String message =
-                "Use buttons to pick an action card from the discard and put it on _Doc 'N Pic's Salvage Yard_.";
+        String message = Msg.of("planet.salvageYard.choose").build(game);
         List<Button> buttons = garboziaButtons(game, player);
         if (checkAndHandlePaginationChange(
                 event, player.getCorrectChannel(), buttons, message, buttonPrefix, buttonID)) {
@@ -252,10 +251,10 @@ public final class NewStuffHelper {
             ActionCardModel acModel = Mapper.getActionCard(acNum);
             game.getDiscardACStatus().put(acNum, ACStatus.garbozia);
 
-            String msg = player.getRepresentation() + " picked up " + acModel.localizedName(Lang.of(game))
-                    + " from the discard and placed it on _Doc 'N Pic's Salvage Yard_.";
-            msg +=
-                    " You can check the cards on _Doc 'N Pic's Salvage Yard_ at any time by looking at the action card discard pile in the bot map thread.";
+            String msg = Msg.of("planet.salvageYard.placed")
+                    .withPlayer(player)
+                    .with("card", acModel.localizedName(Lang.of(game)))
+                    .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             ActionCardHelper.sendActionCardInfo(game, player, event);
             ButtonHelper.deleteMessage(event);

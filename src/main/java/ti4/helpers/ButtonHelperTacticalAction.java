@@ -1821,7 +1821,8 @@ public final class ButtonHelperTacticalAction {
                     && game.getStoredValue("tnelisCommanderTracker").isEmpty())
                 buttons.add(Buttons.blue(
                         "declareUse_Tnelis Commander_" + tile.getPosition(),
-                        "Use Tnelis Commander",
+                        Msg.of("leader.tnelisCommander.use.button"),
+                        lang,
                         FactionEmojis.tnelis));
 
             if (!PirateHordeBrActionCardHandler.isActive(game, player)) {

@@ -1604,10 +1604,12 @@ public final class ButtonHelperAbilities {
                     List<Button> buttons = new ArrayList<>();
                     buttons.add(Buttons.green(
                             victim.factionButtonChecker() + "autoAssignAFBHits_" + location + "_" + totalHits,
-                            "Auto-assign AFB Hit" + (totalHits == 1 ? "" : "s")));
+                            Msg.of("combat.hits.autoAssignAfb.button").with("count", totalHits),
+                            Lang.of(game)));
                     buttons.add(Buttons.red(
                             "getDamageButtons_" + location + "_afb",
-                            "Manually Assign AFB Hit" + (totalHits == 1 ? "" : "s")));
+                            Msg.of("combat.hits.manualAssignAfb.button").with("count", totalHits),
+                            Lang.of(game)));
                     buttons.add(Buttons.gray(
                             victim.factionButtonChecker() + "cancelAFBHits_" + location + "_" + totalHits,
                             Msg.of("common.cancelHit.button"),

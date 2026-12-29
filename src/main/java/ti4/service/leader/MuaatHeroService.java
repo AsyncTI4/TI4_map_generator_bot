@@ -53,13 +53,16 @@ public class MuaatHeroService {
 
         if (muaat.hasLeaderUnlocked("muaathero")) {
             Leader playerLeader = muaat.getLeader("muaathero").orElse(null);
-            StringBuilder message = new StringBuilder(muaat.getRepresentation())
-                    .append(" played ")
-                    .append(Helper.getLeaderFullRepresentation(playerLeader, Lang.of(game)));
+
+            String heroRepresentation = Helper.getLeaderFullRepresentation(playerLeader, Lang.of(game));
             boolean purged = muaat.removeLeader(playerLeader);
             if (purged) {
                 MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(), message + " - Adjudicator Ba'al, the Muaat hero, has been purged.");
+                        event.getMessageChannel(),
+                        Msg.of("leader.muaatHero.playedAndPurged")
+                                .withPlayer(muaat)
+                                .with("leader", heroRepresentation)
+                                .build(game));
             } else {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),

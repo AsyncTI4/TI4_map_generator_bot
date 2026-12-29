@@ -1668,8 +1668,9 @@ public class CombatRollService {
         msg2 += ButtonHelperModifyUnits.autoAssignSpaceCombatHits(opponent, game, tile, hits, event, true);
         if (opponent.hasRelic("metalivoidshielding")) {
             RelicModel relicModel = Mapper.getRelic("metalivoidshielding");
-            msg2 += "\nReminder: You have the _" + relicModel.getName() + "_ relic,";
-            msg2 += " you may SUSTAIN DAMAGE on one of your non-fighter ships instead of taking a hit.";
+            msg2 += Msg.of("combat.rollNote.relic")
+                    .with("name", relicModel.localizedName(lang))
+                    .build(lang);
         }
         MessageHelper.sendMessageToChannelWithButtons(channel, msg2, buttons);
     }
