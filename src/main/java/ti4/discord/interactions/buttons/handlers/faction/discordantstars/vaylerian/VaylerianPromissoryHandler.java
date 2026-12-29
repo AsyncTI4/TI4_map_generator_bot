@@ -18,6 +18,10 @@ import ti4.helpers.ButtonHelperModifyUnits;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -31,13 +35,15 @@ public class VaylerianPromissoryHandler {
                 || player.getPromissoryNotesInPlayArea().contains(NOTE)) return;
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                player.getRepresentationUnfogged()
-                        + ", you may play _Clan's Favor_ at the start of a round of this space combat.",
+                Msg.of("homebrew.clansFavor.mayPlay")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(player),
                 List.of(
                         Buttons.green(
                                 player.factionButtonChecker() + "vaylerianPnStart_" + tile.getPosition(),
-                                "Use Clan's Favor"),
-                        Buttons.DECLINE_DELETE_BUTTONS));
+                                Msg.of("homebrew.clansFavor.use.button"),
+                                Lang.of(player)),
+                        Buttons.declineDeleteButtons(Lang.of(player))));
     }
 
     public static void registerCombatThread(
@@ -59,14 +65,17 @@ public class VaylerianPromissoryHandler {
         String position = buttonID.substring("vaylerianPnStart_".length());
         Player owner = game.getPNOwner(NOTE);
         if (!holder.hasPlayablePromissoryInHand(NOTE) || owner == null || owner == holder) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "_Clan's Favor_ is no longer available.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, Msg.of("homebrew.clansFavor.unavailable").build(game));
             return;
         }
         List<Button> discardButtons = ActionCardHelper.getDiscardActionCardButtons(owner, false);
-        String discardMessage = owner.getRepresentationUnfogged() + ", discard 1 action card due to _Clan's Favor_.";
+        String discardMessage = Msg.of("homebrew.clansFavor.discard")
+                .withPlayer(owner, PlayerForm.UNFOGGED)
+                .with("hasCards", Arg.yesNo(!discardButtons.isEmpty()))
+                .build(owner);
         if (discardButtons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    owner.getCardsInfoThread(), discardMessage + " You have no action cards to discard.");
+            MessageHelper.sendMessageToChannel(owner.getCardsInfoThread(), discardMessage);
         } else {
             MessageHelper.sendMessageToChannelWithButtons(owner.getCardsInfoThread(), discardMessage, discardButtons);
         }
@@ -99,8 +108,9 @@ public class VaylerianPromissoryHandler {
                         .toList();
         MessageHelper.sendMessageToChannelWithButtons(
                 channel,
-                holder.getRepresentationNoPing()
-                        + " played _Clan's Favor_. The space combat ends in a draw; choose an adjacent system to retreat to.",
+                Msg.of("homebrew.clansFavor.played")
+                        .withPlayer(holder, PlayerForm.REPRESENTATION_NO_PING)
+                        .build(game),
                 buttons);
         game.removeStoredValue(key);
         ButtonHelper.deleteMessage(event);

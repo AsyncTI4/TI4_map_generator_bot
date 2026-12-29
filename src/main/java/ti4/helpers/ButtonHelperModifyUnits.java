@@ -3334,7 +3334,11 @@ public final class ButtonHelperModifyUnits {
                 continue;
             }
             String unitName = unit.unitName();
-            Button validTile = Buttons.green("domnaStepTwo_" + pos + "_" + unitName, "Move 1 " + unit.unitName());
+            Button validTile = Buttons.green(
+                    "domnaStepTwo_" + pos + "_" + unitName,
+                    Msg.of("common.moveOneUnit.button")
+                            .with("unit", UnitMessages.withState(UnitState.none, unit.unitType())),
+                    Lang.of(game));
             buttons.add(validTile);
         }
 

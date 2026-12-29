@@ -22,7 +22,12 @@ public final class ActionCardResolvePrompts {
         GROUND_FORCES("groundForces"),
         SPACE_DOCK("spaceDock"),
         LAW("law"),
-        RETURNED_TECHNOLOGY("returnedTechnology");
+        RETURNED_TECHNOLOGY("returnedTechnology"),
+        PLAYERS("players"),
+        UNIT("unit"),
+        DESTROYED_UNIT("destroyedUnit"),
+        DESTROYED_SHIP("destroyedShip"),
+        PLANET_IN_ACTIVE_SYSTEM("planetInActiveSystem");
 
         private final String selector;
 

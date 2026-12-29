@@ -12,6 +12,9 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.service.fow.GMService;
 import ti4.service.game.GameNameService;
@@ -51,11 +54,15 @@ public class SusSlashCommandService {
                 reportToSusSlashCommandLog(event, jumpUrl, gameName);
             }
             MessageHelper.splitAndSentWithAction(
-                    privateCommandNotice(event.getUser().getEffectiveName(), event.getFullCommandName()),
+                    privateCommandNotice(
+                            event.getUser().getEffectiveName(),
+                            event.getFullCommandName(),
+                            Lang.forChannel(managedGame.getMainGameChannel())),
                     managedGame.getMainGameChannel(),
                     message -> SavedBotMessagesService.getBean().cacheImportant(message));
-            String sb2 = event.getUser().getAsMention()
-                    + " this is a reminder that you should use most commands that alter the game state in the game channels, not in private threads. This is so that all players can track the game state accurately. Your command has been reported to the admins, but no action will be taken unless it's determined to be a violation.";
+            String sb2 = Msg.of("command.privateUse.reminder")
+                    .with("user", event.getUser().getAsMention())
+                    .build(Lang.forChannel(managedGame.getMainGameChannel()));
             MessageHelper.sendMessageToChannel(event.getChannel(), sb2);
         }
 
@@ -79,8 +86,11 @@ public class SusSlashCommandService {
         return (nobodyIsSetUpYet ? managedGame.getPlayers().size() : realPlayerCount) <= 1;
     }
 
-    static String privateCommandNotice(String userName, String fullCommandName) {
-        return userName + " privately used the command: " + "`" + fullCommandName + "`";
+    static String privateCommandNotice(String userName, String fullCommandName, SupportedLanguage lang) {
+        return Msg.of("command.privateUse.notice")
+                .with("user", userName)
+                .with("command", fullCommandName)
+                .build(lang);
     }
 
     private static boolean isReplaceOrLeaveCommand(SlashCommandInteractionEvent event) {

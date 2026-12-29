@@ -590,11 +590,15 @@ public class PlayHeroService {
                 }
                 game.setStoredValue("vaylerianHeroActive", "true");
                 MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(), player.fogSafeEmoji() + " may gain 1 command token.");
+                        player.getCorrectChannel(),
+                        Msg.of("leader.vaylerianHero.mayGainToken")
+                                .withFaction(player)
+                                .build(game));
                 List<Button> buttons = ButtonHelper.getGainCCButtons(player);
-                String trueIdentity = player.getRepresentationUnfogged();
-                String message2 = trueIdentity + "! Your current command tokens are " + player.getCCRepresentation()
-                        + ". Use buttons to gain command tokens.";
+                String message2 = Msg.of("common.currentCommandTokensGainCommandTokens")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("tokens", player.getCCRepresentation())
+                        .build(game);
                 MessageHelper.sendMessageToChannelWithButtons((MessageChannel) event.getChannel(), message2, buttons);
                 game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
             }
@@ -604,22 +608,24 @@ public class PlayHeroService {
                 game.setComponentAction(true);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        player.getRepresentationUnfogged()
-                                + ", for each planet with a _Branch Office_, you may copy 1 unit upgrade technology from the player that controls that planet.");
+                        Msg.of("leader.veldyrHero.start")
+                                .withPlayer(player, PlayerForm.UNFOGGED)
+                                .build(game));
                 for (Player p2 : ButtonHelperFactionSpecific.getPlayersWithBranchOffices(game, player)) {
                     if (ButtonHelperFactionSpecific.getNumberOfBranchOffices(game, p2) == 1) {
-                        String msg = p2.getFactionEmojiOrColor()
-                                + " owns 1 _Branch Office_. You may copy 1 of these unit upgrade technologies.";
+                        String msg = Msg.of("leader.veldyrHero.copy")
+                                .withFaction(p2, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                                .with("count", 1)
+                                .build(game);
                         MessageHelper.sendMessageToChannelWithButtons(
                                 player.getCorrectChannel(),
                                 msg,
                                 ButtonHelperHeroes.getPossibleTechForVeldyrToGainFromPlayer(player, p2));
                     } else {
-                        String msg = p2.getFactionEmojiOrColor() + " owns "
-                                + ButtonHelperFactionSpecific.getNumberOfBranchOffices(game, p2)
-                                + " _Branch Offices_. You may copy "
-                                + ButtonHelperFactionSpecific.getNumberOfBranchOffices(game, p2)
-                                + " of these unit upgrade technologies.";
+                        String msg = Msg.of("leader.veldyrHero.copy")
+                                .withFaction(p2, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                                .with("count", ButtonHelperFactionSpecific.getNumberOfBranchOffices(game, p2))
+                                .build(game);
                         MessageHelper.sendMessageToChannelWithButtons(
                                 player.getCorrectChannel(),
                                 msg,

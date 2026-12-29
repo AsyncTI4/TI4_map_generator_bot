@@ -498,16 +498,21 @@ class ExploreButtonHandler {
         if (dsdihmy) {
             player.exhaustPlanet(info[1]);
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), info[1] + " was exhausted by _Impressment Programs_.");
+                    player.getCorrectChannel(),
+                    Msg.of("homebrew.impressmentPrograms.exhausted")
+                            .with("planet", Helper.getPlanetRepresentation(info[1], game))
+                            .build(game));
         }
         if (tile != null && player.getTechs().contains("dsdihmy")) {
             var produce = new ArrayList<Button>();
             String pos = tile.getPosition();
-            produce.add(Buttons.blue("dsdihmy_" + pos, "Produce (1) Units"));
+            produce.add(Buttons.blue(
+                    "dsdihmy_" + pos, Msg.of("homebrew.impressmentPrograms.produce.button"), Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + ", you explored a planet, and due to _Impressment Programs_ you may now produce 1 ship in the system.",
+                    Msg.of("homebrew.impressmentPrograms.mayProduce")
+                            .withPlayer(player)
+                            .build(game),
                     produce);
         }
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
