@@ -19,6 +19,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -147,7 +148,7 @@ public class TacticsDivisionsHandler {
                 player,
                 Msg.of("ac.discard.discarded")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("card", Arg.raw(Mapper.getActionCard(id).getName()))
+                        .with("card", Arg.raw(Mapper.getActionCard(id).localizedName(Lang.of(player))))
                         .with("representation", Arg.raw(Mapper.getActionCard(id).getRepresentation(game))));
         return true;
     }
