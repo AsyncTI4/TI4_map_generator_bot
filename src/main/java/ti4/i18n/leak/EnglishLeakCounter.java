@@ -17,6 +17,8 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.channel.Channel;
 import org.apache.commons.lang3.StringUtils;
+import ti4.discord.interactions.commands.GameStateContainer;
+import ti4.discord.interactions.commands.Subcommand;
 import ti4.game.persistence.GameManager;
 import ti4.i18n.Lang;
 import ti4.i18n.SupportedLanguage;
@@ -30,11 +32,9 @@ public class EnglishLeakCounter {
     private static final int MAX_REPORTED_ORIGINS = 25;
 
     private static final Pattern LAMBDA_NAME = Pattern.compile("lambda\\$(.+)\\$\\d+");
-    private static final Pattern GENERAL_REPLY_CLASSES = Pattern.compile("ti4\\.(?:discord\\.interactions\\.commands\\."
-            + "(?:async|help|lazax|rules|search|statistics|user)\\."
-            + "(?!SearchForGame|FogView|OfferAFKTimeOptions)"
-            + "|service\\.statistics\\.(?!StatisticsOptInOut)|helpers\\.SearchGameHelper\\b"
-            + "|discord\\.interactions\\.buttons\\.handlers\\.options\\.PingIntervalButtonHandler\\b)");
+    private static final Pattern GENERAL_REPLY_CLASSES =
+            Pattern.compile("ti4\\.(?:service\\.statistics\\.(?!StatisticsOptInOut)|helpers\\.SearchGameHelper\\b"
+                    + "|discord\\.interactions\\.buttons\\.handlers\\.options\\.PingIntervalButtonHandler\\b)");
     private static final Set<String> SENDING_CLASSES = Set.of("MessageHelper", "EnglishLeakCounter");
     private static final Set<String> CLASSES_SENDING_PLAYER_TEXT = Set.of(
             "AnonymousCommsService",
@@ -60,9 +60,16 @@ public class EnglishLeakCounter {
     }
 
     private static boolean answersInClientLanguage() {
-        return StackWalker.getInstance()
-                .walk(frames -> frames.map(StackWalker.StackFrame::getClassName)
-                        .anyMatch(name -> GENERAL_REPLY_CLASSES.matcher(name).lookingAt()));
+        List<Class<?>> callers = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE)
+                .walk(frames -> frames.<Class<?>>map(StackWalker.StackFrame::getDeclaringClass)
+                        .toList());
+        if (callers.stream().anyMatch(GameStateContainer.class::isAssignableFrom)) return false;
+        return callers.stream().anyMatch(EnglishLeakCounter::isGeneralReplyClass);
+    }
+
+    private static boolean isGeneralReplyClass(Class<?> caller) {
+        return Subcommand.class.isAssignableFrom(caller)
+                || GENERAL_REPLY_CLASSES.matcher(caller.getName()).lookingAt();
     }
 
     private static boolean isInRussianGame(@Nullable Channel channel) {
