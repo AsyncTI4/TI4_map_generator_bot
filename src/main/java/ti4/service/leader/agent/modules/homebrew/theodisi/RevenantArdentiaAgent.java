@@ -155,8 +155,8 @@ public final class RevenantArdentiaAgent extends AgentModule<RevenantArdentiaAge
                 .filter(tile -> !tile.hasCC(token))
                 .map(tile -> Buttons.green(
                         movePrefix(agentOwner, tokenOwner) + tile.getPosition(),
-                        Msg.of("ac.tacticalRetreatLL.moveTo.button")
-                                .with("system", tile.getRepresentationForButtons(game, agentOwner))
+                        Msg.of("ac.moveTo.button")
+                                .with("destination", tile.getRepresentationForButtons(game, agentOwner))
                                 .build(game)))
                 .toList();
     }

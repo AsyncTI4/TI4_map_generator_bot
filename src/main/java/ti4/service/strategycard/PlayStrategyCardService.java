@@ -1192,8 +1192,8 @@ public class PlayStrategyCardService {
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
         Button buildButton =
                 Buttons.green("constructionPrimary_produce", Msg.of("scs.construction.useProduction.button"), lang);
-        Button sdButton =
-                Buttons.green("construction_spacedock", Msg.of("scs.controls.dock.button"), lang, UnitEmojis.spacedock);
+        Button sdButton = Buttons.green(
+                "construction_spacedock", Msg.of("common.place1SpaceDock.button"), lang, UnitEmojis.spacedock);
         Button pdsButton = Buttons.green("construction_pds", Msg.of("common.place1Pds.button"), lang, UnitEmojis.pds);
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonBlue(sc, lang);
         if (game.isMonumentToTheAgesMode()) {
@@ -1322,9 +1322,7 @@ public class PlayStrategyCardService {
         Button start = Buttons.red(
                 player.factionButtonChecker() + "startSplice_6", Msg.of("scs.twilightsFall.startSplice.button"), lang);
         Button refreshButton = Buttons.green(
-                player.factionButtonChecker() + "primaryOfAnarchy7",
-                Msg.of("scs.twilightsFall.resolveProduction.button"),
-                lang);
+                player.factionButtonChecker() + "primaryOfAnarchy7", Msg.of("scs.actions.production.button"), lang);
         Button participate =
                 Buttons.blue("participateInSplice_6", Msg.of("scs.twilightsFall.participateInSplice.button"), lang);
         Button homeBuild = Buttons.green("warfareTeBuild", Msg.of("common.buildHome.button"), lang);
@@ -1452,8 +1450,8 @@ public class PlayStrategyCardService {
      */
     private static List<Button> getConstructionButtons(int sc, Game game, SupportedLanguage lang) {
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
-        Button sdButton =
-                Buttons.green("construction_spacedock", Msg.of("scs.controls.dock.button"), lang, UnitEmojis.spacedock);
+        Button sdButton = Buttons.green(
+                "construction_spacedock", Msg.of("common.place1SpaceDock.button"), lang, UnitEmojis.spacedock);
         Button pdsButton = Buttons.green("construction_pds", Msg.of("common.place1Pds.button"), lang, UnitEmojis.pds);
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonBlue(sc, lang);
         if (game.isFacilitiesMode()) {
@@ -1598,8 +1596,8 @@ public class PlayStrategyCardService {
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
         Button buildButton =
                 Buttons.green("constructionPrimary_produce", Msg.of("scs.construction.useProduction.button"), lang);
-        Button sdButton =
-                Buttons.green("construction_spacedock", Msg.of("scs.controls.dock.button"), lang, UnitEmojis.spacedock);
+        Button sdButton = Buttons.green(
+                "construction_spacedock", Msg.of("common.place1SpaceDock.button"), lang, UnitEmojis.spacedock);
         Button pdsButton = Buttons.green("construction_pds", Msg.of("common.place1Pds.button"), lang, UnitEmojis.pds);
         Button monumentButton = Buttons.green(
                 "construction_monument", Msg.of("common.place1Monument.button"), lang, UnitEmojis.Monument);

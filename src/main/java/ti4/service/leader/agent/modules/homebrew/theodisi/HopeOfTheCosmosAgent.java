@@ -358,8 +358,8 @@ public final class HopeOfTheCosmosAgent extends AgentModule<HopeOfTheCosmosAgent
                             + source.getName()
                             + SEPARATOR
                             + planetName,
-                    Msg.of("ac.orbitalEvacuationLL.moveTo.button")
-                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                    Msg.of("ac.moveTo.button")
+                            .with("destination", Helper.getPlanetRepresentation(planetName, game))
                             .build(game),
                     agentEmoji(game)));
         }

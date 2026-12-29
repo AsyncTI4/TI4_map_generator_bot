@@ -2670,7 +2670,7 @@ public class ActionCardHelper {
             } else {
                 button = Buttons.gray(
                         id,
-                        Msg.of("ac.play.numberedStrategyCard.button")
+                        Msg.of("ac.resolve.strategyCard.button")
                                 .with("number", sc)
                                 .with("name", Helper.getSCName(sc, game)),
                         player);

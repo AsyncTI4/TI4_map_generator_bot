@@ -49,7 +49,7 @@ public class RemoveCommandCounterService {
         if (ccPath == null) {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    Msg.of("common.commandCounter.commandCounterNotValidAndNot")
+                    Msg.of("common.commandCounter.commandCounterNotValidAnd")
                             .with("color", String.valueOf(color))
                             .build(game));
         }

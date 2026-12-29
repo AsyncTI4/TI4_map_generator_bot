@@ -468,9 +468,8 @@ public class TeHelperActionCards {
         }
         buttons.add(Buttons.red(
                 p2.factionButtonChecker() + "loseAFleetCultural",
-                Msg.of("ac.resolve.te.exchangeProgram.loseFleetTokenPartner.button")
-                        .build(p2)));
-        message = playerText(Msg.of("ac.resolve.te.exchangeProgram.choosePlanetPartner"), p2);
+                Msg.of("ac.resolve.te.exchangeProgram.loseFleetToken.button").build(p2)));
+        message = playerText(Msg.of("ac.resolve.te.exchangeProgram.choosePlanet"), p2);
         MessageHelper.sendMessageToChannelWithButtons(p2.getCorrectChannel(), message, buttons);
 
         ButtonHelper.deleteMessage(event);
@@ -557,7 +556,10 @@ public class TeHelperActionCards {
         }
         if (isReadiedForStrategize(game, player, 4)) {
             buttons.add(Buttons.green(
-                    "construction_spacedock", Msg.of("scs.controls.dock.button"), Lang.of(game), UnitEmojis.spacedock));
+                    "construction_spacedock",
+                    Msg.of("common.place1SpaceDock.button"),
+                    Lang.of(game),
+                    UnitEmojis.spacedock));
             buttons.add(Buttons.green(
                     "construction_pds", Msg.of("common.place1Pds.button"), Lang.of(game), UnitEmojis.pds));
         }
@@ -851,8 +853,9 @@ public class TeHelperActionCards {
         for (String planet : player.getExhaustedPlanets()) {
             if (ButtonHelper.checkForTechSkips(game, planet)) {
                 String id = "biostimsReady_planet_" + planet;
-                String label = planetText(Msg.of("common.ready.button"), planet, player);
-                buttons.add(Buttons.green(id, label));
+                Msg label = Msg.of("common.ready.button")
+                        .with("name", Helper.getPlanetRepresentation(planet, player.getGame()));
+                buttons.add(Buttons.green(id, label, player));
             }
         }
         for (Player p : game.getRealPlayers()) {

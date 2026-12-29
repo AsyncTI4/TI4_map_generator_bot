@@ -19,7 +19,7 @@ class ShowGameButtonHandlerTextTest extends BaseTi4Test {
         assertThat(en("game.showGame.classic.button")).isEqualTo("Classic Map");
         assertThat(en("game.showGame.previewV2.button")).isEqualTo("Player Area V2 (only you)");
         assertThat(en("game.showGame.whichPart")).isEqualTo("Which part of the map do you want to see?");
-        assertThat(en("turn.startButtons.showMap.button")).isEqualTo("Show Map");
+        assertThat(en("common.showMap.button")).isEqualTo("Show Map");
         assertThat(en("game.showGame.playerStats.button")).isEqualTo("Show Player Stats");
         assertThat(en("game.showGame.fullMap.button")).isEqualTo("Show Full Map");
         assertThat(en("game.showGame.noGame")).isEqualTo("Could not find a game for this channel.");

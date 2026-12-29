@@ -593,9 +593,9 @@ public class CardsInfoService {
                 f = FactionEmojis.kollecc;
             }
             if (f == null) {
-                buttons.add(Buttons.gray("getReleaseButtons", Msg.of("cardsinfo.releaseCaptured.button"), lang));
+                buttons.add(Buttons.gray("getReleaseButtons", Msg.of("common.releaseCapturedUnits.button"), lang));
             } else {
-                buttons.add(Buttons.gray("getReleaseButtons", Msg.of("cardsinfo.releaseCaptured.button"), lang, f));
+                buttons.add(Buttons.gray("getReleaseButtons", Msg.of("common.releaseCapturedUnits.button"), lang, f));
             }
         }
         if (player.hasRelicReady("e6-g0_network")) {

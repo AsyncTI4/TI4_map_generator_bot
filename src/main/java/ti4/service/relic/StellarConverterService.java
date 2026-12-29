@@ -89,6 +89,6 @@ public class StellarConverterService {
     }
 
     private static String systemNotFound(GenericInteractionCreateEvent event, Game game) {
-        return Msg.of("explore.relic.stellarConverter.systemNotFound").build(Lang.of(event, game));
+        return Msg.of("explore.command.systemNotFound").build(Lang.of(event, game));
     }
 }

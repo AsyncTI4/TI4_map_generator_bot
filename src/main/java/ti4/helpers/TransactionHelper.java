@@ -1832,8 +1832,8 @@ public class TransactionHelper {
         rescindSentOffer(game, player, opposing);
         player.addTransactionItem("sending" + player.getFaction() + "_receiving" + opposing.getFaction() + "_details_"
                 + thoughts.replace("_", "").replace(",", "").replace("\n", "").replace(" ", "fin777"));
-        String message = clickPrompt(
-                Msg.of("transaction.offer.currentLowercase"), player, opposing, opposing, true, false, game);
+        String message =
+                clickPrompt(Msg.of("transaction.offer.current"), player, opposing, opposing, true, false, game);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(), message, getStuffToTransButtonsNew(game, player, player, opposing));
     }
@@ -1863,8 +1863,8 @@ public class TransactionHelper {
         rescindSentOffer(game, player, opposing);
         player.addTransactionItem("sending" + opposing.getFaction() + "_receiving" + player.getFaction() + "_details_"
                 + thoughts.replace("_", "").replace(",", "").replace("\n", "").replace(" ", "fin777"));
-        String message = clickPrompt(
-                Msg.of("transaction.offer.currentLowercase"), player, opposing, opposing, false, false, game);
+        String message =
+                clickPrompt(Msg.of("transaction.offer.current"), player, opposing, opposing, false, false, game);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(), message, getStuffToTransButtonsNew(game, player, opposing, player));
     }
@@ -1965,8 +1965,7 @@ public class TransactionHelper {
         if (player == p2) {
             opposing = p1;
         }
-        String message =
-                clickPrompt(Msg.of("transaction.offer.currentLowercase"), player, opposing, p1, false, false, game);
+        String message = clickPrompt(Msg.of("transaction.offer.current"), player, opposing, p1, false, false, game);
         if (p1 == player) {
             message = clickPrompt(Msg.of("transaction.offer.current"), player, opposing, p2, true, false, game);
         }

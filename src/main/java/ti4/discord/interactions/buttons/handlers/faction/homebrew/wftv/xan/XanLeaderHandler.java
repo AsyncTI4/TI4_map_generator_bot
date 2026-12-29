@@ -50,7 +50,7 @@ public class XanLeaderHandler {
                 if (planet.getUnitCount(UnitType.Pds, player) > 0) {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "xanCommanderFrom_pds_" + planet.getName(),
-                            Msg.of("homebrew.jotunnBreakthrough.movePdsFrom.button")
+                            Msg.of("homebrew.movePdsFrom.button")
                                     .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                     .build(game)));
                 }
@@ -86,7 +86,7 @@ public class XanLeaderHandler {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "xanCommanderMove_" + unitAlias + "_" + fromPlanet + "_"
                             + planet.getName(),
-                    Msg.of("homebrew.dreamUnits.placeOn.button")
+                    Msg.of("homebrew.placeOn.button")
                             .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                             .build(game)));
         }

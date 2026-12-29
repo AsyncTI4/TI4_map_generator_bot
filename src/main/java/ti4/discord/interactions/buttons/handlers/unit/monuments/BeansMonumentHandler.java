@@ -1200,7 +1200,7 @@ public class BeansMonumentHandler {
                 .map(planet -> Buttons.green(
                         player.factionButtonChecker() + MOVE_VALHAVN_MONUMENT_PDS + planet.getName() + "|"
                                 + monumentPlanet.getName() + "|" + activatedTile.getPosition(),
-                        Msg.of("homebrew.beansMonument.movePdsFrom.button")
+                        Msg.of("homebrew.movePdsFrom.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                 .build(game)))
                 .toList();

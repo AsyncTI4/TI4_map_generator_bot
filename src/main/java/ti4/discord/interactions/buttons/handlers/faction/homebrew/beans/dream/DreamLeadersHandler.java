@@ -176,8 +176,8 @@ public class DreamLeadersHandler {
             if (fromPosition.equals(toTile.getPosition()) || DreamAbilitiesHandler.hasNexusToken(toTile)) continue;
             buttons.add(Buttons.blue(
                     "dream_hero_move_nexus_" + fromPosition + "_to_" + toTile.getPosition(),
-                    Msg.of("ac.tacticalRetreatLL.moveTo.button")
-                            .with("system", toTile.getRepresentationForButtons(game, player))
+                    Msg.of("ac.moveTo.button")
+                            .with("destination", toTile.getRepresentationForButtons(game, player))
                             .build(game)));
         }
         String message = player.getRepresentation() + ", choose where to move that nexus token.";
@@ -317,7 +317,7 @@ public class DreamLeadersHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("homebrew.dreamLeaders.placedIn")
+                Msg.of("common.placedIn")
                         .withPlayer(player)
                         .with("units", units)
                         .with("system", tile.getRepresentationForButtons(game, player))

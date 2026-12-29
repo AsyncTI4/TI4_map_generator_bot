@@ -227,7 +227,7 @@ public class OnyxxaTechHandler {
                 if (unitModel == null || !unitModel.getIsShip()) continue;
                 buttons.add(Buttons.red(
                         player.factionButtonChecker() + buttonPrefix + position + "_" + unitKey.asyncID(),
-                        Msg.of("homebrew.onyxxaTech.destroyIn.button")
+                        Msg.of("homebrew.destroyIn.button")
                                 .with(
                                         "unit",
                                         Msg.of("common.unitType.name")

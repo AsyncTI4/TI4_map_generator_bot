@@ -242,8 +242,8 @@ public class BRTradeStrategyCardService {
         if (location == null || !"move".equals(action)) {
             return label;
         }
-        return Msg.of("homebrew.brTradeStrategyCard.from")
-                .with("label", label)
+        return Msg.of("common.unitFromSystem")
+                .with("unit", label)
                 .with("system", location.getRepresentationForButtons(game, player))
                 .build(game);
     }

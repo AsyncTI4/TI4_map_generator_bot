@@ -88,8 +88,8 @@ public class TacticalRetreatLLButtonHandler {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + "tacticalRetreatMoveTo_" + source.getPosition() + "|"
                                 + position,
-                        Msg.of("ac.tacticalRetreatLL.moveTo.button")
-                                .with("system", destination.getRepresentationForButtons(game, player))
+                        Msg.of("ac.moveTo.button")
+                                .with("destination", destination.getRepresentationForButtons(game, player))
                                 .build(game)));
             }
         }

@@ -671,7 +671,7 @@ public class ButtonHelperCommanders {
                 List<String> relicDeck = game.getAllRelics();
                 if (relicDeck.isEmpty()) {
                     MessageHelper.sendMessageToEventChannel(
-                            event, Msg.of("leader.relicDeckEmpty").build(game));
+                            event, Msg.of("common.relicDeckEmpty").build(game));
                     return;
                 }
                 String relicID = relicDeck.getFirst();

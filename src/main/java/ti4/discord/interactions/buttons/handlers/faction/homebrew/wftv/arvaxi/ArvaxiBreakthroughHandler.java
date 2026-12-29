@@ -96,7 +96,9 @@ public class ArvaxiBreakthroughHandler {
                     target.getFactionEmojiOrColor()));
         }
         buttons.add(Buttons.red(
-                player.factionButtonChecker() + "deleteButtons", Msg.of("common.deleteThese.button"), Lang.of(game)));
+                player.factionButtonChecker() + "deleteButtons",
+                Msg.of("common.deleteTheseButtons.button"),
+                Lang.of(game)));
 
         Msg current = attachedTo(game, player)
                 .map(where -> Msg.of("homebrew.arvaxiEngine.current").with("where", where))
@@ -180,7 +182,9 @@ public class ArvaxiBreakthroughHandler {
             return;
         }
         buttons.add(Buttons.red(
-                player.factionButtonChecker() + "deleteButtons", Msg.of("common.deleteThese.button"), Lang.of(game)));
+                player.factionButtonChecker() + "deleteButtons",
+                Msg.of("common.deleteTheseButtons.button"),
+                Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.arvaxiBreakthrough.chooseWhichSUnitUpgrades")

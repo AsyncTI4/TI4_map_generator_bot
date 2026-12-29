@@ -208,7 +208,7 @@ public class UydaiUnitHandler {
             if (unitHolder instanceof Planet planetHolder && planetHolder.isLegendary()) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + PLACE_DEATH_COMMANDO + planet,
-                        Msg.of("homebrew.dreamUnits.placeOn.button")
+                        Msg.of("homebrew.placeOn.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                                 .build(game),
                         FactionEmojis.uydai));

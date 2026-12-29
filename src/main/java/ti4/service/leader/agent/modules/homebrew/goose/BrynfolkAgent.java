@@ -150,8 +150,8 @@ public final class BrynfolkAgent extends AgentModule<Player> {
                                         + ship.asyncID()
                                         + SEPARATOR
                                         + destination.getPosition(),
-                                Msg.of("ac.tacticalRetreatLL.moveTo.button")
-                                        .with("system", destination.getRepresentationForButtons(game, player))
+                                Msg.of("ac.moveTo.button")
+                                        .with("destination", destination.getRepresentationForButtons(game, player))
                                         .build(game)))
                         .toList();
         if (destinationButtons.isEmpty()) {

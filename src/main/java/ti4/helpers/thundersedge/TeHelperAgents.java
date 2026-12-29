@@ -171,7 +171,7 @@ public final class TeHelperAgents {
             UnitType unitType = Units.findUnitType(matcher.group("unitA"));
             Tile to = game.getTileByPosition(matcher.group("tileB"));
 
-            newMessage = Msg.of("leader.youAreSwappingAFrom2")
+            newMessage = Msg.of("leader.youAreSwappingAFrom")
                     .withPlayer(player)
                     .with(
                             "unit",

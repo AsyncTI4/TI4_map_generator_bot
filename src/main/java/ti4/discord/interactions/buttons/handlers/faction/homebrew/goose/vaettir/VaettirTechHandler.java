@@ -65,7 +65,7 @@ public class VaettirTechHandler {
                                 .map(token -> Buttons.green(
                                         player.factionButtonChecker() + SELECT_SACRIFICE_ROOT + tile.getPosition() + "|"
                                                 + planet.getName() + "|" + token,
-                                        Msg.of("homebrew.vaettirTech.removeRootFrom.button")
+                                        Msg.of("homebrew.vaettirAbility.removeRootFrom.button")
                                                 .with("root", getRootType(token))
                                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                                 .build(game),

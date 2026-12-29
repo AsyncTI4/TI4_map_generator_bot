@@ -41,7 +41,7 @@ class AndcatDraftableModifyPackage extends GameStateSubcommand {
         if (!draftable.getReferenceCardPackages().containsKey(packageKey)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("setup.andcatDraftableModifyPackage.noPackageKeyExistsDraft")
+                    Msg.of("setup.andcat.noPackageKeyExistsDraft")
                             .with("packageKey", String.valueOf(packageKey))
                             .build(getGame()));
             return;

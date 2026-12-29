@@ -297,8 +297,8 @@ public class AshenBreakthroughHandler {
                         player.factionButtonChecker() + SELECT_UNIT
                                 + choice.source().getPosition() + "|"
                                 + choice.unit().getAsyncId(),
-                        Msg.of("ac.fracturedRealityAcd2.in.button")
-                                .with("name", choice.unit().localizedName(Lang.of(player)))
+                        Msg.of("common.unitInSystem.button")
+                                .with("unit", choice.unit().localizedName(Lang.of(player)))
                                 .with("system", choice.source().getRepresentationForButtons(player.getGame(), player))
                                 .build(player),
                         choice.unit().getUnitEmoji()))

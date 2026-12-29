@@ -796,7 +796,7 @@ public final class ButtonHelperSCs {
         game.setStoredValue("lumi7System", pos);
         List<Button> buttons;
         buttons = Helper.getPlaceUnitButtons(event, player, game, game.getTileByPosition(pos), "lumi7Build", "place");
-        String message = Msg.of("common.muaat.produce").withPlayer(player).build(game);
+        String message = Msg.of("common.units.produce").withPlayer(player).build(game);
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -841,7 +841,7 @@ public final class ButtonHelperSCs {
         if (!Helper.getRemainingSCs(game).contains(5)
                 || (game.getScPlayed().get(5) != null && game.getScPlayed().get(5))) {
             scButtons.add(Buttons.CONSTRUCTION_PLACE_1_SPACE_DOCK.withLabel(
-                    Msg.of("scs.controls.dock.button").build(game)));
+                    Msg.of("common.place1SpaceDock.button").build(game)));
             scButtons.add(Buttons.CONSTRUCTION_PLACE_1_PDS.withLabel(
                     Msg.of("common.place1Pds.button").build(game)));
         }
@@ -929,8 +929,7 @@ public final class ButtonHelperSCs {
                     LeaderModel leaderM = Mapper.getLeader(leader);
                     buttons.add(Buttons.green(
                             "anarchy2ReadyAgent_" + leader + "_" + p2.getFaction(),
-                            Msg.of("common.readyStrategyCardTarget.button")
-                                    .with("name", leaderM.localizedName(Lang.of(game))),
+                            Msg.of("common.ready.button").with("name", leaderM.localizedName(Lang.of(game))),
                             Lang.of(game)));
                 }
             }
@@ -942,7 +941,7 @@ public final class ButtonHelperSCs {
             }
             buttons.add(Buttons.green(
                     "anarchy2ReadyRelic_" + relic,
-                    Msg.of("common.readyStrategyCardTarget.button").with("name", relicName),
+                    Msg.of("common.ready.button").with("name", relicName),
                     Lang.of(game)));
         }
 
@@ -962,7 +961,7 @@ public final class ButtonHelperSCs {
 
     private static List<Button> getAnarchy1PrimaryButtons(Game game) {
         List<Button> scButtons = new ArrayList<>();
-        Button followButton = Buttons.green("sc_follow_12", Msg.of("scs.follow.spendToken.button"), Lang.of(game));
+        Button followButton = Buttons.green("sc_follow_12", Msg.of("common.spendStrategyToken.button"), Lang.of(game));
         scButtons.add(followButton);
         if (Helper.getRemainingSCs(game).contains(2)
                 && (game.getScPlayed().get(2) == null || !game.getScPlayed().get(2))) {
@@ -983,7 +982,7 @@ public final class ButtonHelperSCs {
         if (Helper.getRemainingSCs(game).contains(5)
                 && (game.getScPlayed().get(5) == null || !game.getScPlayed().get(5))) {
             scButtons.add(Buttons.CONSTRUCTION_PLACE_1_SPACE_DOCK.withLabel(
-                    Msg.of("scs.controls.dock.button").build(game)));
+                    Msg.of("common.place1SpaceDock.button").build(game)));
             scButtons.add(Buttons.CONSTRUCTION_PLACE_1_PDS.withLabel(
                     Msg.of("common.place1Pds.button").build(game)));
         }

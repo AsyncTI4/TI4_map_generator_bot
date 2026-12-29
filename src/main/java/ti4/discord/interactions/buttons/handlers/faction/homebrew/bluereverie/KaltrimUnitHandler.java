@@ -639,8 +639,8 @@ public class KaltrimUnitHandler {
                         owner.factionButtonChecker() + CAPTURE_CONSULATE_INFANTRY
                                 + FoWHelper.factionOrColorForButtonId(target) + "|" + activatedSystem.getPosition()
                                 + "|" + tile.getPosition() + "|" + holder.getName(),
-                        Msg.of("homebrew.kaltrimUnit.capture1InfantryOn.button")
-                                .with("location", location)
+                        Msg.of("common.capture1Infantry.button")
+                                .with("planet", location)
                                 .build(game),
                         FactionEmojis.kaltrim));
             }

@@ -72,7 +72,7 @@ class StatsAndFractureTextTest extends BaseTi4Test {
             assertThat(en(tg.with("fog", "yes"))).isEqualTo(gained);
         }
         assertThat(en(Msg.of("common.stats.axisOrders").with("player", P)))
-                .isEqualTo(P + " you have the opportunity to buy _Axis Orders_.");
+                .isEqualTo(P + ", you have the opportunity to buy _Axis Orders_.");
         for (boolean redistribute : new boolean[] {true, false}) {
             String expected = P + ", your current command tokens are " + "3/3/2" + ". ";
             expected += "Use the buttons to gain" + (redistribute ? " and redistribute" : "") + " command tokens.";

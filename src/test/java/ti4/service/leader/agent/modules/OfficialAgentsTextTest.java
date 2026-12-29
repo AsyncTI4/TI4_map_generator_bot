@@ -25,8 +25,7 @@ class OfficialAgentsTextTest extends BaseTi4Test {
     @Test
     void corePromptsMatch() {
         assertThat(en(Msg.of("common.agent"))).isEqualTo("an agent");
-        assertThat(named(Msg.of("common.agenda.currentCommandTokensGainCommandTokens")
-                        .with("tokens", "3/3/2")))
+        assertThat(named(Msg.of("common.currentCommandTokensGainCommandTokens").with("tokens", "3/3/2")))
                 .isEqualTo(
                         P + ", your current command tokens are " + "3/3/2" + ". Use buttons to gain command tokens.");
         assertThat(named(Msg.of("leader.prompts.loseTokens").with("tokens", "3/3/2")))

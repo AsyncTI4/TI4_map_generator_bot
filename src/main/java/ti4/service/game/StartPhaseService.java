@@ -777,8 +777,7 @@ public class StartPhaseService {
                     Player owner = game.getPNOwner(pn);
                     Button transact = Buttons.green(
                             "resolvePNPlay_" + pn,
-                            Msg.of("transaction.pn.play.button")
-                                    .with("pn", promissoryNote.localizedName(Lang.of(game))),
+                            Msg.of("common.play.button").with("card", promissoryNote.localizedName(Lang.of(game))),
                             Lang.of(game),
                             owner.fogSafeEmoji());
                     List<Button> buttons = new ArrayList<>();

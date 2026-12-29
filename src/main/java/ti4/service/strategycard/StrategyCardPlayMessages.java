@@ -183,11 +183,11 @@ class StrategyCardPlayMessages {
     }
 
     static Button followButton(int sc, SupportedLanguage lang) {
-        return Buttons.green("sc_follow_" + sc, Msg.of("scs.follow.spendToken.button"), lang);
+        return Buttons.green("sc_follow_" + sc, Msg.of("common.spendStrategyToken.button"), lang);
     }
 
     static Button tradeFollowButton(SupportedLanguage lang) {
-        return Buttons.green("sc_trade_follow", Msg.of("scs.follow.spendToken.button"), lang);
+        return Buttons.green("sc_trade_follow", Msg.of("common.spendStrategyToken.button"), lang);
     }
 
     static Button noFollowButtonBlue(int sc, SupportedLanguage lang) {

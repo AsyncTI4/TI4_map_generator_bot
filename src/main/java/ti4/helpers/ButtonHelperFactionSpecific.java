@@ -416,8 +416,8 @@ public final class ButtonHelperFactionSpecific {
                 AgendaHelper.sendTopAgendaToCardsInfoSkipCovert(game, p2, 3);
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        Msg.of("faction.sentInfoTop3Cards")
-                                .with("target", p2.getFactionEmojiOrColor())
+                        Msg.of("common.topAgendaCardsSent")
+                                .with("player", p2.getFactionEmojiOrColor())
                                 .build(game));
             }
             case "Cosmos" -> {
@@ -1076,7 +1076,7 @@ public final class ButtonHelperFactionSpecific {
         List<Button> buttons = player.getPlanets().stream()
                 .map(planet -> Buttons.green(
                         player.factionButtonChecker() + "kaltrimAmbassadors_" + planet,
-                        Msg.of("common.thurvialiAbility.placeInfantryOn.button")
+                        Msg.of("common.placeInfantryOn.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                                 .build(game)))
                 .toList();
@@ -3489,8 +3489,9 @@ public final class ButtonHelperFactionSpecific {
     }
 
     public static void offerHoldingCompanyButtons(Player player, Game game) {
-        String message = player.getRepresentationUnfogged()
-                + ", please resolve **Holding Company** commodity gain using the buttons. Remember you get 1 commodity per attachment you've given out. ";
+        String message = Msg.of("homebrew.holdingCompany.resolve")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .build(game);
         List<Button> buttons = gainOrConvertCommButtons(player, false);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
     }
@@ -4094,11 +4095,11 @@ public final class ButtonHelperFactionSpecific {
     public static void replacePDSWithFS(String buttonID, ButtonInteractionEvent event, Game game, Player player) {
         buttonID = buttonID.replace("replacePDSWithFS_", "");
         String planet = buttonID;
-        String message = Msg.of("faction.replacedOnWithA")
-                .withFaction(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
-                .with("emoji", UnitEmojis.pds)
+        String message = Msg.of("faction.rohdhna.replaced")
+                .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                .with("dock", UnitEmojis.pds)
                 .with("planet", Helper.getPlanetRepresentation(planet, game))
-                .with("emoji2", UnitEmojis.flagship)
+                .with("sun", UnitEmojis.flagship)
                 .build(game);
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
         Tile tile = game.getTile(AliasHandler.resolveTile(planet));

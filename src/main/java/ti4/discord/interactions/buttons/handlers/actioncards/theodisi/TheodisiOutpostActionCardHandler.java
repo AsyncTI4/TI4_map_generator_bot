@@ -85,9 +85,9 @@ public class TheodisiOutpostActionCardHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("ac.theodisiOutpostActionCard.attachedTo")
+                Msg.of("common.attachedTo")
                         .withPlayer(player)
-                        .with("outpost", outpost.replace('_', ' '))
+                        .with("name", outpost.replace('_', ' '))
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -147,7 +147,7 @@ public class TheodisiOutpostActionCardHandler {
                         if (planetModel != null && !planetModel.getPlanetTypes().isEmpty()) {
                             buttons.add(Buttons.green(
                                     player.factionButtonChecker() + "resolveExplorationOutpost_" + otherPlanet,
-                                    Msg.of("ac.archaeologistCoopLL.explore.button")
+                                    Msg.of("common.explore.button")
                                             .with("planet", Helper.getPlanetRepresentation(otherPlanet, game))
                                             .build(game)));
                         }

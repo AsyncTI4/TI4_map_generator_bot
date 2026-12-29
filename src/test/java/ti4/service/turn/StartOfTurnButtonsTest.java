@@ -331,7 +331,7 @@ class StartOfTurnButtonsTest extends BaseTi4Test {
                     + " If you already reacted, check if your reaction got undone.";
             assertThat(en(StartTurnMessages.visionariaPing(p2, visionaria))).isEqualTo(oldVisionaria);
         });
-        assertThat(" " + en(StartTurnMessages.messageLink(link)) + "\n").isEqualTo(" Message link is: " + link + ".\n");
+        assertThat(" " + en(StartTurnMessages.messageLink(link)) + "\n").isEqualTo(" Message link is: " + link + "\n");
         for (int tg : new int[] {0, 1, 2, 1000}) {
             assertThat(en(StartTurnMessages.visionariaPingTradeGoods(tg)))
                     .isEqualTo("You currently have " + tg + (tg == 1 ? " trade good." : " trade goods."));

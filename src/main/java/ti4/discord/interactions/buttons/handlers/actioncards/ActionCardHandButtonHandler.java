@@ -290,7 +290,7 @@ class ActionCardHandButtonHandler {
             acID = acID.split("_")[0];
             Button button = Buttons.green(
                     "resolveCounterStroke_" + tilePos,
-                    Msg.of("ac.counterstroke.button").with("position", tilePos),
+                    Msg.of("common.counterstroke.button").with("system", tilePos),
                     player);
             sendResolveAfterSabos(player, game, "Counterstroke", button);
         }

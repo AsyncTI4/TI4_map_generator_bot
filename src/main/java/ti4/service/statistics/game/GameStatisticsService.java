@@ -54,8 +54,8 @@ public class GameStatisticsService {
                 default ->
                     MessageHelper.sendMessageToChannel(
                             event.getChannel(),
-                            Msg.of("stats.gameStatistics.unknownStatistic")
-                                    .with("statType", String.valueOf(statType))
+                            Msg.of("stats.unknownStatistic")
+                                    .with("statistic", String.valueOf(statType))
                                     .build(Lang.of(event, null)));
             }
         } catch (Exception e) {

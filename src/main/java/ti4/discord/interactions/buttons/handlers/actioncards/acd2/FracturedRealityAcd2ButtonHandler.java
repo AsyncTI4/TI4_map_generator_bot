@@ -44,8 +44,8 @@ class FracturedRealityAcd2ButtonHandler {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "fracturedRealityShip_" + tile.getPosition() + "_"
                                     + key.unitType().name(),
-                            Msg.of("ac.fracturedRealityAcd2.in.button")
-                                    .with("name", unit.localizedName(Lang.of(game)))
+                            Msg.of("common.unitInSystem.button")
+                                    .with("unit", unit.localizedName(Lang.of(game)))
                                     .with("system", tile.getRepresentationForButtons(game, player))
                                     .build(game)));
                 }

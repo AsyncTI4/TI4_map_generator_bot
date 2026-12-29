@@ -24,7 +24,7 @@ class RemoveLaw extends GameStateSubcommand {
         if (success) {
             MessageHelper.sendMessageToEventChannel(event, Msg.of("agenda.command.lawRemoved"), getGame());
         } else {
-            MessageHelper.sendMessageToEventChannel(event, Msg.of("agenda.command.lawIdNotFound"), getGame());
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("common.lawIdNotFound"), getGame());
         }
     }
 

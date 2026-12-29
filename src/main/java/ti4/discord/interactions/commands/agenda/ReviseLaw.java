@@ -58,7 +58,7 @@ class ReviseLaw extends GameStateSubcommand {
         if (success) {
             MessageHelper.sendMessageToChannel(event.getChannel(), message);
         } else {
-            MessageHelper.sendMessageToEventChannel(event, Msg.of("agenda.command.lawIdNotFound"), getGame());
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("common.lawIdNotFound"), getGame());
         }
     }
 }

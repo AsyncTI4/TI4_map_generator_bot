@@ -34,8 +34,7 @@ class PutEventTop extends GameStateSubcommand {
                     game.getActionsChannel(), Msg.of("homebrew.eventPutTopDeck").build(game));
         } else {
             MessageHelper.sendMessageToChannel(
-                    game.getActionsChannel(),
-                    Msg.of("homebrew.putEventTop.noEventIdFound").build(game));
+                    game.getActionsChannel(), Msg.of("homebrew.noEventIdFound").build(game));
         }
     }
 }

@@ -61,7 +61,7 @@ class TacticalActionMessagesTest extends BaseTi4Test {
                 Map.entry(
                         "tactical.end.emphidia",
                         ", you may use the button to explore a planet using _The Crown of Emphidia_."),
-                Map.entry("scs.production.promptUnits", " Use the buttons to produce units. "),
+                Map.entry("common.units.produce", ", use the buttons to produce units. "),
                 Map.entry(
                         "scs.production.productionBiomes",
                         ", you have the Production Biomes space dock unit upgrade, and so may spend a command token to gain 4 trade goods that you can spend on this build."

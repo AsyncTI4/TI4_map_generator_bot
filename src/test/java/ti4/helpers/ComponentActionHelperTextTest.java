@@ -32,8 +32,8 @@ class ComponentActionHelperTextTest extends BaseTi4Test {
         assertThat(spent)
                 .isEqualTo("F" + " spent 1 strategy token using " + "M" + "FS" + "The Inferno (" + cc + "->" + (cc - 1)
                         + ") \n");
-        String produced = msg("turn.componentAction.inferno.produced")
-                .with("cruiser", "CR")
+        String produced = msg("common.producedUnitInTile")
+                .with("unit", "CR")
                 .with("system", "S")
                 .build(SupportedLanguage.EN);
         assertThat(spent + produced).endsWith(") \nProduced 1 CR in tile S.");

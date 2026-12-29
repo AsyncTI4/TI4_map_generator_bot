@@ -478,7 +478,7 @@ public final class ButtonHelperTacticalAction {
         String pos = buttonID.replace("tacticalActionBuild_", "");
         List<Button> buttons =
                 Helper.getPlaceUnitButtons(event, player, game, game.getTileByPosition(pos), "tacticalAction", "place");
-        String message = TacticalActionMessages.representation("scs.production.promptUnits", player)
+        String message = TacticalActionMessages.representation("common.units.produce", player)
                 .build(player);
         String message3 = Msg.of("scs.production.value")
                         .with("value", Helper.getProductionValue(player, game, game.getTileByPosition(pos), false))

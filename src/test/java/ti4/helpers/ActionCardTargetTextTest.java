@@ -120,7 +120,9 @@ class ActionCardTargetTextTest extends BaseTi4Test {
                 .isEqualTo("Resolve " + CARD);
         assertThat(en(Msg.of("ac.resolve.anyone.button").with("card", Arg.raw(CARD))))
                 .isEqualTo("Resolve " + CARD + " (Anyone can press this)");
-        assertThat(en(Msg.of("ac.resolve.strategyCard.button").with("sc", "7").with("name", Arg.raw("Technology"))))
+        assertThat(en(Msg.of("ac.resolve.strategyCard.button")
+                        .with("number", "7")
+                        .with("name", Arg.raw("Technology"))))
                 .isEqualTo("7 Technology");
         assertThat(en(Msg.of("common.exhaustGravitonLaserSystem.button"))).isEqualTo("Exhaust Graviton Laser System");
         assertThat(en(Msg.of("ac.resolve.infantryEveryPlanet.button"))).isEqualTo("1 Infantry On Every Planet");

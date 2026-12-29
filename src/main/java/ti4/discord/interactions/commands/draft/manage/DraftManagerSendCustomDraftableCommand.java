@@ -57,22 +57,22 @@ class DraftManagerSendCustomDraftableCommand extends GameStateSubcommand {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
                         Msg.of("setup.draftManagerSendCustomDraftableCommand.couldNotDeliverCommand")
-                                .with("outcome", String.valueOf(outcome))
+                                .with("error", String.valueOf(outcome))
                                 .build(game));
                 return;
             }
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("setup.draftManagerSendCustomDraftableCommand.sentCustomCommandPlayerFrom")
+                    Msg.of("setup.draftManager.sentCustomCommandPlayerFrom")
                             .with("game", game.getPlayer(playerUserId).getPing())
                             .with("commandKey", String.valueOf(commandKey))
-                            .with("draftable", String.valueOf(draftable.getDisplayName()))
+                            .with("recipient", String.valueOf(draftable.getDisplayName()))
                             .build(game));
             // TODO: Handle magic strings from routeCommand, such as "delete button"
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("setup.draftManagerSendCustomDraftableCommand.couldNotDeliverCommandByError")
+                    Msg.of("setup.draftManagerSendCustomDraftableCommand.couldNotDeliverCommand")
                             .with("error", String.valueOf(e.getMessage()))
                             .build(game));
         }

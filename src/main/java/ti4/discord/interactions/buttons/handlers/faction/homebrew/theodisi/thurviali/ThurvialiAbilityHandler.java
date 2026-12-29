@@ -162,7 +162,7 @@ public class ThurvialiAbilityHandler {
                 buttons.add(Buttons.green(
                         owner.factionButtonChecker() + CELESTIAL_ENVOYS_PLACE + strategyCard + "|"
                                 + FoWHelper.factionOrColorForButtonId(target) + "|" + planet.getName(),
-                        Msg.of("common.thurvialiAbility.placeInfantryOn.button")
+                        Msg.of("common.placeInfantryOn.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                 .build(game)));
             }

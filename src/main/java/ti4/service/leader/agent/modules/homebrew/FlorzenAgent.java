@@ -72,8 +72,8 @@ public final class FlorzenAgent extends TargetedAgent {
         List<Button> attachments = movableAttachments(use.game(), target).stream()
                 .map(attachment -> Buttons.green(
                         ownedStepId(target, ATTACHMENT_STEP + attachment, use.viaYssaril()),
-                        Msg.of("homebrew.florzenAgent.on.button")
-                                .with("stringUtils", StringUtils.substringAfter(attachment, "_"))
+                        Msg.of("common.attachmentOnPlanet.button")
+                                .with("attachment", StringUtils.substringAfter(attachment, "_"))
                                 .with(
                                         "planet",
                                         Helper.getPlanetRepresentation(

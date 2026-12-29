@@ -6,7 +6,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -68,6 +70,9 @@ class MessageKeyHygieneTest {
             Pattern.compile("\\.with\\(\\s*\"player\",\\s*(?:Arg\\.raw\\(\\s*)?\\w+\\."
                     + "getRepresentation(?:|NoPing|Unfogged|UnfoggedNoPing)\\(\\)");
 
+    private static final Pattern ARGUMENT_NAME = Pattern.compile("(?<=\\{)\\w+(?=\\s*[,}])");
+    private static final Pattern END_PUNCTUATION = Pattern.compile("[.:!]+$");
+
     private static final Pattern CLASS_NAMED_SECTION =
             Pattern.compile("\\.(?:(?:button|te|tk|dS)Helper\\w*|\\w+(?:Handlers?|ButtonHandler|Helper))(?=\\.)");
     private static final Pattern CATCH_ALL_SECTION =
@@ -83,7 +88,8 @@ class MessageKeyHygieneTest {
                 .collect(Collectors.toSet());
 
         assertThat(unexpected)
-                .as("These keys have identical English text. Reuse one key, or if the translations must differ add the"
+                .as("These keys have the same English text apart from argument names, capitals or end punctuation."
+                        + " Reuse one key, or if the translations must differ add the"
                         + " group to " + DUPLICATE_ALLOWLIST)
                 .isEmpty();
     }
@@ -184,6 +190,12 @@ class MessageKeyHygieneTest {
                 "common.done.button", "Done");
         assertThat(duplicateGroups(entries)).containsExactly(Set.of("turn.end.button", "scs.finish.button"));
 
+        assertThat(duplicateGroups(Map.of(
+                        "tech.ready", "{player} readied {tech}.",
+                        "planet.ready", "{player} Readied {planet}",
+                        "leader.ready", "{player} readied {player}.")))
+                .containsExactly(Set.of("tech.ready", "planet.ready"));
+
         assertThat(badlyNamed(Set.of(
                         "common.game.x",
                         "faction.buttonHelperHeroes.x",
@@ -207,9 +219,21 @@ class MessageKeyHygieneTest {
     private static Set<Set<String>> duplicateGroups(Map<String, String> entries) {
         Map<String, Set<String>> keysByText = new TreeMap<>();
         entries.forEach((key, text) -> keysByText
-                .computeIfAbsent(kindOf(key) + "|" + text, k -> new TreeSet<>())
+                .computeIfAbsent(kindOf(key) + "|" + comparable(text), k -> new TreeSet<>())
                 .add(key));
         return keysByText.values().stream().filter(keys -> keys.size() > 1).collect(Collectors.toSet());
+    }
+
+    /** Drops what does not make a new message: argument names, capital letters and the punctuation at the end. */
+    private static String comparable(String text) {
+        Map<String, String> argumentNumbers = new HashMap<>();
+        String numbered = ARGUMENT_NAME
+                .matcher(text)
+                .replaceAll(match ->
+                        argumentNumbers.computeIfAbsent(match.group(), name -> String.valueOf(argumentNumbers.size())));
+        return END_PUNCTUATION
+                .matcher(numbered.strip().toLowerCase(Locale.ROOT))
+                .replaceAll("");
     }
 
     private static String kindOf(String key) {

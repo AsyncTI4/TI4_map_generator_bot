@@ -36,7 +36,7 @@ class TeHelperAbilitiesTextTest extends BaseTi4Test {
                     .isEqualTo("Land " + 2 + (damaged ? " Damaged Space Dock On " : " Space Dock On ") + planet);
         }
         Msg space = Msg.of("faction.teAbilities.place").with("where", "space").with("planet", "");
-        assertThat(en(Msg.of("faction.teAbilities.survival.move.button")
+        assertThat(en(Msg.of("common.unitFromPlace.button")
                         .with("unit", TeHelperAbilities.unitName(UnitType.Mech))
                         .with("place", space)))
                 .isEqualTo("Mech" + " from " + "Space");

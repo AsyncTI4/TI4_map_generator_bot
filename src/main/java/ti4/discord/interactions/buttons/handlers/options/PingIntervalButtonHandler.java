@@ -35,7 +35,7 @@ class PingIntervalButtonHandler {
 
     private static List<Button> getPersonalAutoPingButtons(SupportedLanguage lang) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.red("UserSetPersonalPingIntervalTo" + 0, Msg.of("common.pingInterval.off.button"), lang));
+        buttons.add(Buttons.red("UserSetPersonalPingIntervalTo" + 0, Msg.of("common.turnOff.button"), lang));
         for (int x = 1; x < 13; x++) {
             buttons.add(Buttons.gray("UserSetPersonalPingIntervalTo" + x, "" + x));
         }

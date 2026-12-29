@@ -264,9 +264,9 @@ public class ArtificialGodsService {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("game.artificialGods.placedIn")
+                Msg.of("common.placedIn")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("capitalize", capitalize(planet))
+                        .with("units", capitalize(planet))
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
         Map<String, Long> counts = IntStream.range(0, getExpeditionCosts(planet).size())

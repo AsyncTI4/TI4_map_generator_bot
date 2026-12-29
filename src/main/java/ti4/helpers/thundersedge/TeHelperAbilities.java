@@ -454,7 +454,7 @@ public final class TeHelperAbilities {
                 // otherwise, add the button
                 String id = player.factionButtonChecker() + "moveSurvival_" + destination.getPosition() + "_"
                         + source.getPosition() + "_" + uk.asyncID() + "_" + uh.getName();
-                Msg label = Msg.of("faction.teAbilities.survival.move.button")
+                Msg label = Msg.of("common.unitFromPlace.button")
                         .with("unit", unitName(uk.unitType()))
                         .with("place", uhName);
                 buttons.add(Buttons.green(id, label, Lang.of(game), uk.unitEmoji()));

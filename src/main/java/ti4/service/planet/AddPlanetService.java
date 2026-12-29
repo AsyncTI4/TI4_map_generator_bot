@@ -565,9 +565,7 @@ public class AddPlanetService {
             unitHolder.removeToken("token_relictoken.png");
             if (!alreadyOwned) {
                 Button draw = Buttons.green(
-                        player.factionButtonChecker() + "drawRelic",
-                        Msg.of("planet.addPlanet.relic.button"),
-                        Lang.of(game));
+                        player.factionButtonChecker() + "drawRelic", Msg.of("common.drawARelic.button"), Lang.of(game));
                 String message = Msg.of("planet.addPlanet.relic.gained")
                         .withPlayer(player)
                         .build(game);
@@ -592,7 +590,7 @@ public class AddPlanetService {
             if (alreadyOwned && "mirage".equalsIgnoreCase(planet)) {
                 List<Button> buttons = ButtonHelper.getPlanetExplorationButtons(game, unitHolder, player);
                 if (buttons != null && !buttons.isEmpty()) {
-                    String message = Msg.of("planet.addPlanet.explore.naaz")
+                    String message = Msg.of("planet.addPlanet.explore.prompt")
                             .withFaction(player)
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game);

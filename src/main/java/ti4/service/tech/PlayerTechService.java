@@ -597,7 +597,7 @@ public class PlayerTechService {
                 }
                 if (tile != null) {
                     String tileRep = tile.getRepresentationForButtons(game, player);
-                    String msg = Msg.of("tech.removedCommandToken")
+                    String msg = Msg.of("common.removedCommandToken")
                             .withPlayer(player, PlayerForm.FACTION_EMOJI)
                             .with("system", tileRep)
                             .build(game);
@@ -946,7 +946,7 @@ public class PlayerTechService {
                             pdsPlanets.add(Buttons.green(
                                     player.factionButtonChecker() + "refresh_" + planet.getName(),
                                     Msg.of("common.ready.button")
-                                            .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                            .with("name", Helper.getPlanetRepresentation(planet.getName(), game))
                                             .build(game)));
                         }
                     }
@@ -1283,8 +1283,8 @@ public class PlayerTechService {
         }
         ButtonHelperCommanders.resolveNekroCommanderCheck(player, techID, game);
         if ("iihq".equalsIgnoreCase(techID)) {
-            message.append(Msg.of("tech.playerTech.automaticallyAddedCustodiaVigiliaPlanet")
-                    .build(game));
+            message.append(
+                    Msg.of("tech.automaticallyAddedCustodiaVigiliaPlanet").build(game));
         }
         if ("cm".equalsIgnoreCase(techID)
                 && game.getActivePlayer() != null

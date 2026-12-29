@@ -79,7 +79,7 @@ public class FrankenAbilityService {
                 player.setUnitCap(unitID, 12);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Msg.of("setup.frankenAbility.setDestroyerMax12Due")
+                        Msg.of("setup.abilitySetup.setDestroyerMax12Due")
                                 .with("ability", Arg.model(ModelType.ABILITY, "private_fleet"))
                                 .withPlayer(player)
                                 .build(player.getGame()));
@@ -104,7 +104,7 @@ public class FrankenAbilityService {
                 player.setUnitCap(unitID, 4);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Msg.of("setup.frankenAbility.setSpaceDockMax4")
+                        Msg.of("setup.abilitySetup.setSpaceDockMax4")
                                 .with("ability", Arg.model(ModelType.ABILITY, "industrialists"))
                                 .withPlayer(player)
                                 .build(player.getGame()));
@@ -116,7 +116,7 @@ public class FrankenAbilityService {
                 player.setUnitCap(unitID, 5);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Msg.of("setup.frankenAbility.setDreadnoughtUnitMax7")
+                        Msg.of("setup.abilitySetup.setDreadnoughtUnitMax7")
                                 .with("ability", Arg.model(ModelType.ABILITY, "teeming"))
                                 .withPlayer(player)
                                 .build(player.getGame()));
@@ -125,7 +125,7 @@ public class FrankenAbilityService {
                 ButtonHelperAbilities.resolveFreePeopleAbility(player.getGame());
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Msg.of("setup.frankenAbility.setUpFreePeopleAbility")
+                        Msg.of("setup.abilitySetup.setUpFreePeopleAbility")
                                 .with("ability", Arg.model(ModelType.ABILITY, "free_people"))
                                 .withPlayer(player, PlayerForm.UNFOGGED)
                                 .build(player.getGame()));

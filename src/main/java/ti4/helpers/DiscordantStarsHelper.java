@@ -281,7 +281,7 @@ public final class DiscordantStarsHelper {
             List<Button> buttons = ButtonHelperAbilities.offerOlradinConnectButtons(player, game, planetModel.getId());
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Msg.of("homebrew.discordantStars.resolveAbility").build(game),
+                    Msg.of("homebrew.resolveAbility").build(game),
                     buttons);
         }
     }
@@ -294,7 +294,9 @@ public final class DiscordantStarsHelper {
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             Button getCommButton = Buttons.GAIN_1_COMMODITY;
             MessageHelper.sendMessageToChannelWithButton(
-                    player.getCorrectChannel(), Msg.of("homebrew.applyAbility").build(player.getGame()), getCommButton);
+                    player.getCorrectChannel(),
+                    Msg.of("homebrew.resolveAbility").build(player.getGame()),
+                    getCommButton);
         }
     }
 

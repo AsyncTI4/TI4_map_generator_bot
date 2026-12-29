@@ -108,7 +108,7 @@ class CronMessages {
     }
 
     static Msg strategyCardMessageLink(String jumpLink) {
-        return Msg.of("cron.fastScFollow.messageLink").with("link", jumpLink);
+        return Msg.of("common.messageLink").with("link", jumpLink);
     }
 
     static Msg markedNotFollowing(Player player, String strategyCardName) {

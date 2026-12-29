@@ -428,7 +428,7 @@ public class PlayerSetupService {
             ButtonHelperAbilities.resolveFreePeopleAbility(game);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("setup.playerSetup.setUpFreePeopleAbility")
+                    Msg.of("setup.abilitySetup.setUpFreePeopleAbility")
                             .with("ability", Arg.model(ModelType.ABILITY, "free_people"))
                             .withPlayer(player, PlayerForm.UNFOGGED)
                             .build(game));
@@ -450,7 +450,7 @@ public class PlayerSetupService {
             player.setUnitCap(unitID, 12);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("setup.playerSetup.setDestroyerMax12Due")
+                    Msg.of("setup.abilitySetup.setDestroyerMax12Due")
                             .with("ability", Arg.model(ModelType.ABILITY, "private_fleet"))
                             .withPlayer(player)
                             .build(game));
@@ -460,7 +460,7 @@ public class PlayerSetupService {
             player.setUnitCap(unitID, 4);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("setup.playerSetup.setSpaceDockMax4")
+                    Msg.of("setup.abilitySetup.setSpaceDockMax4")
                             .with("ability", Arg.model(ModelType.ABILITY, "industrialists"))
                             .withPlayer(player)
                             .build(game));
@@ -472,7 +472,7 @@ public class PlayerSetupService {
             player.setUnitCap(unitID, 5);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("setup.playerSetup.setDreadnoughtUnitMax7")
+                    Msg.of("setup.abilitySetup.setDreadnoughtUnitMax7")
                             .with("ability", Arg.model(ModelType.ABILITY, "teeming"))
                             .withPlayer(player)
                             .build(game));

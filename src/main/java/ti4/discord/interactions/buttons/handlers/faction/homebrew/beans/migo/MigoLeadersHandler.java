@@ -57,7 +57,7 @@ public class MigoLeadersHandler {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "heroTechReady_" + planet,
                     Msg.of("common.ready.button")
-                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .with("name", Helper.getPlanetRepresentation(planet, game))
                             .build(game)));
         }
         for (String techId : player.getExhaustedTechs()) {

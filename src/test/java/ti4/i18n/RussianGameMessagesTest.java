@@ -201,8 +201,8 @@ class RussianGameMessagesTest extends BaseTi4Test {
         assertThat(Helper.getSCName(3, game)).isEqualTo("Politics");
         try (var lang = mockStatic(Lang.class, CALLS_REAL_METHODS)) {
             lang.when(() -> Lang.of(any(Game.class))).thenReturn(SupportedLanguage.RU);
-            assertThat(Msg.of("turn.startButtons.playStrategyCard.button")
-                            .with("strategyCard", Helper.getSCName(3, game))
+            assertThat(Msg.of("common.play.button")
+                            .with("card", Helper.getSCName(3, game))
                             .build(SupportedLanguage.RU))
                     .isEqualTo("Разыграть «Политика»");
             assertThat(game.getSCName(3)).isEqualTo("Politics");

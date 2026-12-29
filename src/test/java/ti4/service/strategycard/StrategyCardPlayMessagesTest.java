@@ -267,10 +267,10 @@ class StrategyCardPlayMessagesTest extends BaseTi4Test {
     void followButtonsKeepIdStyleAndLabel() {
         assertSameButton(
                 StrategyCardPlayMessages.followButton(4, SupportedLanguage.EN),
-                Buttons.green("sc_follow_" + 4, "Spend A Strategy Token"));
+                Buttons.green("sc_follow_" + 4, "Spend a Strategy Token"));
         assertSameButton(
                 StrategyCardPlayMessages.tradeFollowButton(SupportedLanguage.EN),
-                Buttons.green("sc_trade_follow", "Spend A Strategy Token"));
+                Buttons.green("sc_trade_follow", "Spend a Strategy Token"));
         assertSameButton(
                 StrategyCardPlayMessages.noFollowButtonBlue(4, SupportedLanguage.EN),
                 Buttons.blue("sc_no_follow_" + 4, "Not Following"));
@@ -304,7 +304,7 @@ class StrategyCardPlayMessagesTest extends BaseTi4Test {
                 Map.entry("scs.twilightsFall.startSplice.button", "Start Splice"),
                 Map.entry("scs.twilightsFall.participateInSplice.button", "Participate In Splice"),
                 Map.entry("common.ready2Planets.button", "Ready 2 Planets"),
-                Map.entry("scs.twilightsFall.resolveProduction.button", "Resolve PRODUCTION In A System"),
+                Map.entry("scs.actions.production.button", "Resolve PRODUCTION in a system"),
                 Map.entry("scs.twilightsFall.addSpliceCard.button", "Spend 3R And 3I To Add A Splice Card"),
                 Map.entry("common.drawParadigm.button", "Draw Paradigm"));
         oldLabels.forEach((key, label) -> assertThat(en(Msg.of(key))).as(key).isEqualTo(label));

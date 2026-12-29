@@ -113,7 +113,7 @@ class SmallOfficialTextsTest extends BaseTi4Test {
                 .isEqualTo(P
                         + ", please choose the number of hours you would like the bot to wait before it pings you that it is your turn."
                         + "\nThis will apply to __all__ of your games.\nYour current interval is `" + "8" + "`.");
-        assertThat(en(Msg.of("common.pingInterval.off.button"))).isEqualTo("Turn Off");
+        assertThat(en(Msg.of("common.turnOff.button"))).isEqualTo("Turn Off");
         assertThat(en(Msg.of("common.pingInterval.error").with("value", "x")))
                 .isEqualTo("Error - could not set ping interval to: `" + "x" + "`");
     }

@@ -50,7 +50,9 @@ public class ResonanceGeneratorService {
 
     private static Button deleteButton(Game game, Player player) {
         return Buttons.red(
-                player.factionButtonChecker() + "deleteButtons", Msg.of("common.deleteThese.button"), Lang.of(game));
+                player.factionButtonChecker() + "deleteButtons",
+                Msg.of("common.deleteTheseButtons.button"),
+                Lang.of(game));
     }
 
     public void postInitialButtons(GenericInteractionCreateEvent event, Game game, Player player) {

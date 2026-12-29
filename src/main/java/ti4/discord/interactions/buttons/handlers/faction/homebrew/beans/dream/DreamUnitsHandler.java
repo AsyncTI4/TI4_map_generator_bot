@@ -484,7 +484,7 @@ public class DreamUnitsHandler {
                 }
                 buttons.add(Buttons.green(
                         "dream_recurring_mech_" + remaining + "_to_" + planet.getName() + "_from_" + sourcePlanet,
-                        Msg.of("homebrew.dreamUnits.placeOn.button")
+                        Msg.of("homebrew.placeOn.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                 .build(game)));
             }

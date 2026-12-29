@@ -83,9 +83,8 @@ class TeActionCardTextTest extends BaseTi4Test {
                         .with("ownerPing", "yes")
                         .with("owner", Arg.raw(OTHER))))
                 .isEqualTo(base + OTHER + " since this is your planet, you are getting a ping here to let you know.");
-        // The partner's prompt keeps its old "reaching and agreement" typo.
-        assertThat(en(player("ac.resolve.te.exchangeProgram.choosePlanetPartner")))
-                .isEqualTo(REP + ", after reaching and agreement, please choose the planet that you will coexist on.");
+        assertThat(en(player("ac.resolve.te.exchangeProgram.choosePlanet")))
+                .isEqualTo(REP + ", after reaching an agreement, please choose the planet that you will coexist on.");
     }
 
     @Test
@@ -133,7 +132,7 @@ class TeActionCardTextTest extends BaseTi4Test {
                             .with("name", Arg.raw("Sol"))))
                     .isEqualTo("Unlock " + count + " Sol Breakthroughs");
         }
-        assertThat(en(Msg.of("common.ready.button").with("planet", Arg.raw(PLANET))))
+        assertThat(en(Msg.of("common.ready.button").with("name", Arg.raw(PLANET))))
                 .isEqualTo("Ready " + PLANET);
     }
 

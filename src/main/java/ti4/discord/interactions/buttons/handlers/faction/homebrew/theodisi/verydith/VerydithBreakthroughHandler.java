@@ -135,9 +135,9 @@ public class VerydithBreakthroughHandler {
         if (!game.isFowMode() || tokenOwner == player) return;
         MessageHelper.sendMessageToChannel(
                 tokenOwner.getCorrectChannel(),
-                Msg.of("homebrew.verydithBreakthrough.placed1OfYourCommandTokens")
+                Msg.of("homebrew.placed1OfYourCommandTokens")
                         .withPlayer(tokenOwner)
-                        .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                        .with("actor", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                         .with("system", tile.getRepresentationForButtons(game, tokenOwner))
                         .build(game));
     }

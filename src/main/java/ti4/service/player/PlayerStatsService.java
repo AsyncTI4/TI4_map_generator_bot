@@ -340,8 +340,8 @@ public class PlayerStatsService {
         } catch (Exception e) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.playerStats.couldNotParseNumber")
-                            .with("optionName", String.valueOf(optionName))
+                    Msg.of("common.couldNotParseNumber")
+                            .with("option", String.valueOf(optionName))
                             .build(game));
         }
     }

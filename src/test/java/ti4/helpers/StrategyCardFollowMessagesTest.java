@@ -266,7 +266,7 @@ class StrategyCardFollowMessagesTest extends BaseTi4Test {
         old += spendable + "\nYou have " + productionVal + " PRODUCTION value in this system.";
         old += "\nYou may only use the PRODUCTION ability of __one__ of your space docks in this system.";
         old +=
-                "\nYou also have the That Which Molds Flesh, the Vuil'raith commander, which allows you to produce 2 fighters/infantry that don't count towards PRODUCTION limit.";
+                "\nYou also have That Which Molds Flesh, the Vuil'raith commander, which allows you to produce 2 fighters/infantry that don't count towards PRODUCTION limit.";
         old +=
                 "\nA reminder that you have _Prophecy of Ixth_ and should produce at least 2 fighters if you wish to keep it. Its removal is not automated.";
         String joined = String.join(
@@ -289,7 +289,7 @@ class StrategyCardFollowMessagesTest extends BaseTi4Test {
         message += spendable;
         message += "\nYou have " + productionValue + " PRODUCTION value in this system.";
         message +=
-                "\nYou also have the That Which Molds Flesh, the Vuil'raith commander, which allows you to produce 2 fighters/infantry that don't count towards PRODUCTION limit.";
+                "\nYou also have That Which Molds Flesh, the Vuil'raith commander, which allows you to produce 2 fighters/infantry that don't count towards PRODUCTION limit.";
         String joined = String.join(
                 "\n",
                 en(StrategyCardFollowMessages.productionPrompt(player, spendable)),
@@ -302,7 +302,7 @@ class StrategyCardFollowMessagesTest extends BaseTi4Test {
     void productionAndConstructionTextsMatch() {
         inBothFogModes(() -> {
             assertThat(en(StrategyCardFollowMessages.productionPromptUnits(player)))
-                    .isEqualTo(player.getRepresentation() + " Use the buttons to produce units. ");
+                    .isEqualTo(player.getRepresentation() + ", use the buttons to produce units. ");
             assertThat(en(StrategyCardFollowMessages.productionBiomes(player)))
                     .isEqualTo(player.getRepresentation()
                             + ", you have the Production Biomes space dock unit upgrade, and so may spend a command token to gain 4 trade goods that you can spend on this build."

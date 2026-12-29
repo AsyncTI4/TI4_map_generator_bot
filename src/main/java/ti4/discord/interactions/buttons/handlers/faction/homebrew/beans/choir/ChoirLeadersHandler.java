@@ -221,7 +221,7 @@ public class ChoirLeadersHandler {
                 .map(planet -> Buttons.green(
                         choirPlayer.factionButtonChecker() + READY_PLANET + shipCost + "|" + planet,
                         Msg.of("common.ready.button")
-                                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                .with("name", Helper.getPlanetRepresentation(planet, game))
                                 .build(game)))
                 .toList();
         if (buttons.isEmpty()) {
@@ -271,8 +271,8 @@ public class ChoirLeadersHandler {
                                 + target.tile().getPosition() + "|"
                                 + target.unitKey().asyncID() + "|"
                                 + target.unitKey().colorID(),
-                        Msg.of("homebrew.choirLeaders.repairIn.button")
-                                .with("name", target.unit().localizedName(Lang.of(game)))
+                        Msg.of("homebrew.repairIn.button")
+                                .with("unit", target.unit().localizedName(Lang.of(game)))
                                 .with("system", target.tile().getRepresentationForButtons(game, targetPlayer))
                                 .build(game)))
                 .toList();

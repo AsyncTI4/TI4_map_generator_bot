@@ -92,10 +92,7 @@ class ShowGameButtonHandler {
         SupportedLanguage lang = Lang.of(event, game);
         String message = Msg.of("game.showGame.whichPart").build(lang);
         List<Button> buttons = List.of(
-                Buttons.gray(
-                        MapSegmentService.withSegment(SHOW_MAP, segment),
-                        Msg.of("turn.startButtons.showMap.button"),
-                        lang),
+                Buttons.gray(MapSegmentService.withSegment(SHOW_MAP, segment), Msg.of("common.showMap.button"), lang),
                 Buttons.gray(SHOW_PLAYER_AREAS, Msg.of("game.showGame.playerStats.button"), lang),
                 Buttons.gray(
                         MapSegmentService.withSegment(SHOW_FULL_MAP, segment),
