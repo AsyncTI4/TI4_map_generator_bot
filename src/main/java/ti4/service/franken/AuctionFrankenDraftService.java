@@ -14,6 +14,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
+import net.dv8tion.jda.api.components.actionrow.ActionRow;
+import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.components.container.Container;
 import net.dv8tion.jda.api.components.label.Label;
 import net.dv8tion.jda.api.components.textinput.TextInput;
@@ -29,7 +31,9 @@ import net.dv8tion.jda.api.requests.restaction.ThreadChannelAction;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.draft.AuctionFrankenDraft;
 import ti4.draft.AuctionFrankenDrazDraft;
+import ti4.draft.BagDraft;
 import ti4.draft.BagDraftEventRecorder;
 import ti4.draft.DraftCategory;
 import ti4.draft.DraftItem;
@@ -63,12 +67,14 @@ import ti4.service.game.GameThreadNames;
 public class AuctionFrankenDraftService {
 
     public static final String ACTION_PREFIX = "auctionDraft";
+    public static final String REFRESH_BUTTON = ACTION_PREFIX + ";refresh";
     public static final String BID_MODAL = "auctionDraftBid";
     private static final String PREFIX = "auctionDraft.";
     private static final int STARTING_VOTES = 30;
     private static final int STARTING_BANS = 1;
     private static final int STARTING_MULLIGANS = 1;
     private static final int EXTRA_COMPONENTS = 2;
+    private static final long REFRESH_COOLDOWN_MILLIS = 10_000;
 
     public void configure(Game game, int votes, int bans, int mulligans, int extraComponents) {
         set(game, "setting.votes", String.valueOf(votes));
@@ -112,11 +118,12 @@ public class AuctionFrankenDraftService {
                         .build(game));
         MessageHelper.sendMessageToChannel(
                 auctionChannel(game), Msg.of("setup.auctionFrankenDraft.rules").build(game));
-        MessageHelper.sendMessageToChannel(
+        MessageHelper.sendMessageToChannelWithButton(
                 auctionChannel(game),
                 Msg.of("setup.auctionFrankenDraft.firstNominator")
                         .withPlayer(players.getFirst(), PlayerForm.REPRESENTATION_NO_PING)
-                        .build(game));
+                        .build(game),
+                refreshButton(game));
         replaceAuctionCardsInfoForPlayers(game, () -> {
             sendDraftStartWarnings(game);
             sendNominationPrompt(game);
@@ -400,7 +407,6 @@ public class AuctionFrankenDraftService {
                         currentNomination(game),
                         "offered",
                         offered));
-        GameManager.save(game, "Auction draft pick");
         String draftedMessage = Msg.of("setup.auctionFrankenDraft.drafted")
                 .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .with("item", item.getTitle(game))
@@ -478,7 +484,9 @@ public class AuctionFrankenDraftService {
 
     private void sendBiddingPrompts(Game game, int nomination) {
         if (!isCurrent(game, "bid", nomination)) return;
+        List<String> locked = locked(game);
         for (Player player : players(game)) {
+            if (locked.contains(player.getFaction())) continue;
             sendComponentDisplays(player.getCardsInfoThread(), game, player, pool(game));
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
@@ -735,7 +743,13 @@ public class AuctionFrankenDraftService {
 
     private void completeAutomaticPickAndAdvance(Game game, Player picker, String alias, String source) {
         completePick(game, picker, alias, source);
-        replaceAuctionCardsInfo(picker, () -> advancePick(game, null));
+        replaceAuctionCardsInfo(picker, () -> {
+            try {
+                advancePick(game, null);
+            } finally {
+                GameManager.save(game, "Auction draft pick");
+            }
+        });
     }
 
     private void finishNomination(Game game, GenericInteractionCreateEvent event) {
@@ -791,6 +805,52 @@ public class AuctionFrankenDraftService {
         if (nominator == null) return;
         int nomination = currentNomination(game);
         sendNominationPromptAfterClearing(game, nominator, nomination);
+    }
+
+    public void refreshDraft(Game game, ButtonInteractionEvent event) {
+        long now = System.currentTimeMillis();
+        String result = "setup.auctionFrankenDraft.refresh.tooSoon";
+        if (now - longValue(game, "lastRefresh") >= REFRESH_COOLDOWN_MILLIS) {
+            set(game, "lastRefresh", String.valueOf(now));
+            result = resendCurrentPrompts(game)
+                    ? "setup.auctionFrankenDraft.refresh.done"
+                    : "setup.auctionFrankenDraft.refresh.notInProgress";
+        }
+        MessageHelper.sendEphemeralMessageToEventChannel(event, Msg.of(result).build(game));
+    }
+
+    private Button refreshButton(Game game) {
+        return Buttons.gray(REFRESH_BUTTON, Msg.of("setup.auctionFrankenDraft.refresh.button"), Lang.of(game));
+    }
+
+    public boolean resendCurrentPrompts(Game game) {
+        BagDraft draft = game.getActiveBagDraft();
+        if (!(draft instanceof AuctionFrankenDraft) && !(draft instanceof AuctionFrankenDrazDraft)) return false;
+        set(game, "bidStatusMessage", "");
+        set(game, "draftStatusMessage", "");
+        switch (value(game, "phase")) {
+            case "nominate" -> replaceAuctionCardsInfoForPlayers(game, () -> sendNominationPrompt(game));
+            case "review" -> replaceAuctionCardsInfoForPlayers(game, () -> sendReviewPrompts(game));
+            case "bid" -> {
+                sendBidSubmissionStatus(game);
+                replaceAuctionCardsInfoForPlayers(game, () -> sendBiddingPrompts(game, currentNomination(game)));
+            }
+            case "pick" -> resendPickPrompt(game);
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void resendPickPrompt(Game game) {
+        updateDraftStatus(game);
+        if (list(game, "picked").contains(value(game, "picker"))) {
+            advancePick(game, null);
+            GameManager.save(game, "Auction draft pick recovery");
+            return;
+        }
+        replaceAuctionCardsInfoForPlayers(game, () -> sendPickPrompt(game));
     }
 
     private void sendDraftStartWarnings(Game game) {
@@ -988,6 +1048,7 @@ public class AuctionFrankenDraftService {
 
     private void postStatusMessage(Game game, String key, String text, MessageChannel channel) {
         channel.sendMessage(text)
+                .setComponents(ActionRow.of(refreshButton(game)))
                 .queue(
                         message -> {
                             set(game, key, message.getId());
@@ -1273,7 +1334,7 @@ public class AuctionFrankenDraftService {
                                     .ifPresent(header -> TaggedMessages.tag(
                                             game, GameMessageType.FRANKEN_DRAFTED_HEADER, null, header));
                             messages.stream()
-                                    .filter(message -> message.getAuthor().isBot())
+                                    .filter(AuctionFrankenDraftService::isDeletableBotMessage)
                                     .filter(isHeader.negate())
                                     .forEach(message ->
                                             message.delete().queue(Consumers.nop(), BotLogger::catchRestError));
@@ -1328,7 +1389,7 @@ public class AuctionFrankenDraftService {
                 .queue(
                         messages -> {
                             List<Message> auctionMessages = messages.stream()
-                                    .filter(message -> message.getAuthor().isBot())
+                                    .filter(AuctionFrankenDraftService::isDeletableBotMessage)
                                     .filter(message ->
                                             message.getTimeCreated().toInstant().toEpochMilli() >= previousPhaseStart)
                                     .toList();
@@ -1339,6 +1400,10 @@ public class AuctionFrankenDraftService {
                             set(game, key, String.valueOf(System.currentTimeMillis()));
                             action.run();
                         });
+    }
+
+    private boolean isDeletableBotMessage(Message message) {
+        return message.getAuthor().isBot() && message.getType().canDelete();
     }
 
     private void runAfterCardsInfoCleanup(Game game, String key, Runnable action, List<Message> messages) {

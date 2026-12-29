@@ -73,6 +73,7 @@ public abstract class ListenerContext {
                 || (componentID != null && componentID.contains("refreshViewOfSystem"))
                 || componentID.startsWith(PlayerAreaPreview.BUTTON_PREFIX)
                 || (AuctionFrankenDraftService.ACTION_PREFIX + ";showDrafted").equals(componentID)
+                || AuctionFrankenDraftService.REFRESH_BUTTON.equals(componentID)
                 || componentID.startsWith(CombatSideBetButtonIds.PREFIX)
                 || componentID.startsWith(CombatDoubleOrBustButtonIds.PREFIX)
                 || MegagameGmAccess.allowsSeatlessGm(game, event.getMember(), componentID)
