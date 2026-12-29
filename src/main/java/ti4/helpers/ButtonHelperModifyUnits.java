@@ -368,10 +368,10 @@ public final class ButtonHelperModifyUnits {
                 p2SardakkMechHits = autoAssignGroundCombatHits(p2, game, planet, hitP1, event);
             }
             if (p2SardakkMechHits > 0) {
-                autoAssignGroundCombatHits(p1, game, planet, p2SardakkMechHits, event);
+                assignGroundHitsWithoutDuraniumRepair(p1, game, planet, p2SardakkMechHits, event);
             }
             if (p1SardakkMechHits > 0) {
-                autoAssignGroundCombatHits(p2, game, planet, p1SardakkMechHits, event);
+                assignGroundHitsWithoutDuraniumRepair(p2, game, planet, p1SardakkMechHits, event);
             }
 
             if (!doesPlayerHaveGfOnPlanet(unitHolder, p2) || !doesPlayerHaveGfOnPlanet(unitHolder, p1)) {
@@ -442,6 +442,21 @@ public final class ButtonHelperModifyUnits {
 
     public static int autoAssignGroundCombatHits(
             Player player, Game game, String planet, int hits, ButtonInteractionEvent event) {
+        return assignGroundHits(player, game, planet, hits, event, player.hasTech("da"));
+    }
+
+    private static void assignGroundHitsWithoutDuraniumRepair(
+            Player player, Game game, String planet, int hits, ButtonInteractionEvent event) {
+        assignGroundHits(player, game, planet, hits, event, false);
+    }
+
+    private static int assignGroundHits(
+            Player player,
+            Game game,
+            String planet,
+            int hits,
+            ButtonInteractionEvent event,
+            boolean canRepairWithDuranium) {
         Planet unitHolder = ButtonHelper.getUnitHolderFromPlanetName(planet, game);
         if (unitHolder == null) {
             MessageHelper.replyToMessage(
@@ -454,7 +469,7 @@ public final class ButtonHelperModifyUnits {
         int numSustains = getNumberOfSustainableUnits(player, game, unitHolder, false, false);
         Tile tile = game.getTileFromPlanet(planet);
         String duraniumMsg = getDamagedUnits(player, unitHolder, game);
-        boolean usedDuraniumAlready = !player.hasTech("da");
+        boolean usedDuraniumAlready = !canRepairWithDuranium;
         int sardakkMechHits = 0;
         if (hits < 1 && (usedDuraniumAlready || duraniumMsg.isEmpty())) return 0;
         LostLegaciesRelicHandler.beginNeutralReplacementBatch(game);
