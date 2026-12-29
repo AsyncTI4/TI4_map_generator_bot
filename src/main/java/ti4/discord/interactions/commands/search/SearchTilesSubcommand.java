@@ -159,12 +159,12 @@ class SearchTilesSubcommand extends SearchComponentModelSubcommand {
                             () -> MessageHelper.sendMessageToChannel(
                                     channel,
                                     Msg.of("command.searchTiles.anotherTilePictureBeingDrawn")
-                                            .build(Lang.forChannel(channel))));
+                                            .build(language)));
         } catch (Exception e) {
             BotLogger.error("Could not draw the tile catalogue.", e);
             MessageHelper.sendMessageToChannel(
                     channel,
-                    Msg.of("command.searchTiles.couldNotDrawTilePicture").build(Lang.forChannel(channel)));
+                    Msg.of("command.searchTiles.couldNotDrawTilePicture").build(language));
         }
     }
 }

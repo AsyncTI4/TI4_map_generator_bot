@@ -43,6 +43,10 @@ public class GalacticEventModel implements ModelInterface, EmbeddableModel {
         return Optional.ofNullable(text).orElse("");
     }
 
+    public String localizedNotes(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.GALACTIC_EVENT, alias, "notes", notes, language);
+    }
+
     public String localizedName(SupportedLanguage language) {
         return Mapper.getLocalizedText().field(ModelType.GALACTIC_EVENT, alias, "name", name, language);
     }
@@ -131,7 +135,8 @@ public class GalacticEventModel implements ModelInterface, EmbeddableModel {
                 CardEmojis.Event + "__**" + displayName + "**__" + source.emoji(), MessageEmbed.TITLE_MAX_LENGTH));
 
         String description = localizedText(language);
-        eb.setDescription((notes == null ? description : description + "\n-# [" + notes + "]") + flavorQuote(language));
+        eb.setDescription((notes == null ? description : description + "\n-# [" + localizedNotes(language) + "]")
+                + flavorQuote(language));
 
         eb.setColor(Color.black);
         if (includeID)

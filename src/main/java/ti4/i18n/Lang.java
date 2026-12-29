@@ -1,6 +1,7 @@
 package ti4.i18n;
 
 import java.util.Collection;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.dv8tion.jda.api.entities.channel.Channel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
@@ -40,11 +41,13 @@ public final class Lang {
         if (game != null) {
             return of(game);
         }
+        Optional<SupportedLanguage> clientLanguage = SupportedLanguage.fromDiscordLocale(event.getUserLocale());
+        if (clientLanguage.isPresent() && GeneralInteractions.isGeneral(event)) return clientLanguage.get();
         if (DiscordLanguageConstants.RUSSIAN.contains(event.getChannel()))
             return DiscordLanguageConstants.RUSSIAN.language();
         ManagedGame managed = gameForChannel(event.getChannel());
         if (managed != null) return of(managed);
-        return SupportedLanguage.fromDiscordLocale(event.getUserLocale()).orElse(SupportedLanguage.EN);
+        return clientLanguage.orElse(SupportedLanguage.EN);
     }
 
     public static SupportedLanguage forChannel(@Nullable Channel channel) {

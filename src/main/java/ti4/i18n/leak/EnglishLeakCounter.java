@@ -30,6 +30,11 @@ public class EnglishLeakCounter {
     private static final int MAX_REPORTED_ORIGINS = 25;
 
     private static final Pattern LAMBDA_NAME = Pattern.compile("lambda\\$(.+)\\$\\d+");
+    private static final Pattern GENERAL_REPLY_CLASSES = Pattern.compile("ti4\\.(?:discord\\.interactions\\.commands\\."
+            + "(?:async|help|lazax|rules|search|statistics|user)\\."
+            + "(?!SearchForGame|FogView|OfferAFKTimeOptions)"
+            + "|service\\.statistics\\.(?!StatisticsOptInOut)|helpers\\.SearchGameHelper\\b"
+            + "|discord\\.interactions\\.buttons\\.handlers\\.options\\.PingIntervalButtonHandler\\b)");
     private static final Set<String> SENDING_CLASSES = Set.of("MessageHelper", "EnglishLeakCounter");
     private static final Set<String> CLASSES_SENDING_PLAYER_TEXT = Set.of(
             "AnonymousCommsService",
@@ -46,12 +51,18 @@ public class EnglishLeakCounter {
 
     public static void check(@Nullable Channel channel, @Nullable String text, @Nullable Collection<Button> buttons) {
         try {
-            if (isInRussianGame(channel)) {
+            if (isInRussianGame(channel) && !answersInClientLanguage()) {
                 origin().ifPresent(origin -> count(origin, text, buttons));
             }
         } catch (RuntimeException e) {
             BotLogger.error("Could not check a message for English text: " + e);
         }
+    }
+
+    private static boolean answersInClientLanguage() {
+        return StackWalker.getInstance()
+                .walk(frames -> frames.map(StackWalker.StackFrame::getClassName)
+                        .anyMatch(name -> GENERAL_REPLY_CLASSES.matcher(name).lookingAt()));
     }
 
     private static boolean isInRussianGame(@Nullable Channel channel) {

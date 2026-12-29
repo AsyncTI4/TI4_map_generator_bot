@@ -203,7 +203,7 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
         // DESCRIPTION
         eb.setDescription(localizedText(language));
         if (notes != null) {
-            eb.setDescription(localizedText(language) + "\n-# [" + notes + "]");
+            eb.setDescription(localizedText(language) + "\n-# [" + localizedNotes(language) + "]");
         }
 
         // FOOTER
@@ -267,6 +267,10 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
         return isDupe() ? translated.replace("<color>", "<" + color + ">") : translated;
     }
 
+    public String localizedNotes(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.PROMISSORY_NOTE, baseAlias(), "notes", notes, language);
+    }
+
     public String getTextFormatted(Game game) {
         boolean useAlternateText = FrankenAlternateTextService.hasAlternateText(game, DraftCategory.PN, alias);
         String formattedText = useAlternateText
@@ -281,7 +285,7 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
             formattedText = formattedText.replaceAll("<" + pnOwner.getColor() + ">", replaceText.toString());
         }
         if (notes != null && !useAlternateText) {
-            formattedText += "\n> -# [" + notes + "]";
+            formattedText += "\n> -# [" + localizedNotes(Lang.of(game)) + "]";
         }
         return formattedText;
     }

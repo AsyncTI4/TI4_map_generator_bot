@@ -111,6 +111,10 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
         return Optional.ofNullable(tfShortName).orElse(getTFNameIfAble());
     }
 
+    public String localizedNotes(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.LEADER, id, "notes", notes, language);
+    }
+
     public String localizedName(SupportedLanguage language) {
         return Mapper.getLocalizedText().field(ModelType.LEADER, id, "name", name, language);
     }
@@ -333,7 +337,7 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
         if (useTwilightsFallText && (tfNotes != null)) {
             fieldContent += "\n-# [" + tfNotes + "]";
         } else if (notes != null) {
-            fieldContent += "\n-# [" + notes + "]";
+            fieldContent += "\n-# [" + localizedNotes(language) + "]";
         }
         eb.addField(fieldTitle, fieldContent, false);
         String flavor = localized.flavorText(ModelType.LEADER, id, flavourText, language);

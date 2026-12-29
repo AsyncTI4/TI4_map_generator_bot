@@ -288,7 +288,7 @@ public class UnitModel implements ModelInterface, EmbeddableModel {
         String other = getOtherText(language);
         if (!other.isEmpty()) eb.addField(Msg.of("common.embed.traits").build(language), other, true);
         String ability = Mapper.getLocalizedText().field(ModelType.UNIT, id, "ability", this.ability, language);
-        String notes = Mapper.getLocalizedText().field(ModelType.UNIT, id, "notes", this.notes, language);
+        String notes = localizedNotes(language);
         if (notes != null) {
             eb.addField(
                     Msg.of("common.embed.ability").build(language),
@@ -310,6 +310,10 @@ public class UnitModel implements ModelInterface, EmbeddableModel {
                     .build(language));
 
         return eb.build();
+    }
+
+    public String localizedNotes(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.UNIT, id, "notes", notes, language);
     }
 
     public String localizedName(SupportedLanguage language) {

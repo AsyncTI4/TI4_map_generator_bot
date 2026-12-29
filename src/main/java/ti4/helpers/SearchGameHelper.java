@@ -19,6 +19,10 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
+import ti4.i18n.Arg;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -109,27 +113,32 @@ public class SearchGameHelper {
         if (wantNum) {
             return filteredManagedGames.size();
         }
-        StringBuilder sb = new StringBuilder("**__").append(user.getName()).append("'s Games__**\n");
+        SupportedLanguage lang = Lang.of(event, null);
+        StringBuilder sb = new StringBuilder(Msg.of("game.myGames.header")
+                        .with("user", user.getName())
+                        .build(lang))
+                .append('\n');
         for (var managedGame : filteredManagedGames) {
             sb.append('`').append(Helper.leftpad("" + index, 2)).append(".`");
             var game = managedGame.getGame();
-            sb.append(
-                    getPlayerMapListRepresentation(game, userID, showAverageTurnTime, showSecondaries, showGameModes));
+            sb.append(getPlayerMapListRepresentation(
+                    game, userID, showAverageTurnTime, showSecondaries, showGameModes, lang));
             sb.append('\n');
             index++;
         }
         String fogGameList = user2 == null
-                ? fogGameList(user, event, onlyMyTurn, showAverageTurnTime, showSecondaries, showGameModes)
+                ? fogGameList(user, event, onlyMyTurn, showAverageTurnTime, showSecondaries, showGameModes, lang)
                 : "";
         if (ephemeral) {
             sendEphemeral(event, sb + fogGameList);
             return filteredManagedGames.size();
         }
+        Msg threadName = Msg.of("game.myGames.thread").with("user", user.getName());
         if (event instanceof SlashCommandInteractionEvent slash) {
-            MessageHelper.sendMessageToThread(slash.getChannel(), user.getName() + "'s Game List", sb.toString());
+            MessageHelper.sendMessageToThread(slash.getChannel(), threadName, lang, sb.toString());
         }
         if (event instanceof ButtonInteractionEvent butt) {
-            MessageHelper.sendMessageToThread(butt.getChannel(), user.getName() + "'s Game List", sb.toString());
+            MessageHelper.sendMessageToThread(butt.getChannel(), threadName, lang, sb.toString());
         }
         if (!fogGameList.isEmpty()) {
             sendEphemeral(event, fogGameList);
@@ -145,7 +154,8 @@ public class SearchGameHelper {
             boolean onlyMyTurn,
             boolean showAverageTurnTime,
             boolean showSecondaries,
-            boolean showGameModes) {
+            boolean showGameModes,
+            SupportedLanguage lang) {
         List<FogSeat> seats = TeamSeatService.findSharedActiveFogSeats(
                         user.getId(), event.getUser().getId())
                 .stream()
@@ -155,14 +165,16 @@ public class SearchGameHelper {
         if (seats.isEmpty()) {
             return "";
         }
-        StringBuilder sb = new StringBuilder("\n**__Fog games (only visible to you)__**\n");
+        StringBuilder sb = new StringBuilder("\n")
+                .append(Msg.of("game.myGames.fogHeader").build(lang))
+                .append('\n');
         int index = 1;
         for (FogSeat seat : seats) {
             TextChannel privateChannel = seat.seat().getPrivateChannel();
             String channelLink = privateChannel == null ? "" : privateChannel.getAsMention();
             sb.append('`').append(Helper.leftpad("" + index, 2)).append(".`");
             sb.append(getPlayerMapListRepresentation(
-                    seat.game(), seat.seat(), channelLink, showAverageTurnTime, showSecondaries, showGameModes));
+                    seat.game(), seat.seat(), channelLink, showAverageTurnTime, showSecondaries, showGameModes, lang));
             sb.append('\n');
             index++;
         }
@@ -254,13 +266,18 @@ public class SearchGameHelper {
     }
 
     private static String getPlayerMapListRepresentation(
-            Game game, String userID, boolean showAverageTurnTime, boolean showSecondaries, boolean showGameModes) {
+            Game game,
+            String userID,
+            boolean showAverageTurnTime,
+            boolean showSecondaries,
+            boolean showGameModes,
+            SupportedLanguage lang) {
         Player player = TeamSeatService.seatOf(game, userID);
         if (player == null) return "";
         String gameChannelLink =
                 game.getActionsChannel() == null ? "" : game.getActionsChannel().getAsMention();
         return getPlayerMapListRepresentation(
-                game, player, gameChannelLink, showAverageTurnTime, showSecondaries, showGameModes);
+                game, player, gameChannelLink, showAverageTurnTime, showSecondaries, showGameModes, lang);
     }
 
     private static String getPlayerMapListRepresentation(
@@ -269,11 +286,14 @@ public class SearchGameHelper {
             String gameChannelLink,
             boolean showAverageTurnTime,
             boolean showSecondaries,
-            boolean showGameModes) {
+            boolean showGameModes,
+            SupportedLanguage lang) {
         if (player.isEliminated() && !game.isHasEnded()) {
-            return "~~" + gameLine(game, player, gameChannelLink, showAverageTurnTime, false, showGameModes) + "~~";
+            return "~~" + gameLine(game, player, gameChannelLink, showAverageTurnTime, false, showGameModes, lang)
+                    + "~~";
         }
-        String line = gameLine(game, player, gameChannelLink, showAverageTurnTime, showSecondaries, showGameModes);
+        String line =
+                gameLine(game, player, gameChannelLink, showAverageTurnTime, showSecondaries, showGameModes, lang);
         return player.isEliminated() ? line + " 💀" : line;
     }
 
@@ -283,7 +303,8 @@ public class SearchGameHelper {
             String gameChannelLink,
             boolean showAverageTurnTime,
             boolean showSecondaries,
-            boolean showGameModes) {
+            boolean showGameModes,
+            SupportedLanguage lang) {
         StringBuilder sb = new StringBuilder();
         if (Mapper.isValidFaction(player.getFaction())) sb.append(player.getFactionEmoji());
         if (player.getColor() != null && !"null".equals(player.getColor()))
@@ -291,17 +312,20 @@ public class SearchGameHelper {
         sb.append(" `").append(game.getName()).append("` ");
         sb.append(gameChannelLink);
         if (showAverageTurnTime)
-            sb.append("  [Average Turn Time: `")
-                    .append(playerAverageMapTurnLength(player))
-                    .append("`]");
+            sb.append("  ")
+                    .append(Msg.of("game.myGames.averageTurnTime")
+                            .with("time", playerAverageMapTurnLength(player))
+                            .build(lang));
         if (game.hasWinner()) {
             for (Player winner : game.getWinners()) {
-                if (winner.getUserID().equals(player.getUserID())) sb.append(" **👑WINNER👑**");
+                if (winner.getUserID().equals(player.getUserID()))
+                    sb.append(' ').append(Msg.of("game.conclusion.winner").build(lang));
             }
         }
         if (game.getActivePlayerID() != null
                 && game.getActivePlayerID().equals(player.getUserID())
-                && !game.isHasEnded()) sb.append(" - __It is your turn__");
+                && !game.isHasEnded())
+            sb.append(" - ").append(Msg.of("game.myGames.yourTurn").build(lang));
         if (showSecondaries && !game.isHasEnded()) {
             List<String> secondaries = new ArrayList<>();
             for (int sc : game.getPlayedSCs()) {
@@ -310,24 +334,27 @@ public class SearchGameHelper {
                 }
             }
             if (!secondaries.isEmpty()) {
-                sb.append("\n> Please follow: ").append(String.join(" ", secondaries));
+                sb.append("\n> ")
+                        .append(Msg.of("game.myGames.follow")
+                                .with("cards", String.join(" ", secondaries))
+                                .build(lang));
             }
         }
-        if (showGameModes) sb.append(" | Game Modes: ").append(game.getGameModesText());
+        if (showGameModes)
+            sb.append(" | ")
+                    .append(Msg.of("game.myGames.modes")
+                            .with("modes", game.getGameModesText())
+                            .build(lang));
         if (game.isHasEnded()) {
             long creationDateTime = game.getCreationDateTime();
             long endedDateTime = game.getEndedDate();
             int daysPlayed =
                     (int) Duration.ofMillis(endedDateTime - creationDateTime).toDays();
-            String dayLabel = (daysPlayed == 1) ? "DAY" : "DAYS";
-            String endedStatus = game.hasWinner() ? "COMPLETED" : "ABANDONED";
-            sb.append(" [")
-                    .append(daysPlayed)
-                    .append(' ')
-                    .append(dayLabel)
-                    .append(", ")
-                    .append(endedStatus)
-                    .append("]");
+            sb.append(' ')
+                    .append(Msg.of("game.myGames.ended")
+                            .with("days", daysPlayed)
+                            .with("completed", Arg.yesNo(game.hasWinner()))
+                            .build(lang));
         }
         return sb.toString();
     }

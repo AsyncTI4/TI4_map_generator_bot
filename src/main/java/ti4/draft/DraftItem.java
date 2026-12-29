@@ -32,7 +32,9 @@ import ti4.draft.items.TechDraftItem;
 import ti4.draft.items.UnitDraftItem;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.DraftErrataModel;
 import ti4.model.FactionModel;
 import ti4.model.Mapper;
@@ -254,7 +256,7 @@ public abstract class DraftItem {
         String descr = getPlainDescription(game).trim().replace("\n> ", "\n").replace("\n", "\n> ");
         String details = getTitle(game) + System.lineSeparator() + "> " + descr;
         List<TextDisplay> displays = new ArrayList<>(List.of(TextDisplay.of(details)));
-        String notes = getNotes();
+        String notes = getNotes(Lang.of(game));
         if (notes != null && !notes.isBlank()) {
             displays.add(TextDisplay.of("-# [" + notes.trim().replace("\n", "\n-# ") + "]"));
         }
@@ -262,7 +264,7 @@ public abstract class DraftItem {
     }
 
     @JsonIgnore
-    public String getNotes() {
+    public String getNotes(SupportedLanguage language) {
         return null;
     }
 

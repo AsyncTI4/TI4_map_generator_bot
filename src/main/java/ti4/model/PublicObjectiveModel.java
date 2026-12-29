@@ -64,6 +64,10 @@ public class PublicObjectiveModel implements ModelInterface, EmbeddableModel {
         return Mapper.getLocalizedText().field(ModelType.PUBLIC_OBJECTIVE, alias, "text", text, language);
     }
 
+    private String localizedNotes(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.PUBLIC_OBJECTIVE, alias, "notes", notes, language);
+    }
+
     public static final Comparator<PublicObjectiveModel> sortByPointsAndName = (po1, po2) -> {
         if (Objects.equals(po1.points, po2.points)) {
             return po1.name.compareTo(po2.name);
@@ -104,7 +108,7 @@ public class PublicObjectiveModel implements ModelInterface, EmbeddableModel {
         // DESCRIPTION
         eb.setDescription(localizedText(language));
         if (notes != null) {
-            eb.setDescription(localizedText(language) + "\n-# [" + notes + "]");
+            eb.setDescription(localizedText(language) + "\n-# [" + localizedNotes(language) + "]");
         }
 
         // FOOTER

@@ -6,6 +6,7 @@ import java.util.List;
 import ti4.draft.DraftCategory;
 import ti4.draft.DraftItem;
 import ti4.game.Game;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.DraftErrataModel;
 import ti4.model.GenericCardModel;
 import ti4.model.Mapper;
@@ -70,7 +71,7 @@ public class PlotDraftItem extends DraftItem {
 
     @JsonIgnore
     @Override
-    public String getNotes() {
-        return getPlotModel().getNotes();
+    public String getNotes(SupportedLanguage language) {
+        return getPlotModel().localizedNotes(language);
     }
 }
