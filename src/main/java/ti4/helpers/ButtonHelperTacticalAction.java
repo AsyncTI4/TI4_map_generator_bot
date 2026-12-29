@@ -532,10 +532,7 @@ public final class ButtonHelperTacticalAction {
                 && !game.getStoredValue("hiredGunsInPlay").isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.fogSafeEmoji()
-                            + " moved the ships to the active system. If a combat is underway,"
-                            + " press refresh picture to see the ships. \nWhen the active player rolls dice or assigns hits, they should be able to use these hired ships. "
-                            + "\nWhen the player concludes the tactical action, these ships will automatically be replaced with the active players.");
+                    Msg.of("homebrew.hiredGuns.moved").withFaction(player).build(game));
             return;
         }
         if (unitsWereMoved && tile.getPlanetUnitHolders().isEmpty() && player.hasUnexhaustedLeader("empyreanagent")) {

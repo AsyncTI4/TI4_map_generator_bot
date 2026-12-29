@@ -24,12 +24,15 @@ import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ActionCardResolvePrompts;
 import ti4.helpers.ActionCardResolvePrompts.Target;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.explore.ExploreService;
+import ti4.service.leader.CommanderUnlockCheckService;
+import ti4.service.tactical.TacticalActionService;
 import ti4.testUtils.BaseTi4Test;
 
 class RussianGameMessagesTest extends BaseTi4Test {
@@ -99,6 +102,31 @@ class RussianGameMessagesTest extends BaseTi4Test {
             assertRussian(text.getValue(), "Штормовой Призыватель");
             assertThat(buttons.getValue())
                     .allSatisfy(button -> assertThat(button.getLabel()).doesNotContainPattern("[A-Za-z]"));
+        }
+    }
+
+    @Test
+    void hiredGunsMessagesAreRussian() {
+        Game game = russianGame();
+        Player nokar = player(game, "nokar");
+        Player buyer = game.addPlayer("2", "bob");
+        buyer.setFaction(game, "sol");
+        buyer.setColor("red");
+        game.setActivePlayerID("2");
+
+        try (var messages = mockStatic(MessageHelper.class);
+                var buttons = mockStatic(ButtonHelper.class);
+                var tactical = mockStatic(TacticalActionService.class);
+                var commanders = mockStatic(CommanderUnlockCheckService.class)) {
+            var event = mock(ButtonInteractionEvent.class);
+            ButtonHelperAbilities.fakeHiredGuns(nokar, game, event);
+            ButtonHelperAbilities.startHiredGuns(nokar, game, event);
+            assertRussian(sentText(messages), "Наёмники");
+            var prompts = ArgumentCaptor.forClass(String.class);
+            messages.verify(
+                    () -> MessageHelper.sendMessageToChannelWithButtons(any(), prompts.capture(), any()),
+                    Mockito.times(2));
+            assertThat(prompts.getAllValues()).allSatisfy(text -> assertRussian(text, "корабл"));
         }
     }
 

@@ -6696,9 +6696,10 @@ public class ButtonHelper {
                         AddUnitService.addUnits(event, tile, game, player.getColor(), amt + " " + key.asyncID());
                     }
                 }
-                String msg = player.getRepresentationUnfogged() + ", all of the units sold to you by "
-                        + nokar.fogSafeEmoji()
-                        + " that remained in the active system were converted into your ships.";
+                String msg = Msg.of("homebrew.hiredGuns.converted")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .withFaction(nokar)
+                        .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             }
         }
