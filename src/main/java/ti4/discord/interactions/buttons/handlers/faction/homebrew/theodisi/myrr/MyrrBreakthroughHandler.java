@@ -33,7 +33,8 @@ public class MyrrBreakthroughHandler {
                     "anarchy7Build",
                     "lumi7Build",
                     "obsessivedesigns",
-                    "celdauriHero" -> true;
+                    "celdauriHero",
+                    "mycoharmonies" -> true;
             default -> false;
         };
     }

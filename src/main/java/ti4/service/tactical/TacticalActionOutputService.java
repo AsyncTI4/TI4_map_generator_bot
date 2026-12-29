@@ -137,6 +137,7 @@ public class TacticalActionOutputService {
         StringBuilder sb =
                 new StringBuilder(TacticalMessages.summaryHeader(activeSystem.getRepresentationForButtons(game, player))
                         .build(player));
+        appendAtharalCrusadesReminder(sb, player);
         sb.append("\n\n");
 
         Set<String> positions = positionsMovedFrom(game);
@@ -151,6 +152,7 @@ public class TacticalActionOutputService {
         StringBuilder sb =
                 new StringBuilder(TacticalMessages.summaryHeader(activeSystem.getRepresentationForButtons(game, player))
                         .build(player));
+        appendAtharalCrusadesReminder(sb, player);
         sb.append("\n\n");
 
         Set<String> positions = positionsMovedFrom(game);
@@ -201,6 +203,10 @@ public class TacticalActionOutputService {
                     .append('\n');
         } else {
             summary.append(Msg.of("tactical.summary.noLegalPath").build(lang)).append('\n');
+        }
+        if (inclSummary && player.hasTech("resargb")) {
+            summary.append(Msg.of("tactical.summary.atharalCrusades").build(lang))
+                    .append('\n');
         }
         if (movingUnitsFromTile.isEmpty()) {
             if (condensed) return null;
@@ -265,6 +271,13 @@ public class TacticalActionOutputService {
         String extraSummary = buildShortSummary(game, player, Set.of(tile.getPosition()));
         if (extraSummary != null && inclSummary) summary.append('\n').append(extraSummary);
         return summary.toString();
+    }
+
+    private void appendAtharalCrusadesReminder(StringBuilder message, Player player) {
+        if (player.hasTech("resargb")) {
+            message.append('\n')
+                    .append(Msg.of("tactical.summary.atharalCrusades").build(player));
+        }
     }
 
     private String buildShortSummary(Game game, Player player, Set<String> excludeTiles) {

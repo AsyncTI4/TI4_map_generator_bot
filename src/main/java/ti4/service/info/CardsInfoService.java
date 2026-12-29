@@ -21,6 +21,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.Ka
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.SarcosaBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixTomeHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.jotunn.JotunnLeadersHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.SynergisticEnergiesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaUnitsHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kairn.KairnAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kairn.KairnBreakthroughHandler;
@@ -139,6 +140,9 @@ public class CardsInfoService {
 
         SupportedLanguage lang = Lang.of(player);
         List<Button> buttons = new ArrayList<>();
+        if (player.hasTechReady("resnray")) {
+            buttons.add(SynergisticEnergiesHandler.cardsInfoButton(player));
+        }
         if (player.hasTechReady("dsnokay")) {
             buttons.add(NokarTechHandler.cardsInfoButton(player));
         }

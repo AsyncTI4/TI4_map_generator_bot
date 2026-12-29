@@ -43,6 +43,7 @@ import ti4.discord.interactions.buttons.handlers.actioncards.secretsonly.CovertE
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixLeadersHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.DunlainRavagerHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.morpha.MorphaUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.oblivion.OblivionUnitHandler;
 import ti4.discord.interactions.buttons.handlers.planet.ArtificialGodsLegendaryHandler;
@@ -1043,6 +1044,7 @@ public class ActionCardHelper {
         MonumentsButtonHandler.gainKVDTradeGoods(game, player, actionCardTitle);
 
         if (actionCardIsCancelable) {
+            DunlainRavagerHandler.offer(game, player, acID, actionCardTitle);
             BeansMonumentHandler.offerNetrunnersMonumentCancellation(game, player, acID, actionCardTitle);
             for (Player empy : game.getRealPlayers()) {
                 if (!empy.hasUnit("empyrean_mech")

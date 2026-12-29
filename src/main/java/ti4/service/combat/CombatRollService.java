@@ -62,6 +62,8 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.jotunn.J
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirRootCardHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.AsymmetricStrikesHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.SomnusCoreHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumTechHandler;
@@ -273,6 +275,7 @@ public class CombatRollService {
                 opponent.factionButtonChecker()
                         + CancelGroundHitsButtonId.of(tile.getPosition(), hits, combatPlanet.getName()),
                 lang));
+        SomnusCoreHandler.addCancelButtons(buttons, game, opponent, tile, combatPlanet.getName(), hits);
         if (opponent.hasTechReady("aojotunnwl")
                 && JotunnAbilityHandler.hasJotunnStructure(opponent, game, tile)
                 && JotunnTechHandler.getAdjacentStructureCount(game, opponent, tile) > 0) {
@@ -1138,6 +1141,8 @@ public class CombatRollService {
                                                 + CancelGroundHitsButtonId.of(
                                                         tile.getPosition(), h, combatOnHolder.getName()),
                                         rollLang));
+                                SomnusCoreHandler.addCancelButtons(
+                                        buttons, game, opponent, tile, combatOnHolder.getName(), h);
                                 if (opponent.hasTechReady("aojotunnwl")
                                         && JotunnAbilityHandler.hasJotunnStructure(opponent, game, tile)
                                         && JotunnTechHandler.getAdjacentStructureCount(game, opponent, tile) > 0) {
@@ -1262,6 +1267,7 @@ public class CombatRollService {
                                     "getDamageButtons_" + tile.getPosition() + "deleteThis_spacecombat", h, rollLang));
                             buttons.add(cancelHitButton(
                                     factionChecker + "cancelSpaceHits_" + tile.getPosition() + "_" + h, rollLang));
+                            SomnusCoreHandler.addCancelButtons(buttons, game, opponent, tile, null, h);
                             if (opponent.hasTechReady("aojotunnwl")
                                     && JotunnAbilityHandler.hasJotunnStructure(opponent, game, tile)
                                     && JotunnTechHandler.getAdjacentStructureCount(game, opponent, tile) > 0) {
@@ -1924,6 +1930,12 @@ public class CombatRollService {
                 ? 0
                 : GheminaUnitHandler.combatTransportRerolls(game, player, activeSystem, unitHolder, rollType);
         List<GheminaUnitHandler.RerollCandidate> combatTransportCandidates = new ArrayList<>();
+        boolean asymmetricStrikes = !isThalnosReroll
+                && player.hasTech("resmenr")
+                && player == game.getActivePlayer()
+                && rollType == CombatRollType.combatround
+                && Constants.SPACE.equalsIgnoreCase(unitHolder.getName());
+        List<GheminaUnitHandler.RerollCandidate> asymmetricCandidates = new ArrayList<>();
         String raidingUnit = rollType == CombatRollType.combatround && !isThalnosReroll
                 ? GheminaBreakthroughService.consumeSelection(game, player, activeSystem, unitHolder)
                 : "";
@@ -1966,6 +1978,9 @@ public class CombatRollService {
                     unitHolder.getName(), Mapper.getUnitKey(AliasHandler.resolveUnit("mf"), player.getColorID()), 1);
         }
         StringBuilder resultBuilder = new StringBuilder(result);
+        if (player.hasTech("resjolr") && rollType != CombatRollType.combatround) {
+            resultBuilder.append("_Hylar Mastery_: each unmodified 10 produces 1 additional hit.\n");
+        }
         boolean xytherisHeroBonus =
                 XytherisLeadersHandler.hasHeroUnitAbilityRollBonus(game, player, activeSystem, unitHolder, rollType);
         if (xytherisHeroBonus) {
@@ -2575,6 +2590,8 @@ public class CombatRollService {
                     }
                 }
 
+                int hylarBonus = hylarMasteryHits(player, rollType, resultRolls);
+                hitRolls += hylarBonus;
                 totalHits += hitRolls;
 
                 String holderLabel = divergingModels.contains(unitModel.getId()) && perUnitHolder instanceof Planet p
@@ -2618,10 +2635,11 @@ public class CombatRollService {
                         hitRolls,
                         DieRollSource.PRIMARY,
                         modifiersByDie);
-                List<Die> combatTransportRolls =
-                        combatTransportRerolls > 0 || trackPsychoactive ? new ArrayList<>(resultRolls) : List.of();
+                List<Die> combatTransportRolls = combatTransportRerolls > 0 || trackPsychoactive || asymmetricStrikes
+                        ? new ArrayList<>(resultRolls)
+                        : List.of();
                 List<DiceHelper.Die> resultRolls2 = new ArrayList<>();
-                int numMisses = numRolls - hitRolls;
+                int numMisses = numRolls - (hitRolls - hylarBonus);
                 if (player.ownsUnit("tf-justicerrail") && rollType == CombatRollType.SpaceCannonOffence) {
                     game.setStoredValue(player.getFaction() + "graviton", "yes");
                 }
@@ -2631,12 +2649,13 @@ public class CombatRollService {
 
                     if (opponent == player && rollType == CombatRollType.bombardment && player.hasTech("proxima")) {
                         if (hitRolls > 0) {
-                            resultRolls2 = DiceHelper.rollDice(toHit - modifierToHit, hitRolls);
+                            resultRolls2 = DiceHelper.rollDice(toHit - modifierToHit, hitRolls - hylarBonus);
                             // Very important to remove the rerolled dice from the original dice pool
                             resultRolls.removeIf(Die::isSuccess);
-                            player.setExpectedHitsTimes10(
-                                    player.getExpectedHitsTimes10() + (hitRolls * (11 - toHit + modifierToHit)));
-                            int hitRolls2 = DiceHelper.countSuccesses(resultRolls2);
+                            player.setExpectedHitsTimes10(player.getExpectedHitsTimes10()
+                                    + ((hitRolls - hylarBonus) * (11 - toHit + modifierToHit)));
+                            int hitRolls2 = DiceHelper.countSuccesses(resultRolls2)
+                                    + hylarMasteryHits(player, rollType, resultRolls2);
                             totalHits += hitRolls2;
                             totalHits -= hitRolls;
                             String unitRoll2 = CombatMessageHelper.displayUnitRoll(
@@ -2662,7 +2681,7 @@ public class CombatRollService {
                                     DieRollSource.REROLL_HIT);
                             resultBuilder
                                     .append(Msg.of("combat.notes.taZernRerollHits")
-                                            .with("count", Arg.count(hitRolls))
+                                            .with("count", Arg.count(hitRolls - hylarBonus))
                                             .build(lang))
                                     .append('\n')
                                     .append(unitRoll2);
@@ -2677,7 +2696,8 @@ public class CombatRollService {
                             chanceOfAllHits *= Math.pow((11 - toHit + modifierToHit) / 10.0, numMisses);
                             chanceOfAllMiss *= Math.pow((toHit - modifierToHit - 1) / 10.0, numMisses);
                             maximumHits += numRolls * mult;
-                            int hitRolls2 = DiceHelper.countSuccesses(resultRolls2);
+                            int hitRolls2 = DiceHelper.countSuccesses(resultRolls2)
+                                    + hylarMasteryHits(player, rollType, resultRolls2);
                             totalHits += hitRolls2;
                             String unitRoll2 = CombatMessageHelper.displayUnitRoll(
                                     unitModel,
@@ -2783,7 +2803,8 @@ public class CombatRollService {
                         }
                         player.setExpectedHitsTimes10(
                                 player.getExpectedHitsTimes10() + (num1s * (11 - toHit + modifierToHit)));
-                        int hitRolls2 = DiceHelper.countSuccesses(resultRolls2);
+                        int hitRolls2 = DiceHelper.countSuccesses(resultRolls2)
+                                + hylarMasteryHits(player, rollType, resultRolls2);
                         totalHits += hitRolls2;
                         String unitRoll2 = CombatMessageHelper.displayUnitRoll(
                                 unitModel,
@@ -2821,7 +2842,7 @@ public class CombatRollService {
                         && numMisses > 0
                         && !isThalnosReroll) { // do not munitions after thalnos
                     resultRolls2 = DiceHelper.rollDice(toHit - modifierToHit, numMisses);
-                    if (combatTransportRerolls > 0 || trackPsychoactive) {
+                    if (combatTransportRerolls > 0 || trackPsychoactive || asymmetricStrikes) {
                         GheminaUnitHandler.updateTrackedRolls(
                                 combatTransportRolls, resultRolls, resultRolls2, Predicate.not(Die::isSuccess));
                     }
@@ -2889,7 +2910,7 @@ public class CombatRollService {
                     // Very important to remove the rerolled dice from the original dice pool
                     if (num1s > 0) {
                         resultRolls2 = DiceHelper.rollDice(toHit - modifierToHit, num1s);
-                        if (combatTransportRerolls > 0 || trackPsychoactive) {
+                        if (combatTransportRerolls > 0 || trackPsychoactive || asymmetricStrikes) {
                             GheminaUnitHandler.updateTrackedRolls(
                                     combatTransportRolls, resultRolls, resultRolls2, die -> die.getResult() == 1);
                         }
@@ -2997,6 +3018,16 @@ public class CombatRollService {
                             numRollsPerUnit,
                             combatTransportRolls);
                 }
+                if (asymmetricStrikes) {
+                    GheminaUnitHandler.collectRerollCandidates(
+                            asymmetricCandidates,
+                            unitModel,
+                            toHit,
+                            toHit - modifierToHit,
+                            numOfUnit,
+                            numRollsPerUnit,
+                            combatTransportRolls);
+                }
                 if (trackPsychoactive) {
                     MykomentoriTechHandler.collect(
                             psychoactiveUnits, unitModel, numOfUnit, numRollsPerUnit, combatTransportRolls);
@@ -3010,6 +3041,9 @@ public class CombatRollService {
             }
             if (combatTransportRerolls > 0) {
                 GheminaUnitHandler.updateToldarReroll(combatTransportCandidates, toldarRerollUnit, reroll.getFirst());
+            }
+            if (asymmetricStrikes) {
+                GheminaUnitHandler.updateToldarReroll(asymmetricCandidates, toldarRerollUnit, reroll.getFirst());
             }
             int rerollHits = DiceHelper.countSuccesses(reroll);
             totalHits += rerollHits;
@@ -3044,6 +3078,7 @@ public class CombatRollService {
         }
         for (GheminaUnitHandler.RerollCandidate candidate :
                 GheminaUnitHandler.bestRerolls(combatTransportCandidates, combatTransportRerolls)) {
+            if (asymmetricStrikes) AsymmetricStrikesHandler.removeDie(asymmetricCandidates, candidate.die());
             int threshold = candidate.die().getThreshold();
             List<Die> reroll = DiceHelper.rollDice(threshold, 1);
             if (trackPsychoactive) {
@@ -3085,6 +3120,45 @@ public class CombatRollService {
                     hits,
                     DieRollSource.REROLL_MISS);
             resultBuilder.append("Rerolling 1 miss with Combat Transport II:\n").append(rerollText);
+        }
+        for (GheminaUnitHandler.RerollCandidate candidate : AsymmetricStrikesHandler.bestDice(asymmetricCandidates)) {
+            Die original = candidate.die();
+            int threshold = original.getThreshold();
+            List<Die> reroll = DiceHelper.rollDice(threshold, 1);
+            if (trackPsychoactive) MykomentoriTechHandler.replaceDie(psychoactiveUnits, original, reroll.getFirst());
+            if (original.eligibleForHeartPlus()) nearMisses = Math.max(0, nearMisses - 1);
+            if (reroll.getFirst().eligibleForHeartPlus()) nearMisses++;
+            int hits = DiceHelper.countSuccesses(reroll);
+            if (hits > 0) {
+                totalMisses = Math.max(0, totalMisses - 1);
+                GheminaUnitHandler.removeWarFundingMiss(game, player, candidate);
+                if (reroll.getFirst().getResult() == 10) {
+                    Player gloryHolder = Helper.getPlayerFromAbility(game, "valor");
+                    boolean valorActive = gloryHolder != null
+                            || game.getRealPlayers().stream().anyMatch(p -> p.hasTech("tf-glorioushalls"));
+                    if (valorActive
+                            && ButtonHelperAgents.getGloryTokenTiles(game).contains(activeSystem)) hits++;
+                    if (player.hasTech("tf-valortf")) hits++;
+                }
+            }
+            totalHits += hits;
+            player.setExpectedHitsTimes10(player.getExpectedHitsTimes10() + 11 - threshold);
+            String rerollText =
+                    CombatMessageHelper.displayUnitRoll(candidate.unit(), threshold, 0, 1, 1, 0, reroll, hits, lang);
+            payloadBuilder.addUnitRoll(
+                    candidate.unit(),
+                    threshold,
+                    0,
+                    1,
+                    1,
+                    0,
+                    RollSegmentType.ASYMMETRIC_STRIKES_REROLL,
+                    reroll,
+                    hits,
+                    DieRollSource.REROLL_MISS);
+            resultBuilder
+                    .append("Rerolling 1 miss with _Asymmetric Strikes_:\n")
+                    .append(rerollText);
         }
         if (trackPsychoactive) {
             MykomentoriTechHandler.prepare(event, game, player, opponent, activeSystem, unitHolder, psychoactiveUnits);
@@ -3200,6 +3274,11 @@ public class CombatRollService {
                 slam,
                 thalnosRerollOffered,
                 payload);
+    }
+
+    private int hylarMasteryHits(Player player, CombatRollType rollType, List<Die> dice) {
+        if (!player.hasTech("resjolr") || rollType == CombatRollType.combatround) return 0;
+        return (int) dice.stream().filter(die -> die.getResult() == 10).count();
     }
 
     /** Builds a button with ID {@code FFCC_hacanFlagshipThalnos_<unittype>_X} where {@code X} is the number of units that can score a hit given a +1 */

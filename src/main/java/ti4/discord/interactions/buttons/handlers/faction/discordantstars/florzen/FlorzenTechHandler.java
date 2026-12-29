@@ -139,12 +139,10 @@ public class FlorzenTechHandler {
         Player target = game.getPlayerFromColorOrFaction(parts[0]);
         int sc = NumberUtils.toInt(parts[1], -1);
         if (target == null || target == owner || !target.getSCs().contains(sc)) return false;
-        return switch (parts[2]) {
-            case "preset" -> !game.getPlayedSCs().contains(sc);
-            case "reaction" ->
-                target == game.getActivePlayer() && game.getPlayedSCs().contains(sc);
-            default -> false;
-        };
+        if ("preset".equals(parts[2])) return !game.getPlayedSCs().contains(sc);
+        if ("reaction".equals(parts[2]))
+            return target == game.getActivePlayer() && game.getPlayedSCs().contains(sc);
+        return false;
     }
 
     private static boolean canUse(Player player) {

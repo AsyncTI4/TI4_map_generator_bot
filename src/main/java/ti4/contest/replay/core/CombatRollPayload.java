@@ -54,7 +54,8 @@ public record CombatRollPayload(
         TOLDAR_COMMANDER_REROLL_MISS,
         KALTRIM_COMMANDER_REROLL_ONES,
         MUNITIONS_RESERVES_REROLL,
-        COMBAT_TRANSPORT_REROLL
+        COMBAT_TRANSPORT_REROLL,
+        ASYMMETRIC_STRIKES_REROLL
     }
 
     public enum DieRollSource {

@@ -6,6 +6,7 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.handlers.actioncards.bluereverie.EscapeClauseActionCardHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.RelitigateLLButtonHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.DunlainRavagerHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.BeansMonumentHandler;
 import ti4.discord.interactions.buttons.ids.SabotageButtonIds;
 import ti4.discord.interactions.routing.ButtonHandler;
@@ -195,6 +196,14 @@ class ActionCardButtonHandler {
                 MessageHelper.sendMessageToPlayerCardsInfoThread(
                         player, Msg.of("ac.sabotage.noneInHand").withPlayer(player, PlayerForm.REPRESENTATION));
             }
+        } else if (type.startsWith(DunlainRavagerHandler.CANCEL_METHOD)) {
+            if (!DunlainRavagerHandler.payCost(game, player, targetPlayer, event, type)) {
+                MessageHelper.sendEphemeralMessageToEventChannel(event, "That Dunlain Ravager is no longer available.");
+                return;
+            }
+            message += "a Dunlain Ravager.";
+            canceled = null;
+            ButtonHelper.deleteMessage(event);
         } else if ("netrunners".equalsIgnoreCase(type)) {
             if (targetPlayer == null
                     || !BeansMonumentHandler.resolveNetrunnersMonumentCancellation(game, player, targetPlayer)) {

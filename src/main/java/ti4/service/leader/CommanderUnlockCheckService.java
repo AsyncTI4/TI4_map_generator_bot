@@ -112,6 +112,9 @@ public class CommanderUnlockCheckService {
                 if (player.hasTech("vay")) {
                     threshold++;
                 }
+                if (player.hasTech("resnekro")) {
+                    threshold++;
+                }
                 shouldBeUnlocked = (player.getTechs().size() >= threshold);
             }
             case "sardakk" -> {

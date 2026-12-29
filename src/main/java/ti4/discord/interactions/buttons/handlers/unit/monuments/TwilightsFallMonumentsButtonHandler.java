@@ -456,57 +456,49 @@ public class TwilightsFallMonumentsButtonHandler {
         List<Button> buttons = new ArrayList<>();
         String factionChecker = player.factionButtonChecker();
         if (remainingHits > 0) {
-            switch (hitType[0]) {
-                case "ground" -> {
-                    boolean knownPlanet = hitType.length == 2;
-                    if (knownPlanet) {
-                        buttons.add(Buttons.green(
-                                factionChecker + AutoAssignGroundHitsButtonIds.format(hitType[1], remainingHits),
-                                "Auto-assign Hit" + (remainingHits == 1 ? "" : "s")));
-                    }
-                    buttons.add(Buttons.red(
-                            "getDamageButtons_" + tile.getPosition() + "_groundcombat",
-                            "Manually Assign Hit" + (remainingHits == 1 ? "" : "s")));
-                    if (knownPlanet) {
-                        buttons.add(Buttons.gray(
-                                CancelGroundHitsButtonId.of(tile.getPosition(), remainingHits, hitType[1]),
-                                "Cancel a Hit"));
-                    }
-                }
-                case "space" -> {
+            if ("ground".equals(hitType[0])) {
+                boolean knownPlanet = hitType.length == 2;
+                if (knownPlanet) {
                     buttons.add(Buttons.green(
-                            factionChecker + "autoAssignSpaceHits_" + tile.getPosition() + "_" + remainingHits,
+                            factionChecker + AutoAssignGroundHitsButtonIds.format(hitType[1], remainingHits),
                             "Auto-assign Hit" + (remainingHits == 1 ? "" : "s")));
-                    buttons.add(Buttons.red(
-                            "getDamageButtons_" + tile.getPosition() + "_spacecombat",
-                            "Manually Assign Hit" + (remainingHits == 1 ? "" : "s")));
+                }
+                buttons.add(Buttons.red(
+                        "getDamageButtons_" + tile.getPosition() + "_groundcombat",
+                        "Manually Assign Hit" + (remainingHits == 1 ? "" : "s")));
+                if (knownPlanet) {
                     buttons.add(Buttons.gray(
-                            "cancelSpaceHits_" + tile.getPosition() + "_" + remainingHits, "Cancel a Hit"));
+                            CancelGroundHitsButtonId.of(tile.getPosition(), remainingHits, hitType[1]),
+                            "Cancel a Hit"));
                 }
-                case "afb" -> {
-                    buttons.add(Buttons.green(
-                            factionChecker + "autoAssignAFBHits_" + tile.getPosition() + "_" + remainingHits,
-                            "Auto-assign Hit" + (remainingHits == 1 ? "" : "s")));
-                    buttons.add(Buttons.red(
-                            "getDamageButtons_" + tile.getPosition() + "_afb",
-                            "Manually Assign Hit" + (remainingHits == 1 ? "" : "s")));
-                    buttons.add(
-                            Buttons.gray("cancelAFBHits_" + tile.getPosition() + "_" + remainingHits, "Cancel a Hit"));
-                }
-                case "pds" -> {
-                    buttons.add(Buttons.green(
-                            factionChecker + "autoAssignSpaceCannonOffenceHits_" + tile.getPosition() + "_"
-                                    + remainingHits,
-                            "Auto-assign Hit" + (remainingHits == 1 ? "" : "s")));
-                    buttons.add(Buttons.red(
-                            "getDamageButtons_" + tile.getPosition() + "_pds",
-                            "Manually Assign Hit" + (remainingHits == 1 ? "" : "s")));
-                    buttons.add(Buttons.gray(
-                            "cancelPdsOffenseHits_" + tile.getPosition() + "_" + remainingHits, "Cancel a Hit"));
-                }
-                default -> {
-                    return;
-                }
+            } else if ("space".equals(hitType[0])) {
+                buttons.add(Buttons.green(
+                        factionChecker + "autoAssignSpaceHits_" + tile.getPosition() + "_" + remainingHits,
+                        "Auto-assign Hit" + (remainingHits == 1 ? "" : "s")));
+                buttons.add(Buttons.red(
+                        "getDamageButtons_" + tile.getPosition() + "_spacecombat",
+                        "Manually Assign Hit" + (remainingHits == 1 ? "" : "s")));
+                buttons.add(
+                        Buttons.gray("cancelSpaceHits_" + tile.getPosition() + "_" + remainingHits, "Cancel a Hit"));
+            } else if ("afb".equals(hitType[0])) {
+                buttons.add(Buttons.green(
+                        factionChecker + "autoAssignAFBHits_" + tile.getPosition() + "_" + remainingHits,
+                        "Auto-assign Hit" + (remainingHits == 1 ? "" : "s")));
+                buttons.add(Buttons.red(
+                        "getDamageButtons_" + tile.getPosition() + "_afb",
+                        "Manually Assign Hit" + (remainingHits == 1 ? "" : "s")));
+                buttons.add(Buttons.gray("cancelAFBHits_" + tile.getPosition() + "_" + remainingHits, "Cancel a Hit"));
+            } else if ("pds".equals(hitType[0])) {
+                buttons.add(Buttons.green(
+                        factionChecker + "autoAssignSpaceCannonOffenceHits_" + tile.getPosition() + "_" + remainingHits,
+                        "Auto-assign Hit" + (remainingHits == 1 ? "" : "s")));
+                buttons.add(Buttons.red(
+                        "getDamageButtons_" + tile.getPosition() + "_pds",
+                        "Manually Assign Hit" + (remainingHits == 1 ? "" : "s")));
+                buttons.add(Buttons.gray(
+                        "cancelPdsOffenseHits_" + tile.getPosition() + "_" + remainingHits, "Cancel a Hit"));
+            } else {
+                return;
             }
         }
         addYellowTfMonumentCancelHitButton(buttons, game, player, tile, payload[1], remainingHits);

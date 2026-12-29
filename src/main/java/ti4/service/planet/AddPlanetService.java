@@ -17,6 +17,9 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.Mig
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.brynfolk.BrynfolkAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.CRadiumAttritionHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.RelayContingenciesHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.VanquisherBiocircuitryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.verydith.VerydithLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa.OnyxxaBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.onyxxa.OnyxxaLeaderHandler;
@@ -398,6 +401,10 @@ public class AddPlanetService {
             }
         }
         ThirtyKActionCardHooks.onPlanetControlChanged(game, player, previousOwner, planet);
+        if (!alreadyControlled && previousOwner != null && !setupRequested && !setup) {
+            VanquisherBiocircuitryHandler.offer(game, player, planet);
+            CRadiumAttritionHandler.offer(game, player, previousOwner, planet);
+        }
         if (alreadyOwned && !doubleCheck && !setup) {
             BrynfolkAbilityHandler.offerWarSpoils(player, previousOwner, unitHolder, game);
         }
@@ -780,7 +787,9 @@ public class AddPlanetService {
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.green("deployMykoSD_" + planet, "Deploy Space Dock " + planet));
             buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
-            if (ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "sd") < 3) {
+            if (ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "sd")
+                            + RelayContingenciesHandler.storedDocks(game, player)
+                    < 3) {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
                         player.getRepresentationUnfogged()
@@ -838,8 +847,8 @@ public class AddPlanetService {
                 && player.hasUnit("saar_mech")
                 && !setup
                 && game.getTileFromPlanet(planet) != null
-                && !game.getTileFromPlanet(planet).isScar(game)
-                && !ButtonHelper.isLawInPlay(game, "articles_war")
+                && (!game.getTileFromPlanet(planet).isScar(game) || player.hasTech("resjolr"))
+                && (!ButtonHelper.isLawInPlay(game, "articles_war") || player.hasTech("resjolr"))
                 && ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "mech") < 4) {
             List<Button> saarButton = new ArrayList<>();
             saarButton.add(Buttons.green(

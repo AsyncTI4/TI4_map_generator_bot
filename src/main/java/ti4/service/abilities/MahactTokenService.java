@@ -35,6 +35,19 @@ public class MahactTokenService {
             }
             player.addDebtTokens(color, 1, PRIMACY_DEBT_POOL);
         }
+
+        if ("action".equals(game.getPhaseOfGame()) && player.hasTech("resmahy")) {
+            List<Button> buttons = List.of(
+                    Buttons.blue(player.factionButtonChecker() + "gainComms_1", "Gain 1 Commodity"),
+                    Buttons.green(player.factionButtonChecker() + "convertAllComms", "Convert All Commodities"),
+                    Buttons.DECLINE_DELETE_BUTTONS);
+
+            MessageHelper.sendMessageToChannelWithButtons(
+                    player.getCorrectChannel(),
+                    player.getRepresentation()
+                            + ", you may use _Courts of Ixth_ to gain 1 commodity or convert your commodities to trade goods.",
+                    buttons);
+        }
     }
 
     public void removeMahactToken(Player player, String color) {

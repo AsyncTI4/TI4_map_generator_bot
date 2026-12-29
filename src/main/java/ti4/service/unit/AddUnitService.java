@@ -11,6 +11,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.Mig
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.KeeperCarapaceHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.myrr.MyrrLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.stoneborn.StonebornUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thrones.ThronesUnitHandler;
@@ -99,9 +100,13 @@ public class AddUnitService {
             List<Integer> states = pickStatesForAddedUnit(parsedUnit, removed);
             tile.getUnitHolders().get(parsedUnit.location()).addUnitsWithStates(parsedUnit.unitKey(), states);
             tile = FlipTileService.flipTileIfNeeded(tile, game);
-            AddPlanetToPlayAreaService.addPlanetToPlayArea(event, tile, parsedUnit.location(), game);
             Player player =
                     game.getPlayerFromColorOrFaction(parsedUnit.unitKey().colorID());
+            if (player == null
+                    || parsedUnit.unitKey().unitType() != UnitType.Pds
+                    || !KeeperCarapaceHandler.isCoexistencePlacement(game, player, parsedUnit.location())) {
+                AddPlanetToPlayAreaService.addPlanetToPlayArea(event, tile, parsedUnit.location(), game);
+            }
             handlePostAddUnitPlayerEffects(
                     event, game, tile, parsedUnit.unitKey(), parsedUnit.location(), player, parsedUnit.count());
         }
@@ -121,9 +126,13 @@ public class AddUnitService {
         for (ParsedUnit parsedUnit : parsedUnits) {
             tile.addUnit(parsedUnit.location(), parsedUnit.unitKey(), parsedUnit.count());
             tile = FlipTileService.flipTileIfNeeded(tile, game);
-            AddPlanetToPlayAreaService.addPlanetToPlayArea(event, tile, parsedUnit.location(), game);
             Player player =
                     game.getPlayerFromColorOrFaction(parsedUnit.unitKey().colorID());
+            if (player == null
+                    || parsedUnit.unitKey().unitType() != UnitType.Pds
+                    || !KeeperCarapaceHandler.isCoexistencePlacement(game, player, parsedUnit.location())) {
+                AddPlanetToPlayAreaService.addPlanetToPlayArea(event, tile, parsedUnit.location(), game);
+            }
             handlePostAddUnitPlayerEffects(
                     event, game, tile, parsedUnit.unitKey(), parsedUnit.location(), player, parsedUnit.count());
             MyrrLeadersHandler.resolveMyrrCommander(

@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.DeepOrderHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.draft.DraftCategory;
 import ti4.game.Game;
@@ -59,6 +60,7 @@ public class PuppetsOfTheBladeService {
 
         // Update faction stuff
         flipFactionToObsidian(game, player);
+        DeepOrderHandler.flipForObsidianInPlay(game);
 
         // Announce Plots
         SupportedLanguage language = Lang.of(game);

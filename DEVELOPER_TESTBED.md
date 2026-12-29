@@ -349,8 +349,8 @@ Every step may also have a `label` for the report.
   (`standard`, `plus`, `normal`, `beginner` or `custom`), `sectors` (every map sector as
   `<name>:<kind>:<positions with a system>`, e.g. `rim:shape:a101 a102`; kinds `circle`, `cluster`, `shape`,
   `auto`, `board`, `fracture`);
-  `tile.<position>.` + `units` (`space:blue_dd=2`), `ccs`, `tokens`, `planets`;
-  `planet.<id>.` + `owner`, `units`, `tokens`; `stored:<key>`. Lists are sorted and comma-joined.
+  `tile.<position>.` + `units` (`space:blue_dd=2`), `ccs`, `tokens`, `planets`, `activeProduction` (the active player's PRODUCTION value);
+  `planet.<id>.` + `owner`, `units`, `tokens`, `influence`, `planetaryShield`; `stored:<key>`. Lists are sorted and comma-joined.
 - **Placeholders:** `{ac:<id>}`, `{so:<id>}`, `{pn:<id>}` (the acting seat's hand number), `{<seat>.faction}`,
   `{<seat>.color}`. Seat placeholders resolve first, so they can sit inside card ones: `{pn:{hacan.color}_sftt}`.
 - **Semantics:** `do: hand` sets `tg`, `commodities`, `ccs` and `breakthrough`, and adds cards, techs, units,
@@ -363,7 +363,8 @@ Every step may also have a `label` for the report.
   positive checks retry until `timeoutSeconds`, finishing as soon as the message lands. `notContains`,
   `noFactionLeak` and `noButtons` keep watching until nothing new arrives for a second (or `timeoutSeconds`), and
   fail on the first hit. `buttons` looks at messages posted or edited since the step began; `noButtons` at every
-  message the channel shows.
+  message the channel shows. For message text or attachment checks, set `includeEdits: true` to include messages
+  edited since the step began as well as newly posted messages.
 
 ## Safety
 

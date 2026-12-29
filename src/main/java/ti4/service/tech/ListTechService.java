@@ -16,6 +16,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunne
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.ImperialHeritageHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumUnitHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
@@ -363,6 +364,7 @@ public class ListTechService {
     }
 
     public static boolean isTechResearchable(TechnologyModel tech, Player player) {
+        if ("resobsb".equals(tech.getAlias())) return false;
         if (isTechResearchable(tech, player, null)) {
             return true;
         }
@@ -394,6 +396,7 @@ public class ListTechService {
         Game game = player.getGame();
         String requirements = tech.getRequirements().orElse("");
         int wilds = 0;
+        if (ImperialHeritageHandler.hasLegendaryAbility(player)) wilds++;
         if (player.hasUnlockedBreakthrough("kyrobt") && !player.getActionCards().isEmpty()) {
             wilds++;
         }

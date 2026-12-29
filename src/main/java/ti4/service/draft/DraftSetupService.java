@@ -159,6 +159,7 @@ public class DraftSetupService {
         if (sourceSettings == null) {
             return "Error: Could not find source settings.";
         }
+        game.setRestrategisingMode(sourceSettings.getRestrategising().isVal());
         game.setStoredValue(
                 ti4.helpers.Constants.INCLUDE_ECHOES_OF_YGGDRASIL_TILES,
                 Boolean.toString(sourceSettings.getEchoesOfYggdrasil().isVal()));

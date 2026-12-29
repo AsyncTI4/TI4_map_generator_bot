@@ -66,6 +66,8 @@ public class MiltyService {
         // Load the general game settings
         boolean success = game.loadGameSettingsFromSettings(event, settings);
         if (!success) return Msg.of("setup.milty.run.fix").build(game);
+        game.setRestrategisingMode(
+                settings.getSourceSettings().getRestrategising().isVal());
         game.setStoredValue(
                 Constants.INCLUDE_ECHOES_OF_YGGDRASIL_TILES,
                 Boolean.toString(

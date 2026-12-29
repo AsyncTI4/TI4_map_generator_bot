@@ -28,6 +28,14 @@
         <Method name="resolvePressedCompButton"/>
         <Bug pattern="PRMC_POSSIBLY_REDUNDANT_METHOD_CALLS"/>
     </Match>
+    <!-- Java-generated serializable lambda comparisons. -->
+    <Match>
+        <Or>
+            <And><Class name="ti4.image.playerarea.CardStrip"/><Method name="$deserializeLambda$"/></And>
+            <And><Class name="ti4.image.playerarea.RightBlocks"/><Method name="$deserializeLambda$"/></And>
+        </Or>
+        <Bug pattern="LSC_LITERAL_STRING_COMPARISON"/>
+    </Match>
     <!-- Not sure that we care about this -->
     <Match>
         <Bug pattern="PSC_PRESIZE_COLLECTIONS"/>

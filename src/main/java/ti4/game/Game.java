@@ -1143,6 +1143,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         gameModes.put("FoW", isFowMode());
 
         gameModes.put("Homebrew", isHomebrew());
+        gameModes.put(SourceEmojis.Restrategising + "Restrategising", isRestrategisingMode());
         gameModes.put(SourceEmojis.MiltyMod + "MiltyMod", isMiltyModMode());
         gameModes.put("Franken", isFrankenGame());
         gameModes.put(SourceEmojis.Absol + "Absol", isAbsolMode());
@@ -5470,6 +5471,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
 
     public boolean hasHomebrew() {
         return isHomebrew()
+                || isRestrategisingMode()
                 || isExtraSecretMode()
                 || isFowMode()
                 || isFacilitiesMode()

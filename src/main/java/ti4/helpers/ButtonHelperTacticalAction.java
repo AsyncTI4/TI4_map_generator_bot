@@ -50,6 +50,8 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.X
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.jotunn.JotunnBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.PersistenceHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.SomnusCoreHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.aeterna.AeternaUnitsHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
@@ -448,6 +450,7 @@ public final class ButtonHelperTacticalAction {
         SarcosaHeroHandler.completeNeutralTacticalAction(game, player);
         BlueReverieArtifactRelicHandler.clearUnknownArtifactMoveRestriction(game);
         DeepBreakthroughHandler.clearEventHorizon(game, player);
+        PersistenceHandler.clear(game, player);
     }
 
     @ButtonHandler("doneWithTacticalAction")
@@ -1073,6 +1076,8 @@ public final class ButtonHelperTacticalAction {
         }
         NatauAgent.clearAgentAdjacency(game, player);
         game.setActiveSystem(pos);
+        SomnusCoreHandler.offerDeploy(game, player, tile);
+        PersistenceHandler.offer(game, player);
         CheiranTechHandler.offerBroodPod(game, player, tile);
         SpaceCannonOffenceWindow.open(game);
         ArdentiaTechHandler.offerOverlordMatrixButton(game, tile);

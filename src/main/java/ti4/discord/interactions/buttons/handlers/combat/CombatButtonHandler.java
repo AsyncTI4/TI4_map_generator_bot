@@ -9,6 +9,7 @@ import org.apache.commons.lang3.function.Consumers;
 import ti4.contest.replay.service.CombatReplayService;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.MirrorShieldingLLButtonHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.SomnusCoreHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.ponthous.PonthousAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.vanguard.VanguardAbilitiesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.vanguard.VanguardUnitHandler;
@@ -359,6 +360,7 @@ public class CombatButtonHandler {
                 CombatHitButtons.autoAssign(factionChecker + AutoAssignGroundHitsButtonIds.format(planet, h), h, lang));
         buttons.add(CombatHitButtons.manualAssign("getDamageButtons_" + tile.getPosition() + "_groundcombat", h, lang));
         buttons.add(CombatHitButtons.cancelHit(CancelGroundHitsButtonId.of(tile.getPosition(), h, planet), lang));
+        SomnusCoreHandler.addCancelButtons(buttons, game, player, tile, planet, h);
         TheodisiLegendaryButtonHandler.addVoskaCancelButton(
                 buttons, game, player, CancelGroundHitsButtonId.of(tile.getPosition(), h, planet));
         VanguardAbilitiesHandler.addInterlockingShieldsButton(buttons, game, player, tile, "cancelGroundHits", h);
@@ -401,6 +403,7 @@ public class CombatButtonHandler {
                 factionChecker + "autoAssignSpaceHits_" + tile.getPosition() + "_" + h, h, lang));
         buttons.add(CombatHitButtons.manualAssign("getDamageButtons_" + tile.getPosition() + "_spacecombat", h, lang));
         buttons.add(CombatHitButtons.cancelHit("cancelSpaceHits_" + tile.getPosition() + "_" + h, lang));
+        SomnusCoreHandler.addCancelButtons(buttons, game, player, tile, null, h);
         TheodisiLegendaryButtonHandler.addVoskaCancelButton(
                 buttons, game, player, "cancelSpaceHits_" + tile.getPosition() + "_" + h);
         VanguardAbilitiesHandler.addInterlockingShieldsButton(buttons, game, player, tile, "cancelSpaceHits", h);

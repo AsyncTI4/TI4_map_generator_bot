@@ -107,6 +107,7 @@ public class CombatRollPayloadRenderer {
                         .append(count == 1 ? "" : "es")
                         .append(": ");
             case COMBAT_TRANSPORT_REROLL -> message.append("Rerolling 1 miss with Combat Transport II:\n");
+            case ASYMMETRIC_STRIKES_REROLL -> message.append("Rerolling 1 miss with _Asymmetric Strikes_:\n");
             default -> {}
         }
     }

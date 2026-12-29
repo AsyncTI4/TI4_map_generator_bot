@@ -63,6 +63,9 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.Xi
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirRootCardHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.valdyrjur.ValdyrjurAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.KeeperCarapaceHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.WarEconomiesHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.YinMonasteryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.morpha.HydromorphicCardHandler;
@@ -1122,6 +1125,16 @@ public final class Helper {
         UnitModel unitModel = "monument".equalsIgnoreCase(unit) ? player.getUnitByBaseType("monument") : null;
         boolean placingSarcosaMonument = unitModel != null && "sarcosa_monument".equals(unitModel.getId());
         List<String> planets = new ArrayList<>(player.getPlanetsAllianceMode());
+        if ("pds".equalsIgnoreCase(unit) && KeeperCarapaceHandler.hasKeeper(player)) {
+            for (Player other : game.getRealPlayersExcludingThis(player)) {
+                for (String otherPlanet : other.getPlanets()) {
+                    Tile otherTile = game.getTileFromPlanet(otherPlanet);
+                    if (!planets.contains(otherPlanet)
+                            && otherTile != null
+                            && (!game.isFowMode() || !otherTile.hasFog(player))) planets.add(otherPlanet);
+                }
+            }
+        }
         if (placingSarcosaMonument) {
             for (Tile tile : game.getTileMap().values()) {
                 for (Planet planet : tile.getPlanetUnitHolders()) {
@@ -1184,7 +1197,10 @@ public final class Helper {
             }
             Button button = Buttons.green(
                     player.factionButtonChecker() + prefix + "_" + unit + "_" + planet,
-                    getPlanetRepresentation(planet, game));
+                    ("pds".equalsIgnoreCase(unit) && KeeperCarapaceHandler.isCoexistencePlacement(game, player, planet)
+                                    ? "(Permission required) "
+                                    : "")
+                            + getPlanetRepresentation(planet, game));
             if ("2gf".equalsIgnoreCase(unit) || "3gf".equalsIgnoreCase(unit)) {
                 button = button.withEmoji(UnitEmojis.infantry.asEmoji());
             }
@@ -1449,6 +1465,10 @@ public final class Helper {
         int tg = player.getSpentTgsThisWindow();
         player.setTg(player.getTg() + tg);
         for (String thing : spentThings) {
+            if (thing.startsWith(YinMonasteryHandler.SPENT_PREFIX)) {
+                YinMonasteryHandler.resetPayment(game, player, thing);
+                continue;
+            }
             if (!thing.contains("_")) {
                 BotLogger.warning(
                         new LogOrigin(player),
@@ -1485,6 +1505,11 @@ public final class Helper {
             player.getSpentThingsThisWindow().removeIf(thing -> thing.startsWith("kaldurCapturedInfantry_"));
         }
         for (String thing : spentThings) {
+            if (thing.startsWith(YinMonasteryHandler.SPENT_PREFIX)) {
+                YinMonasteryHandler.resetPayment(game, player, thing);
+                player.removeSpentThing(thing);
+                continue;
+            }
             if (thing.contains("tg_")) {
                 player.removeSpentThing(thing);
             }
@@ -1564,6 +1589,20 @@ public final class Helper {
         List<String> planetsSpent = new ArrayList<>();
         for (String thing : spentThings) {
             boolean found = false;
+            if (thing.startsWith(YinMonasteryHandler.SPENT_PREFIX)) {
+                String[] parts = thing.substring(YinMonasteryHandler.SPENT_PREFIX.length())
+                        .split("_", 2);
+                if (parts.length == 2) {
+                    int amount = Integer.parseInt(parts[0]);
+                    inf += amount;
+                    msg.append("> Damaged Yin Monastery on ")
+                            .append(getPlanetRepresentation(parts[1], game))
+                            .append(" for ")
+                            .append(amount)
+                            .append(" influence\n");
+                }
+                found = true;
+            }
             if (thing.startsWith("beansResearchGrant_")) {
                 int amount = Integer.parseInt(thing.substring("beansResearchGrant_".length()));
                 msg.append("> Used _Research Grant_ for ").append(amount).append(" resources\n");
@@ -1679,6 +1718,7 @@ public final class Helper {
                     && !thing.contains("tg_")
                     && !thing.contains("boon")
                     && !thing.contains("warmachine")
+                    && !WarEconomiesHandler.PRODUCTION_MARKER.equals(thing)
                     && !thing.startsWith("broodpod_")
                     && !AxisPromissoryHandler.PRODUCTION_MARKER.equals(thing)
                     && !thing.contains("hydromorphicTidesOfCreation")
@@ -2110,15 +2150,19 @@ public final class Helper {
                                     .with("limit", String.valueOf(solBtLimit))
                                     .build(lang));
                 }
-            } else if (activeSystem != null
-                    && ((tile == activeSystem && getProductionValue(player, game, tile, false) > 0)
-                            || XinTechHandler.getVeiledNetworkingStarProductionValue(player, game, tile) > 0)) {
-                if (!player.hasUnit("arborec_mech")
-                        && !player.hasUnit("arborec_infantry")
-                        && !player.hasUnit("tf-lataniwarrior")
-                        && !player.hasUnit("deepwrought_mech")
-                        && !player.hasUnit("arborec_infantry2")
-                        && !player.hasUnit("arvaxi_mech")) {
+            } else if ((tile != null
+                            && player.getSpentThingsThisWindow().contains(WarEconomiesHandler.PRODUCTION_MARKER))
+                    || (activeSystem != null
+                            && ((tile == activeSystem && getProductionValue(player, game, tile, false) > 0)
+                                    || XinTechHandler.getVeiledNetworkingStarProductionValue(player, game, tile)
+                                            > 0))) {
+                if (player.getSpentThingsThisWindow().contains(WarEconomiesHandler.PRODUCTION_MARKER)
+                        || (!player.hasUnit("arborec_mech")
+                                && !player.hasUnit("arborec_infantry")
+                                && !player.hasUnit("tf-lataniwarrior")
+                                && !player.hasUnit("deepwrought_mech")
+                                && !player.hasUnit("arborec_infantry2")
+                                && !player.hasUnit("arvaxi_mech"))) {
 
                     int productionLimit;
                     productionLimit = Math.max(
@@ -2129,6 +2173,9 @@ public final class Helper {
                         productionLimit += 4;
                     }
                     if (player.getSpentThingsThisWindow().contains(AxisPromissoryHandler.PRODUCTION_MARKER)) {
+                        productionLimit += 4;
+                    }
+                    if (player.getSpentThingsThisWindow().contains(WarEconomiesHandler.PRODUCTION_MARKER)) {
                         productionLimit += 4;
                     }
                     for (String spent : player.getSpentThingsThisWindow()) {
@@ -2254,7 +2301,9 @@ public final class Helper {
                 || !player.unitBelongsToPlayer(key)
                 || holder.getUnitCount(key) < 1) return 0;
         UnitModel unit = player.getPriorityUnitByAsyncID(key.asyncID(), holder);
-        if (unit == null || ThurvialiUnitHandler.isStructureUnitAbilitySuppressed(player, holder, unit)) return 0;
+        if (unit == null
+                || (!player.hasTech("resjolr")
+                        && ThurvialiUnitHandler.isStructureUnitAbilitySuppressed(player, holder, unit))) return 0;
 
         int value = unit.getProductionValue();
         if ("iron_mech".equals(unit.getId()) && holder instanceof Planet planet) {
@@ -2263,7 +2312,9 @@ public final class Helper {
         if (unit.getUnitType() == UnitType.Mech
                 && "space".equals(holder.getName())
                 && game.playerHasLeaderUnlockedOrAlliance(player, "ironcommander")) value = 1;
-        if (unit.getUnitType() == UnitType.Mech && ButtonHelper.isLawInPlay(game, "articles_war")) value = 0;
+        if (unit.getUnitType() == UnitType.Mech
+                && !player.hasTech("resjolr")
+                && ButtonHelper.isLawInPlay(game, "articles_war")) value = 0;
         if (unit.getUnitType() == UnitType.Monument
                 && MonumentsService.isMonumentOnBoard(game, player, "cheiran_monument")
                 && tile == MonumentsService.getPlayerMonumentTile(game, player)
@@ -2357,7 +2408,8 @@ public final class Helper {
                     continue;
                 }
                 UnitModel unitModel = player.getPriorityUnitByAsyncID(unit.asyncID(), uH);
-                if (ThurvialiUnitHandler.isStructureUnitAbilitySuppressed(player, uH, unitModel)) {
+                if (!player.hasTech("resjolr")
+                        && ThurvialiUnitHandler.isStructureUnitAbilitySuppressed(player, uH, unitModel)) {
                     continue;
                 }
                 int productionValue = unitModel.getProductionValue();
@@ -2402,6 +2454,7 @@ public final class Helper {
                             .orElse(0);
                 }
                 if ("mech".equalsIgnoreCase(unitModel.getBaseType())
+                        && !player.hasTech("resjolr")
                         && ButtonHelper.isLawInPlay(game, "articles_war")) {
                     productionValue = 0;
                 }
@@ -2471,6 +2524,7 @@ public final class Helper {
                         productionValue = 3;
                     }
                     if ("mech".equalsIgnoreCase(structure.getBaseType())
+                            && !player.hasTech("resjolr")
                             && ButtonHelper.isLawInPlay(game, "articles_war")) {
                         productionValue = 0;
                     }
@@ -2792,16 +2846,19 @@ public final class Helper {
             }
         }
         if (tile.isScar(game)
+                && !player.hasTech("resjolr")
                 && !player.hasUnlockedBreakthrough("nivynbt")
                 && !player.hasTech("tf-singularitypoint")
                 && !XinTechHandler.hasVeiledNetworkingStar(player)
                 && !ignoreScar) {
             return 0;
         }
-        if (TeHelperUnits.affectedByQuietus(game, player, tile)) {
+        if (!player.hasTech("resjolr") && TeHelperUnits.affectedByQuietus(game, player, tile)) {
             return 0;
         }
-        if (game.isTwilightsFallMode() && !XinTechHandler.hasVeiledNetworkingStar(player)) {
+        if (game.isTwilightsFallMode()
+                && !player.hasTech("resjolr")
+                && !XinTechHandler.hasVeiledNetworkingStar(player)) {
             for (Player p2 : game.getRealPlayersExcludingThis(player)) {
                 if (p2.hasTech("tf-smotheringpresence")) {
                     for (String tilePos : Adjacency.of(game, p2).withSelf().into(tile.getPosition())) {
@@ -2848,11 +2905,13 @@ public final class Helper {
                         if (!"sd".equals(unitModel.getAsyncId())) {
                             continue;
                         }
-                        if (ThurvialiUnitHandler.isStructureUnitAbilitySuppressed(player, uH, unitModel)) {
+                        if (!player.hasTech("resjolr")
+                                && ThurvialiUnitHandler.isStructureUnitAbilitySuppressed(player, uH, unitModel)) {
                             continue;
                         }
                         int productionValue = unitModel.getProductionValue();
                         if ("mech".equalsIgnoreCase(unitModel.getBaseType())
+                                && !player.hasTech("resjolr")
                                 && ButtonHelper.isLawInPlay(game, "articles_war")) {
                             productionValue = 0;
                         }
@@ -3041,6 +3100,10 @@ public final class Helper {
                 }
             }
         }
+        if (player.hasTech("ressarg")) {
+            if (numInf > 2) numInf--;
+            if (numFF > 2) numFF--;
+        }
         if (regulated) {
             cost += numInf + numFF;
         } else {
@@ -3159,6 +3222,9 @@ public final class Helper {
                 game, player, tile, warfareNOtherstuff, placePrefix);
         if (!veiledNetworkingButtons.isEmpty()) {
             BeansMonumentHandler.offerIronTideProduction(game, player, tile);
+            if (player.hasTechReady("reshacy")) {
+                veiledNetworkingButtons.add(WarEconomiesHandler.button(player));
+            }
             return veiledNetworkingButtons;
         }
         List<Button> unitButtons = new ArrayList<>();
@@ -3195,6 +3261,7 @@ public final class Helper {
         if (!"solbtbuild".equalsIgnoreCase(warfareNOtherstuff)) {
             if (!"muaatagent".equalsIgnoreCase(warfareNOtherstuff)) {
                 if (player.hasWarsunTech()
+                        && !player.ownsUnit("titans_warsun")
                         && resourcelimit > 9
                         && !"factorylease".equalsIgnoreCase(warfareNOtherstuff)) {
                     unitButtons.add(produceShipButton(
@@ -3372,6 +3439,9 @@ public final class Helper {
                                 .build(player));
             }
             AxisPromissoryHandler.offerDuringProduction(player);
+            if (player.hasTechReady("reshacy")) {
+                unitButtons.add(WarEconomiesHandler.button(player));
+            }
         }
         if (player.ownsUnit("greentf_mech") && !"sling".equalsIgnoreCase(warfareNOtherstuff)) {
             greenMechd = true;

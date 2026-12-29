@@ -1,0 +1,50 @@
+[
+    {
+        "id": "keepercarapace",
+        "name": "Keeper Carapace",
+        "imagePath": "attachment_keepercarapace.png",
+        "influenceModifier": 1,
+        "isFakeAttachment": true,
+        "source": "restrategising"
+    },
+    {
+        "id": "keepercarapace2",
+        "name": "Keeper Carapace",
+        "imagePath": "attachment_keepercarapace2.png",
+        "influenceModifier": 1,
+        "isFakeAttachment": true,
+        "source": "restrategising"
+    },
+    {
+        "id": "keepercarapace3",
+        "name": "Keeper Carapace",
+        "imagePath": "attachment_keepercarapace3.png",
+        "influenceModifier": 1,
+        "isFakeAttachment": true,
+        "source": "restrategising"
+    },
+    {
+        "id": "keepercarapace4",
+        "name": "Keeper Carapace",
+        "imagePath": "attachment_keepercarapace4.png",
+        "influenceModifier": 1,
+        "isFakeAttachment": true,
+        "source": "restrategising"
+    },
+    {
+        "id": "keepercarapace5",
+        "name": "Keeper Carapace",
+        "imagePath": "attachment_keepercarapace5.png",
+        "influenceModifier": 1,
+        "isFakeAttachment": true,
+        "source": "restrategising"
+    },
+    {
+        "id": "keepercarapace6",
+        "name": "Keeper Carapace",
+        "imagePath": "attachment_keepercarapace6.png",
+        "influenceModifier": 1,
+        "isFakeAttachment": true,
+        "source": "restrategising"
+    }
+]

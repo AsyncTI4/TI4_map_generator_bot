@@ -47,7 +47,7 @@ public class TaUnitHandler {
                 || !player.hasUnit(MECH_ID)
                 || planetName == null
                 || planetName.isBlank()
-                || ButtonHelper.isLawInPlay(game, "articles_war")
+                || (ButtonHelper.isLawInPlay(game, "articles_war") && !player.hasTech("resjolr"))
                 || (ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "mech", true) >= 4)
                 || !player.getPlanetsAllianceMode().contains(planetName)) {
             return;
@@ -94,7 +94,7 @@ public class TaUnitHandler {
                 || !player.hasUnit(MECH_ID)
                 || !player.getPlanetsAllianceMode().contains(planetName)
                 || !TaAbilityHandler.planetHasAnyAttachment(tile, planetName)
-                || ButtonHelper.isLawInPlay(game, "articles_war")
+                || (ButtonHelper.isLawInPlay(game, "articles_war") && !player.hasTech("resjolr"))
                 || (ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "mech", true) >= 4)) {
             return;
         }

@@ -35,36 +35,36 @@ public class AuctionFrankenDraftHandler {
         } catch (NumberFormatException e) {
             return;
         }
-        switch (parts[1]) {
-            case "nominate" -> {
-                if (parts.length != 4) return;
-                DraftCategory category;
-                try {
-                    category = DraftCategory.valueOf(parts[3]);
-                } catch (IllegalArgumentException ignored) {
-                    return;
-                }
-                AuctionFrankenDraftService.nominate(game, player, event, nomination, category);
+        if ("nominate".equals(parts[1])) {
+            if (parts.length != 4) return;
+            DraftCategory category;
+            try {
+                category = DraftCategory.valueOf(parts[3]);
+            } catch (IllegalArgumentException ignored) {
+                return;
             }
-            case "review" -> {
-                if (parts.length >= 4) {
-                    AuctionFrankenDraftService.review(
-                            game, player, event, nomination, parts[3], parts.length == 5 ? parts[4] : "");
-                }
+            AuctionFrankenDraftService.nominate(game, player, event, nomination, category);
+        } else if ("review".equals(parts[1])) {
+            if (parts.length >= 4) {
+                AuctionFrankenDraftService.review(
+                        game, player, event, nomination, parts[3], parts.length == 5 ? parts[4] : "");
             }
-            case "bid" -> AuctionFrankenDraftService.showBidModal(game, player, event, nomination);
-            case "zeroBid" -> AuctionFrankenDraftService.submitZeroBid(game, player, event, nomination);
-            case "finalBid" -> AuctionFrankenDraftService.confirmFinalBid(game, player, event, nomination);
-            case "resetFinalBid" -> AuctionFrankenDraftService.resetFinalBid(game, player, event, nomination);
-            case "auto" -> AuctionFrankenDraftService.toggleAutoPick(game, player, event, nomination);
-            case "rank" -> {
-                if (parts.length == 4) AuctionFrankenDraftService.rank(game, player, event, nomination, parts[3]);
-            }
-            case "resetRankings" -> AuctionFrankenDraftService.resetRankings(game, player, event, nomination);
-            case "pick" -> {
-                if (parts.length == 4) AuctionFrankenDraftService.pick(game, player, event, nomination, parts[3]);
-            }
-            default -> {}
+        } else if ("bid".equals(parts[1])) {
+            AuctionFrankenDraftService.showBidModal(game, player, event, nomination);
+        } else if ("zeroBid".equals(parts[1])) {
+            AuctionFrankenDraftService.submitZeroBid(game, player, event, nomination);
+        } else if ("finalBid".equals(parts[1])) {
+            AuctionFrankenDraftService.confirmFinalBid(game, player, event, nomination);
+        } else if ("resetFinalBid".equals(parts[1])) {
+            AuctionFrankenDraftService.resetFinalBid(game, player, event, nomination);
+        } else if ("auto".equals(parts[1])) {
+            AuctionFrankenDraftService.toggleAutoPick(game, player, event, nomination);
+        } else if ("rank".equals(parts[1])) {
+            if (parts.length == 4) AuctionFrankenDraftService.rank(game, player, event, nomination, parts[3]);
+        } else if ("resetRankings".equals(parts[1])) {
+            AuctionFrankenDraftService.resetRankings(game, player, event, nomination);
+        } else if ("pick".equals(parts[1])) {
+            if (parts.length == 4) AuctionFrankenDraftService.pick(game, player, event, nomination, parts[3]);
         }
     }
 

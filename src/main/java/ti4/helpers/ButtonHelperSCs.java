@@ -21,6 +21,7 @@ import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.Administra
 import ti4.discord.interactions.buttons.handlers.agenda.resolver.TheodisiAgendaResolver;
 import ti4.discord.interactions.buttons.handlers.commandcounter.CommandCounterButtonHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomStrainHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.KeeperCarapaceHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.ardentia.ArdentiaPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.vanguard.VanguardBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumAbilityHandler;
@@ -1392,6 +1393,10 @@ public final class ButtonHelperSCs {
                 SupportedLanguage lang = Lang.of(event, game);
                 String message = StrategyCardFollowMessages.constructionChoosePlanet(player, unitKey.unitName())
                         .build(lang);
+                if ("pds".equalsIgnoreCase(unit) && KeeperCarapaceHandler.hasKeeper(player)) {
+                    message +=
+                            "\nYou may instead place the PDS into coexistence on another player's planet; that player must allow it.";
+                }
                 if (!player.getSCs().contains(4)
                         && !"te4construction".equals(scModel.getBotSCAutomationID())
                         && (!game.isMonumentsMode()

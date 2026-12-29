@@ -7,6 +7,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.RelayContingenciesHandler;
 import ti4.game.Player;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -31,6 +32,13 @@ public class TechInfoService {
                 player,
                 Msg.of("cardsinfo.tech.faction").build(language),
                 getFactionTechMessageEmbeds(player, language));
+        int relayDocks = RelayContingenciesHandler.storedDocks(player.getGame(), player);
+        if (relayDocks > 0) {
+            MessageHelper.sendMessageToChannel(
+                    player.getCardsInfoThread(),
+                    "_Relay Contingencies_ has " + relayDocks + " space dock" + (relayDocks == 1 ? "" : "s")
+                            + " on it.");
+        }
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), null, getTechButtons(player));
     }
 

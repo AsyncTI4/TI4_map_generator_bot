@@ -50,9 +50,15 @@ public class UnitModelValueInjectionService {
     }
 
     private UnitModel injectSingleUnitValues(Player player, UnitModel unit) {
-
         UnitValueInjection values = getPlayerUnitValueInjection(player, unit);
         UnitModel injectedUnit = values.isEmpty() ? unit : injectValues(unit, values);
+        if (player.hasTech("resraly")
+                && unit.isNonFighterShip()
+                && unit.getCapacityValue() < 1
+                && injectedUnit.getCapacityValue() < 1) {
+            if (injectedUnit == unit) injectedUnit = copyUnit(unit);
+            injectedUnit.setCapacityValue(1);
+        }
         if (RefractureRulesService.hasDoubledDemeterCapacity(player.getGame(), player)
                 && injectedUnit.getCapacityValue() > 0) {
             if (injectedUnit == unit) {
