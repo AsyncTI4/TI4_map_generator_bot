@@ -17,7 +17,7 @@ import ti4.i18n.SupportedLanguage;
 import ti4.service.game.GameNameService;
 import ti4.testUtils.BaseTi4Test;
 
-class GeneralInteractionsTest extends BaseTi4Test {
+class CommandLanguageTest extends BaseTi4Test {
 
     @BeforeAll
     static void buildCommandTree() {

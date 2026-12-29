@@ -1,11 +1,12 @@
 package ti4.i18n;
 
 import java.util.Collection;
-import java.util.Optional;
 import javax.annotation.Nullable;
 import net.dv8tion.jda.api.entities.channel.Channel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
+import net.dv8tion.jda.api.interactions.commands.CommandInteractionPayload;
 import ti4.discord.DiscordLanguageConstants;
+import ti4.discord.interactions.commands.SlashCommandManager;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
@@ -41,13 +42,26 @@ public final class Lang {
         if (game != null) {
             return of(game);
         }
-        Optional<SupportedLanguage> clientLanguage = SupportedLanguage.fromDiscordLocale(event.getUserLocale());
-        if (clientLanguage.isPresent() && GeneralInteractions.isGeneral(event)) return clientLanguage.get();
+        return isCommandWithoutGame(event) ? ofClient(event) : ofChannelOrClient(event);
+    }
+
+    public static SupportedLanguage ofClient(GenericInteractionCreateEvent event) {
+        return SupportedLanguage.fromDiscordLocale(event.getUserLocale())
+                .orElseGet(() -> forChannel(event.getChannel()));
+    }
+
+    private static boolean isCommandWithoutGame(GenericInteractionCreateEvent event) {
+        return event instanceof CommandInteractionPayload command
+                && command.getFullCommandName() != null
+                && SlashCommandManager.isWithoutGame(command.getFullCommandName());
+    }
+
+    private static SupportedLanguage ofChannelOrClient(GenericInteractionCreateEvent event) {
         if (DiscordLanguageConstants.RUSSIAN.contains(event.getChannel()))
             return DiscordLanguageConstants.RUSSIAN.language();
         ManagedGame managed = gameForChannel(event.getChannel());
         if (managed != null) return of(managed);
-        return clientLanguage.orElse(SupportedLanguage.EN);
+        return SupportedLanguage.fromDiscordLocale(event.getUserLocale()).orElse(SupportedLanguage.EN);
     }
 
     public static SupportedLanguage forChannel(@Nullable Channel channel) {

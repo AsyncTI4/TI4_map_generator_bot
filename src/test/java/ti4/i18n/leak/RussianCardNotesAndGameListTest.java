@@ -185,7 +185,6 @@ class RussianCardNotesAndGameListTest extends BaseTi4Test {
         when(managedGame.getLanguageTag()).thenReturn("ru");
         ButtonInteractionEvent event = mock(ButtonInteractionEvent.class);
         when(event.getChannel()).thenReturn(channel);
-        when(event.getComponentId()).thenReturn("searchMyGames");
         when(event.getUserLocale()).thenReturn(client);
         when(event.getUser()).thenReturn(user);
 

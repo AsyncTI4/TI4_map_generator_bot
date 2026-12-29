@@ -113,7 +113,7 @@ public class SearchGameHelper {
         if (wantNum) {
             return filteredManagedGames.size();
         }
-        SupportedLanguage lang = Lang.of(event, null);
+        SupportedLanguage lang = Lang.ofClient(event);
         StringBuilder sb = new StringBuilder(Msg.of("game.myGames.header")
                         .with("user", user.getName())
                         .build(lang))
