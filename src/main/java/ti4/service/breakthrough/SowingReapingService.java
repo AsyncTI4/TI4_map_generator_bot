@@ -14,7 +14,6 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -27,7 +26,7 @@ import ti4.service.regex.RegexService;
 public class SowingReapingService {
 
     private Msg goods(int count) {
-        return Msg.of("faction.sowing.goods").with("count", Arg.count(count));
+        return Msg.of("faction.sowing.goods").with("count", count);
     }
 
     public void sendTheSowingButtons(Game game) {
@@ -40,14 +39,14 @@ public class SowingReapingService {
         for (int i = 1; i <= Math.min(3, firmament.getTg()); i++) {
             buttons.add(Buttons.green(
                     firmament.factionButtonChecker() + "theSowingAddTg_" + i,
-                    Msg.of("faction.sowing.amount.button").with("count", Arg.count(i)),
+                    Msg.of("common.tradeGoods.amount.button").with("count", i),
                     Lang.of(game),
                     MiscEmojis.getTGorNomadCoinEmoji(game)));
         }
         buttons.add(Buttons.gray("deleteButtons", Msg.of("common.noThanks.button"), Lang.of(game)));
 
         String message = Msg.of("faction.sowing.offer")
-                .withPlayer(firmament, PlayerForm.REPRESENTATION)
+                .withPlayer(firmament)
                 .with("card", Mapper.getBreakthrough("firmamentbt").getNameRepresentation(Lang.of(game)))
                 .with("stored", goods(firmament.getBreakthroughTGs("firmamentbt")))
                 .with("emoji", MiscEmojis.tg(firmament.getTg()))
@@ -92,7 +91,7 @@ public class SowingReapingService {
 
         String change = obsidian.gainTG(tgs * 2);
         String message = Msg.of("faction.reaping.collected")
-                .withPlayer(obsidian, PlayerForm.REPRESENTATION)
+                .withPlayer(obsidian)
                 .with("amount", goods(tgs))
                 .with("card", Mapper.getBreakthrough("obsidianbt").getNameRepresentation(Lang.of(game)))
                 .with("extra", tgs)

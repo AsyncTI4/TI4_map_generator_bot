@@ -21,10 +21,16 @@ import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.LeaderModel;
+import ti4.model.Mapper;
 import ti4.service.leader.ExhaustLeaderService;
 import ti4.service.leader.LeaderAgents;
 import ti4.service.leader.agent.AgentOutcome.Message;
@@ -67,10 +73,13 @@ public class AgentLifecycle {
         if (!leader.isExhausted()) {
             return false;
         }
-        String message = leader.getLeaderModel().map(LeaderModel::getName).orElse(leader.getId())
-                + " is already exhausted, so it cannot be used again until it is readied.";
+        String message = Msg.of("leader.agentAlreadyExhausted")
+                .with("named", Arg.yesNo(event == null))
+                .withPlayer(player)
+                .with("agent", Arg.model(ModelType.LEADER, leader.getId()))
+                .build(player);
         if (event == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), player.getRepresentation() + " " + message);
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
         } else {
             MessageHelper.sendEphemeralMessageToEventChannel(event, message);
         }
@@ -132,6 +141,11 @@ public class AgentLifecycle {
 
     public static String agentName(Game game, String leaderId, boolean viaYssaril) {
         AgentModule<?> module = LeaderAgents.find(game, leaderId);
+        SupportedLanguage language = Lang.of(game);
+        LeaderModel leader = Mapper.getLeader(leaderId);
+        if (!language.isEnglish() && leader != null) {
+            return module.localizedReference(leader, viaYssaril, language);
+        }
         return module.reference(module.displayName(leaderId), viaYssaril);
     }
 
@@ -196,7 +210,7 @@ public class AgentLifecycle {
             MessageHelper.sendMessageToChannel(
                     channel.get(),
                     announcement
-                            .with("player", use.user().getRepresentationNoPing())
+                            .withPlayer(use.user(), PlayerForm.REPRESENTATION_NO_PING)
                             .build(use.game()));
             return;
         }
@@ -239,7 +253,8 @@ public class AgentLifecycle {
         }
         for (Player recipient : sentButtonsElsewhere) {
             MessageHelper.sendMessageToChannel(
-                    replyChannel(presser, pressedButton), sentButtonsConfirmation(recipient));
+                    replyChannel(presser, pressedButton),
+                    sentButtonsConfirmation(recipient).build(recipient));
         }
         if (outcome.pressedMessageEdit() != null && pressedButton instanceof ButtonInteractionEvent buttonEvent) {
             buttonEvent
@@ -266,9 +281,11 @@ public class AgentLifecycle {
                 && !sameChannel(deliveredTo, pressedButton.getMessageChannel());
     }
 
-    static String sentButtonsConfirmation(Player recipient) {
-        String who = recipient.getGame().isFowMode() ? "the chosen player" : recipient.getRepresentationNoPing();
-        return "Sent the buttons to " + who + ".";
+    static Msg sentButtonsConfirmation(Player recipient) {
+        boolean fog = recipient.getGame().isFowMode();
+        return Msg.of("leader.prompts.buttonsSent")
+                .with("fog", Arg.yesNo(fog))
+                .with("player", fog ? Msg.EMPTY : Arg.player(recipient, PlayerForm.REPRESENTATION_NO_PING));
     }
 
     static String addresseeName(

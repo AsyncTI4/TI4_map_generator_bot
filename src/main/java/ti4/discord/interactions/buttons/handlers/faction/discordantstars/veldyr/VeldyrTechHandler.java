@@ -28,7 +28,10 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.bluereverie.BlueReverieTechHelper;
 import ti4.helpers.thirtyk.ThirtyKExploreHooks;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.NamedCombatModifierModel;
 import ti4.model.TileHelper;
@@ -47,7 +50,8 @@ public class VeldyrTechHandler {
             return;
         buttons.add(Buttons.gray(
                 player.factionButtonChecker() + "veldyrSeidrStart_" + tile.getPosition() + "|" + opponent.getColor(),
-                "Use Seidr Project (Round End)",
+                Msg.of("homebrew.seidrProject.use.button"),
+                Lang.of(player),
                 FactionEmojis.veldyr));
     }
 
@@ -60,19 +64,21 @@ public class VeldyrTechHandler {
         List<Button> buttons = unitButtons(game, player, opponent, tile);
         if (buttons.isEmpty()) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, "You have no units with SPACE CANNON in this system.");
+                    event, Msg.of("homebrew.seidrProject.noUnits").build(game));
             return;
         }
         NewStuffHelper.sendPaginated(
                 event.getMessageChannel(),
                 selectionMessage(player),
                 buttons,
-                List.of(Buttons.DECLINE_DELETE_BUTTONS),
+                List.of(Buttons.declineDeleteButtons(Lang.of(player))),
                 player.factionButtonChecker() + SELECT + tile.getPosition() + "|" + opponent.getColor() + "|");
     }
 
     private static String selectionMessage(Player player) {
-        return player.getRepresentationNoPing() + ", choose 1 unit to use its SPACE CANNON with _Seidr Project_.";
+        return Msg.of("homebrew.seidrProject.chooseUnit")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .build(player);
     }
 
     private static List<Button> unitButtons(Game game, Player player, Player opponent, Tile tile) {
@@ -83,13 +89,15 @@ public class VeldyrTechHandler {
                 if (unit == null
                         || unit.getSpaceCannonDieCount(player) < 1
                         || ThurvialiUnitHandler.isStructureUnitAbilitySuppressed(player, holder, unit)) continue;
-                String location = "space".equals(holder.getName())
-                        ? "space"
-                        : Helper.getPlanetRepresentation(holder.getName(), game);
+                boolean inSpace = "space".equals(holder.getName());
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + SELECT + tile.getPosition() + "|" + opponent.getColor() + "|"
                                 + holder.getName() + "|" + key.asyncID(),
-                        "Use " + unit.getName() + " on " + location,
+                        Msg.of("homebrew.seidrProject.unit.button")
+                                .with("unit", unit.localizedName(Lang.of(player)))
+                                .with("where", Arg.spaceOrPlanet(inSpace))
+                                .with("planet", inSpace ? "" : Helper.getPlanetRepresentation(holder.getName(), game)),
+                        Lang.of(player),
                         unit.getUnitEmoji()));
             }
         }
@@ -108,7 +116,7 @@ public class VeldyrTechHandler {
                         buttonID,
                         selectionMessage(player),
                         () -> unitButtons(game, player, opponent, tile),
-                        List.of(Buttons.DECLINE_DELETE_BUTTONS),
+                        List.of(Buttons.declineDeleteButtons(Lang.of(player))),
                         player.factionButtonChecker() + SELECT + tile.getPosition() + "|" + opponent.getColor() + "|"))
             return;
         UnitHolder holder =
@@ -127,7 +135,7 @@ public class VeldyrTechHandler {
                 || !player.hasTech("dsveldr")
                 || ThurvialiUnitHandler.isStructureUnitAbilitySuppressed(player, holder, unit)) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, "That unit or _Seidr Project_ is no longer available.");
+                    event, Msg.of("homebrew.seidrProject.unavailable").build(game));
             return;
         }
         rollSpaceCannon(game, player, opponent, tile, holder, unit, event);
@@ -175,10 +183,13 @@ public class VeldyrTechHandler {
             dice.addAll(DiceHelper.rollDice(Math.max(1, hitsOn - bonus), 1));
         }
         int hits = DiceHelper.countSuccesses(dice);
-        String result = player.getRepresentationNoPing() + " used _Seidr Project_:\n"
-                + CombatMessageHelper.displayUnitRoll(
-                        unit, hitsOn, 0, 1, diceCount, 0, dice, hits, "", modifiersByDie, Lang.of(player))
-                + CombatMessageHelper.displayHitResults(hits);
+        String result =
+                Msg.of("homebrew.seidrProject.used")
+                                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                                .build(player) + "\n"
+                        + CombatMessageHelper.displayUnitRoll(
+                                unit, hitsOn, 0, 1, diceCount, 0, dice, hits, "", modifiersByDie, Lang.of(player))
+                        + CombatMessageHelper.displayHitResults(hits);
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), result);
         if (hits > 0) {
             MessageChannel channel = game.isFowMode() ? opponent.getCorrectChannel() : event.getMessageChannel();

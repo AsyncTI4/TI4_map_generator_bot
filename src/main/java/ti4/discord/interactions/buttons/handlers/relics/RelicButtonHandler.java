@@ -47,7 +47,7 @@ class RelicButtonHandler {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Msg.of("explore.relicUse.notReady")
-                            .with("player", player.getFactionEmoji())
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
                             .with("relic", relic)
                             .build(game));
             return;
@@ -56,7 +56,7 @@ class RelicButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("explore.relicUse.exhausted")
-                        .with("player", player.getFactionEmoji())
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI)
                         .with("relic", Mapper.getRelic(relic).localizedName(Lang.of(game)))
                         .build(game));
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
@@ -72,7 +72,7 @@ class RelicButtonHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("explore.relicUse.deckEmpty")
-                            .with("emoji", ExploreEmojis.Relic.toString())
+                            .with("emoji", ExploreEmojis.Relic)
                             .build(game));
             return;
         }
@@ -80,22 +80,22 @@ class RelicButtonHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("explore.relic.topCardRelicDeckHas")
-                            .with("exploreEmojis", String.valueOf(ExploreEmojis.Relic))
-                            .with("player", String.valueOf(player.getFactionEmojiOrColor()))
+                            .with("exploreEmojis", ExploreEmojis.Relic)
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                             .build(game));
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("explore.relicUse.lookedTop")
                             .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
-                            .with("emoji", ExploreEmojis.Relic.toString())
+                            .with("emoji", ExploreEmojis.Relic)
                             .build(game));
         }
 
         String topCard = deck.getFirst();
         RelicModel relic = Mapper.getRelic(topCard);
         String message = Msg.of("explore.relicUse.sawTop")
-                .with("emoji", ExploreEmojis.Relic.toString())
+                .with("emoji", ExploreEmojis.Relic)
                 .with("relic", relic.localizedName(Lang.of(game)))
                 .build(game);
         MessageHelper.sendMessageToChannelWithEmbed(
@@ -162,7 +162,10 @@ class RelicButtonHandler {
         StonebornLeadersHandler.resolveTempusAfterNonActionCardComponentPurge(game, player);
         player.removeExhaustedRelic(relicId);
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(), player.getRepresentationNoPing() + " has purged the _Eye of Vogul_.");
+                event.getMessageChannel(),
+                Msg.of("homebrew.eyeOfVogul.purged")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .build(game));
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }
 
@@ -170,7 +173,8 @@ class RelicButtonHandler {
     static void exhaustE6G0Network(ButtonInteractionEvent event, Player player, Game game) {
         player.addExhaustedRelic("e6-g0_network");
         MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(), player.getFactionEmoji() + " chose to exhaust _E6-G0 Network_.");
+                player.getCorrectChannel(),
+                Msg.of("homebrew.e6g0Network.exhausted").withFaction(player).build(game));
 
         ActionCardHelper.drawActionCards(player, 1);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);

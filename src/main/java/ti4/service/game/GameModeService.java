@@ -29,6 +29,9 @@ public class GameModeService {
             case "Extra Secret" -> Msg.of("game.summary.mode.extra").build(game);
             case "Spin Mode" -> Msg.of("game.summary.mode.spin").build(game);
             case "No Fracture" -> Msg.of("game.summary.mode.noFracture").build(game);
+            case "Prophecy of Kings" -> Msg.of("setup.setting.PoK").build(game);
+            case "Thunder's Edge" -> Msg.of("common.expansion.thundersEdge").build(game);
+            case "Twilight's Fall" -> Msg.of("setup.queue.x_tf").build(game);
             case "Thunder's Edge Demo" -> Msg.of("game.summary.mode.demo").build(game);
 
             case "Community" -> Msg.of("game.conclusion.mode.community").build(game);

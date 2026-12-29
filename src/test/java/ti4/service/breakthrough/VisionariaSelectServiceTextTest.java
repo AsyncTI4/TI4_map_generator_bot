@@ -59,7 +59,7 @@ class VisionariaSelectServiceTextTest extends BaseTi4Test {
                         .with("tech", "_Gravity Drive_")
                         .with("name", NAME)))
                 .isEqualTo(P + " also acquired " + "_Gravity Drive_" + " due to _" + NAME + "_.");
-        assertThat(en(Msg.of("common.agenda.currentCommandTokensGainCommandTokens")
+        assertThat(en(Msg.of("common.currentCommandTokensGainCommandTokens")
                         .with("player", P)
                         .with("tokens", "3/3/2")))
                 .isEqualTo(

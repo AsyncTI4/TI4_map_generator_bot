@@ -6,6 +6,7 @@ import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.util.List;
 import ti4.game.Player;
+import ti4.i18n.Msg;
 import ti4.image.draw.OutlinedText;
 import ti4.image.draw.PaImage;
 import ti4.image.draw.VerticalText;
@@ -31,7 +32,7 @@ final class StasisCards {
 
         xDeltaFromRight += CARD_STEP;
         int x = slot.rightEdge() - xDeltaFromRight;
-        PaImage.draw(ctx.g2(), x + 4, y, "pa_tech_techname_stasiscapsule.png");
+        PaImage.draw(ctx.g2(), x + 4, y, "pa_tech_techname_stasiscapsule.png", ctx.language());
         drawCount(ctx.g2(), genSynthesisInfantry, x, y);
         CardRect.draw(
                 ctx,
@@ -58,7 +59,8 @@ final class StasisCards {
         g2.drawImage(fighter, x + 4, y + 10, null);
         g2.setColor(Color.WHITE);
         g2.setFont(Fonts.ti(16));
-        VerticalText.drawOneOrTwoLines(g2, "Corsairs' Cove", x + 7, y + 116, 100);
+        VerticalText.drawOneOrTwoLines(
+                g2, Msg.of("image.tile.corsairsCove").build(ctx.language()), x + 7, y + 116, 100);
         drawCount(g2, stasisFighters, x, y);
         CardRect.draw(
                 ctx,

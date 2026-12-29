@@ -250,7 +250,7 @@ public final class AshenAgent extends AgentModule<AshenAgent.Placement> {
                 target.getColor(),
                 "1 " + placement.unit().getAsyncId());
         String message = Msg.of("homebrew.ashenAgent.exhaustedToPlaceSIn")
-                .withPlayer(holder, PlayerForm.REPRESENTATION)
+                .withPlayer(holder)
                 .with("use", use.agentNameFor(target))
                 .with("player2", Arg.player(target, PlayerForm.REPRESENTATION))
                 .with("name", placement.unit().localizedName(Lang.of(game)))

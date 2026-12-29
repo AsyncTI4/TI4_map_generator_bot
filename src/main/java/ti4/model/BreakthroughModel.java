@@ -124,6 +124,10 @@ public class BreakthroughModel implements ModelInterface, EmbeddableModel {
         return Mapper.getLocalizedText().field(ModelType.BREAKTHROUGH, alias, "text", text, language);
     }
 
+    public String localizedNotes(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.BREAKTHROUGH, alias, "notes", notes, language);
+    }
+
     public String localizedName(SupportedLanguage language) {
         return Mapper.getLocalizedText().field(ModelType.BREAKTHROUGH, alias, "name", name, language);
     }
@@ -151,13 +155,13 @@ public class BreakthroughModel implements ModelInterface, EmbeddableModel {
         if (includeCardText) {
             sb.append("\n> ").append(localizedText(language));
             if (notes != null) {
-                sb.append("\n> -# [").append(notes).append("]");
+                sb.append("\n> -# [").append(localizedNotes(language)).append("]");
             }
             getLinkedUnit()
                     .ifPresent(unit -> sb.append("\n> ")
                             .append(unit.getNameRepresentation(null, language))
                             .append(": ")
-                            .append(unit.getRulesText().trim()));
+                            .append(unit.getRulesText(language).trim()));
         }
         return sb.toString();
     }
@@ -203,7 +207,7 @@ public class BreakthroughModel implements ModelInterface, EmbeddableModel {
                         .with("symbols", getSynergyEmojis())
                         .build(language) + "\n" + localizedText(language);
         if (notes != null) {
-            description += "\n-# [" + notes + "]";
+            description += "\n-# [" + localizedNotes(language) + "]";
         }
         eb.setDescription(description);
 

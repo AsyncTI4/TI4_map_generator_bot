@@ -64,6 +64,10 @@ public class ActionCardModel implements ModelInterface, EmbeddableModel {
                 + "_";
     }
 
+    public String localizedNotes(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.ACTION_CARD, alias, "notes", notes, language);
+    }
+
     public String localizedName(SupportedLanguage language) {
         return Mapper.getLocalizedText().field(ModelType.ACTION_CARD, alias, "name", name, language);
     }
@@ -166,13 +170,13 @@ public class ActionCardModel implements ModelInterface, EmbeddableModel {
         if (notes == null) {
             eb.setDescription("\n***" + cardWindow + ":***\n" + cardText);
         } else {
-            eb.setDescription("\n***" + cardWindow + ":***\n" + cardText + "\n-# [" + notes + "]");
+            eb.setDescription("\n***" + cardWindow + ":***\n" + cardText + "\n-# [" + localizedNotes(language) + "]");
         }
         if (automation != null) eb.appendDescription("\n" + automation.cardLine(automationNotes));
 
         // FLAVOUR TEXT
-        if (includeFlavourText && getFlavorText().isPresent())
-            eb.addField("", "*" + getFlavorText().get() + "*", true);
+        String flavor = Mapper.getLocalizedText().flavorText(ModelType.ACTION_CARD, alias, flavorText, language);
+        if (includeFlavourText && flavor != null) eb.addField("", "*" + flavor + "*", true);
 
         // FOOTER
         StringBuilder footer = new StringBuilder();

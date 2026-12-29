@@ -38,7 +38,7 @@ class WinnuButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("faction.winnu.structurePlaced")
-                        .with("player", player.getFactionEmoji())
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI)
                         .with("unit", unit)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
@@ -55,9 +55,7 @@ class WinnuButtonHandler {
                         || player.getStrategicCC() < 1)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("faction.winnu.invalid")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game));
+                    Msg.of("faction.winnu.invalid").withPlayer(player).build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -66,13 +64,11 @@ class WinnuButtonHandler {
             ButtonHelperCommanders.resolveMuaatCommanderCheck(player, game, event, Msg.of("faction.winnu.resolved"));
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("faction.winnu.spent")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game));
+                    Msg.of("faction.winnu.spent").withPlayer(player).build(game));
         }
         PlayStrategyCardService.playSC(event, sc, game, game.getMainGameChannel(), player, true, isOverrule);
         if (isOverrule) {
-            OverruleStatsService.get().recordChoice(game.getName(), Helper.getSCName(sc, game));
+            OverruleStatsService.get().recordChoice(game.getName(), game.getSCName(sc));
         }
         if (isOverrule && sc == 5 && !game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
@@ -102,7 +98,7 @@ class WinnuButtonHandler {
         }
         buttons.add(Buttons.red("deleteButtons", Msg.of("faction.winnu.done.button"), Lang.of(game)));
         String message = Msg.of("faction.winnu.choose")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("card", Helper.getSCName(sc, game))
                 .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);

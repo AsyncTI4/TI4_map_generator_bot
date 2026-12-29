@@ -84,12 +84,12 @@ class ShowPN extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Msg.of("transaction.command.shownTo")
-                            .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                            .withPlayer(player)
                             .with("target", Arg.player(targetPlayer, PlayerForm.REPRESENTATION)),
                     game);
         }
         String message = Msg.of("transaction.command.shownYou")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .build(language);
         PromissoryNoteHelper.sendPromissoryNoteInfo(game, player, longPNDisplay);
         MessageHelper.sendMessageEmbedsToCardsInfoThread(targetPlayer, message, List.of(pnEmbed));

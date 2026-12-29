@@ -30,6 +30,7 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
+import ti4.message.EmbedMessages;
 import ti4.message.MessageHelper;
 import ti4.model.BreakthroughModel;
 import ti4.model.TechnologyModel.TechnologyType;
@@ -201,7 +202,7 @@ public class FractureService {
                                         .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
                                         .build(game)
                                 : Msg.of("map.fracture.ingress.choose")
-                                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                                        .withPlayer(player)
                                         .with("type", type.emoji())
                                         .build(game);
                         buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
@@ -240,15 +241,14 @@ public class FractureService {
                     String tileID = redTilesToPullFrom.getFirst();
                     ids.add(tileID);
                     TileModel tile = TileHelper.getTileById(tileID);
-                    tileEmbeds.add(tile.getRepresentationEmbed(false));
+                    tileEmbeds.add(tile.getRepresentationEmbed(false, Lang.of(game)));
 
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
                             player.getRepresentation() + " drew 1 fracture tile from this list:\n> "
                                     + tileToPullFromUnshuffled);
 
-                    event.getMessageChannel()
-                            .sendMessageEmbeds(tileEmbeds)
+                    EmbedMessages.create(event.getMessageChannel(), tileEmbeds)
                             .queue(Consumers.nop(), BotLogger::catchRestError);
 
                     newTileID = ids.getFirst();
@@ -352,7 +352,7 @@ public class FractureService {
                 MessageHelper.sendMessageToChannel(
                         game.isFowMode() ? GMService.getGMChannel(game) : event.getMessageChannel(),
                         Msg.of("map.fracture.refractureLayoutWasRolledBut")
-                                .with("layout", String.valueOf(layout))
+                                .with("layout", layout)
                                 .build(game));
                 return false;
             }
@@ -542,7 +542,7 @@ public class FractureService {
                             .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
                             .build(game)
                     : Msg.of("map.fracture.ingress.choose")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .with("type", type.emoji())
                             .build(game);
             buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));

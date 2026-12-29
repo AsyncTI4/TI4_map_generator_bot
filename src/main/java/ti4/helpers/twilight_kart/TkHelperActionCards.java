@@ -230,7 +230,7 @@ public class TkHelperActionCards {
             TeHelperActionCards.resolvePiratesGeneric(event, game, player, tile, units);
             player.setTg(player.getTg() - 2);
             String message = Msg.of("ac.resolve.te.mercenaryContract.paid")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .with("planet", Helper.getPlanetRepresentation(planet, game))
                     .build(game);
             if (tile != null && tile.isFracture()) {
@@ -265,7 +265,7 @@ public class TkHelperActionCards {
             TeHelperActionCards.resolvePiratesGeneric(event, game, player, tile, "dd, 2 ff");
 
             String message = Msg.of("ac.actionCards.conscriptedSomePiratesToPostUp")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .with("system", tile.getRepresentationForButtons(game, player))
                     .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
@@ -466,7 +466,7 @@ public class TkHelperActionCards {
             if (ButtonHelper.checkForTechSkips(game, planet)) {
                 String id = player.factionButtonChecker() + "ordainReadyPlanet_" + planet;
                 String label = Msg.of("common.ready.button")
-                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .with("name", Helper.getPlanetRepresentation(planet, game))
                         .build(game);
                 buttons.add(Buttons.green(id, label));
             }
@@ -582,7 +582,7 @@ public class TkHelperActionCards {
     public static void resolveRiposte(Game game, Player player, ButtonInteractionEvent event, String buttonID) {
         String pos = buttonID.split("_")[1];
         RemoveCommandCounterService.fromTile(player.getColor(), game.getTileByPosition(pos), game);
-        String message = player.getFactionEmoji() + " removed their command token from tile " + pos
+        String message = player.fogSafeEmoji() + " removed their command token from tile " + pos
                 + " using _Riposte_ and gained it to their tactic pool.";
         player.setTacticalCC(player.getTacticalCC() + 1);
         MessageHelper.sendMessageToChannel(event.getChannel(), message);

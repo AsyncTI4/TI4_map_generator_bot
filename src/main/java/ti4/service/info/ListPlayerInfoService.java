@@ -37,6 +37,7 @@ import ti4.service.emoji.ExploreEmojis;
 import ti4.service.emoji.TileEmojis;
 import ti4.service.emoji.UnitEmojis;
 import ti4.service.objectives.CustomObjective;
+import ti4.service.objectives.ObjectiveNames;
 import ti4.service.objectives.SecretsOnlyService;
 import ti4.service.objectives.fog.FogSecrets;
 import ti4.service.unit.CheckUnitContainmentService;
@@ -472,7 +473,7 @@ public class ListPlayerInfoService {
                 }
                 representation
                         .append("\n> ")
-                        .append(mutablePointRepresentation)
+                        .append(ObjectiveNames.name(objective.getKey(), Lang.of(game)))
                         .append(" ")
                         .append(pointsLabel(game, objective.getValue()))
                         .append(": ")

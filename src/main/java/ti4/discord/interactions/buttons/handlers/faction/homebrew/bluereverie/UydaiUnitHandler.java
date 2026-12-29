@@ -120,7 +120,7 @@ public class UydaiUnitHandler {
                         .build(game),
                 target,
                 Msg.of("homebrew.uydaiUnit.1OfYourInfantryOnWas")
-                        .withPlayer(target, PlayerForm.REPRESENTATION)
+                        .withPlayer(target)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -208,7 +208,7 @@ public class UydaiUnitHandler {
             if (unitHolder instanceof Planet planetHolder && planetHolder.isLegendary()) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + PLACE_DEATH_COMMANDO + planet,
-                        Msg.of("homebrew.dreamUnits.placeOn.button")
+                        Msg.of("homebrew.placeOn.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                                 .build(game),
                         FactionEmojis.uydai));

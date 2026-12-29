@@ -9,6 +9,8 @@ import ti4.draft.DraftCategory;
 import ti4.draft.DraftItem;
 import ti4.game.Game;
 import ti4.helpers.PatternHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.DraftErrataModel;
 import ti4.model.FactionModel;
 import ti4.model.LeaderModel;
@@ -30,7 +32,7 @@ public class HeroDraftItem extends DraftItem {
     @Override
     public String getTitle(Game game) {
         LeaderModel leader = getLeader();
-        return leader.getNameRepresentation();
+        return leader.getNameRepresentation(Lang.of(game));
     }
 
     @JsonIgnore
@@ -126,7 +128,7 @@ public class HeroDraftItem extends DraftItem {
 
     @JsonIgnore
     @Override
-    public String getNotes() {
-        return getLeader().getNotes();
+    public String getNotes(SupportedLanguage language) {
+        return getLeader().localizedNotes(language);
     }
 }

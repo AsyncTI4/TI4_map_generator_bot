@@ -23,7 +23,7 @@ class PingIntervalButtonHandler {
 
     @ButtonHandler(value = "playerPref_personalPingInterval", save = false)
     public static void offerPersonalPingOptions(GenericInteractionCreateEvent event) {
-        SupportedLanguage lang = Lang.of(event, null);
+        SupportedLanguage lang = Lang.ofClient(event);
         List<Button> buttons = getPersonalAutoPingButtons(lang);
         UserSettings userSettings = UserSettingsManager.get(event.getUser().getId());
         String message = Msg.of("common.pingInterval.choose")
@@ -35,7 +35,7 @@ class PingIntervalButtonHandler {
 
     private static List<Button> getPersonalAutoPingButtons(SupportedLanguage lang) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.red("UserSetPersonalPingIntervalTo" + 0, Msg.of("common.pingInterval.off.button"), lang));
+        buttons.add(Buttons.red("UserSetPersonalPingIntervalTo" + 0, Msg.of("common.turnOff.button"), lang));
         for (int x = 1; x < 13; x++) {
             buttons.add(Buttons.gray("UserSetPersonalPingIntervalTo" + x, "" + x));
         }
@@ -53,7 +53,7 @@ class PingIntervalButtonHandler {
         } catch (Exception e) {
             String message = Msg.of("common.pingInterval.error")
                     .with("value", pingIntervalRaw)
-                    .build(Lang.of(event, null));
+                    .build(Lang.ofClient(event));
             MessageHelper.sendMessageToEventChannel(event, message);
             return;
         }

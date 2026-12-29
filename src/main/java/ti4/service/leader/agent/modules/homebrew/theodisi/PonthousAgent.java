@@ -95,7 +95,7 @@ public final class PonthousAgent extends AgentModule<PonthousAgent.Reinforcement
         Tile system = use.payload().system();
         AddUnitService.addUnits(use.event(), system, game, target.getColor(), "2 fighter, 2 infantry");
         String message = Msg.of("homebrew.ponthousAgent.exhaustedToPlace2FightersAnd")
-                .with("player", use.user().getRepresentation())
+                .withPlayer(use.user())
                 .with("use", use.agentNameFor(target))
                 .with("player2", Arg.player(target, PlayerForm.REPRESENTATION))
                 .with("system", system.getRepresentationForButtons(game, target))

@@ -16,7 +16,6 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RelicHelper;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -44,7 +43,7 @@ public class CounterfeitAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
                     withRelic(Msg.of("explore.relic.counterfeit.window"), relicId)
-                            .with("ping", Arg.raw(game.getPing()))
+                            .with("ping", game.getPing())
                             .withPlayer(drawer, PlayerForm.REPRESENTATION_NO_PING),
                     game);
         }
@@ -148,7 +147,7 @@ public class CounterfeitAcd2ButtonHandler {
         MessageHelper.sendMessageToCorrectChannelWithButtons(
                 player,
                 withRelic(Msg.of("explore.relic.counterfeit.purged"), draw.relicId())
-                        .with("player", Arg.player(player)),
+                        .withPlayer(player),
                 List.of(Buttons.green(
                         player.factionButtonChecker() + "drawRelic", Msg.of("common.drawRelic.button"), player)));
     }
@@ -170,7 +169,7 @@ public class CounterfeitAcd2ButtonHandler {
         MessageHelper.sendMessageToCorrectChannel(
                 player,
                 Msg.of("explore.relic.counterfeit.kept")
-                        .with("player", Arg.player(player))
+                        .withPlayer(player)
                         .with("before", before)
                         .with("after", player.getFleetCC()));
         RelicHelper.finishDrawnRelicEffects(event, game, player, draw.relicId());
@@ -195,7 +194,7 @@ public class CounterfeitAcd2ButtonHandler {
     }
 
     private static Msg withRelic(Msg message, String relicId) {
-        return message.with("relic", Arg.raw(relicName(relicId)));
+        return message.with("relic", relicName(relicId));
     }
 
     private static String relicName(String relicId) {

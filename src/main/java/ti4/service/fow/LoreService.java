@@ -53,6 +53,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.SortHelper;
 import ti4.helpers.URLReaderHelper;
+import ti4.i18n.FracturePositions;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -546,7 +547,8 @@ public final class LoreService {
         if (FoWHelper.refusesNonGmInFog(game, event)) return;
         String page = StringUtils.substringAfter(buttonID, "page");
         int pageNum = StringUtils.isBlank(page) ? 1 : Integer.parseInt(page);
-        List<ActionRow> buttons = Buttons.paginateButtons(getLoreButtons(game), loreButtons(game), pageNum, "gmLore");
+        List<ActionRow> buttons =
+                Buttons.paginateButtons(getLoreButtons(game), loreButtons(game), pageNum, "gmLore", Lang.of(game));
 
         if (StringUtils.isBlank(page)) {
             event.getMessageChannel()
@@ -843,7 +845,7 @@ public final class LoreService {
                 // Stale button: the entry was deleted or renamed after this Lore Management message was
                 // rendered. Refresh the list in place (dropping the dead entry) and tell the GM why.
                 List<ActionRow> refreshed =
-                        Buttons.paginateButtons(getLoreButtons(game), loreButtons(game), 1, "gmLore");
+                        Buttons.paginateButtons(getLoreButtons(game), loreButtons(game), 1, "gmLore", Lang.of(game));
                 event.editComponents(refreshed).queue(Consumers.nop(), BotLogger::catchRestError);
                 event.getHook()
                         .sendMessage("That lore entry no longer exists (it was likely deleted or renamed)."
@@ -930,7 +932,9 @@ public final class LoreService {
         // renamed/removed one of these fields — an in-flight stale modal. The modal processor wraps handlers
         // in try/catch, so such an NPE is logged, not fatal (dead UX only). Same applies to the "url" field
         // in importLoreFromURL. If this ever bites, null-check each getValue() before .getAsString().
-        String[] targets = event.getValue(Constants.POSITION).getAsString().split(",");
+        String[] targets = FracturePositions.canonical(
+                        event.getValue(Constants.POSITION).getAsString())
+                .split(",");
         String[] modalIdParts = event.getModalId().replace("gmLoreSave_", "").split(":", 5);
         String originalTarget = modalIdParts[0];
         String[] selectedOptions = Arrays.copyOfRange(modalIdParts, 1, modalIdParts.length);

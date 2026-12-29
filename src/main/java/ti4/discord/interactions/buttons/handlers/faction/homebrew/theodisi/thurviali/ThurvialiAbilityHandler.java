@@ -140,7 +140,7 @@ public class ThurvialiAbilityHandler {
             MessageHelper.sendMessageToChannel(
                     target.getCorrectChannel(),
                     Msg.of("homebrew.bloomAbility.placed1InfantryIntoCoexistenceOn2")
-                            .withPlayer(target, PlayerForm.REPRESENTATION)
+                            .withPlayer(target)
                             .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                             .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                             .build(game));
@@ -162,7 +162,7 @@ public class ThurvialiAbilityHandler {
                 buttons.add(Buttons.green(
                         owner.factionButtonChecker() + CELESTIAL_ENVOYS_PLACE + strategyCard + "|"
                                 + FoWHelper.factionOrColorForButtonId(target) + "|" + planet.getName(),
-                        Msg.of("common.thurvialiAbility.placeInfantryOn.button")
+                        Msg.of("common.placeInfantryOn.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                 .build(game)));
             }

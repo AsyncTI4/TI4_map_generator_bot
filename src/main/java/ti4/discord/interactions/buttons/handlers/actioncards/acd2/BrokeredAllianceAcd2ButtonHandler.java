@@ -114,7 +114,7 @@ class BrokeredAllianceAcd2ButtonHandler {
                 Msg.of("ac.effect.allowed")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("acting", Arg.player(acting, PlayerForm.REPRESENTATION_NO_PING))
-                        .with("leader", Mapper.getLeader(commander).getName())
+                        .with("leader", Mapper.getLeader(commander).localizedName(Lang.of(game)))
                         .build(game));
     }
 
@@ -151,7 +151,7 @@ class BrokeredAllianceAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
                 Msg.of("ac.effect.purged")
-                        .with("leader", Mapper.getLeader(commander).getName())
+                        .with("leader", Mapper.getLeader(commander).localizedName(Lang.of(game)))
                         .build(game));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),

@@ -16,7 +16,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.FoWHelper;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -83,7 +82,7 @@ public final class CheiranAgent extends TargetedAgent {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.cheiranAgent.removed1CommandTokenFromUsing")
-                        .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR))
+                        .withFaction(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                         .with("system", origin.getRepresentationForButtons(game, player))
                         .with("agentLifecycle", AgentLifecycle.stepAgentName(game, player, ID, step.viaYssaril()))
                         .build(game));
@@ -144,7 +143,7 @@ public final class CheiranAgent extends TargetedAgent {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.cheiranAgent.placed1CommandTokenInUsing")
-                        .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR))
+                        .withFaction(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                         .with("system", destination.getRepresentationForButtons(game, player))
                         .with("agentLifecycle", AgentLifecycle.stepAgentName(game, player, ID, step.viaYssaril()))
                         .build(game));

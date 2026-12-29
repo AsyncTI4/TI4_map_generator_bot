@@ -16,7 +16,6 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -73,8 +72,8 @@ public final class FlorzenAgent extends TargetedAgent {
         List<Button> attachments = movableAttachments(use.game(), target).stream()
                 .map(attachment -> Buttons.green(
                         ownedStepId(target, ATTACHMENT_STEP + attachment, use.viaYssaril()),
-                        Msg.of("homebrew.florzenAgent.on.button")
-                                .with("stringUtils", StringUtils.substringAfter(attachment, "_"))
+                        Msg.of("common.attachmentOnPlanet.button")
+                                .with("attachment", StringUtils.substringAfter(attachment, "_"))
                                 .with(
                                         "planet",
                                         Helper.getPlanetRepresentation(
@@ -124,7 +123,7 @@ public final class FlorzenAgent extends TargetedAgent {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.florzenAgent.movedFromToWith")
-                        .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR))
+                        .withFaction(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                         .with("attachment", attachment.replace(";", "_"))
                         .with("planet", Helper.getPlanetRepresentation(source, game))
                         .with("planet2", Helper.getPlanetRepresentation(destination, game))

@@ -44,7 +44,7 @@ class TechUseButtonHandler {
         TechnologyModel techModel = Mapper.getTech(tech);
         if (!"st".equalsIgnoreCase(tech)) {
             String useMessage = Msg.of("tech.techUse.used")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .with("tech", techModel.getRepresentation(false, Lang.of(game)))
                     .build(game);
             if (game.isShowFullComponentTextEmbeds()) {
@@ -75,7 +75,7 @@ class TechUseButtonHandler {
                         ? sarweenQuip(player.getSarweenCounter(), result)
                         : Msg.EMPTY;
                 String msg = Msg.of("tech.techUse.sarween.saved")
-                        .with("faction", player.getFactionEmoji())
+                        .withFaction(player)
                         .with("count", player.getSarweenCounter())
                         .with("quip", quip)
                         .build(game);
@@ -200,9 +200,8 @@ class TechUseButtonHandler {
                 Msg.of("common.getUnitUpgradeTechnology.button"),
                 Lang.of(game),
                 TechEmojis.UnitUpgradeTech));
-        String message = Msg.of("tech.techUse.freeTech.choose")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
-                .build(game);
+        String message =
+                Msg.of("tech.techUse.freeTech.choose").withPlayer(player).build(game);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }

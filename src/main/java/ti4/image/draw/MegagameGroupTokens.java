@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nullable;
 import ti4.helpers.Constants;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.io.Fonts;
 import ti4.image.io.ImageHelper;
 import ti4.image.io.ImageResources;
@@ -17,19 +18,26 @@ import ti4.service.megagame.MegagameGroupService;
 
 public final class MegagameGroupTokens {
 
-    private static final Map<String, BufferedImage> SPEAKER_TOKENS = new ConcurrentHashMap<>();
-    private static final Map<String, BufferedImage> PLAIN_SPEAKER_TOKENS = new ConcurrentHashMap<>();
+    private static final Map<CacheKey, BufferedImage> SPEAKER_TOKENS = new ConcurrentHashMap<>();
+
+    private record CacheKey(String group, boolean withLetter, SupportedLanguage language) {}
 
     private MegagameGroupTokens() {}
 
     @Nullable
-    public static BufferedImage speakerToken(String group) {
-        return SPEAKER_TOKENS.computeIfAbsent(group, key -> tintedSpeakerToken(key, true));
+    public static BufferedImage speakerToken(String group, SupportedLanguage language) {
+        return cached(new CacheKey(group, true, language));
     }
 
     @Nullable
-    public static BufferedImage plainSpeakerToken(String group) {
-        return PLAIN_SPEAKER_TOKENS.computeIfAbsent(group, key -> tintedSpeakerToken(key, false));
+    public static BufferedImage plainSpeakerToken(String group, SupportedLanguage language) {
+        return cached(new CacheKey(group, false, language));
+    }
+
+    @Nullable
+    private static BufferedImage cached(CacheKey key) {
+        return SPEAKER_TOKENS.computeIfAbsent(
+                key, token -> tintedSpeakerToken(token.group(), token.withLetter(), token.language()));
     }
 
     public static void drawBadge(Graphics2D g2, String group, int x, int y) {
@@ -47,8 +55,8 @@ public final class MegagameGroupTokens {
     }
 
     @Nullable
-    private static BufferedImage tintedSpeakerToken(String group, boolean withLetter) {
-        BufferedImage base = ImageHelper.read(ImageResources.token(Mapper.getTokenID(Constants.SPEAKER)));
+    private static BufferedImage tintedSpeakerToken(String group, boolean withLetter, SupportedLanguage language) {
+        BufferedImage base = ImageHelper.read(ImageResources.token(Mapper.getTokenID(Constants.SPEAKER), language));
         if (base == null) {
             return null;
         }

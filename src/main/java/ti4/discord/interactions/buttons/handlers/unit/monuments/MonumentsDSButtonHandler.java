@@ -313,7 +313,11 @@ public class MonumentsDSButtonHandler {
 
     // Mirrorforge
     public static Button getMirrorforgeButton(Player player) {
-        return Buttons.gray(player.factionButtonChecker() + USE_MIRRORFORGE, "Use Mirrorforge", FactionEmojis.mortheus);
+        return Buttons.gray(
+                player.factionButtonChecker() + USE_MIRRORFORGE,
+                Msg.of("common.actionMenu.use.button").with("name", "Mirrorforge"),
+                player,
+                FactionEmojis.mortheus);
     }
 
     public static void clearMirrorforgeActionState(Game game, Player player) {
@@ -958,7 +962,7 @@ public class MonumentsDSButtonHandler {
                                                                         "name",
                                                                         unitKey.unitType()
                                                                                 .humanReadableName())
-                                                        : unit.localizedName(Lang.of(game)))
+                                                        : Arg.raw(unit.localizedName(Lang.of(game))))
                                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                         .build(game),
                                 unitKey.unitEmoji()));
@@ -1122,9 +1126,11 @@ public class MonumentsDSButtonHandler {
 
         List<Button> buttons = game.getRealPlayers().stream()
                 .map(target -> Buttons.gray(
-                        player.factionButtonChecker() + SELECT_VERDANT_HALO_PLAYER + target.getFaction(),
-                        "Choose " + target.getFactionModel().getShortName(),
-                        target.getFactionEmoji()))
+                        player.factionButtonChecker()
+                                + SELECT_VERDANT_HALO_PLAYER
+                                + FoWHelper.factionOrColorForButtonId(target),
+                        "Choose " + FoWHelper.fogSafeTargetName(target),
+                        target.fogSafeEmoji()))
                 .toList();
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
@@ -1469,7 +1475,8 @@ public class MonumentsDSButtonHandler {
         }
         return Buttons.gray(
                 player.factionButtonChecker() + PRODUCE_FLORZEN_STASIS_FIGHTER + tile.getPosition(),
-                "Produce 1 Fighter to Stasis",
+                Msg.of("homebrew.corsairsCove.produceFighter.button"),
+                game,
                 UnitEmojis.fighter);
     }
 
@@ -2027,9 +2034,9 @@ public class MonumentsDSButtonHandler {
     public static Button getAiConclaveButton(Game game, Player player) {
         return Buttons.gray(
                 player.factionButtonChecker() + USE_CONCLAVE,
-                Msg.of("common.monumentsDS.explore.button")
+                Msg.of("common.explore.button")
                         .with(
-                                "system",
+                                "planet",
                                 MonumentsService.getMonumentTile(game, player, "augurs_monument")
                                         .getRepresentationForButtons(game, player))
                         .build(game),

@@ -8,7 +8,6 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -39,16 +38,16 @@ class ExploreLookAtTop extends GameStateSubcommand {
 
         String traitNameWithEmoji = ExploreEmojis.getTraitEmoji(trait) + trait;
         Player player = getPlayer();
-        String playerFactionNameWithEmoji = player.getFactionEmoji();
+        String playerFactionNameWithEmoji = player.fogSafeEmoji();
         if (deck.isEmpty() && discardPile.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("explore.lookAtTop.empty").with("trait", Arg.raw(traitNameWithEmoji)), game);
+                    event, Msg.of("explore.lookAtTop.empty").with("trait", traitNameWithEmoji), game);
         }
 
         String topCard = deck.getFirst();
         ExploreModel explore = Mapper.getExplore(topCard);
         String header = Msg.of("explore.lookAtTop.header")
-                .with("trait", Arg.raw(traitNameWithEmoji))
+                .with("trait", traitNameWithEmoji)
                 .build(player);
 
         MessageHelper.sendMessageToPlayerCardsInfoThread(
@@ -56,8 +55,8 @@ class ExploreLookAtTop extends GameStateSubcommand {
         MessageHelper.sendMessageToCorrectChannel(
                 player,
                 Msg.of("explore.lookAtTop.sent")
-                        .with("trait", Arg.raw(traitNameWithEmoji))
-                        .with("player", Arg.raw(playerFactionNameWithEmoji)));
+                        .with("trait", traitNameWithEmoji)
+                        .with("player", playerFactionNameWithEmoji));
     }
 
     @Override

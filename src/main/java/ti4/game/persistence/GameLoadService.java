@@ -1271,6 +1271,10 @@ class GameLoadService {
                 case Constants.SARWEEN_COUNT -> player.setSarweenCounter(Integer.parseInt(tokenizer.nextToken()));
                 case Constants.GHOST_COMMANDER_COUNT ->
                     player.setGhostCommanderCounter(Integer.parseInt(tokenizer.nextToken()));
+                case Constants.AHK_SIEVER_GAINED_COUNT ->
+                    player.setAhkSieverCommoditiesGained(Integer.parseInt(tokenizer.nextToken()));
+                case Constants.AHK_SIEVER_CONVERTED_COUNT ->
+                    player.setAhkSieverCommoditiesConverted(Integer.parseInt(tokenizer.nextToken()));
                 case Constants.MAGEN_INFANTRY_COUNT ->
                     player.setMagenInfantryCounter(Integer.parseInt(tokenizer.nextToken()));
                 case Constants.DACXIVE_COUNT -> player.setDacxiveCounter(Integer.parseInt(tokenizer.nextToken()));

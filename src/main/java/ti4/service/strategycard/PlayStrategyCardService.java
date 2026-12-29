@@ -9,6 +9,7 @@ import java.util.Map;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.Message;
+import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
@@ -54,6 +55,7 @@ import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.i18n.Texts;
+import ti4.i18n.leak.EnglishLeakCounter;
 import ti4.logging.BotLogger;
 import ti4.message.GameMessageManager;
 import ti4.message.MessageHelper;
@@ -251,11 +253,16 @@ public class PlayStrategyCardService {
                     TurnActionLog.record(game, TurnActionLog.STRATEGIC);
                 }
                 GameEventService.commit(
-                        game, GameEventType.SC_PLAYED, player, Map.of("scNumber", scToPlay, "scName", stratCardName));
+                        game,
+                        GameEventType.SC_PLAYED,
+                        player,
+                        Map.of("scNumber", scToPlay, "scName", game.getSCName(scToPlay)));
                 BeansRelicHandler.offerTemporalDissidence(game, player, scToPlay);
                 scoreMaterCalyxaSovereignCrown(event, game, player, scModel);
                 if (!sendStrategyCardImage(mainGameChannel, scModel, lang)) {
-                    baseMessageObject.addEmbeds(scModel.getRepresentationEmbed(false, lang));
+                    MessageEmbed cardText = scModel.getRepresentationEmbed(false, lang);
+                    EnglishLeakCounter.checkEmbeds(mainGameChannel, List.of(cardText));
+                    baseMessageObject.addEmbeds(cardText);
                 }
             }
         }
@@ -361,9 +368,7 @@ public class PlayStrategyCardService {
                 && !player.getFaction().equalsIgnoreCase(game.getStoredValue("kyroHeroPlayer"))) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("scs.reminder.kyro")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(lang));
+                    Msg.of("scs.reminder.kyro").withPlayer(player).build(lang));
         }
 
         // Politics Agenda Draw Buttons
@@ -382,9 +387,8 @@ public class PlayStrategyCardService {
 
         // Cryypter's Additional Look at Top Agenda Buttons
         if (scModel.usesAutomationForSCID("cryypter_3")) {
-            String lookAtTopMessage = Msg.of("scs.reminder.agendas")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
-                    .build(lang);
+            String lookAtTopMessage =
+                    Msg.of("scs.reminder.agendas").withPlayer(player).build(lang);
             Button draw2Agenda = Buttons.green(
                     player.factionButtonChecker() + "agendaLookAt[count:2][lookAtBottom:false]",
                     Msg.of("scs.actions.agendas.button"),
@@ -476,7 +480,7 @@ public class PlayStrategyCardService {
                 if (player3.hasRelic("emelpar") && !player3.getExhaustedRelics().contains("emelpar")) {
                     empNMahButtons.addFirst(Buttons.red(
                             "scepterE_follow_" + scToPlay,
-                            Msg.of("scs.followWith.emelpar.button").with("relic", sillySpelling),
+                            Msg.of("scs.followWith.emelpar.button").with("scrambledScepter", sillySpelling),
                             followerLang));
                     MessageHelper.sendMessageToChannelWithButtons(
                             player3.getCardsInfoThread(),
@@ -568,7 +572,7 @@ public class PlayStrategyCardService {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
                             Msg.of("scs.reminder.counter")
-                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                    .withPlayer(player)
                                     .with("system", tile.getRepresentationForButtons(Lang.of(game))),
                             game,
                             buttons);
@@ -643,9 +647,7 @@ public class PlayStrategyCardService {
         }
         if (scModel.usesAutomationForSCID("anarchy8")) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    Msg.of("scs.reminder.warfare").withPlayer(player, PlayerForm.REPRESENTATION),
-                    game);
+                    player.getCorrectChannel(), Msg.of("scs.reminder.warfare").withPlayer(player), game);
         }
         if (player.ownsPromissoryNote("acq")
                 && !scModel.usesAutomationForSCID("pok1leadership")
@@ -675,9 +677,7 @@ public class PlayStrategyCardService {
         if (player.hasRelicReady("new_moonphase")) {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Msg.of("scs.reminder.moon")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(lang),
+                    Msg.of("scs.reminder.moon").withPlayer(player).build(lang),
                     List.of(AeternaAbilityHandler.getNewMoonButton(player), Buttons.declineDeleteButtons(lang)));
         }
         if (!winnuHero && !isOverrule) {
@@ -1192,8 +1192,8 @@ public class PlayStrategyCardService {
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
         Button buildButton =
                 Buttons.green("constructionPrimary_produce", Msg.of("scs.construction.useProduction.button"), lang);
-        Button sdButton =
-                Buttons.green("construction_spacedock", Msg.of("scs.controls.dock.button"), lang, UnitEmojis.spacedock);
+        Button sdButton = Buttons.green(
+                "construction_spacedock", Msg.of("common.place1SpaceDock.button"), lang, UnitEmojis.spacedock);
         Button pdsButton = Buttons.green("construction_pds", Msg.of("common.place1Pds.button"), lang, UnitEmojis.pds);
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonBlue(sc, lang);
         if (game.isMonumentToTheAgesMode()) {
@@ -1322,9 +1322,7 @@ public class PlayStrategyCardService {
         Button start = Buttons.red(
                 player.factionButtonChecker() + "startSplice_6", Msg.of("scs.twilightsFall.startSplice.button"), lang);
         Button refreshButton = Buttons.green(
-                player.factionButtonChecker() + "primaryOfAnarchy7",
-                Msg.of("scs.twilightsFall.resolveProduction.button"),
-                lang);
+                player.factionButtonChecker() + "primaryOfAnarchy7", Msg.of("scs.actions.production.button"), lang);
         Button participate =
                 Buttons.blue("participateInSplice_6", Msg.of("scs.twilightsFall.participateInSplice.button"), lang);
         Button homeBuild = Buttons.green("warfareTeBuild", Msg.of("common.buildHome.button"), lang);
@@ -1452,8 +1450,8 @@ public class PlayStrategyCardService {
      */
     private static List<Button> getConstructionButtons(int sc, Game game, SupportedLanguage lang) {
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
-        Button sdButton =
-                Buttons.green("construction_spacedock", Msg.of("scs.controls.dock.button"), lang, UnitEmojis.spacedock);
+        Button sdButton = Buttons.green(
+                "construction_spacedock", Msg.of("common.place1SpaceDock.button"), lang, UnitEmojis.spacedock);
         Button pdsButton = Buttons.green("construction_pds", Msg.of("common.place1Pds.button"), lang, UnitEmojis.pds);
         Button noFollowButton = StrategyCardPlayMessages.noFollowButtonBlue(sc, lang);
         if (game.isFacilitiesMode()) {
@@ -1598,8 +1596,8 @@ public class PlayStrategyCardService {
         Button followButton = StrategyCardPlayMessages.followButton(sc, lang);
         Button buildButton =
                 Buttons.green("constructionPrimary_produce", Msg.of("scs.construction.useProduction.button"), lang);
-        Button sdButton =
-                Buttons.green("construction_spacedock", Msg.of("scs.controls.dock.button"), lang, UnitEmojis.spacedock);
+        Button sdButton = Buttons.green(
+                "construction_spacedock", Msg.of("common.place1SpaceDock.button"), lang, UnitEmojis.spacedock);
         Button pdsButton = Buttons.green("construction_pds", Msg.of("common.place1Pds.button"), lang, UnitEmojis.pds);
         Button monumentButton = Buttons.green(
                 "construction_monument", Msg.of("common.place1Monument.button"), lang, UnitEmojis.Monument);

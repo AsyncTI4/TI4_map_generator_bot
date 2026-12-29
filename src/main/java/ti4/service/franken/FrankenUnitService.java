@@ -9,6 +9,9 @@ import ti4.draft.DraftCategory;
 import ti4.game.Player;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -22,9 +25,9 @@ public class FrankenUnitService {
     public static boolean isDuplicateUnitCombiningEnabled(Player player) {
         return player != null
                 && player.getGame() != null
-                && player.getGame().isFrankenGame()
+                && "true".equals(player.getGame().getStoredValue(COMBINE_DUPLICATE_UNIT_TYPES))
                 && !player.getGame().isTwilightsFallMode()
-                && "true".equals(player.getGame().getStoredValue(COMBINE_DUPLICATE_UNIT_TYPES));
+                && player.getGame().isFrankenGame();
     }
 
     public static boolean researchMatchingUnitUpgrades(Player player, String techID) {
@@ -85,15 +88,23 @@ public class FrankenUnitService {
 
     public static void addUnits(
             GenericInteractionCreateEvent event, Player player, List<String> unitIDs, boolean dupes) {
-        StringBuilder sb = new StringBuilder(player.getRepresentation()).append(" added units:\n");
+        SupportedLanguage language = Lang.of(player);
+        StringBuilder sb = new StringBuilder(
+                        Msg.of("setup.frankenUnit.added").withPlayer(player).build(player))
+                .append('\n');
         for (String unitID : unitIDs) {
             if (VeiledHeartService.canBeVeiled(player.getGame(), unitID)) {
                 VeiledHeartService.addVeiledCard(player, unitID);
-                sb.append("> ").append(" veiled unit (reveal using the button in the `#cards-info` thread)");
+                sb.append("> ")
+                        .append(Msg.of("setup.frankenUnit.veiled").build(language))
+                        .append('\n');
                 continue;
             }
             if (player.ownsUnit(unitID)) {
-                sb.append("> ").append(unitID).append(" (player had this unit)");
+                sb.append("> ")
+                        .append(Msg.of("setup.frankenUnit.alreadyOwned")
+                                .with("id", unitID)
+                                .build(player));
             } else {
                 UnitModel unitModel = Mapper.getUnit(unitID);
                 if (!dupes && !isDuplicateUnitCombiningEnabled(player)) {
@@ -106,8 +117,8 @@ public class FrankenUnitService {
                             player.getGame(),
                             category,
                             unitID,
-                            unitModel.getNameRepresentation(),
-                            unitModel.getUnitRepresentation());
+                            unitModel.getNameRepresentation(null, language),
+                            unitModel.getUnitRepresentation(language));
                 }
                 sb.append("> ").append(unitText);
                 player.addOwnedUnitByID(unitID);
@@ -125,14 +136,23 @@ public class FrankenUnitService {
     }
 
     public static void removeUnits(GenericInteractionCreateEvent event, Player player, List<String> unitIDs) {
-        StringBuilder sb = new StringBuilder(player.getRepresentation()).append(" removed units:\n");
+        StringBuilder sb = new StringBuilder(
+                        Msg.of("setup.frankenUnit.removed").withPlayer(player).build(player))
+                .append('\n');
         for (String unitID : unitIDs) {
             if (player.getGame().isVeiledHeartMode() && VeiledHeartService.hasVeiledCard(player, unitID)) {
                 VeiledHeartService.removeVeiledCard(player, unitID);
-                sb.append("> veiled ").append(unitID);
+                sb.append("> ")
+                        .append(Msg.of("setup.frankenUnit.veiledRemoved")
+                                .with("id", unitID)
+                                .build(player))
+                        .append('\n');
             } else {
                 if (!player.ownsUnit(unitID)) {
-                    sb.append("> ").append(unitID).append(" (player did not have this unit)");
+                    sb.append("> ")
+                            .append(Msg.of("setup.frankenUnit.missing")
+                                    .with("id", unitID)
+                                    .build(player));
                 } else {
                     sb.append("> ").append(unitID);
                 }

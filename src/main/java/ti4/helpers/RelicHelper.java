@@ -164,7 +164,7 @@ public class RelicHelper {
         player.addRelic(relicID);
         RelicModel relicModel = Mapper.getRelic(relicID);
         Msg gained = Msg.of("explore.relic.gained")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("relic", Arg.model(ModelType.RELIC, relicID))
                 .with("verb", verb);
         String message = gained.build(player);
@@ -233,9 +233,8 @@ public class RelicHelper {
             case "shard" -> {
                 Integer poIndex = game.addCustomPO(CustomObjective.SHARD_OF_THE_THRONE, 1);
                 game.scorePublicObjective(player.getUserID(), poIndex);
-                helpMessage.add(Msg.of("explore.relic.shard.scored")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .build(player));
+                helpMessage.add(
+                        Msg.of("explore.relic.shard.scored").withPlayer(player).build(player));
             }
             case "quantumcore" -> {
                 String primaryBT = player.getBreakthroughID();
@@ -266,7 +265,7 @@ public class RelicHelper {
                     MessageHelper.sendMessageToCorrectChannelWithButtons(
                             player,
                             Msg.of("explore.relic.bookOfLatvinia.propagation")
-                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                    .withPlayer(player)
                                     .with("tokens", player.getCCRepresentation()),
                             buttons);
                     game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
@@ -303,7 +302,7 @@ public class RelicHelper {
                             MessageHelper.sendMessageToCorrectChannelWithButtons(
                                     player,
                                     Msg.of("explore.relic.bookOfLatvinia.nothingToResearch")
-                                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                                            .withPlayer(player)
                                             .with("tokens", player.getCCRepresentation()),
                                     buttons);
                             game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
@@ -357,7 +356,7 @@ public class RelicHelper {
             game.unscorePublicObjective(p1.getUserID(), shardCustomPOName);
             if (officialShard) {
                 MessageHelper.sendMessageToCorrectChannel(
-                        p1, Msg.of("explore.relic.shard.lost").withPlayer(p1, PlayerForm.REPRESENTATION));
+                        p1, Msg.of("explore.relic.shard.lost").withPlayer(p1));
             } else {
                 String msg = p1.getRepresentation() + " lost 1 point due to losing _"
                         + CustomObjective.englishName(shardCustomPOName) + "_.";
@@ -402,11 +401,11 @@ public class RelicHelper {
         String p1 = sender.getRepresentationNoPing();
         String p2 = receiver.getRepresentationNoPing();
         String message = Msg.of("explore.relic.fragments.sent")
-                .with("sender", Arg.raw(p1))
-                .with("receiver", Arg.raw(p2))
-                .with("count", Arg.count(count))
-                .with("trait", Arg.raw(trait))
-                .with("emoji", Arg.raw(String.valueOf(ExploreEmojis.getFragEmoji(trait))))
+                .with("sender", p1)
+                .with("receiver", p2)
+                .with("count", count)
+                .with("trait", trait)
+                .with("emoji", ExploreEmojis.getFragEmoji(trait))
                 .build(receiver);
         if (!game.isFowMode() && !(event instanceof ButtonInteractionEvent)) {
             MessageHelper.sendMessageToChannel(receiver.getCorrectChannel(), message);
@@ -422,9 +421,9 @@ public class RelicHelper {
                     sender,
                     receiver,
                     Msg.of("transaction.fow.object.relicFragments")
-                            .with("count", Arg.count(count))
-                            .with("trait", Arg.raw(trait))
-                            .with("emoji", Arg.raw(String.valueOf(ExploreEmojis.getFragEmoji(trait)))));
+                            .with("count", count)
+                            .with("trait", trait)
+                            .with("emoji", ExploreEmojis.getFragEmoji(trait)));
         }
         TransactionHelper.checkTransactionLegality(game, sender, receiver);
         LieInWaitService.check(sender, receiver, game);
@@ -449,8 +448,8 @@ public class RelicHelper {
             text = new StringBuilder(Msg.of("explore.relic.remaining.none").build(lang));
         } else {
             text = new StringBuilder(Msg.of("explore.relic.remaining.header")
-                    .with("count", Arg.raw(String.valueOf(deckCount)))
-                    .with("chance", Arg.raw(formatPercent.format(deckDrawChance)))
+                    .with("count", deckCount)
+                    .with("chance", formatPercent.format(deckDrawChance))
                     .build(lang));
             Collections.sort(allRelics);
             int x = 1;

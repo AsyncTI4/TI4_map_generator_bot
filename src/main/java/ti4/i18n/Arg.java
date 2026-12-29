@@ -1,5 +1,6 @@
 package ti4.i18n;
 
+import java.util.List;
 import java.util.Objects;
 import javax.annotation.Nullable;
 import ti4.game.Player;
@@ -23,7 +24,7 @@ public final class Arg {
         FACTION_EMOJI_OR_COLOR
     }
 
-    public sealed interface Value permits PlayerName, Model, Count, Decimal, Emoji, Raw, SlashCommand {}
+    public sealed interface Value permits PlayerName, Model, Emoji, Raw, SlashCommand, Msg {}
 
     public record PlayerName(
             Player player,
@@ -46,17 +47,16 @@ public final class Arg {
         }
     }
 
-    public record Count(long value) implements Value {}
-
-    public record Decimal(double value) implements Value {}
-
     public record Emoji(String text) implements Value {}
 
-    public record SlashCommand(String text) implements Value {
+    public record SlashCommand(String text, List<CommandOption> options) implements Value {
         public SlashCommand {
             Objects.requireNonNull(text, "text");
+            options = List.copyOf(options);
         }
     }
+
+    public record CommandOption(String name, String value) {}
 
     public record Raw(String text) implements Value {
         public Raw {
@@ -91,20 +91,16 @@ public final class Arg {
         return new Model(ModelType.COLOR, color);
     }
 
-    public static Value count(long n) {
-        return new Count(n);
-    }
-
-    public static Value number(double d) {
-        return new Decimal(d);
-    }
-
     public static Value emoji(TI4Emoji emoji) {
         return new Emoji(String.valueOf(emoji));
     }
 
     public static Value command(String text) {
-        return new SlashCommand(text);
+        return new SlashCommand(text, List.of());
+    }
+
+    public static Value command(String text, List<CommandOption> options) {
+        return new SlashCommand(text, options);
     }
 
     public static Value raw(String preEscaped) {

@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.Locale;
 import javax.annotation.Nullable;
 import ti4.game.Player;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.FactionIcons;
 import ti4.image.draw.ImageText;
 import ti4.image.io.Fonts;
@@ -66,7 +68,14 @@ public final class LawsBand {
 
     private LawsBand() {}
 
-    public static Drawn draw(Graphics2D g2, PlayerAreaStyle style, List<Card> cards, int x, int y, int width) {
+    public static Drawn draw(
+            Graphics2D g2,
+            PlayerAreaStyle style,
+            List<Card> cards,
+            int x,
+            int y,
+            int width,
+            SupportedLanguage language) {
         if (cards.isEmpty()) {
             return new Drawn(y, List.of());
         }
@@ -91,7 +100,7 @@ public final class LawsBand {
         int height = rowTop - GAP + PAD - y;
         ScoringBand.drawBackground(g2, style, x, y, width, height);
         for (int index = 0; index < cards.size(); index++) {
-            drawCard(g2, style, cards.get(index), bounds.get(index));
+            drawCard(g2, style, cards.get(index), bounds.get(index), language);
         }
         return new Drawn(y + height, bounds);
     }
@@ -103,7 +112,8 @@ public final class LawsBand {
         return TITLE_BASELINE + (titleLines - 1) * TITLE_LINE + BODY_GAP + bodyLines * BODY_LINE + tokens + PAD;
     }
 
-    private static void drawCard(Graphics2D g2, PlayerAreaStyle style, Card card, Rectangle box) {
+    private static void drawCard(
+            Graphics2D g2, PlayerAreaStyle style, Card card, Rectangle box, SupportedLanguage language) {
         Color accent = card.kind() == Kind.LAW ? LAW : EVENT;
         Shape frame = ScoringBand.shape(style, box.x, box.y, box.width, box.height, 12);
         if (style == PlayerAreaStyle.DRAWN) {
@@ -117,7 +127,7 @@ public final class LawsBand {
             g2.setColor(DossierPaint.withAlpha(accent, 150));
             g2.draw(frame);
         }
-        DossierPaint.caption(g2, caption(card), box.x + INSET, box.y + CAPTION_BASELINE);
+        DossierPaint.caption(g2, caption(card, language), box.x + INSET, box.y + CAPTION_BASELINE);
         drawIcon(g2, card, box);
         int baseline = box.y + TITLE_BASELINE;
         g2.setFont(Fonts.ti(TITLE_SIZE));
@@ -136,10 +146,15 @@ public final class LawsBand {
         drawTokens(g2, card, box, baseline + BODY_GAP);
     }
 
-    private static String caption(Card card) {
-        String kind = card.kind() == Kind.LAW ? "LAW" : "EVENT";
+    private static String caption(Card card, SupportedLanguage language) {
+        String kind = (card.kind() == Kind.LAW ? Msg.of("image.law.law") : Msg.of("image.law.event")).build(language);
         String number = card.number() > 0 ? " (" + card.number() + ")" : "";
-        String elected = card.electedLabel() == null ? "" : " · ELECTED: " + card.electedLabel();
+        String elected = card.electedLabel() == null
+                ? ""
+                : " · "
+                        + Msg.of("image.law.elected")
+                                .with("elected", card.electedLabel())
+                                .build(language);
         return (kind + number + elected).toUpperCase(Locale.ROOT);
     }
 

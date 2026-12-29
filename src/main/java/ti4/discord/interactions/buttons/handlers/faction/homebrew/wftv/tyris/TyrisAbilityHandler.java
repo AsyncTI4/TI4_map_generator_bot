@@ -16,7 +16,6 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -189,7 +188,7 @@ public class TyrisAbilityHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.tyrisAbility.useButtonsToChooseTheFighters")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("system", destTile.getRepresentationForButtons(game, player))
                         .build(game),
                 buttons);
@@ -208,7 +207,7 @@ public class TyrisAbilityHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.tyrisAbility.moved1FighterFromToUsing")
-                        .with("faction", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR))
+                        .withFaction(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                         .with("system", srcTile.getRepresentationForButtons(game, player))
                         .with("system2", destTile.getRepresentationForButtons(game, player))
                         .build(game));

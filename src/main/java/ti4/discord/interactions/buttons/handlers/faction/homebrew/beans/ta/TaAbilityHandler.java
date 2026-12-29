@@ -281,9 +281,9 @@ public class TaAbilityHandler {
         CommanderUnlockCheckService.checkPlayer(player, "ta");
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("homebrew.taAbility.attachedTo")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .with("getDesignName", getDesignName(design))
+                Msg.of("common.attachedTo")
+                        .withPlayer(player)
+                        .with("name", getDesignName(design))
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);

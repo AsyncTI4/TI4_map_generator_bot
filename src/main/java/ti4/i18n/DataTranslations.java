@@ -29,11 +29,13 @@ public final class DataTranslations {
     private record Key(SupportedLanguage language, ModelType type, String id) {}
 
     private static final String HOMEBREW_FILE_PREFIX = "homebrew_";
+    private static final String HOMEBREW_REWORK_FILE_PREFIX = "homebrew_rework_";
 
     private enum NamePriority {
         OFFICIAL,
         TWILIGHTS_FALL,
-        HOMEBREW
+        HOMEBREW,
+        HOMEBREW_REWORK
     }
 
     private record NameKey(SupportedLanguage language, ModelType type, String name) {}
@@ -41,12 +43,12 @@ public final class DataTranslations {
     private final Map<Key, Map<String, String>> entries;
     private final Map<NameKey, String> idsByUnambiguousName;
 
-    private DataTranslations(Map<Key, Map<String, String>> entries, Set<Key> homebrewKeys) {
+    private DataTranslations(Map<Key, Map<String, String>> entries, Map<Key, NamePriority> homebrewPriorities) {
         this.entries = Map.copyOf(entries);
         Map<NameKey, Key> keysByName = new HashMap<>();
         Set<NameKey> ambiguousNames = new HashSet<>();
         List<String> aliasFields = List.of("name", "artworkName");
-        Comparator<Key> byPriority = Comparator.comparing(key -> priority(key, homebrewKeys));
+        Comparator<Key> byPriority = Comparator.comparing(key -> priority(key, homebrewPriorities));
         entries.entrySet().stream().sorted(Map.Entry.comparingByKey(byPriority)).forEach(entry -> {
             Key key = entry.getKey();
             for (String field : aliasFields) {
@@ -67,9 +69,16 @@ public final class DataTranslations {
                         Map.Entry::getKey, entry -> entry.getValue().id()));
     }
 
-    private static NamePriority priority(Key key, Set<Key> homebrewKeys) {
-        if (homebrewKeys.contains(key)) return NamePriority.HOMEBREW;
+    private static NamePriority priority(Key key, Map<Key, NamePriority> homebrewPriorities) {
+        NamePriority homebrewPriority = homebrewPriorities.get(key);
+        if (homebrewPriority != null) return homebrewPriority;
         return isTwilightsFallId(key.id()) ? NamePriority.TWILIGHTS_FALL : NamePriority.OFFICIAL;
+    }
+
+    @Nullable
+    private static NamePriority homebrewPriority(String fileName) {
+        if (fileName.startsWith(HOMEBREW_REWORK_FILE_PREFIX)) return NamePriority.HOMEBREW_REWORK;
+        return fileName.startsWith(HOMEBREW_FILE_PREFIX) ? NamePriority.HOMEBREW : null;
     }
 
     private static boolean isTwilightsFallId(String id) {
@@ -82,7 +91,7 @@ public final class DataTranslations {
     }
 
     public static DataTranslations empty() {
-        return new DataTranslations(Map.of(), Set.of());
+        return new DataTranslations(Map.of(), Map.of());
     }
 
     public static DataTranslations load(Path root) throws IOException {
@@ -90,19 +99,20 @@ public final class DataTranslations {
             return empty();
         }
         Map<Key, Map<String, String>> entries = new HashMap<>();
-        Set<Key> homebrewKeys = new HashSet<>();
+        Map<Key, NamePriority> homebrewPriorities = new HashMap<>();
         try (var paths = Files.walk(root)) {
             for (Path file : paths.filter(Files::isRegularFile)
                     .filter(path -> path.getFileName().toString().endsWith(".json"))
                     .sorted()
                     .toList()) {
-                loadFile(file, root.relativize(file), entries, homebrewKeys);
+                loadFile(file, root.relativize(file), entries, homebrewPriorities);
             }
         }
-        return new DataTranslations(entries, homebrewKeys);
+        return new DataTranslations(entries, homebrewPriorities);
     }
 
-    private static void loadFile(Path file, Path relative, Map<Key, Map<String, String>> entries, Set<Key> homebrewKeys)
+    private static void loadFile(
+            Path file, Path relative, Map<Key, Map<String, String>> entries, Map<Key, NamePriority> homebrewPriorities)
             throws IOException {
         if (relative.getNameCount() != 3) {
             throw invalid(relative, "expected a language directory and a model folder");
@@ -124,7 +134,7 @@ public final class DataTranslations {
         if (!document.isObject()) {
             throw invalid(relative, "expected an object keyed by model ID");
         }
-        boolean homebrew = relative.getFileName().toString().startsWith(HOMEBREW_FILE_PREFIX);
+        NamePriority homebrewPriority = homebrewPriority(relative.getFileName().toString());
         for (var entry : document.properties()) {
             String id = entry.getKey();
             if (!id.equals(type.baseId(id))) {
@@ -135,7 +145,7 @@ public final class DataTranslations {
             if (entries.putIfAbsent(key, fields) != null) {
                 throw invalid(relative, "duplicate model ID " + id);
             }
-            if (homebrew) homebrewKeys.add(key);
+            if (homebrewPriority != null) homebrewPriorities.put(key, homebrewPriority);
         }
     }
 

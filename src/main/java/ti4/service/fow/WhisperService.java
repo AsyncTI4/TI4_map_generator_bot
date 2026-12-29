@@ -35,9 +35,7 @@ public class WhisperService {
             feedbackChannel = player.getCardsInfoThread();
             MessageHelper.sendMessageToChannel(
                     feedbackChannel,
-                    Msg.of("fow.whisper.hint")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game));
+                    Msg.of("fow.whisper.hint").withPlayer(player).build(game));
         }
         if (!game.isFowMode()) {
             player1 = player.getFactionEmoji() + "(" + StringUtils.capitalize(player.getFaction()) + ") " + player1;
@@ -63,8 +61,8 @@ public class WhisperService {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
                             Msg.of("fow.whisper.first")
-                                    .with("sender", player.getFactionEmoji())
-                                    .with("target", player_.getFactionEmoji())
+                                    .with("sender", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                                    .with("target", Arg.player(player_, PlayerForm.FACTION_EMOJI))
                                     .build(game));
                     game.setStoredValue(key, "1");
                 } else {
@@ -75,8 +73,8 @@ public class WhisperService {
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
                                 Msg.of("fow.whisper.count")
-                                        .with("sender", player.getFactionEmoji())
-                                        .with("target", player_.getFactionEmoji())
+                                        .with("sender", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                                        .with("target", Arg.player(player_, PlayerForm.FACTION_EMOJI))
                                         .with("count", num)
                                         .build(game));
                     }

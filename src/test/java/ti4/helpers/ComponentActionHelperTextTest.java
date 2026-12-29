@@ -23,7 +23,7 @@ class ComponentActionHelperTextTest extends BaseTi4Test {
     void infernoKeepsItsTrailingSpaceAndNewline() {
         int cc = 3;
         String spent = msg("turn.componentAction.inferno.spent")
-                .with("emoji", "F")
+                .with("faction", "F")
                 .with("muaat", "M")
                 .with("flagship", "FS")
                 .with("before", String.valueOf(cc))
@@ -32,8 +32,8 @@ class ComponentActionHelperTextTest extends BaseTi4Test {
         assertThat(spent)
                 .isEqualTo("F" + " spent 1 strategy token using " + "M" + "FS" + "The Inferno (" + cc + "->" + (cc - 1)
                         + ") \n");
-        String produced = msg("turn.componentAction.inferno.produced")
-                .with("cruiser", "CR")
+        String produced = msg("common.producedUnitInTile")
+                .with("unit", "CR")
                 .with("system", "S")
                 .build(SupportedLanguage.EN);
         assertThat(spent + produced).endsWith(") \nProduced 1 CR in tile S.");
@@ -55,7 +55,7 @@ class ComponentActionHelperTextTest extends BaseTi4Test {
     void orbitalDropMatches() {
         int cc = 1000;
         assertThat(msg("turn.componentAction.orbitalDrop.spent")
-                        .with("emoji", "F")
+                        .with("faction", "F")
                         .with("sol", "SOL")
                         .with("before", String.valueOf(cc))
                         .with("after", String.valueOf(cc - 1))

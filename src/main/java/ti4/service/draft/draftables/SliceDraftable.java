@@ -17,12 +17,14 @@ import ti4.helpers.settingsFramework.menus.SettingsMenu;
 import ti4.helpers.settingsFramework.menus.SliceDraftableSettings;
 import ti4.helpers.settingsFramework.menus.SliceDraftableSettings.MapGenerationMode;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
 import ti4.model.MapTemplateModel;
 import ti4.service.draft.DraftChoice;
 import ti4.service.draft.DraftManager;
+import ti4.service.draft.DraftMessages;
 import ti4.service.draft.DraftSliceHelper;
 import ti4.service.draft.DraftSpec;
 import ti4.service.draft.DraftableType;
@@ -87,7 +89,7 @@ public class SliceDraftable extends SinglePickDraftable {
     public String handleCustomCommand(
             GenericInteractionCreateEvent event, DraftManager draftManager, String playerUserId, String commandKey) {
 
-        return "Unknown command: " + commandKey;
+        return DraftMessages.unknownCommand(draftManager, commandKey);
     }
 
     @Override
@@ -124,8 +126,10 @@ public class SliceDraftable extends SinglePickDraftable {
     public String validateState(DraftManager draftManager) {
         int numPlayers = draftManager.getPlayerStates().size();
         if (slices.size() < numPlayers) {
-            return "Number of slices (" + slices.size() + ") is less than number of players (" + numPlayers
-                    + "). Add more slices with `/draft slice add`.";
+            return Msg.of("setup.draft.problem.fewSlices")
+                    .with("count", slices.size())
+                    .with("players", numPlayers)
+                    .build(draftManager.getGame());
         }
 
         return super.validateState(draftManager);
@@ -141,11 +145,11 @@ public class SliceDraftable extends SinglePickDraftable {
     @Override
     public String applySetupMenuChoices(GenericInteractionCreateEvent event, SettingsMenu menu) {
         if (!(menu instanceof DraftSystemSettings draftSystemSettings)) {
-            return "Error: Could not find parent draft system settings.";
+            return DraftMessages.missingSettings(event);
         }
         Game game = draftSystemSettings.getGame();
         if (game == null) {
-            return "Error: Could not find game instance.";
+            return DraftMessages.missingGame(event);
         }
         SliceDraftableSettings sliceSettings = draftSystemSettings.getSliceSettings();
 
@@ -153,7 +157,7 @@ public class SliceDraftable extends SinglePickDraftable {
                 && !sliceSettings.getParsedSlices().isEmpty()) {
             MapTemplateModel mapTemplate = sliceSettings.getMapTemplate().getValue();
             if (mapTemplate == null) {
-                return "Error: No map template selected to shape preset slices.";
+                return Msg.of("setup.sliceDraftable.noPresetTemplate").build(game);
             }
             game.setMapTemplateID(mapTemplate.getID());
             slices.addAll(sliceSettings.getParsedSlices());
@@ -169,8 +173,11 @@ public class SliceDraftable extends SinglePickDraftable {
         } else if (sliceSettings.getMapGenerationMode().getValue() == MapGenerationMode.Milty) {
             return doMiltyGeneration(event, game, draftSystemSettings);
         } else {
-            return "Error: Unknown map generation mode: "
-                    + sliceSettings.getMapGenerationMode().getValue();
+            return Msg.of("setup.sliceDraftable.unknownMode")
+                    .with(
+                            "mode",
+                            String.valueOf(sliceSettings.getMapGenerationMode().getValue()))
+                    .build(game);
         }
     }
 
@@ -179,10 +186,12 @@ public class SliceDraftable extends SinglePickDraftable {
         NucleusSliceDraftableSettings nucleusSettings = sliceSettings.getNucleusSettings();
         MapTemplateModel mapTemplate = sliceSettings.getMapTemplate().getValue();
         if (mapTemplate == null) {
-            return "Error: No map template selected.";
+            return Msg.of("setup.sliceDraftable.noTemplateSelected").build(game);
         } else if (mapTemplate.getPlayerCount() != playerCount) {
-            return "The selected map template " + mapTemplate.getAlias() + " is for a different number of players than "
-                    + playerCount;
+            return Msg.of("setup.sliceDraftable.templatePlayers")
+                    .with("template", mapTemplate.getAlias())
+                    .with("players", playerCount)
+                    .build(game);
         }
 
         // Check if presets are provided - if so, use them directly instead of generating
@@ -220,9 +229,11 @@ public class SliceDraftable extends SinglePickDraftable {
         // Nucleus generation expects the map template to be set on the game
         game.setMapTemplateID(mapTemplate.getAlias());
 
-        String specError = NucleusSpecs.validateSpecsForGame(specs, game);
+        Msg specError = NucleusSpecs.validateSpecsForGame(specs, game);
         if (specError != null) {
-            return "Error in nucleus/slice settings: " + specError;
+            return Msg.of("setup.sliceDraftable.nucleusSettings")
+                    .with("problem", specError)
+                    .build(game);
         }
 
         // Ensure we can't start yet
@@ -234,9 +245,11 @@ public class SliceDraftable extends SinglePickDraftable {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Msg.of("setup.sliceDraftable.weCouldnTGenerateAcceptable")
-                                .with("outcome", String.valueOf(outcome.failureReason()))
+                                .with("outcome", outcome.failureReason())
                                 .build(game));
-                BotLogger.info(new LogOrigin(game), "Nucleus generation failed: " + outcome.failureReason());
+                BotLogger.info(
+                        new LogOrigin(game),
+                        "Nucleus generation failed: " + outcome.failureReason().build(SupportedLanguage.EN));
                 return;
             }
             if (outcome.slices() == null) {
@@ -255,7 +268,8 @@ public class SliceDraftable extends SinglePickDraftable {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                "## Generating nucleus and slices!\nThis may take a couple moments\n-# if it fails, you can try again, maybe adjusting settings to be more lax, or ping a bothelper.");
+                Msg.of("setup.sliceDraftable.generating").with("what", "nucleus"),
+                game);
 
         return null;
     }
@@ -289,7 +303,8 @@ public class SliceDraftable extends SinglePickDraftable {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                "## Using preset nucleus and slices!\nPreset map and " + presetSlices.size() + " slices loaded.");
+                Msg.of("setup.sliceDraftable.presetNucleus").with("count", presetSlices.size()),
+                game);
 
         // Immediately allow draft to start since we're not waiting for generation
         game.getDraftManager().tryStartDraft();
@@ -320,14 +335,15 @@ public class SliceDraftable extends SinglePickDraftable {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                "## Generating slices!\nThis may take a couple moments\n-# if it fails, you can try again, maybe adjusting settings to be more lax, or ping a bothelper.");
+                Msg.of("setup.sliceDraftable.generating").with("what", "slices"),
+                game);
         return null;
     }
 
     @Override
     public String whatsStoppingDraftStart(DraftManager draftManager) {
         if (slices == null || slices.isEmpty()) {
-            return "No slices have been defined. Use `/draft slice add` to add slices (or wait for generation to finish).";
+            return Msg.of("setup.draft.problem.noSlices").build(draftManager.getGame());
         }
         return super.whatsStoppingDraftStart(draftManager);
     }

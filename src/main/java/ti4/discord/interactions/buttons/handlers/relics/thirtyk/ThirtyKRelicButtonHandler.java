@@ -335,7 +335,7 @@ class ThirtyKRelicButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.thirtyKRelic.targetNoLongerValidSo")
-                        .with("relic", (relic == null ? relicID : relic.getName()))
+                        .with("relic", (relic == null ? relicID : relic.localizedName(Lang.of(event, null))))
                         .build(Lang.of(event, null)));
         ButtonHelper.deleteMessage(event);
     }

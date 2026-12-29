@@ -17,6 +17,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.DiceHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.CombatRollService;
@@ -58,9 +60,14 @@ public class NokarUnitHandler {
                     game.isFowMode() || event == null ? batch.owner().getCorrectChannel() : event.getMessageChannel();
             MessageHelper.sendMessageToChannel(
                     channel,
-                    batch.owner().getRepresentationNoPing() + " rolled for " + entry.getValue() + " destroyed _Sabre "
-                            + (batch.threshold() == 7 ? "II" : "I") + "_ (" + batch.threshold() + "+): " + rolls
-                            + "\nProduced " + hits + (hits == 1 ? " hit" : " hits") + " against the opponent's ships.");
+                    Msg.of("homebrew.sabre.rolled")
+                            .withPlayer(batch.owner(), PlayerForm.REPRESENTATION_NO_PING)
+                            .with("count", entry.getValue())
+                            .with("version", batch.threshold() == 7 ? "II" : "I")
+                            .with("threshold", batch.threshold())
+                            .with("rolls", rolls)
+                            .with("hits", hits)
+                            .build(game));
             if (hits > 0) offerHitAssignment(event, game, batch.owner(), batch.tile(), hits, channel);
         }
     }
@@ -73,7 +80,8 @@ public class NokarUnitHandler {
             return;
         }
         if (opponents.isEmpty()) {
-            MessageHelper.sendMessageToChannel(channel, "There is no opposing player available to assign these hits.");
+            MessageHelper.sendMessageToChannel(
+                    channel, Msg.of("homebrew.sabre.noOpponent").build(game));
             return;
         }
         List<Button> buttons = new ArrayList<>();
@@ -87,7 +95,9 @@ public class NokarUnitHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 channel,
-                owner.getRepresentationNoPing() + ", select the combat opponent to assign the _Sabre_ hits:",
+                Msg.of("homebrew.sabre.chooseOpponent")
+                        .withPlayer(owner, PlayerForm.REPRESENTATION_NO_PING)
+                        .build(game),
                 buttons);
     }
 
@@ -115,7 +125,8 @@ public class NokarUnitHandler {
         Tile tile = game.getTileByPosition(parts[0]);
         Player opponent = game.getPlayerFromColorOrFaction(parts[2]);
         if (tile == null || opponent == null || opponent == player) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "That combat opponent is no longer available.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, Msg.of("homebrew.sabre.opponentUnavailable").build(game));
             return;
         }
         CombatRollService.sendSpaceAssignHitsButtons(event, game, opponent, tile, Integer.parseInt(parts[1]));

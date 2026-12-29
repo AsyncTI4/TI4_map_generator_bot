@@ -31,8 +31,8 @@ class PromissoryNoteTextTest extends BaseTi4Test {
                         + "). Please follow up with the player if this number seems off.";
                 assertThat(en(Msg.of("transaction.pn.tradeAgreement.gainedFog")
                                 .with("player", Arg.raw(P))
-                                .with("oldTg", Arg.count(oldTGs))
-                                .with("newTg", Arg.count(oldTGs + comms))))
+                                .with("oldTg", oldTGs)
+                                .with("newTg", oldTGs + comms)))
                         .isEqualTo(oldFog);
 
                 String old = P + " played the _Trade Agreement_ belonging to " + O + ", taking their " + comms
@@ -41,9 +41,9 @@ class PromissoryNoteTextTest extends BaseTi4Test {
                 assertThat(en(Msg.of("transaction.pn.tradeAgreement.gained")
                                 .with("player", Arg.raw(P))
                                 .with("owner", Arg.raw(O))
-                                .with("commodities", Arg.count(comms))
-                                .with("oldTg", Arg.count(oldTGs))
-                                .with("newTg", Arg.count(oldTGs + comms))))
+                                .with("commodities", comms)
+                                .with("oldTg", oldTGs)
+                                .with("newTg", oldTGs + comms)))
                         .isEqualTo(old);
             }
         }
@@ -66,7 +66,7 @@ class PromissoryNoteTextTest extends BaseTi4Test {
 
     @Test
     void playLabelsMatch() {
-        assertThat(en(Msg.of("transaction.pn.play.button").with("pn", Arg.raw("Trade Agreement"))))
+        assertThat(en(Msg.of("common.play.button").with("card", Arg.raw("Trade Agreement"))))
                 .isEqualTo("Play Trade Agreement");
         assertThat(en(Msg.of("transaction.pn.play.colored.button")
                         .with("color", Arg.raw("red"))
@@ -85,8 +85,8 @@ class PromissoryNoteTextTest extends BaseTi4Test {
                 .isEqualTo("Please choose the fragments you wish to purge. ");
         assertThat(en(Msg.of("transaction.command.multipleMatches")))
                 .isEqualTo("More than one promissory note matches that name. Use the note ID.");
-        assertThat(en(Msg.of("transaction.command.noSuchIdNoPeriod")))
-                .isEqualTo("No such promissory note ID found, please retry");
+        assertThat(en(Msg.of("transaction.command.noSuchId")))
+                .isEqualTo("No such promissory note ID found, please retry.");
         assertThat(en(Msg.of("transaction.pn.raghsCall.prompt").with("player", Arg.raw(P))))
                 .isEqualTo(P + ", please choose a planet to _Ragh's Call_ on.");
     }

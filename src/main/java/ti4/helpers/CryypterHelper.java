@@ -29,7 +29,6 @@ import ti4.game.Tile;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -52,7 +51,7 @@ import ti4.service.unit.CheckUnitContainmentService;
 public final class CryypterHelper {
     // Revised Politics SC
     public static List<Button> getCryypterSC3Buttons(int sc, SupportedLanguage lang) {
-        Button followButton = Buttons.green("sc_follow_" + sc, Msg.of("scs.follow.spendToken.button"), lang);
+        Button followButton = Buttons.green("sc_follow_" + sc, Msg.of("common.spendStrategyToken.button"), lang);
         Button noFollowButton = Buttons.blue("sc_no_follow_" + sc, Msg.of("scs.follow.notFollowing.button"), lang);
         Button drawCards = Buttons.gray(
                 "cryypterSC3Draw", Msg.of("common.cryypter.drawActionCards.button"), lang, CardEmojis.ActionCard);
@@ -688,7 +687,7 @@ public final class CryypterHelper {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("common.cryypter.movedWormholeTo")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("emoji", MiscEmojis.getCreussWormhole(tokenName))
                         .with("type", type)
                         .with("system", tile.getRepresentationForButtons(game, player))

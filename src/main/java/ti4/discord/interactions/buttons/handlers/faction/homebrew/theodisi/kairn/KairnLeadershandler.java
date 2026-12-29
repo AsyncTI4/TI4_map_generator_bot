@@ -19,7 +19,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
@@ -361,9 +360,9 @@ public class KairnLeadershandler {
         for (String trait : List.of("cultural", "hazardous", "industrial")) {
             buttons.add(Buttons.gray(
                     player.factionButtonChecker() + "movedNExplored_filler_" + planetName + "_" + trait,
-                    Msg.of("homebrew.kairnAbility.exploreAs.button")
+                    Msg.of("homebrew.exploreAs.button")
                             .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                            .with("stringUtils", StringUtils.capitalize(trait))
+                            .with("trait", StringUtils.capitalize(trait))
                             .build(game),
                     ExploreEmojis.getTraitEmoji(trait)));
         }
@@ -371,7 +370,7 @@ public class KairnLeadershandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("homebrew.kairnLeadershandler.pleaseChooseAnExplorationTraitFor")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game),
                 buttons);

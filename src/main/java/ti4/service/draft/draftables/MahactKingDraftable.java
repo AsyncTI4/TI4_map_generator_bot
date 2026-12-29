@@ -19,6 +19,8 @@ import ti4.helpers.RandomHelper;
 import ti4.helpers.settingsFramework.menus.DraftSystemSettings;
 import ti4.helpers.settingsFramework.menus.MahactKingDraftableSettings;
 import ti4.helpers.settingsFramework.menus.SettingsMenu;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
@@ -27,6 +29,7 @@ import ti4.model.Mapper;
 import ti4.service.draft.DraftButtonService;
 import ti4.service.draft.DraftChoice;
 import ti4.service.draft.DraftManager;
+import ti4.service.draft.DraftMessages;
 import ti4.service.draft.DraftableType;
 import ti4.service.draft.PlayerSetupState;
 import ti4.service.emoji.TI4Emoji;
@@ -168,7 +171,8 @@ public class MahactKingDraftable extends SinglePickDraftable {
                 }
             }
             if (informFactions.isEmpty()) {
-                return DraftButtonService.USER_MISTAKE_PREFIX + "No factions remain to show info for.";
+                return DraftButtonService.USER_MISTAKE_PREFIX
+                        + Msg.of("setup.draft.keleres.none").build(draftManager.getGame());
             } else {
                 sendFactionInfo(draftManager, playerUserId, informFactions);
             }
@@ -186,7 +190,8 @@ public class MahactKingDraftable extends SinglePickDraftable {
                 }
             }
             if (informFactions.isEmpty()) {
-                return DraftButtonService.USER_MISTAKE_PREFIX + "No factions have been picked yet to show info for.";
+                return DraftButtonService.USER_MISTAKE_PREFIX
+                        + Msg.of("setup.draft.keleres.empty").build(draftManager.getGame());
             } else {
                 sendFactionInfo(draftManager, playerUserId, informFactions);
             }
@@ -198,7 +203,7 @@ public class MahactKingDraftable extends SinglePickDraftable {
             informFactions = List.of(tokens);
             sendFactionInfo(draftManager, playerUserId, informFactions);
         } else {
-            return "Unknown button action: " + buttonId;
+            return DraftMessages.unknownButton(draftManager, buttonId);
         }
 
         return null;
@@ -248,8 +253,10 @@ public class MahactKingDraftable extends SinglePickDraftable {
     public String validateState(DraftManager draftManager) {
         int numPlayers = draftManager.getPlayerStates().size();
         if (draftFactions.size() < numPlayers) {
-            return "Number of factions (" + draftFactions.size() + ") is less than number of players (" + numPlayers
-                    + "). Add more factions with `/draft king add`.";
+            return Msg.of("setup.draft.problem.fewKings")
+                    .with("count", draftFactions.size())
+                    .with("players", numPlayers)
+                    .build(draftManager.getGame());
         }
 
         // Ensure all factions in draftFactions are valid
@@ -257,7 +264,9 @@ public class MahactKingDraftable extends SinglePickDraftable {
         for (String factionAlias : draftFactions) {
             FactionModel faction = Mapper.getFaction(factionAlias);
             if (faction == null) {
-                return "Unknown faction in draftFactions: " + factionAlias + ". Remove it with `/draft king remove`.";
+                return Msg.of("setup.draft.problem.unknownKing")
+                        .with("faction", factionAlias)
+                        .build(draftManager.getGame());
             }
 
             if (factionAlias.contains("keleres")) {
@@ -265,8 +274,9 @@ public class MahactKingDraftable extends SinglePickDraftable {
             }
 
             if (distinctFactions.contains(factionAlias)) {
-                return "Duplicate faction alias in draftFactions: " + factionAlias
-                        + ". Remove it with `/draft king remove`.";
+                return Msg.of("setup.draft.problem.duplicateKing")
+                        .with("faction", factionAlias)
+                        .build(draftManager.getGame());
             }
             distinctFactions.add(factionAlias);
         }
@@ -277,11 +287,11 @@ public class MahactKingDraftable extends SinglePickDraftable {
     @Override
     public String applySetupMenuChoices(GenericInteractionCreateEvent event, SettingsMenu menu) {
         if (!(menu instanceof DraftSystemSettings draftSystemSettings)) {
-            return "Error: Could not find parent draft system settings.";
+            return DraftMessages.missingSettings(event);
         }
         Game game = draftSystemSettings.getGame();
         if (game == null) {
-            return "Error: Could not find game instance.";
+            return DraftMessages.missingGame(event);
         }
         MahactKingDraftableSettings kingSettings = draftSystemSettings.getMahactKingDraftableSettings();
         // There may be homebrew here someday...
@@ -313,11 +323,14 @@ public class MahactKingDraftable extends SinglePickDraftable {
                 }
             }
 
-            List<MessageEmbed> embeds =
-                    factions.stream().map(FactionModel::fancyEmbed).toList();
+            List<MessageEmbed> embeds = factions.stream()
+                    .map(faction -> faction.fancyEmbeds(Lang.of(player)).getFirst())
+                    .toList();
             MessageHelper.sendMessageToChannelWithEmbeds(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged() + ", here is an overview of the factions:",
+                    Msg.of("setup.milty.queue.factions")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(player),
                     embeds);
         }
     }

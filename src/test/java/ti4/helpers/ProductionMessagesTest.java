@@ -136,7 +136,7 @@ class ProductionMessagesTest extends BaseTi4Test {
                 .isEqualTo("And is producing units in " + SYSTEM + " on the planet " + PLANET + ".");
         for (int cost : new int[] {0, 1, 2, 15}) {
             String resources = " resource" + (cost == 1 ? "" : "s");
-            assertThat(en(Msg.of("tactical.production.summary.cost").with("cost", Arg.count(cost))))
+            assertThat(en(Msg.of("tactical.production.summary.cost").with("cost", cost)))
                     .isEqualTo("For a cost of " + cost + resources + ".");
             int units = 5;
             assertThat(en(total("tactical.production.summary.total", units, cost)))
@@ -158,7 +158,7 @@ class ProductionMessagesTest extends BaseTi4Test {
     }
 
     private static Msg total(String key, int units, int cost) {
-        return Msg.of(key).with("count", Arg.count(units)).with("cost", Arg.count(cost));
+        return Msg.of(key).with("count", units).with("cost", cost);
     }
 
     @Test
@@ -217,7 +217,7 @@ class ProductionMessagesTest extends BaseTi4Test {
             for (int properGain : new int[] {1, 3}) {
                 // The old text said "bot thinks"; it now says "the bot thinks".
                 assertThat(en(withPlayer("tactical.done.tokens.expectedGain", PlayerForm.UNFOGGED)
-                                .with("count", Arg.count(properGain))
+                                .with("count", properGain)
                                 .with("reasons", Arg.raw("**Versatile**"))))
                         .isEqualTo(player.getRepresentationUnfogged()
                                 + ", heads up, the bot thinks you should have gained "
@@ -241,7 +241,7 @@ class ProductionMessagesTest extends BaseTi4Test {
                 .with("initial", Arg.raw(initial))
                 .with("final", Arg.raw(fin))
                 .with("showGain", showGain ? "yes" : "no")
-                .with("gain", Arg.count(gain));
+                .with("gain", gain);
     }
 
     private Msg placedMsg(String key, boolean placed, String count, String unit) {

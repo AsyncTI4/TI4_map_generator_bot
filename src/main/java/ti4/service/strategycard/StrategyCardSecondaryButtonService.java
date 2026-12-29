@@ -130,7 +130,7 @@ public class StrategyCardSecondaryButtonService {
 
     private static List<Button> getConstructionButtons(Game game, StrategyCardModel scModel) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(localized(game, Buttons.CONSTRUCTION_PLACE_1_SPACE_DOCK, Msg.of("scs.controls.dock.button")));
+        buttons.add(localized(game, Buttons.CONSTRUCTION_PLACE_1_SPACE_DOCK, Msg.of("common.place1SpaceDock.button")));
         buttons.add(localized(game, Buttons.CONSTRUCTION_PLACE_1_PDS, Msg.of("common.place1Pds.button")));
         if (game.isFacilitiesMode()) {
             buttons.add(Buttons.green("construction_facility", Msg.of("scs.actions.facility.button"), Lang.of(game)));

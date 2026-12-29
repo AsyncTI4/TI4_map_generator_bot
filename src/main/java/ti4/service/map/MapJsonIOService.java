@@ -282,7 +282,7 @@ public class MapJsonIOService {
             MessageHelper.sendMessageToChannel(
                     feedbackChannel,
                     Msg.of("map.mapJsonIO.somePartsMapDidNot")
-                            .with("errorSb", String.valueOf(errorSb))
+                            .with("errors", String.valueOf(errorSb))
                             .build(game));
         }
         return imported;

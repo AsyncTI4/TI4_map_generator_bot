@@ -12,6 +12,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.LeaderModel;
@@ -32,13 +33,13 @@ public class UnlockLeaderService {
         String message;
         if (leaderModel != null) {
             message = Msg.of("leader.unlockLeader.unlockedType")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .with("type", leaderModel.getType())
                     .build(game);
         } else {
             message = Msg.of("leader.unlockLeader.unlocked")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
-                    .with("leader", Helper.getLeaderFullRepresentation(playerLeader))
+                    .withPlayer(player)
+                    .with("leader", Helper.getLeaderFullRepresentation(playerLeader, Lang.of(game)))
                     .build(game);
         }
         unlockLeader(leaderID, game, player, message);
@@ -77,14 +78,14 @@ public class UnlockLeaderService {
                     player.getCorrectChannel(),
                     player.getRepresentation()
                             + ", **Commanding Presence** allows you to gain 1 command token after unlocking "
-                            + Helper.getLeaderFullRepresentation(playerLeader) + ".",
+                            + Helper.getLeaderFullRepresentation(playerLeader, Lang.of(game)) + ".",
                     ButtonHelper.getGainCCButtons(player));
         }
 
         if (leaderID.contains("bentorcommander")) {
             MessageHelper.sendMessageToChannel(
                     channel,
-                    player.getFactionEmoji() + ", your commodity value has been set to " + player.getCommoditiesTotal()
+                    player.fogSafeEmoji() + ", your commodity value has been set to " + player.getCommoditiesTotal()
                             + ".");
         }
 

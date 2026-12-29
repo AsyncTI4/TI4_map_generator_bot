@@ -25,7 +25,7 @@ class ResonanceSkimmerTextTest extends BaseTi4Test {
                 .isEqualTo("Flip in " + "305");
         assertThat(en(Msg.of("common.resonanceGenerator.remove.button").with("tile", "305")))
                 .isEqualTo("Remove from " + "305");
-        assertThat(en(Msg.of("common.deleteThese.button"))).isEqualTo("Delete these buttons");
+        assertThat(en(Msg.of("common.deleteTheseButtons.button"))).isEqualTo("Delete These Buttons");
         String[][] flips = {{"inactive", "active"}, {"active", "inactive"}};
         for (String[] f : flips) {
             assertThat(en(Msg.of("faction.resonanceGenerator.flipped")

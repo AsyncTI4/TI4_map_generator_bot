@@ -14,6 +14,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.FracturePositions;
 import ti4.image.map.MapSegment;
 import ti4.message.MessageHelper;
 
@@ -107,7 +108,8 @@ class MapSegmentCommand extends GameStateSubcommand {
             replies.add(problem != null ? problem : "Renamed `" + name + "` to `" + newName + "`.");
             return replies;
         }
-        String centre = event.getOption(Constants.POSITION, null, OptionMapping::getAsString);
+        String centre =
+                FracturePositions.canonical(event.getOption(Constants.POSITION, null, OptionMapping::getAsString));
         if (centre != null) {
             replies.add(saveSegment(event, game, name, centre.trim()));
         }
@@ -151,7 +153,7 @@ class MapSegmentCommand extends GameStateSubcommand {
 
     private static Set<String> positionsOption(SlashCommandInteractionEvent event, String option) {
         String raw = event.getOption(option, "", OptionMapping::getAsString);
-        return Arrays.stream(raw.split("[,\\s]+"))
+        return Arrays.stream(FracturePositions.canonical(raw).split("[,\\s]+"))
                 .map(position -> position.trim().toLowerCase(Locale.ROOT))
                 .filter(position -> !position.isEmpty())
                 .collect(Collectors.toSet());

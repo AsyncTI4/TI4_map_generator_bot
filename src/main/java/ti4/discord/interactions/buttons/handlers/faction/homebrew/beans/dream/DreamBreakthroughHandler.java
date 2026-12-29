@@ -16,7 +16,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.RemoveCommandCounterService;
@@ -83,8 +82,8 @@ public class DreamBreakthroughHandler {
         List<Button> destinationButtons = getDreamBtNexusDestinations(game, player, fromTile).stream()
                 .map(toTile -> Buttons.green(
                         "dream_bt_move_nexus_" + fromPosition + "_to_" + toTile.getPosition(),
-                        Msg.of("ac.tacticalRetreatLL.moveTo.button")
-                                .with("system", toTile.getRepresentationForButtons(game, player))
+                        Msg.of("ac.moveTo.button")
+                                .with("destination", toTile.getRepresentationForButtons(game, player))
                                 .build(game)))
                 .toList();
         String pagePrefix = "dream_bt_move_nexus_destination_" + fromPosition + "_";
@@ -124,8 +123,8 @@ public class DreamBreakthroughHandler {
         List<Button> destinationButtons = getDreamBtNexusDestinations(game, player, fromTile).stream()
                 .map(toTile -> Buttons.green(
                         "dream_bt_move_nexus_" + fromPosition + "_to_" + toTile.getPosition(),
-                        Msg.of("ac.tacticalRetreatLL.moveTo.button")
-                                .with("system", toTile.getRepresentationForButtons(game, player))
+                        Msg.of("ac.moveTo.button")
+                                .with("destination", toTile.getRepresentationForButtons(game, player))
                                 .build(game)))
                 .toList();
         NewStuffHelper.checkAndHandlePaginationChange(
@@ -169,7 +168,7 @@ public class DreamBreakthroughHandler {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("homebrew.dreamBreakthrough.movedANexusTokenTo")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("system", toTile.getRepresentationForButtons(game, player))
                         .build(game));
     }
@@ -205,7 +204,7 @@ public class DreamBreakthroughHandler {
         MessageHelper.sendMessageToChannel(
                 game.isFowMode() ? player.getCorrectChannel() : game.getActionsChannel(),
                 Msg.of("homebrew.dreamBreakthrough.removedTheirCommandTokenFromWith")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
     }

@@ -217,11 +217,11 @@ class TacticalActionButtonHandlers {
                     String color = matcher.group("color");
 
                     Player owner = player;
-                    String colorMsg = "";
+                    String allyColor = null;
                     if (color != null && game.getPlayerFromColorOrFaction(color) != null) {
                         owner = game.getPlayerFromColorOrFaction(color);
                         if (owner != player) {
-                            colorMsg = " " + StringUtils.capitalize(owner.getColor()) + " ";
+                            allyColor = owner.getColor();
                         }
                     }
                     Tile tile = game.getTileByPosition(pos);
@@ -253,11 +253,7 @@ class TacticalActionButtonHandlers {
 
                     String planetName = Mapper.getPlanet(planet).localizedNameNullSafe(Lang.of(game));
                     String undidMsg = TacticalMessages.undidLanding(
-                                    player.getFactionEmojiOrColor(),
-                                    amount,
-                                    colorMsg,
-                                    type.humanReadableName(),
-                                    planetName)
+                                    player.getFactionEmojiOrColor(), amount, allyColor, type, planetName)
                             .build(player);
                     MessageHelper.sendMessageToChannel(event.getMessageChannel(), undidMsg);
                     event.getMessage()
@@ -293,11 +289,11 @@ class TacticalActionButtonHandlers {
                     String color = matcher.group("color");
 
                     Player owner = player;
-                    String colorMsg = "";
+                    String allyColor = null;
                     if (color != null && game.getPlayerFromColorOrFaction(color) != null) {
                         owner = game.getPlayerFromColorOrFaction(color);
                         if (owner != player) {
-                            colorMsg = " " + StringUtils.capitalize(owner.getColor());
+                            allyColor = owner.getColor();
                         }
                     }
                     Tile tile = game.getTileByPosition(pos);
@@ -312,7 +308,7 @@ class TacticalActionButtonHandlers {
                             .toList();
                     String planetName = Mapper.getPlanet(planet).localizedNameNullSafe(Lang.of(game));
                     String landingMsg = TacticalMessages.landed(
-                                    player.fogSafeEmoji(), amount, colorMsg, type.humanReadableName(), planetName)
+                                    player.fogSafeEmoji(), amount, allyColor, type, planetName)
                             .build(player);
                     if (!removed.isEmpty()) {
                         MessageHelper.sendMessageToChannel(event.getMessageChannel(), landingMsg);

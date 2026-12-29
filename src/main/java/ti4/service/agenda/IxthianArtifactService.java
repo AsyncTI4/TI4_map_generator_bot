@@ -23,7 +23,6 @@ import ti4.helpers.DiceHelper.Die;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -91,9 +90,9 @@ public class IxthianArtifactService {
 
         int sec = drumrollSeconds();
         if (publish && !game.isFowMode()) {
-            DrumrollService.doDrumrollMirrored(chan, gameMsg, sec, onCompletion, partyChan, watchMsg);
+            DrumrollService.doDrumrollMirrored(chan, gameMsg, Lang.of(game), sec, onCompletion, partyChan, watchMsg);
         } else {
-            DrumrollService.doDrumroll(chan, gameMsg, sec, onCompletion);
+            DrumrollService.doDrumroll(chan, gameMsg, Lang.of(game), sec, onCompletion);
         }
     }
 
@@ -105,16 +104,16 @@ public class IxthianArtifactService {
         String icons = result.isSuccess() ^ heartUsed ? techs : booms;
         Msg msg = Msg.of("agenda.ixthian.result")
                 .with("heart", Arg.yesNo(heartUsed))
-                .with("die", Arg.raw(result.getGreenDieIfSuccessOrRedDieIfFailure()))
+                .with("die", result.getGreenDieIfSuccessOrRedDieIfFailure())
                 .with("legacy", Arg.yesNo(game.isTwilightsFallMode()))
-                .with("icons", Arg.raw(icons));
+                .with("icons", icons);
         return msg.build(lang);
     }
 
     private String watchPartyMessage(Game game, Die result, boolean heartUsed) {
         Msg msg = Msg.of("agenda.ixthian.watchParty")
-                .with("game", Arg.raw(game.getName()))
-                .with("result", Arg.raw(resultMessage(game, result, heartUsed, SupportedLanguage.EN)));
+                .with("game", game.getName())
+                .with("result", resultMessage(game, result, heartUsed, SupportedLanguage.EN));
         return msg.build(SupportedLanguage.EN);
     }
 
@@ -146,9 +145,7 @@ public class IxthianArtifactService {
             String rolled = HEADING_PREFIX_PATTERN
                     .matcher(resultMessage(game, result, false, lang))
                     .replaceFirst("");
-            Msg msg = Msg.of("agenda.ixthian.heartOffer")
-                    .with("result", Arg.raw(rolled))
-                    .with("player", Arg.player(heartPlayer, PlayerForm.REPRESENTATION));
+            Msg msg = Msg.of("agenda.ixthian.heartOffer").with("result", rolled).withPlayer(heartPlayer);
             MessageHelper.sendMessageToCorrectChannelWithButtons(heartPlayer, msg, buttons);
 
             if (game.isFowMode()) {
@@ -156,7 +153,7 @@ public class IxthianArtifactService {
             } else if (publish && partyChan != null) {
                 MessageHelper.sendMessageToChannel(
                         partyChan,
-                        Msg.of("agenda.ixthian.decidingWatchParty").with("game", Arg.raw(game.getName())),
+                        Msg.of("agenda.ixthian.decidingWatchParty").with("game", game.getName()),
                         SupportedLanguage.EN);
             }
         }
@@ -207,9 +204,7 @@ public class IxthianArtifactService {
         List<Button> buttons = ButtonHelper.getGainCCButtons(player);
         MessageHelper.sendMessageToCorrectChannelWithButtons(
                 player,
-                Msg.of("agenda.ixthian.propagation")
-                        .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                        .with("tokens", Arg.raw(player.getCCRepresentation())),
+                Msg.of("agenda.ixthian.propagation").withPlayer(player).with("tokens", player.getCCRepresentation()),
                 buttons);
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
     }

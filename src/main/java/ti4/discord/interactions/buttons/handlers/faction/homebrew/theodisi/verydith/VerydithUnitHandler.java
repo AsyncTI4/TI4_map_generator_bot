@@ -17,7 +17,6 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -53,7 +52,7 @@ public class VerydithUnitHandler {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
                     Msg.of("homebrew.verydithUnit.toReturnTheCommandTokenFrom")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .with("system", tile.getRepresentationForButtons(game, player))
                             .with(
                                     "detail",
@@ -90,7 +89,7 @@ public class VerydithUnitHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("homebrew.verydithUnit.leftTheCommandTokenInIf")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .with("system", tile.getRepresentationForButtons(game, player))
                             .build(game));
         }
@@ -155,7 +154,7 @@ public class VerydithUnitHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("homebrew.verydithUnit.destroyed1InForAPactforged")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .with(
                                     "unit",
                                     Msg.of("common.unitType.name")

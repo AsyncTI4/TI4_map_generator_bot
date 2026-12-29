@@ -23,6 +23,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.model.UnitModel;
 import ti4.service.emoji.MiscEmojis;
@@ -77,7 +78,7 @@ public class AgendaRevealNotesService {
             lines.add(note(game, "agenda.revealNotes.wormholeResearch.noShips"));
         } else {
             lines.add(Msg.of("agenda.revealNotes.wormholeResearch.destroyed")
-                    .with("resources", Arg.emoji(MiscEmojis.resources))
+                    .with("resources", MiscEmojis.resources)
                     .build(game));
             lines.addAll(destroyed);
         }
@@ -100,8 +101,8 @@ public class AgendaRevealNotesService {
         return List.of(
                 listNote(game, "agenda.revealNotes.armsReduction.losses", losses),
                 listMsg("agenda.revealNotes.armsReduction.exhausted", exhausted)
-                        .with("resources", Arg.emoji(MiscEmojis.resources))
-                        .with("influence", Arg.emoji(MiscEmojis.influence))
+                        .with("resources", MiscEmojis.resources)
+                        .with("influence", MiscEmojis.influence)
                         .build(game));
     }
 
@@ -248,7 +249,7 @@ public class AgendaRevealNotesService {
                     int fleet = player.getFleetCC();
                     int over = Math.max(fleet - FLEET_REGULATIONS_LIMIT, 0);
                     return Msg.of("agenda.revealNotes.regulations.fleet")
-                            .with("player", Arg.raw(player.getFactionEmoji()))
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI)
                             .with("fleet", fleet)
                             .with("exceeds", Arg.yesNo(over > 0))
                             .with("over", over)
@@ -295,7 +296,7 @@ public class AgendaRevealNotesService {
         List<String> owners = game.getRealPlayers().stream()
                 .filter(AgendaRevealNotesService::ownsWarSunTech)
                 .map(player -> Msg.of("agenda.revealNotes.schematics.owner")
-                        .with("player", Arg.raw(player.getFactionEmoji()))
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI)
                         .with("count", player.getAcCount())
                         .build(game))
                 .toList();
@@ -316,7 +317,7 @@ public class AgendaRevealNotesService {
     }
 
     private static String listNote(Game game, String key, String list) {
-        return Msg.of(key).with("list", Arg.raw(list)).build(game);
+        return Msg.of(key).with("list", list).build(game);
     }
 
     private static String listNote(Game game, String key, List<String> entries) {
@@ -324,9 +325,7 @@ public class AgendaRevealNotesService {
     }
 
     private static Msg listMsg(String key, List<String> entries) {
-        return Msg.of(key)
-                .with("empty", Arg.yesNo(entries.isEmpty()))
-                .with("list", Arg.raw(String.join(", ", entries)));
+        return Msg.of(key).with("empty", Arg.yesNo(entries.isEmpty())).with("list", String.join(", ", entries));
     }
 
     private static String describeAll(Game game, ToIntFunction<Player> value) {

@@ -23,6 +23,7 @@ import ti4.helpers.thundersedge.BreakthroughCommandHelper;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.regex.RegexService;
@@ -30,16 +31,16 @@ import ti4.service.regex.RegexService;
 @UtilityClass
 public class EidolonMaximumService {
 
-    private static final List<String> QUOTES = List.of(
-            "> Ready to form Voltron!",
-            "> Activate interlocks!",
-            "> Dyna-therms connected.",
-            "> Infra-cells up!",
-            "> Mega-thrusters are go!",
-            "> Let's go, Voltron Force!",
-            "> Form feet and legs!",
-            "> Form arms and body!",
-            "> And I'll form the head!");
+    private static final List<Msg> QUOTES = List.of(
+            Msg.of("faction.eidolonMaximum.quote.ready"),
+            Msg.of("faction.eidolonMaximum.quote.interlocks"),
+            Msg.of("faction.eidolonMaximum.quote.dynatherms"),
+            Msg.of("faction.eidolonMaximum.quote.infracells"),
+            Msg.of("faction.eidolonMaximum.quote.megathrusters"),
+            Msg.of("faction.eidolonMaximum.quote.go"),
+            Msg.of("faction.eidolonMaximum.quote.legs"),
+            Msg.of("faction.eidolonMaximum.quote.arms"),
+            Msg.of("faction.eidolonMaximum.quote.head"));
 
     private boolean playerHasIdleMax(Player player) {
         return player.hasUnlockedBreakthrough("naazbt") && !player.hasActiveBreakthrough("naazbt");
@@ -120,15 +121,15 @@ public class EidolonMaximumService {
 
             BreakthroughCommandHelper.activateBreakthrough(event, player, "naazbt");
 
-            sendTimedQuoteSequence(player.getCorrectChannel(), 0);
+            sendTimedQuoteSequence(player.getCorrectChannel(), Lang.of(player), 0);
         });
         ButtonHelper.deleteMessage(event);
     }
 
-    private static void sendTimedQuoteSequence(MessageChannel channel, int index) {
+    private static void sendTimedQuoteSequence(MessageChannel channel, SupportedLanguage language, int index) {
         if (index >= QUOTES.size()) return;
 
-        channel.sendMessage(QUOTES.get(index))
-                .queueAfter(2, TimeUnit.SECONDS, _ -> sendTimedQuoteSequence(channel, index + 1));
+        channel.sendMessage(QUOTES.get(index).build(language))
+                .queueAfter(2, TimeUnit.SECONDS, _ -> sendTimedQuoteSequence(channel, language, index + 1));
     }
 }

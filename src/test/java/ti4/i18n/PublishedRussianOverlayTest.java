@@ -189,8 +189,7 @@ class PublishedRussianOverlayTest extends BaseTi4Test {
                 .isEqualTo("\n" + technology.localizedText(SupportedLanguage.RU))
                 .isNotEqualTo(english.getDescription()
                         .substring(english.getDescription().indexOf('\n')));
-        assertThat(russian.getFooter().getText())
-                .isEqualTo(english.getFooter().getText().replace("Source: ", "Источник: "));
+        assertThat(russian.getFooter().getText()).isEqualTo("Источник: «Пророчество королей»");
         assertThat(Mapper.getPlanet("jord")
                         .getRepresentationEmbed(false, SupportedLanguage.RU)
                         .getTitle())
@@ -214,12 +213,12 @@ class PublishedRussianOverlayTest extends BaseTi4Test {
     }
 
     @Test
-    void legendaryPlanetDisplaysLocalizeTitleWithoutChangingRulesText() {
+    void legendaryPlanetDisplaysLocalizeTitleAndRulesText() {
         var emelpar = Mapper.getPlanet("emelpar");
         var translated = emelpar.getLegendaryEmbed(SupportedLanguage.RU);
         assertThat(translated.getTitle()).contains("Акрополь");
-        assertThat(translated.getDescription())
-                .isEqualTo(emelpar.getLegendaryEmbed().getDescription());
+        assertThat(translated.getDescription()).startsWith("Вы можете перевернуть эту карту");
+        assertThat(emelpar.getLegendaryEmbed().getDescription()).startsWith("You may exhaust this card");
         assertThat(emelpar.getRepresentationEmbed(false, SupportedLanguage.RU).getFields())
                 .anySatisfy(field -> assertThat(field.getName()).contains("Акрополь"));
         assertThat(Mapper.getPlanet("mrte").localizedLegendaryAbilityName(SupportedLanguage.RU))

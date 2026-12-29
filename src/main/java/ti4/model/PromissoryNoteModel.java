@@ -203,7 +203,7 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
         // DESCRIPTION
         eb.setDescription(localizedText(language));
         if (notes != null) {
-            eb.setDescription(localizedText(language) + "\n-# [" + notes + "]");
+            eb.setDescription(localizedText(language) + "\n-# [" + localizedNotes(language) + "]");
         }
 
         // FOOTER
@@ -236,17 +236,21 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
     }
 
     public String getNameRepresentation() {
+        return getNameRepresentation(SupportedLanguage.EN);
+    }
+
+    public String getNameRepresentation(SupportedLanguage language) {
         StringBuilder sb = new StringBuilder();
         if (!StringUtils.isBlank(getFaction().orElse("")))
             sb.append(FactionEmojis.getFactionIcon(getFaction().get()));
         sb.append(CardEmojis.PN);
-        sb.append(' ').append(name);
+        sb.append(' ').append(localizedName(language));
         if (!StringUtils.isBlank(getColor().orElse(""))) {
             sb.append(" (");
             if ("<color>".equals(color)) {
                 sb.append("generic");
             } else {
-                sb.append(color);
+                sb.append(Mapper.getLocalizedText().field(ModelType.COLOR, color, "name", color, language));
             }
             sb.append(")");
         }
@@ -263,6 +267,10 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
         return isDupe() ? translated.replace("<color>", "<" + color + ">") : translated;
     }
 
+    public String localizedNotes(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.PROMISSORY_NOTE, baseAlias(), "notes", notes, language);
+    }
+
     public String getTextFormatted(Game game) {
         boolean useAlternateText = FrankenAlternateTextService.hasAlternateText(game, DraftCategory.PN, alias);
         String formattedText = useAlternateText
@@ -277,7 +285,7 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
             formattedText = formattedText.replaceAll("<" + pnOwner.getColor() + ">", replaceText.toString());
         }
         if (notes != null && !useAlternateText) {
-            formattedText += "\n> -# [" + notes + "]";
+            formattedText += "\n> -# [" + localizedNotes(Lang.of(game)) + "]";
         }
         return formattedText;
     }

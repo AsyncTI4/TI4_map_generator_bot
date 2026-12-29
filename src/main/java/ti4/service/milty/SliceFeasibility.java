@@ -7,19 +7,18 @@ import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
-import ti4.helpers.StringHelper;
+import ti4.i18n.Msg;
 
 @UtilityClass
 class SliceFeasibility {
 
     private static final int SCAR_RESOURCE_BONUS = 2;
 
-    static Optional<String> findImpossibility(
+    static Optional<Msg> findImpossibility(
             List<List<MiltyDraftTile>> tiers, int sliceCount, int requiredWormholes, MiltyDraftSpec spec) {
         int buildableSlices = tiers.stream().mapToInt(List::size).min().orElse(0);
         if (buildableSlices < sliceCount) {
-            return Optional.of(
-                    "the tile tiers only hold enough tiles for " + StringHelper.pluralize(buildableSlices, "slice"));
+            return Optional.of(Msg.of("setup.milty.impossible.tiers").with("count", buildableSlices));
         }
         return Stream.of(
                         findLegendaryImpossibility(tiers, sliceCount, spec),
@@ -29,65 +28,70 @@ class SliceFeasibility {
                 .findFirst();
     }
 
-    private static Optional<String> findLegendaryImpossibility(
+    private static Optional<Msg> findLegendaryImpossibility(
             List<List<MiltyDraftTile>> tiers, int sliceCount, MiltyDraftSpec spec) {
         int mostLegendaries = mostChosen(tiers, sliceCount, MiltyDraftTile::isLegendary);
         if (spec.getMaxLegend() < spec.getNumSlices()) {
             mostLegendaries = Math.min(mostLegendaries, sliceCount);
         }
         if (mostLegendaries < spec.getMinLegend()) {
-            return Optional.of("at most " + StringHelper.pluralize(mostLegendaries, "legendary planet")
-                    + " can end up in the slices, but the minimum is " + spec.getMinLegend());
+            return Optional.of(Msg.of("setup.milty.impossible.fewLegendaries")
+                    .with("count", mostLegendaries)
+                    .with("min", spec.getMinLegend()));
         }
         int fewestLegendaries = fewestChosen(tiers, sliceCount, MiltyDraftTile::isLegendary);
         if (fewestLegendaries > spec.getMaxLegend()) {
-            return Optional.of("at least " + StringHelper.pluralize(fewestLegendaries, "legendary planet")
-                    + " must end up in the slices, but the maximum is " + spec.getMaxLegend());
+            return Optional.of(Msg.of("setup.milty.impossible.manyLegendaries")
+                    .with("count", fewestLegendaries)
+                    .with("max", spec.getMaxLegend()));
         }
         return Optional.empty();
     }
 
-    private static Optional<String> findWormholeImpossibility(
+    private static Optional<Msg> findWormholeImpossibility(
             List<List<MiltyDraftTile>> tiers, int sliceCount, int requiredWormholes) {
         int mostWormholes = mostChosen(tiers, sliceCount, MiltyDraftTile::hasAnyWormhole);
         if (mostWormholes < requiredWormholes) {
-            return Optional.of("at most " + StringHelper.pluralize(mostWormholes, "wormhole")
-                    + " can end up in the slices, but extra wormholes needs " + requiredWormholes);
+            return Optional.of(Msg.of("setup.milty.impossible.fewWormholes")
+                    .with("count", mostWormholes)
+                    .with("min", requiredWormholes));
         }
         int fewestAlphas = fewestChosen(tiers, sliceCount, MiltyDraftTile::isHasAlphaWH);
         int fewestBetas = fewestChosen(tiers, sliceCount, MiltyDraftTile::isHasBetaWH);
         if (fewestAlphas > sliceCount || fewestBetas > sliceCount) {
-            return Optional.of("some slice would have to hold two alpha or two beta wormholes");
+            return Optional.of(Msg.of("setup.milty.impossible.doubleWormholes"));
         }
         return Optional.empty();
     }
 
-    private static Optional<String> findValueImpossibility(
+    private static Optional<Msg> findValueImpossibility(
             List<List<MiltyDraftTile>> tiers, int sliceCount, MiltyDraftSpec spec) {
         int slicesWithScar = Math.min(sliceCount, mostChosen(tiers, sliceCount, MiltyDraftTile::isHasScar));
         int scarBonus = SCAR_RESOURCE_BONUS * slicesWithScar;
 
         int bestInfluence = bestSum(tiers, sliceCount, MiltyDraftTile::getMiltyInf);
         if (bestInfluence < sliceCount * spec.getMinInf()) {
-            return Optional.of("even the highest-influence tiles average "
-                    + perSlice(bestInfluence, sliceCount) + " optimal influence per slice, below the minimum of "
-                    + spec.getMinInf());
+            return Optional.of(Msg.of("setup.milty.impossible.influence")
+                    .with("average", perSlice(bestInfluence, sliceCount))
+                    .with("min", spec.getMinInf()));
         }
         int bestResources = bestSum(tiers, sliceCount, MiltyDraftTile::getMiltyRes) + scarBonus;
         if (bestResources < sliceCount * spec.getMinRes()) {
-            return Optional.of("even the highest-resource tiles average "
-                    + perSlice(bestResources, sliceCount) + " optimal resources per slice, below the minimum of "
-                    + spec.getMinRes());
+            return Optional.of(Msg.of("setup.milty.impossible.resources")
+                    .with("average", perSlice(bestResources, sliceCount))
+                    .with("min", spec.getMinRes()));
         }
         int bestTotal = bestSum(tiers, sliceCount, SliceFeasibility::optimalTotal) + scarBonus;
         if (bestTotal < sliceCount * spec.getMinTot()) {
-            return Optional.of("even the best tiles average " + perSlice(bestTotal, sliceCount)
-                    + " optimal total value per slice, below the minimum of " + spec.getMinTot());
+            return Optional.of(Msg.of("setup.milty.impossible.lowTotal")
+                    .with("average", perSlice(bestTotal, sliceCount))
+                    .with("min", spec.getMinTot()));
         }
         int worstTotal = worstSum(tiers, sliceCount, SliceFeasibility::optimalTotal);
         if (worstTotal > sliceCount * spec.getMaxTot()) {
-            return Optional.of("even the weakest tiles average " + perSlice(worstTotal, sliceCount)
-                    + " optimal total value per slice, above the maximum of " + spec.getMaxTot());
+            return Optional.of(Msg.of("setup.milty.impossible.highTotal")
+                    .with("average", perSlice(worstTotal, sliceCount))
+                    .with("max", spec.getMaxTot()));
         }
         return Optional.empty();
     }
@@ -135,7 +139,7 @@ class SliceFeasibility {
                 .sum();
     }
 
-    private static String perSlice(int total, int sliceCount) {
-        return String.format("%.1f", total / (double) sliceCount);
+    private static double perSlice(int total, int sliceCount) {
+        return total / (double) sliceCount;
     }
 }

@@ -4,9 +4,13 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import ti4.game.Player;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.service.draft.DraftButtonService;
 import ti4.service.draft.DraftChoice;
 import ti4.service.draft.DraftManager;
+import ti4.service.draft.DraftMessages;
 import ti4.service.draft.Draftable;
 
 /**
@@ -27,8 +31,11 @@ public abstract class FixedNumberDraftable extends Draftable {
     public String isValidDraftChoice(DraftManager draftManager, String playerUserId, DraftChoice choice) {
         if (!CommonDraftableValidators.hasRemainingChoices(
                 draftManager, playerUserId, getType(), getNumPicksPerPlayer())) {
-            return DraftButtonService.USER_MISTAKE_PREFIX + "You already have picked " + getNumPicksPerPlayer() + " "
-                    + getDisplayName() + "!";
+            return DraftButtonService.USER_MISTAKE_PREFIX
+                    + Msg.of("setup.draft.pickLimit")
+                            .with("count", getNumPicksPerPlayer())
+                            .with("category", DraftMessages.category(draftManager.getGame(), this))
+                            .build(draftManager.getGame());
         }
 
         return super.isValidDraftChoice(draftManager, playerUserId, choice);
@@ -59,7 +66,10 @@ public abstract class FixedNumberDraftable extends Draftable {
         Set<String> pickSet = new HashSet<>();
         for (DraftChoice choice : picks) {
             if (pickSet.contains(choice.choiceKey())) {
-                return "Multiple players have chosen " + choice.choiceKey() + " from draftable " + getType();
+                return Msg.of("setup.draft.problem.duplicatePick")
+                        .with("choice", choice.choiceKey())
+                        .with("category", DraftMessages.category(draftManager.getGame(), this))
+                        .build(draftManager.getGame());
             }
             pickSet.add(choice.choiceKey());
         }
@@ -73,8 +83,13 @@ public abstract class FixedNumberDraftable extends Draftable {
             int pickCount = draftManager.getPlayerPicks(playerUserId, getType()).size();
             if (pickCount < getNumPicksPerPlayer()) {
                 Player player = draftManager.getGame().getPlayer(playerUserId);
-                return "Player " + (player != null ? player.getRepresentation() : playerUserId) + " needs to make "
-                        + (getNumPicksPerPlayer() - pickCount) + " more pick(s) for " + getDisplayName() + "!";
+                return Msg.of("setup.draft.end.morePicks")
+                        .with(
+                                "player",
+                                player == null ? Arg.raw(playerUserId) : Arg.player(player, PlayerForm.REPRESENTATION))
+                        .with("count", getNumPicksPerPlayer() - pickCount)
+                        .with("category", DraftMessages.category(draftManager.getGame(), this))
+                        .build(draftManager.getGame());
             }
         }
         return null;

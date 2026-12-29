@@ -17,7 +17,6 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -227,7 +226,7 @@ public class DreamUnitsHandler {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("homebrew.dreamUnits.addedANexusTokenTo")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
     }
@@ -262,7 +261,7 @@ public class DreamUnitsHandler {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("homebrew.dreamBreakthrough.movedANexusTokenTo")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("system", toTile.getRepresentationForButtons(game, player))
                         .build(game));
     }
@@ -468,7 +467,7 @@ public class DreamUnitsHandler {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("homebrew.dreamUnits.placedTheRecurringOn")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
         if (remaining > 1) sendRecurringMechSpendButtons(event, game, player, remaining - 1, planetParts[1]);
@@ -485,7 +484,7 @@ public class DreamUnitsHandler {
                 }
                 buttons.add(Buttons.green(
                         "dream_recurring_mech_" + remaining + "_to_" + planet.getName() + "_from_" + sourcePlanet,
-                        Msg.of("homebrew.dreamUnits.placeOn.button")
+                        Msg.of("homebrew.placeOn.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                 .build(game)));
             }

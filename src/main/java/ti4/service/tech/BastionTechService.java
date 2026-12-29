@@ -41,8 +41,8 @@ import ti4.service.regex.RegexService;
 @UtilityClass
 public class BastionTechService {
 
-    public String proxima() {
-        return Mapper.getTech("proxima").getNameRepresentation();
+    public String proxima(Game game) {
+        return Mapper.getTech("proxima").getNameRepresentation(Lang.of(game));
     }
 
     public String helios() {
@@ -81,7 +81,9 @@ public class BastionTechService {
             Game game, Player p1, Player p2, Tile tile, UnitHolder holder, List<Button> combatButtons) {
         if ((p1.hasTech("proxima") || (p2.hasTech("proxima")) && !game.isFowMode())) {
             String id = "resolveProxima_" + tile.getPosition() + "_" + holder.getName();
-            String label = "Use Proxima Targeting VI On " + holder.getRepresentation(game);
+            String label = Msg.of("combat.proxima.use.button")
+                    .with("place", holder.getRepresentation(game))
+                    .build(game);
             combatButtons.add(Buttons.red(id, label, FactionEmojis.Bastion));
         }
     }
@@ -107,7 +109,7 @@ public class BastionTechService {
                 MessageHelper.sendMessageToEventChannel(
                         event,
                         Msg.of("tactical.bastionTech.cannotUseBombardmentAgainstBecause")
-                                .with("planet", String.valueOf(planet.getRepresentation(game)))
+                                .with("planet", planet.getRepresentation(game))
                                 .build(game));
                 return;
             }
@@ -124,8 +126,8 @@ public class BastionTechService {
                 MessageHelper.sendMessageToEventChannel(
                         event,
                         Msg.of("tech.bastionTech.cannotUseBecauseThereNo")
-                                .with("proxima", String.valueOf(proxima()))
-                                .with("planet", String.valueOf(planet.getRepresentation(game)))
+                                .with("proxima", String.valueOf(proxima(game)))
+                                .with("planet", planet.getRepresentation(game))
                                 .build(game));
                 return;
             }

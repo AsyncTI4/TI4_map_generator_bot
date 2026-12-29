@@ -49,7 +49,6 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.PromissoryNoteHelper;
 import ti4.helpers.bluereverie.BlueReverieTechHelper;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -123,15 +122,15 @@ public class CardsInfoService {
     }
 
     static Msg header(Player player, GenericInteractionCreateEvent event) {
-        Msg header = Msg.of("cardsinfo.header").with("player", Arg.player(player, PlayerForm.REPRESENTATION));
+        Msg header = Msg.of("cardsinfo.header").withPlayer(player);
         if (event instanceof SlashCommandInteractionEvent slash) {
             return header.with("kind", "slash").with("command", Arg.command(slash.getCommandString()));
         }
         if (event instanceof ButtonInteractionEvent button) {
             return header.with("kind", "button")
-                    .with("command", Arg.raw(button.getButton().getCustomId()));
+                    .with("command", button.getButton().getCustomId());
         }
-        return header.with("kind", "other").with("command", Arg.raw(""));
+        return header.with("kind", "other").with("command", "");
     }
 
     public static void sendVariousAdditionalButtons(Game game, Player player) {
@@ -598,9 +597,9 @@ public class CardsInfoService {
                 f = FactionEmojis.kollecc;
             }
             if (f == null) {
-                buttons.add(Buttons.gray("getReleaseButtons", Msg.of("cardsinfo.releaseCaptured.button"), lang));
+                buttons.add(Buttons.gray("getReleaseButtons", Msg.of("common.releaseCapturedUnits.button"), lang));
             } else {
-                buttons.add(Buttons.gray("getReleaseButtons", Msg.of("cardsinfo.releaseCaptured.button"), lang, f));
+                buttons.add(Buttons.gray("getReleaseButtons", Msg.of("common.releaseCapturedUnits.button"), lang, f));
             }
         }
         if (player.hasRelicReady("e6-g0_network")) {
@@ -854,17 +853,15 @@ public class CardsInfoService {
         MessageHelper.sendMessageToChannelWithButtons(playerCardsInfoThread, message, buttons);
         if (game.isTwilightsFallMode() && game.isFowMode()) {
             MessageHelper.sendMessageToCorrectChannel(
-                    player,
-                    Msg.of("cardsinfo.genomeShatterReminder")
-                            .with("player", Arg.player(player, PlayerForm.REPRESENTATION)));
+                    player, Msg.of("cardsinfo.genomeShatterReminder").withPlayer(player));
         }
     }
 
     private static Msg agentOnSomeoneElse(String faction) {
-        return Msg.of("cardsinfo.agentOnSomeoneElse.button").with("faction", Arg.raw(faction));
+        return Msg.of("cardsinfo.agentOnSomeoneElse.button").with("faction", faction);
     }
 
     private static Msg useAgent(String faction) {
-        return Msg.of("cardsinfo.useAgent.button").with("faction", Arg.raw(faction));
+        return Msg.of("cardsinfo.useAgent.button").with("faction", faction);
     }
 }

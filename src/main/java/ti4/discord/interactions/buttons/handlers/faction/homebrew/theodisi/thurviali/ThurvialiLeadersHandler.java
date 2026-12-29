@@ -17,7 +17,6 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -124,7 +123,7 @@ public class ThurvialiLeadersHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
                 Msg.of("homebrew.thurvialiLeaders.useProductionFromInYourCombined")
-                        .withPlayer(target, PlayerForm.REPRESENTATION)
+                        .withPlayer(target)
                         .with("helper", Helper.getProductionValueOfUnitHolder(target, game, tile, holder, true))
                         .with("name", unit.localizedName(Lang.of(game)))
                         .with("system", tile.getRepresentationForButtons(game, target))
@@ -176,9 +175,9 @@ public class ThurvialiLeadersHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.thurvialiLeaders.placeUnitsInRemainingCombinedCost")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("system", tile.getRepresentationForButtons(game, player))
-                        .with("getThurvialiHeroPlacementBudget", getThurvialiHeroPlacementBudget(game, player))
+                        .with("budget", getThurvialiHeroPlacementBudget(game, player))
                         .build(game),
                 placementButtons);
 

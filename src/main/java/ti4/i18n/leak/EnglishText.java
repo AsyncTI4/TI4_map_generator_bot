@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
@@ -14,6 +15,7 @@ class EnglishText {
 
     private static final int MIN_PHRASE_WORDS = 3;
     private static final int MIN_PROSE_WORDS = 2;
+    private static final int MIN_CAPITALS_WORD_LENGTH = 4;
 
     private static final Pattern PROTECTED =
             Pattern.compile("```[\\s\\S]*?```|`[^`\\n]*`|<[^<>\\s]*>|https?://[^\\s<>()\\[\\]{}]+|:[A-Za-z0-9_~+-]+:");
@@ -121,8 +123,18 @@ class EnglishText {
 
     private static boolean isProse(String phrase) {
         List<String> words = words(phrase);
-        return words.size() >= MIN_PHRASE_WORDS
-                && words.stream().filter(EnglishText::isProseWord).count() >= MIN_PROSE_WORDS;
+        if (words.size() < MIN_PHRASE_WORDS) return false;
+        Predicate<String> isProseWord =
+                words.stream().allMatch(EnglishText::isInCapitals) ? EnglishText::isLongWord : EnglishText::isProseWord;
+        return words.stream().filter(isProseWord).count() >= MIN_PROSE_WORDS;
+    }
+
+    private static boolean isInCapitals(String word) {
+        return word.equals(word.toUpperCase(Locale.ROOT));
+    }
+
+    private static boolean isLongWord(String word) {
+        return word.length() >= MIN_CAPITALS_WORD_LENGTH;
     }
 
     private static boolean isProseWord(String word) {

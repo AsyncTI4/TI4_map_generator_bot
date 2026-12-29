@@ -10,7 +10,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperHeroes;
 import ti4.helpers.Helper;
-import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.leader.NaaluCommanderService;
@@ -29,13 +29,13 @@ class NaaluButtonHandler {
     @ButtonHandler("naaluHeroInitiation")
     public static void resolveNaaluHeroInitiation(Player player, Game game, ButtonInteractionEvent event) {
         Leader playerLeader = player.unsafeGetLeader("naaluhero");
-        String leader = Helper.getLeaderFullRepresentation(playerLeader);
+        String leader = Helper.getLeaderFullRepresentation(playerLeader, Lang.of(game));
         boolean purged = PlayHeroService.removeLeader(game, player, playerLeader);
         if (purged) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("faction.naalu.hero.purged")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .with("leader", leader)
                             .build(game));
         } else {

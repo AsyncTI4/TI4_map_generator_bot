@@ -43,6 +43,7 @@ import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.message.componentsV2.PanelPickers;
 import ti4.service.game.CreateGameService;
+import ti4.service.game.RandomGameNames;
 import ti4.settings.users.UserSettings;
 import ti4.settings.users.UserSettingsManager;
 import ti4.spring.service.statistics.UserGameInfoService;
@@ -52,6 +53,7 @@ import ti4.spring.service.statistics.matchmaking.queue.LaunchNameRepository;
 import ti4.spring.service.statistics.matchmaking.queue.MatchmakerService;
 import ti4.spring.service.statistics.matchmaking.queue.MatchmakingPool;
 import ti4.spring.service.statistics.matchmaking.queue.MatchmakingQueueSearchService;
+import ti4.spring.service.statistics.matchmaking.queue.NewPlayerConfirmationService;
 import ti4.spring.service.statistics.matchmaking.queue.PlayerSearchCriteria;
 import ti4.spring.service.statistics.matchmaking.queue.PlayerSearchService;
 
@@ -95,10 +97,9 @@ public class CreateGameButtonHandler {
             return;
         }
 
-        int rosterSize =
-                resolveMembers(event, event.getMessage().getContentRaw()).size();
+        List<Member> roster = resolveMembers(event, event.getMessage().getContentRaw());
         Optional<String> launchBlocker =
-                MatchmakingQueueSearchService.get().findLaunchBlocker(event.getChannelId(), rosterSize);
+                MatchmakingQueueSearchService.get().findLaunchBlocker(event.getChannelId(), roster.size());
         if (launchBlocker.isPresent()) {
             event.getHook()
                     .setEphemeral(true)
@@ -111,8 +112,23 @@ public class CreateGameButtonHandler {
             return;
         }
 
+        if (!isStaff(event) && refuseIfNewPlayersAreUnconfirmed(event, roster)) return;
+
         boolean claimed = LaunchPostClaims.launchOnce(event.getMessageId(), () -> createGameAndChannels(event));
         if (!claimed) refuseBecauseLaunching(event);
+    }
+
+    private static boolean refuseIfNewPlayersAreUnconfirmed(ButtonInteractionEvent event, List<Member> roster) {
+        List<Member> unconfirmed = NewPlayerConfirmationService.getBean().findUnconfirmed(event.getMessageId(), roster);
+        if (unconfirmed.isEmpty()) return false;
+        event.getHook()
+                .setEphemeral(true)
+                .sendMessage(Msg.of("setup.queue.unconfirmed")
+                        .with("players", NewPlayerConfirmationService.mentions(unconfirmed))
+                        .with("button", Msg.of("setup.createGame.joinGame.button"))
+                        .build(Lang.forChannel(event.getMessageChannel())))
+                .queue(Consumers.nop(), BotLogger::catchRestError);
+        return true;
     }
 
     private static boolean refuseIfLaunching(IReplyCallback event, Message launchPost) {
@@ -236,7 +252,7 @@ public class CreateGameButtonHandler {
         TextInput summary = TextInput.create(fieldID, TextInputStyle.SHORT)
                 .setMaxLength(80)
                 .setPlaceholder(Msg.of("setup.launch.placeholder").build(Lang.forChannel(event.getChannel())))
-                .setValue(safeName(CreateGameService.autoGenerateGameName()))
+                .setValue(safeName(RandomGameNames.generate(Lang.forChannel(event.getChannel()))))
                 .build();
         Modal modal = Modal.create(modalID, Msg.of("setup.launch.name").build(Lang.forChannel(event.getChannel())))
                 .addComponents(
@@ -455,6 +471,8 @@ public class CreateGameButtonHandler {
             }
             members.add(event.getMember());
         }
+        NewPlayerConfirmationService.getBean()
+                .confirm(event.getMessageId(), event.getUser().getId());
         event.getMessage()
                 .editMessage(generateMemberListMessage(
                         members, fetchSillyNameFromMessage(event), event.getGuild(), event.getChannel()))
@@ -525,6 +543,7 @@ public class CreateGameButtonHandler {
                                 .build(DiscordLanguageConstants.RUSSIAN.language())
                         : mentions + (added.size() == 1 ? " was" : " were")
                                 + " added to the game from the matchmaking queue.");
+        NewPlayerConfirmationService.getBean().askNewPlayersToConfirm(message, added);
         return added.size();
     }
 
@@ -619,6 +638,7 @@ public class CreateGameButtonHandler {
         if (DiscordLanguageConstants.RUSSIAN.contains(event.getChannel()) && !DatabasePersistenceGate.isDisabled())
             LaunchNameRepository.getBean().deleteById(event.getMessageId());
         MatchmakingQueueSearchService.get().remove(event.getChannelId());
+        NewPlayerConfirmationService.getBean().forgetLaunchPost(event.getMessageId());
 
         CreateGameService.lockFromCreatingGames(event);
         removeLaunchedMembersFromMatchmakingQueue(members, gameName, event);
@@ -692,7 +712,7 @@ public class CreateGameButtonHandler {
     private static String parseOrGenerateSillyName(Message message) {
         String gameSillyName = fetchSillyNameFromMessage(message);
         if (gameSillyName == null || gameSillyName.isEmpty()) {
-            gameSillyName = CreateGameService.autoGenerateGameName();
+            gameSillyName = RandomGameNames.generate(Lang.forChannel(message.getChannel()));
         }
         return gameSillyName;
     }

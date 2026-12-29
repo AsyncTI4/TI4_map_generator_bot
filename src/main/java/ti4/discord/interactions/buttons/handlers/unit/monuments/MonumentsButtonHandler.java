@@ -98,7 +98,10 @@ public class MonumentsButtonHandler {
 
     public static Button getYinMonumentButton(Player player) {
         return Buttons.red(
-                player.factionButtonChecker() + USE_YIN_MONUMENT, "Use The Blessed Sanctum", FactionEmojis.Yin);
+                player.factionButtonChecker() + USE_YIN_MONUMENT,
+                Msg.of("common.actionMenu.use.button").with("name", "The Blessed Sanctum"),
+                player,
+                FactionEmojis.Yin);
     }
 
     @ButtonHandler(USE_YIN_MONUMENT)
@@ -696,7 +699,7 @@ public class MonumentsButtonHandler {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     Msg.of("homebrew.monuments.yourShipsInSuffer1Hit")
-                            .withPlayer(target, PlayerForm.REPRESENTATION)
+                            .withPlayer(target)
                             .with("system", tile.getRepresentationForButtons(game, target))
                             .build(game));
         }
@@ -805,7 +808,7 @@ public class MonumentsButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.monuments.produced1WithGHomFirefly")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with(
                                 "detail",
                                 ("ff".equals(parts[2])
@@ -877,7 +880,7 @@ public class MonumentsButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.monuments.chooseAUnitToProduceIn")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
                 buttons);
@@ -918,7 +921,7 @@ public class MonumentsButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("homebrew.monuments.replacedGHomFireflyBeaconWith")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .with(
                                     "detail",
                                     ("pds".equals(type)
@@ -982,7 +985,7 @@ public class MonumentsButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.monuments.exhaustedErwanSFistAndDamaged")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("damaged", damaged)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
@@ -1047,10 +1050,10 @@ public class MonumentsButtonHandler {
         List<Button> buttons = new ArrayList<>();
         for (Player target : game.getRealPlayers()) {
             if (targetTile.hasPlayerCC(target)) {
-                buttons.add(Buttons.red(
+                buttons.add(FoWHelper.fogSafeTargetButton(
                         player.factionButtonChecker() + L1_MOVE_CC + targetTile.getPosition() + "|" + target.getColor(),
-                        target.getFactionModel().getShortName(),
-                        target.getFactionEmoji()));
+                        "red",
+                        target));
             }
         }
         if (buttons.isEmpty()) {
@@ -1481,7 +1484,7 @@ public class MonumentsButtonHandler {
                     MessageHelper.sendMessageToChannel(
                             target.getCorrectChannel(),
                             Msg.of("homebrew.monuments.revenanceCircuitProduced1HitAgainst")
-                                    .withPlayer(target, PlayerForm.REPRESENTATION)
+                                    .withPlayer(target)
                                     .with("system", wormholeTile.getRepresentationForButtons(game, target))
                                     .build(game));
                 }

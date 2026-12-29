@@ -255,6 +255,13 @@ def aggregate_data(config: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 TRANSLATIONS_FOLDER = "src/main/resources/data/i18n"
 TILES_FOLDER = "src/main/resources/tiles"
+# Long texts the website doesn't show, left out to keep its download small
+FIELDS_NOT_ON_WEBSITE = {
+    "action_cards": {"notes"},
+    "secret_objectives": {"notes"},
+    "factions": {"lore", "quotes"},
+    "galactic_events": {"flavorText"},
+}
 
 
 def translation_types() -> List[str]:
@@ -267,7 +274,7 @@ def translation_types() -> List[str]:
 
 
 def aggregate_translations(language: str) -> Dict[str, Any]:
-    """Collect the translated component fields and the tiles drawn with translated names"""
+    """Collect the translated component fields and the images drawn with translated words"""
     components = {}
     for folder in sorted((Path(TRANSLATIONS_FOLDER) / language).glob("*")):
         entries = {}
@@ -278,12 +285,28 @@ def aggregate_translations(language: str) -> Dict[str, Any]:
             if duplicates:
                 raise ValueError(f"Duplicate translation IDs in {json_file}: {sorted(duplicates)}")
             entries.update(batch)
-        components[folder.name] = dict(sorted(entries.items()))
+        hidden = FIELDS_NOT_ON_WEBSITE.get(folder.name, set())
+        components[folder.name] = {
+            component: {key: value for key, value in fields.items() if key not in hidden}
+            for component, fields in sorted(entries.items())
+        }
 
     tile_images = sorted(
         path.stem for path in (Path(TILES_FOLDER) / language).glob("*.png")
     )
-    return {"components": components, "tileImages": tile_images}
+    return {
+        "components": components,
+        "tileImages": tile_images,
+        "tokenImages": translated_images("tokens", language),
+        "generalImages": translated_images("general", language),
+    }
+
+
+def translated_images(folder: str, language: str) -> List[str]:
+    """List the file names redrawn with translated words, which replace the ones in the parent folder"""
+    return sorted(
+        path.name for path in (Path(TILES_FOLDER).parent / folder / language).glob("*.png")
+    )
 
 
 def write_translations_file(language: str, output_dir: Path):

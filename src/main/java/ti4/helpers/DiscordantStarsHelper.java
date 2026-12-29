@@ -20,6 +20,7 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
+import ti4.message.EmbedMessages;
 import ti4.message.MessageHelper;
 import ti4.model.GenericCardModel;
 import ti4.model.Mapper;
@@ -280,7 +281,7 @@ public final class DiscordantStarsHelper {
             List<Button> buttons = ButtonHelperAbilities.offerOlradinConnectButtons(player, game, planetModel.getId());
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Msg.of("homebrew.discordantStars.resolveAbility").build(game),
+                    Msg.of("homebrew.resolveAbility").build(game),
                     buttons);
         }
     }
@@ -293,7 +294,9 @@ public final class DiscordantStarsHelper {
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             Button getCommButton = Buttons.GAIN_1_COMMODITY;
             MessageHelper.sendMessageToChannelWithButton(
-                    player.getCorrectChannel(), Msg.of("homebrew.applyAbility").build(player.getGame()), getCommButton);
+                    player.getCorrectChannel(),
+                    Msg.of("homebrew.resolveAbility").build(player.getGame()),
+                    getCommButton);
         }
     }
 
@@ -384,7 +387,7 @@ public final class DiscordantStarsHelper {
                 player.getRepresentation() + " drew " + count + " red back tiles from this list:\n> "
                         + tileToPullFromUnshuffled);
 
-        event.getMessageChannel().sendMessageEmbeds(tileEmbeds).queue(Consumers.nop(), BotLogger::catchRestError);
+        EmbedMessages.create(event.getMessageChannel(), tileEmbeds).queue(Consumers.nop(), BotLogger::catchRestError);
         if (ids.size() == 1) {
             ButtonHelper.starChartStep1(game, player, ids.getFirst());
         }
@@ -425,7 +428,7 @@ public final class DiscordantStarsHelper {
                 event.getMessageChannel(),
                 Msg.of("homebrew.discordantStars.useMapAddTileAdd").build(game));
 
-        event.getMessageChannel().sendMessageEmbeds(tileEmbeds).queue(Consumers.nop(), BotLogger::catchRestError);
+        EmbedMessages.create(event.getMessageChannel(), tileEmbeds).queue(Consumers.nop(), BotLogger::catchRestError);
         if (ids.size() == 1) {
             ButtonHelper.starChartStep1(game, player, ids.getFirst());
 

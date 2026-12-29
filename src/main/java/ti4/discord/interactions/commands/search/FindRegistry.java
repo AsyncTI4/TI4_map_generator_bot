@@ -161,12 +161,13 @@ class FindRegistry {
                             () -> Mapper.getRelics().values(),
                             (model, language) -> model.getRepresentationEmbed(true, true, language),
                             (model, language) -> model.getRepresentationEmbed(true, true, language)),
-                    spec(
+                    localizedSpec(
                             Constants.SEARCH_RULES,
+                            ModelType.RULE,
                             "Rules",
                             () -> Mapper.getRules().values(),
-                            EmbeddableModel::getRepresentationEmbed,
-                            EmbeddableModel::getRepresentationEmbed),
+                            (model, language) -> model.getRepresentationEmbed(language),
+                            (model, language) -> model.getRepresentationEmbed(language)),
                     localizedSpec(
                             Constants.SEARCH_SECRET_OBJECTIVES,
                             ModelType.SECRET_OBJECTIVE,

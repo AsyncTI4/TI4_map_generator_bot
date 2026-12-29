@@ -30,7 +30,7 @@ class AncientTradeRoutesAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("ac.effect.commodities")
-                        .with("player", player.getFactionEmoji())
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI)
                         .build(game));
         for (Player p2 : game.getRealPlayers()) {
             if (p2 == player) {
@@ -65,7 +65,7 @@ class AncientTradeRoutesAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 p2.getCorrectChannel(),
                 Msg.of("ac.effect.trade")
-                        .with("player", p2.getFactionEmoji())
+                        .withPlayer(p2, PlayerForm.FACTION_EMOJI)
                         .with("partner", Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR))
                         .build(game));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);

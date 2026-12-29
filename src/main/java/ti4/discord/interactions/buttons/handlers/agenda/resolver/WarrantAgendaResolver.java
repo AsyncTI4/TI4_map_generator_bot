@@ -7,7 +7,6 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.service.info.SecretObjectiveInfoService;
 
@@ -37,8 +36,6 @@ public class WarrantAgendaResolver implements AgendaResolver {
         AgendaTexts.toChannel(
                 event.getChannel(),
                 game,
-                Msg.of("agenda.resolve.warrant.drew")
-                        .withPlayer(player2, PlayerForm.REPRESENTATION)
-                        .with("fow", Arg.yesNo(game.isFowMode())));
+                Msg.of("agenda.resolve.warrant.drew").withPlayer(player2).with("fow", Arg.yesNo(game.isFowMode())));
     }
 }

@@ -10,6 +10,7 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Constants;
 import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.image.draw.FactionIcons;
 import ti4.image.draw.PaImage;
 import ti4.image.draw.Strokes;
@@ -26,7 +27,6 @@ final class PromissoryNotesInPlay {
 
     private static final int CARD_STEP = 48;
     private static final String HIDDEN_NAME = "Promissory Note";
-    private static final String HIDDEN_CARD_TEXT = "Hidden\nNote";
     private static final String HIDDEN_OVERLAY_TEXT = "Held from a player you cannot see.";
 
     private PromissoryNotesInPlay() {}
@@ -83,7 +83,8 @@ final class PromissoryNotesInPlay {
         }
         if (hidden && revealsFaction) {
             g2.setFont(Fonts.ti(18));
-            VerticalText.drawOneOrTwoLines(g2, HIDDEN_CARD_TEXT, x + 7, y + 4, 120, true);
+            VerticalText.drawOneOrTwoLines(
+                    g2, Msg.of("image.promissory.hidden").build(ctx.language()), x + 7, y + 4, 120, true);
         } else {
             drawName(ctx, promissoryNote, x, y, findAttachedPlanet(game, promissoryNote));
         }

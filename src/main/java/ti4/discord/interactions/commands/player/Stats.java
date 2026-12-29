@@ -176,9 +176,9 @@ class Stats extends GameStateSubcommand {
                 MessageHelper.sendMessageToEventChannel(
                         event,
                         Msg.of("command.stats.tokens")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
-                                .with("originalCCString", originalCCString)
-                                .with("newCCString", newCCString)
+                                .withPlayer(player)
+                                .with("before", originalCCString)
+                                .with("after", newCCString)
                                 .build(game));
             }
             if (optionT != null || optionF != null || optionS != null) {
@@ -216,7 +216,7 @@ class Stats extends GameStateSubcommand {
                     && ButtonHelperAbilities.getBuyableAxisOrders(player, game).size() > 1) {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Msg.of("command.stats.orders")
+                        Msg.of("common.stats.axisOrders")
                                 .withPlayer(player, PlayerForm.UNFOGGED)
                                 .build(game),
                         ButtonHelperAbilities.getBuyableAxisOrders(player, game));
@@ -377,14 +377,10 @@ class Stats extends GameStateSubcommand {
                         player.factionButtonChecker() + "removePlayerPermissions_" + player.getFaction(),
                         "Remove View Permissions For " + player.getUserName()));
                 buttons.add(Buttons.red("deleteButtons", Msg.of("common.stayChannels.button"), Lang.of(game)));
-                String msg = Msg.of("command.stats.leave")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .build(game);
+                String msg = Msg.of("command.stats.leave").withPlayer(player).build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
 
-                msg = Msg.of("command.stats.warning")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .build(game);
+                msg = Msg.of("command.stats.warning").withPlayer(player).build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
 
                 msg = DiscordLanguageConstants.RUSSIAN.supports(game)

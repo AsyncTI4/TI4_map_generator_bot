@@ -16,6 +16,9 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.MapPositionMapper;
 import ti4.model.WormholeModel;
 
@@ -97,6 +100,7 @@ final class FocusIslands {
             });
             String letter = letters.get(index);
             String title = title(
+                    Lang.of(game),
                     letter,
                     cluster,
                     wormholesOf.getOrDefault(index, Set.of()),
@@ -247,9 +251,14 @@ final class FocusIslands {
         return false;
     }
 
-    private static String title(String letter, List<String> cluster, Set<String> wormholes, Set<Link> otherLinks) {
+    private static String title(
+            SupportedLanguage language,
+            String letter,
+            List<String> cluster,
+            Set<String> wormholes,
+            Set<Link> otherLinks) {
         if (HOME_LETTER.equals(letter)) {
-            return "Home";
+            return Msg.of("image.overview.home").build(language);
         }
         if (!wormholes.isEmpty()) {
             return letter + " - " + String.join(", ", wormholes);

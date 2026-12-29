@@ -141,7 +141,7 @@ public final class FowSetupPanel {
     static String expansionLabel(Game game) {
         String base;
         if (game.isBaseGameMode()) {
-            base = Msg.of("fow.wizard.base").build(game);
+            base = Msg.of("common.baseGame").build(game);
         } else if (game.isThundersEdge()) {
             base = Msg.of("fow.wizard.thunder").build(game);
         } else if ("true".equals(game.getStoredValue("useOldPok"))) {
@@ -149,7 +149,9 @@ public final class FowSetupPanel {
         } else {
             base = Msg.of("fow.wizard.new").build(game);
         }
-        if (game.isTwilightsFallMode()) base += " · Twilight's Fall";
+        if (game.isTwilightsFallMode()) {
+            base += " · " + Msg.of("setup.queue.x_tf").build(game);
+        }
         if (game.isFrankenGame()) base += " · Franken";
         return base;
     }

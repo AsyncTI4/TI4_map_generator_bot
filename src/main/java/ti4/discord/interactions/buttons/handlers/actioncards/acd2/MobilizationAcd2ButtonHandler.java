@@ -74,7 +74,7 @@ class MobilizationAcd2ButtonHandler {
 
         List<Button> buttons = Helper.getPlaceUnitButtons(event, player, game, tile, "mobilization", "place");
         String message = Msg.of("ac.effect.mobilize")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("system", tile.getRepresentationForButtons(game, player))
                 .with("spend", ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile, true))
                 .build(game);

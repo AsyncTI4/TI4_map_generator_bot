@@ -6,7 +6,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -61,9 +63,15 @@ class MessageKeyHygieneTest {
     private static final Pattern CONTINUATION = Pattern.compile(
             "^(?:\\\\u0020|\\s)*(?:[,.;:!?](?!\\.\\.)|(?:and|or|but|due to|for|on|in|at|from|to|by|with|of|as"
                     + "|after|than|into)\\s)|,(?:\\\\u0020|\\s)*$");
+    // A faction's own emoji (`flavorFaction.getFactionEmoji()`) is fine; a player's names their faction in Fog of War.
+    private static final Pattern RAW_FACTION_EMOJI =
+            Pattern.compile("\\.with\\(\\s*\"\\w+\",\\s*(?!\\w*[fF]action\\.)[\\w.()]+\\.getFactionEmoji\\(\\)\\s*\\)");
     private static final Pattern RAW_PLAYER =
             Pattern.compile("\\.with\\(\\s*\"player\",\\s*(?:Arg\\.raw\\(\\s*)?\\w+\\."
                     + "getRepresentation(?:|NoPing|Unfogged|UnfoggedNoPing)\\(\\)");
+
+    private static final Pattern ARGUMENT_NAME = Pattern.compile("(?<=\\{)\\w+(?=\\s*[,}])");
+    private static final Pattern END_PUNCTUATION = Pattern.compile("[.:!]+$");
 
     private static final Pattern CLASS_NAMED_SECTION =
             Pattern.compile("\\.(?:(?:button|te|tk|dS)Helper\\w*|\\w+(?:Handlers?|ButtonHandler|Helper))(?=\\.)");
@@ -80,7 +88,8 @@ class MessageKeyHygieneTest {
                 .collect(Collectors.toSet());
 
         assertThat(unexpected)
-                .as("These keys have identical English text. Reuse one key, or if the translations must differ add the"
+                .as("These keys have the same English text apart from argument names, capitals or end punctuation."
+                        + " Reuse one key, or if the translations must differ add the"
                         + " group to " + DUPLICATE_ALLOWLIST)
                 .isEmpty();
     }
@@ -112,18 +121,42 @@ class MessageKeyHygieneTest {
 
     @Test
     void playersArePassedAsPlayerArguments() throws IOException {
-        List<String> raw = new ArrayList<>();
+        assertThat(sourcesMatching(RAW_PLAYER))
+                .as("Use withPlayer(player, PlayerForm.X) or Arg.player(player, PlayerForm.X) instead of the text")
+                .isEmpty();
+    }
+
+    @Test
+    void factionEmojisArePassedFogSafe() throws IOException {
+        assertThat(sourcesMatching(RAW_FACTION_EMOJI))
+                .as(
+                        "getFactionEmoji() names the faction in Fog of War. Use withFaction(player), withPlayer(player, PlayerForm.FACTION_EMOJI)"
+                                + " or Arg.player(player, PlayerForm.FACTION_EMOJI)")
+                .isEmpty();
+    }
+
+    @Test
+    void selfTestReportsRawFactionEmojis() {
+        assertThat(RAW_FACTION_EMOJI
+                        .matcher(".with(\"faction\", player.getFactionEmoji())")
+                        .find())
+                .isTrue();
+        assertThat(RAW_FACTION_EMOJI
+                        .matcher(".with(\"emoji\", flavorFaction.getFactionEmoji())")
+                        .find())
+                .isFalse();
+    }
+
+    private static List<String> sourcesMatching(Pattern pattern) throws IOException {
+        List<String> matching = new ArrayList<>();
         try (Stream<Path> files = Files.walk(MAIN_SOURCES)) {
             for (Path file : files.filter(p -> p.toString().endsWith(".java")).toList()) {
-                if (RAW_PLAYER.matcher(Files.readString(file)).find()) {
-                    raw.add(file.toString());
+                if (pattern.matcher(Files.readString(file)).find()) {
+                    matching.add(file.toString());
                 }
             }
         }
-
-        assertThat(raw)
-                .as("Use withPlayer(player, PlayerForm.X) or Arg.player(player, PlayerForm.X) instead of the text")
-                .isEmpty();
+        return matching;
     }
 
     @Test
@@ -157,6 +190,12 @@ class MessageKeyHygieneTest {
                 "common.done.button", "Done");
         assertThat(duplicateGroups(entries)).containsExactly(Set.of("turn.end.button", "scs.finish.button"));
 
+        assertThat(duplicateGroups(Map.of(
+                        "tech.ready", "{player} readied {tech}.",
+                        "planet.ready", "{player} Readied {planet}",
+                        "leader.ready", "{player} readied {player}.")))
+                .containsExactly(Set.of("tech.ready", "planet.ready"));
+
         assertThat(badlyNamed(Set.of(
                         "common.game.x",
                         "faction.buttonHelperHeroes.x",
@@ -180,9 +219,21 @@ class MessageKeyHygieneTest {
     private static Set<Set<String>> duplicateGroups(Map<String, String> entries) {
         Map<String, Set<String>> keysByText = new TreeMap<>();
         entries.forEach((key, text) -> keysByText
-                .computeIfAbsent(kindOf(key) + "|" + text, k -> new TreeSet<>())
+                .computeIfAbsent(kindOf(key) + "|" + comparable(text), k -> new TreeSet<>())
                 .add(key));
         return keysByText.values().stream().filter(keys -> keys.size() > 1).collect(Collectors.toSet());
+    }
+
+    /** Drops what does not make a new message: argument names, capital letters and the punctuation at the end. */
+    private static String comparable(String text) {
+        Map<String, String> argumentNumbers = new HashMap<>();
+        String numbered = ARGUMENT_NAME
+                .matcher(text)
+                .replaceAll(match ->
+                        argumentNumbers.computeIfAbsent(match.group(), name -> String.valueOf(argumentNumbers.size())));
+        return END_PUNCTUATION
+                .matcher(numbered.strip().toLowerCase(Locale.ROOT))
+                .replaceAll("");
     }
 
     private static String kindOf(String key) {

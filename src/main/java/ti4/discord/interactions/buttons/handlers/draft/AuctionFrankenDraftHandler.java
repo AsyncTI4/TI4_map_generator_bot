@@ -17,6 +17,10 @@ public class AuctionFrankenDraftHandler {
     public void resolve(Game game, Player player, ButtonInteractionEvent event, String buttonID) {
         String[] parts = buttonID.split(";");
         if (parts.length < 2) return;
+        if (AuctionFrankenDraftService.REFRESH_BUTTON.equals(buttonID)) {
+            AuctionFrankenDraftService.refreshDraft(game, event);
+            return;
+        }
         if ("showDrafted".equals(parts[1])) {
             AuctionFrankenDraftService.showDraftedComponents(game, player, event);
             return;

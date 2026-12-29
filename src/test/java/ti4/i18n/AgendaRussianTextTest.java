@@ -17,7 +17,7 @@ class AgendaRussianTextTest {
     @CsvSource({"1, 1 игрок", "2, 2 игрока", "5, 5 игроков", "11, 11 игроков", "21, 21 игрок"})
     void playersStillToPreVoteUseRussianPluralForms(long count, String expected) {
         assertThat(ru(Msg.of("agenda.afters.allPassed.needPreVotes")
-                        .with("count", Arg.count(count))
+                        .with("count", count)
                         .with("hidden", Arg.raw("no"))))
                 .isEqualTo("# Все игроки пропустили «после». Ещё не проголосовали заранее: " + expected + ".");
     }
@@ -28,7 +28,7 @@ class AgendaRussianTextTest {
         assertThat(ru(Msg.of("agenda.debt.sentTradeGoods")
                         .with("sender", Arg.raw("@Ann"))
                         .with("receiver", Arg.raw("@Bob"))
-                        .with("count", Arg.count(count))))
+                        .with("count", count)))
                 .isEqualTo("@Ann отправляет @Bob " + expected + ".");
     }
 
@@ -61,11 +61,11 @@ class AgendaRussianTextTest {
     void whenAndAfterChoicesUseTimingWindowWording() {
         assertThat(ru(Msg.of("common.playWhen.button"))).isEqualTo("Сыграть «когда»");
         assertThat(ru(Msg.of("agenda.afters.noAfters.button"))).isEqualTo("Без «после» (пока)");
-        assertThat(ru(Msg.of("agenda.afters.possibleList").with("count", Arg.count(2))))
+        assertThat(ru(Msg.of("agenda.afters.possibleList").with("count", 2)))
                 .isEqualTo("Способности «после», которые вы можете применить:");
         assertThat(ru(Msg.of("agenda.whens.decideNow")
                         .with("player", Arg.raw("@Ann"))
-                        .with("count", Arg.count(5))))
+                        .with("count", 5)))
                 .endsWith("Сейчас вы можете применить 5 способностей «когда».");
     }
 }

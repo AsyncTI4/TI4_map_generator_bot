@@ -7,8 +7,6 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
-import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.strategycard.StrategyCardCompletionService;
@@ -33,8 +31,8 @@ class MarkFollowed extends GameStateSubcommand {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("status.command.markedFollowed")
-                        .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                        .with("card", Arg.raw(Helper.getSCName(sc, getGame()))),
+                        .withPlayer(player)
+                        .with("card", Helper.getSCName(sc, getGame())),
                 getGame());
         StrategyCardCompletionService.completeIfEveryoneFollowed(getGame(), sc);
     }

@@ -5,7 +5,10 @@ import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelperAbilities;
-import ti4.helpers.StringHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -18,15 +21,16 @@ public class RefreshLeaderService {
             int tg = player.getTg();
             tg += tgCount;
             player.setTg(tg);
-            String leaderName = playerLeader.getId();
-            if ("nomadagentartuno".equals(leaderName)) {
-                leaderName = "Artuno the Betrayer, a Nomad agent,";
-            }
-
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + " you gained " + StringHelper.pluralize(tgCount, "trade good")
-                            + " (" + (tg - tgCount) + "->" + tg + ") from " + leaderName + " being readied.");
+                    Msg.of("leader.artuno.tradeGoodsOnReady")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .with("count", tgCount)
+                            .with("before", tg - tgCount)
+                            .with("after", tg)
+                            .with("agent", playerLeader.getId())
+                            .with("name", Arg.model(ModelType.LEADER, playerLeader.getId())),
+                    game);
             ButtonHelperAbilities.pillageCheck(player, game);
             playerLeader.setTgCount(0);
         }

@@ -13,14 +13,13 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.SecretObjectiveHelper;
-import ti4.helpers.StringHelper;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.leak.EnglishLeakCounter;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
-import ti4.model.SecretObjectiveModel;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.game.RoundOneService;
 import ti4.service.info.SecretObjectiveInfoService;
@@ -34,13 +33,10 @@ public class DrawSecretService {
 
     public static void drawSO(
             GenericInteractionCreateEvent event, Game game, Player player, int count, boolean useTnelis) {
-        Msg drewMsg = Msg.of("status.secret.drew")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                .with("count", Arg.count(count));
+        Msg drewMsg = Msg.of("status.secret.drew").withPlayer(player).with("count", count);
         String tnelisNote = "";
         if (useTnelis && player.hasAbility("plausible_deniability")) {
-            tnelisNote = "Drew a " + (count == 1 ? "second" : StringHelper.ordinal(count + 1))
-                    + " secret objective due to **Plausible Deniability**.";
+            tnelisNote = " " + Msg.of("status.secret.plausibleDeniabilityExtra").build(game);
             count++;
         }
         List<String> idsDrawn = new ArrayList<>();
@@ -65,8 +61,9 @@ public class DrawSecretService {
             List<MessageEmbed> soEmbeds = idsDrawn.stream()
                     .map(Mapper::getSecretObjective)
                     .filter(Objects::nonNull)
-                    .map(SecretObjectiveModel::getRepresentationEmbed)
+                    .map(secret -> secret.getRepresentationEmbed(Lang.of(player)))
                     .toList();
+            EnglishLeakCounter.checkEmbeds(bevent.getChannel(), soEmbeds);
             bevent.getHook()
                     .setEphemeral(true)
                     .sendMessage(Msg.of("status.secret.drewList").build(player))
@@ -107,15 +104,16 @@ public class DrawSecretService {
                     game.drawSecretObjective(player.getUserID());
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
-                            player.getRepresentation()
-                                    + " due to **Plausible Deniability**, you were dealt an extra secret objective. Thus, you must also discard an extra secret objective.");
+                            Msg.of("status.secret.plausibleDeniabilityDealt")
+                                    .withPlayer(player)
+                                    .build(game));
                 }
                 offerSecretDrawAbilities(game, player);
                 SecretObjectiveInfoService.sendSecretObjectiveInfoWithHeaderText(
                         game,
                         player,
                         Msg.of("status.secret.dealtHeader")
-                                .with("player", Arg.player(player, PlayerForm.UNFOGGED))
+                                .withPlayer(player, PlayerForm.UNFOGGED)
                                 .build(player),
                         game.getRound() == 1,
                         false);
@@ -123,9 +121,7 @@ public class DrawSecretService {
         }
         MessageHelper.sendMessageToChannel(
                 game.getMainGameChannel(),
-                Msg.of("status.secret.dealtToAll")
-                        .with("count", Arg.raw(String.valueOf(count)))
-                        .with("emoji", Arg.raw(CardEmojis.SecretObjective.toString())),
+                Msg.of("status.secret.dealtToAll").with("count", count).with("emoji", CardEmojis.SecretObjective),
                 game);
         if (game.getRound() == 1) {
             RoundOneService.roundOne(event, game);

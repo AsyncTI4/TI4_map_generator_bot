@@ -201,7 +201,7 @@ public final class CrystellumAgent extends AgentModule<CrystellumAgent.Placement
         Msg fighters = Msg.of("homebrew.crystellumAgent.fighters").with("count", amount);
         AddUnitService.addUnits(use.event(), placement.system(), game, target.getColor(), amount + " fighter");
         String message = Msg.of("homebrew.crystellumAgent.exhaustedAllowingToPlaceIn")
-                .withPlayer(owner, PlayerForm.REPRESENTATION)
+                .withPlayer(owner)
                 .with("use", use.agentNameFor(target))
                 .with("player2", Arg.player(target, PlayerForm.REPRESENTATION))
                 .with("fighters", fighters)
@@ -210,7 +210,7 @@ public final class CrystellumAgent extends AgentModule<CrystellumAgent.Placement
         if (target != owner) {
             AddUnitService.addUnits(use.event(), owner.getNomboxTile(), game, owner.getColor(), amount + " fighter");
             message += Msg.of("homebrew.crystellumAgent.captured")
-                    .withPlayer(owner, PlayerForm.REPRESENTATION)
+                    .withPlayer(owner)
                     .with("fighters", fighters)
                     .build(game);
         }

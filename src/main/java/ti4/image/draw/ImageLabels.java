@@ -1,7 +1,10 @@
 package ti4.image.draw;
 
+import ti4.game.Player;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
+import ti4.model.Mapper;
 
 public final class ImageLabels {
 
@@ -41,6 +44,16 @@ public final class ImageLabels {
 
     public static String victoryPoints(SupportedLanguage language) {
         return Msg.of("image.stats.vp").build(language);
+    }
+
+    public static String factionShortName(Player player, String english, SupportedLanguage language) {
+        if (player.getFaction() == null) return english;
+        return Mapper.getLocalizedText().shortName(ModelType.FACTION, player.getFaction(), english, language);
+    }
+
+    public static String factionName(Player player, String english, SupportedLanguage language) {
+        if (player.getFaction() == null) return english;
+        return Mapper.getLocalizedText().field(ModelType.FACTION, player.getFaction(), "name", english, language);
     }
 
     public static String faceDownPlot(SupportedLanguage language, int number) {

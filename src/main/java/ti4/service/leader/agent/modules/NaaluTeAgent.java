@@ -54,7 +54,7 @@ public final class NaaluTeAgent extends AgentModule<NaaluTeAgent.Removal> {
         String addressee = tokenOwner == naalu ? naalu.getRepresentation() : naalu.getRepresentationNoPing();
         String message = Msg.of("leader.naaluTe.offer")
                 .with("player", addressee)
-                .with("agent", Mapper.getLeader(ID).getNameRepresentation())
+                .with("agent", Mapper.getLeader(ID).getNameRepresentation(Lang.of(game)))
                 .with("color", Arg.color(tokenOwner.getColor()))
                 .with("system", systemRepresentation)
                 .build(game);

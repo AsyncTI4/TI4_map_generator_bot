@@ -135,9 +135,9 @@ public class VerydithBreakthroughHandler {
         if (!game.isFowMode() || tokenOwner == player) return;
         MessageHelper.sendMessageToChannel(
                 tokenOwner.getCorrectChannel(),
-                Msg.of("homebrew.verydithBreakthrough.placed1OfYourCommandTokens")
-                        .withPlayer(tokenOwner, PlayerForm.REPRESENTATION)
-                        .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                Msg.of("homebrew.placed1OfYourCommandTokens")
+                        .withPlayer(tokenOwner)
+                        .with("actor", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                         .with("system", tile.getRepresentationForButtons(game, tokenOwner))
                         .build(game));
     }
@@ -195,7 +195,7 @@ public class VerydithBreakthroughHandler {
 
         List<Button> exploreButtons = ButtonHelper.getPlanetExplorationButtons(game, planet, player);
         String message = Msg.of("homebrew.verydithBreakthrough.readiedDueToUnyieldingAccord")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                 .build(game);
         if (exploreButtons == null || exploreButtons.isEmpty()) {

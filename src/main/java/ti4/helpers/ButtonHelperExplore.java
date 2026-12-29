@@ -23,13 +23,14 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.thirtyk.ThirtyKActionCardHooks;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.DeckModel;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
 import ti4.service.emoji.ExploreEmojis;
+import ti4.service.emoji.TI4Emoji;
 import ti4.service.leader.CommanderUnlockCheckService;
 
 @UtilityClass
@@ -54,10 +55,9 @@ public class ButtonHelperExplore {
         }
         buttons = Helper.getPlaceUnitButtons(
                 event, player, game, tile, "freelancers", "placeOneNDone_dontskipfreelancers");
-        String message = Msg.of("common.explore.freelancers.produce")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .build(game)
-                + ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile);
+        String message =
+                Msg.of("common.explore.freelancers.produce").withPlayer(player).build(game)
+                        + ButtonHelper.getListOfStuffAvailableToSpend(player, game, tile);
         MessageHelper.sendSpendSummaryToChannelWithButtons(event.getChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -101,7 +101,7 @@ public class ButtonHelperExplore {
         String trait = "supermassiveunknown".equals(supermassiveFragment) ? null : supermassiveModel.getType();
         List<Button> gainButtons = getSupermassiveFragmentGainButtons(game, player, supermassiveFragment);
         String message = player.getRepresentation() + ", choose a purged relic fragment to gain for _"
-                + supermassiveModel.getName() + "_.";
+                + supermassiveModel.localizedName(Lang.of(game)) + "_.";
         String buttonPrefix = player.factionButtonChecker() + GAIN_SUPERMASSIVE_FRAGMENT + supermassiveFragment + "|";
         if (player.getFragments().contains(supermassiveFragment)
                 || NewStuffHelper.checkAndHandlePaginationChange(
@@ -116,7 +116,8 @@ public class ButtonHelperExplore {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 player.getRepresentation() + " gained _"
-                        + Mapper.getExplore(fragmentToGain).getName() + "_ from the purged fragments.");
+                        + Mapper.getExplore(fragmentToGain).localizedName(Lang.of(game))
+                        + "_ from the purged fragments.");
     }
 
     public static List<Button> getSupermassiveFragmentPurgeButtons(Player player, String factionChecker) {
@@ -176,7 +177,7 @@ public class ButtonHelperExplore {
         }
 
         String message = player.getRepresentation() + ", choose a purged relic fragment to gain for _"
-                + supermassiveModel.getName() + "_.";
+                + supermassiveModel.localizedName(Lang.of(game)) + "_.";
         String buttonPrefix = player.factionButtonChecker() + GAIN_SUPERMASSIVE_FRAGMENT + supermassiveFragment + "|";
         List<Button> displayedButtons = buttons.size() <= 25
                 ? buttons
@@ -378,7 +379,7 @@ public class ButtonHelperExplore {
             }
         }
         String message = Msg.of("explore.purged")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("fragments", fragments.toString().trim())
                 .with("many", Arg.yesNo(fragmentsToPurge.size() != 1))
                 .build(game);
@@ -400,7 +401,7 @@ public class ButtonHelperExplore {
         }
     }
 
-    static String fragmentName(Game game, String fragId, Object emoji, String trait) {
+    static String fragmentName(Game game, String fragId, TI4Emoji emoji, String trait) {
         return Msg.of("explore.purged.one")
                 .with("supermassive", Arg.yesNo(fragId.contains("supermassive")))
                 .with("emoji", emoji)

@@ -130,11 +130,9 @@ class TransactionHelperTextTest extends BaseTi4Test {
     }
 
     @Test
-    void offerHeadersKeepTheirCapitalisation() {
+    void offerHeaderShowsTheOffer() {
         assertThat(en(Msg.of("transaction.offer.current").with("offer", Arg.raw("x"))))
                 .isEqualTo("Current Transaction Offer is:\nx");
-        assertThat(en(Msg.of("transaction.offer.currentLowercase").with("offer", Arg.raw("x"))))
-                .isEqualTo("Current transaction offer is:\nx");
     }
 
     private static Msg sent(String key) {

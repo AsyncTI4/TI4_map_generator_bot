@@ -31,7 +31,7 @@ class DataArchiveAcd2ButtonHandler {
                 player.exhaustPlanet(planet);
             }
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), player.getFactionEmoji() + " exhausted all planets.");
+                    player.getCorrectChannel(), player.fogSafeEmoji() + " exhausted all planets.");
         }
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }

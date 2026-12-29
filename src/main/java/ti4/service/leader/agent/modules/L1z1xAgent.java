@@ -110,7 +110,7 @@ public final class L1z1xAgent extends AgentModule<L1z1xAgent.Choice> {
     private static AgentOutcome offerPlanets(AgentUse<Choice> use, Player target) {
         return AgentOutcome.of(Message.addressedTo(
                 target,
-                Msg.of("leader.l1z1xAgent.resolve").with("agent", use.agentNameFor(target)),
+                Msg.of("leader.prompts.resolveAgent").with("agent", use.agentNameFor(target)),
                 mechSwapButtons(use.game(), target)));
     }
 
@@ -124,9 +124,9 @@ public final class L1z1xAgent extends AgentModule<L1z1xAgent.Choice> {
                 user,
                 Msg.of("leader.l1z1x.replaced")
                         .withPlayer(user, PlayerForm.FACTION_EMOJI_OR_COLOR)
-                        .with("infantry", UnitEmojis.infantry.toString())
+                        .with("infantry", UnitEmojis.infantry)
                         .with("planet", Helper.getPlanetRepresentation(replace.planet(), game))
-                        .with("mech", UnitEmojis.mech.toString())
+                        .with("mech", UnitEmojis.mech)
                         .build(user)));
     }
 }

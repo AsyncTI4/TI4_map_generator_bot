@@ -30,7 +30,7 @@ class QhetButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.qhet.produced2InfantryOn")
-                        .with("faction", player.getFactionEmoji())
+                        .withFaction(player)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);

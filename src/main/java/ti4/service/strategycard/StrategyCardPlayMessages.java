@@ -20,8 +20,8 @@ class StrategyCardPlayMessages {
     static Msg header(String cardEmojiWord, StrategyCardPlayKind kind, Player player, boolean fogOfWar) {
         Msg msg = fogOfWar
                 ? Msg.of("scs.play.header.fog")
-                : Msg.of("scs.play.header").with("player", Arg.player(player, PlayerForm.REPRESENTATION));
-        return msg.with("cardEmojiWord", Arg.raw(cardEmojiWord)).with("kind", kind.selector());
+                : Msg.of("scs.play.header").withPlayer(player);
+        return msg.with("cardEmojiWord", cardEmojiWord).with("kind", kind.selector());
     }
 
     static Msg chooseWithButtons() {
@@ -29,13 +29,13 @@ class StrategyCardPlayMessages {
     }
 
     static Msg chooseWithButtons(String pings) {
-        return Msg.of("scs.play.chooseWithButtons.ping").with("pings", Arg.raw(pings));
+        return Msg.of("scs.play.chooseWithButtons.ping").with("pings", pings);
     }
 
     static Msg groupOverview(String card, Player player) {
         return Msg.of("scs.play.groupOverview")
                 .with("card", card)
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING));
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING);
     }
 
     static Msg buttonsWorkInThread() {
@@ -43,7 +43,7 @@ class StrategyCardPlayMessages {
     }
 
     static Msg fogPlayed(String reactionEmoji) {
-        return Msg.of("scs.play.fogPlayed").with("reaction", Arg.raw(reactionEmoji));
+        return Msg.of("scs.play.fogPlayed").with("reaction", reactionEmoji);
     }
 
     static Msg secondaryOrderHeader() {
@@ -56,7 +56,7 @@ class StrategyCardPlayMessages {
 
     static Msg privateFollowOffer(Player player, String card) {
         return Msg.of("scs.play.privateFollowOffer")
-                .with("player", unfogged(player))
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("card", card);
     }
 
@@ -69,9 +69,7 @@ class StrategyCardPlayMessages {
     }
 
     static Msg coupNotice(Player player, String card) {
-        return Msg.of("scs.play.coup.notice")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                .with("card", card);
+        return Msg.of("scs.play.coup.notice").withPlayer(player).with("card", card);
     }
 
     static Msg autoNoFollowNoStrategyTokens(String card) {
@@ -94,26 +92,25 @@ class StrategyCardPlayMessages {
 
     static Msg followWithEmelpar(Player player, String card, String relicName) {
         return Msg.of("scs.followWith.emelpar")
-                .with("player", unfogged(player))
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("card", card)
-                .with("relic", relicName);
+                .with("scrambledScepter", relicName);
     }
 
     static Msg followWithMahactAgent(Player player, String card, boolean cleverClever, boolean withYssaril) {
         return Msg.of("scs.followWith.mahactAgent")
-                .with("player", unfogged(player))
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("card", card)
                 .with("cleverClever", Arg.yesNo(cleverClever))
                 .with("withYssaril", Arg.yesNo(withYssaril));
     }
 
     static Msg followWithAcquiescence(Player player) {
-        return Msg.of("scs.followWith.acquiescence").with("player", unfogged(player));
+        return Msg.of("scs.followWith.acquiescence").withPlayer(player, PlayerForm.UNFOGGED);
     }
 
     static Msg ministerOfSciences(Player player) {
-        return Msg.of("scs.followWith.ministerOfSciences")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION));
+        return Msg.of("scs.followWith.ministerOfSciences").withPlayer(player);
     }
 
     static Msg followSummaryHeader() {
@@ -121,13 +118,11 @@ class StrategyCardPlayMessages {
     }
 
     static Msg followSummaryPlayedTheCard(String representation) {
-        return Msg.of("scs.followSummary.playedTheCard").with("player", Arg.raw(representation));
+        return Msg.of("scs.followSummary.playedTheCard").with("player", representation);
     }
 
     static Msg politicsChooseSpeaker(Player player, TI4Emoji speakerEmoji) {
-        return Msg.of("scs.politics.chooseSpeaker")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                .with("speakerEmoji", Arg.emoji(speakerEmoji));
+        return Msg.of("scs.politics.chooseSpeaker").withPlayer(player).with("speakerEmoji", speakerEmoji);
     }
 
     static Msg executiveSanctionsReminder() {
@@ -135,20 +130,20 @@ class StrategyCardPlayMessages {
     }
 
     static Msg politicsDrawAgendas(Player player) {
-        return Msg.of("scs.politics.drawAgendas").with("player", Arg.player(player, PlayerForm.REPRESENTATION));
+        return Msg.of("scs.politics.drawAgendas").withPlayer(player);
     }
 
     static Msg tradeForceReplenish(Player player) {
-        return Msg.of("scs.trade.forceReplenish").with("player", Arg.player(player, PlayerForm.REPRESENTATION));
+        return Msg.of("scs.trade.forceReplenish").withPlayer(player);
     }
 
     static Msg tradeOwnAgreementElsewhere(Player player) {
-        return Msg.of("scs.trade.ownAgreementElsewhere").with("player", unfogged(player));
+        return Msg.of("scs.trade.ownAgreementElsewhere").withPlayer(player, PlayerForm.UNFOGGED);
     }
 
     static Msg tradeHoldAgreement(Player holder, String agreementColor, boolean holderIsTradePlayer) {
         String key = holderIsTradePlayer ? "scs.trade.holdAgreement.tradeHolder" : "scs.trade.holdAgreement.other";
-        return Msg.of(key).with("player", unfogged(holder)).with("color", agreementColor);
+        return Msg.of(key).withPlayer(holder, PlayerForm.UNFOGGED).with("color", agreementColor);
     }
 
     static Msg tradeGuildShips() {
@@ -180,19 +175,19 @@ class StrategyCardPlayMessages {
     }
 
     static Msg tradeSpaceStation(String factionEmojis) {
-        return Msg.of("scs.trade.spaceStation").with("factions", Arg.raw(factionEmojis));
+        return Msg.of("scs.trade.spaceStation").with("factions", factionEmojis);
     }
 
     static Msg twilightsFallWarfareNote(String gamePing) {
-        return Msg.of("scs.twilightsFall.warfareNote").with("gamePing", Arg.raw(gamePing));
+        return Msg.of("scs.twilightsFall.warfareNote").with("gamePing", gamePing);
     }
 
     static Button followButton(int sc, SupportedLanguage lang) {
-        return Buttons.green("sc_follow_" + sc, Msg.of("scs.follow.spendToken.button"), lang);
+        return Buttons.green("sc_follow_" + sc, Msg.of("common.spendStrategyToken.button"), lang);
     }
 
     static Button tradeFollowButton(SupportedLanguage lang) {
-        return Buttons.green("sc_trade_follow", Msg.of("scs.follow.spendToken.button"), lang);
+        return Buttons.green("sc_trade_follow", Msg.of("common.spendStrategyToken.button"), lang);
     }
 
     static Button noFollowButtonBlue(int sc, SupportedLanguage lang) {
@@ -201,9 +196,5 @@ class StrategyCardPlayMessages {
 
     static Button noFollowButtonRed(int sc, SupportedLanguage lang) {
         return Buttons.red("sc_no_follow_" + sc, Msg.of("scs.follow.notFollowing.button"), lang);
-    }
-
-    private static Arg.Value unfogged(Player player) {
-        return Arg.player(player, PlayerForm.UNFOGGED);
     }
 }

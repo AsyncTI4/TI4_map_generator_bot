@@ -17,6 +17,7 @@ import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.fow.GMService;
+import ti4.service.unit.UnitMessages;
 
 public final class PlayerAreaWarningService {
 
@@ -29,7 +30,7 @@ public final class PlayerAreaWarningService {
 
     private PlayerAreaWarningService() {}
 
-    public record AffectedSystems(String description, List<String> positions) {}
+    public record AffectedSystems(Msg description, List<String> positions) {}
 
     private record Warning(
             String message, String showSystemsId, @Nullable Supplier<List<Button>> extraButtons, boolean logToGm) {}
@@ -70,7 +71,8 @@ public final class PlayerAreaWarningService {
     private static AffectedSystems plasticSystems(Game game, Player player, String unitID) {
         UnitKey unitKey = Mapper.getUnitKey(unitID, player.getColor());
         return new AffectedSystems(
-                unitKey.unitType().humanReadableName() + " units", PlayerAreaSupplies.positionsWithUnit(game, unitKey));
+                Msg.of("map.areaWarning.units").with("unit", UnitMessages.name(unitKey.unitType())),
+                PlayerAreaSupplies.positionsWithUnit(game, unitKey));
     }
 
     private static Map<UnitKey, Integer> unitsOnBoardIfPlasticIsLimited(Game game) {

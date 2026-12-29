@@ -33,8 +33,8 @@ class AndcatDraftableRemovePackage extends GameStateSubcommand {
         if (!draftable.getReferenceCardPackages().containsKey(packageNum)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("setup.andcatDraftableRemovePackage.noPackageKeyExistsDraft")
-                            .with("packageNum", String.valueOf(packageNum))
+                    Msg.of("setup.andcat.noPackageKeyExistsDraft")
+                            .with("packageKey", String.valueOf(packageNum))
                             .build(getGame()));
             return;
         }

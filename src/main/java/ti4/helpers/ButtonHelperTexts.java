@@ -7,7 +7,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -28,21 +27,5 @@ class ButtonHelperTexts {
 
     static Arg.Value systemArg(Tile tile, Game game, Player player) {
         return Arg.raw(tile.getRepresentationForButtons(game, player));
-    }
-
-    static Arg.Value nameArg(Player player) {
-        return Arg.player(player, PlayerForm.REPRESENTATION);
-    }
-
-    static Arg.Value unfoggedArg(Player player) {
-        return Arg.player(player, PlayerForm.UNFOGGED);
-    }
-
-    static Arg.Value emojiOrColorArg(Player player) {
-        return Arg.player(player, PlayerForm.FACTION_EMOJI_OR_COLOR);
-    }
-
-    static Arg.Value emojiArg(Player player) {
-        return Arg.player(player, PlayerForm.FACTION_EMOJI);
     }
 }

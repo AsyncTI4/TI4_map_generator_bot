@@ -140,7 +140,7 @@ public class FowAutoDeclineService {
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
                 Msg.of("fow.fowAutoDecline.wereAutomaticallyMarkedAsNot")
-                        .with("scname", String.valueOf(Helper.getSCName(sc, game)))
+                        .with("scname", Helper.getSCName(sc, game))
                         .build(game));
     }
 }

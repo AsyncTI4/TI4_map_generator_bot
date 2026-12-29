@@ -164,7 +164,7 @@ public class TheodisiAgendaResolver implements AgendaResolver {
                 .filter(planet -> isEligibleMinisterRelationsPlanet(game, strategyCardOwner, planet))
                 .map(planet -> Buttons.green(
                         player.factionButtonChecker() + MINISTER_RELATIONS_PLACE + planet + "|" + scNum,
-                        Msg.of("agenda.theodisiAgendaResolver.placeInfantryOn.button")
+                        Msg.of("common.placeInfantryOn.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                                 .build(game)))
                 .toList();
@@ -228,7 +228,7 @@ public class TheodisiAgendaResolver implements AgendaResolver {
                 game,
                 strategyCardOwner,
                 Msg.of("agenda.theodisiAgendaResolver.anotherPlayerPlaced1InfantryInto")
-                        .withPlayer(strategyCardOwner, PlayerForm.REPRESENTATION)
+                        .withPlayer(strategyCardOwner)
                         .with("planet", Helper.getPlanetRepresentation(target.planetId(), game))
                         .build(game));
     }
@@ -756,7 +756,7 @@ public class TheodisiAgendaResolver implements AgendaResolver {
                 game,
                 owner,
                 Msg.of("agenda.theodisiAgendaResolver.1OfYourInWasDestroyed")
-                        .withPlayer(owner, PlayerForm.REPRESENTATION)
+                        .withPlayer(owner)
                         .with(
                                 "unit",
                                 Msg.of("common.unitType.name")

@@ -177,7 +177,7 @@ public class TacticalActionService {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
                         Msg.of("tactical.authority.returned")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .withPlayer(player)
                                 .with("owner", borrowedFromName)
                                 .build(game));
                 if (borrowedFrom != null) {
@@ -335,7 +335,7 @@ public class TacticalActionService {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
                         Msg.of("tactical.travel.defense")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
+                                .withPlayer(player)
                                 .with("result", d1.getResult())
                                 .build(game));
                 if (d1.isSuccess()) {

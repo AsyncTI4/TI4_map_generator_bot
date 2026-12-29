@@ -13,6 +13,7 @@ import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
+import ti4.service.transaction.SendDebtService;
 
 class ClearDebt extends GameStateSubcommand {
 
@@ -60,11 +61,12 @@ class ClearDebt extends GameStateSubcommand {
         clearingPlayer.clearDebt(clearedPlayer, debtCountToClear, pool);
         MessageHelper.sendMessageToChannel(
                 clearingPlayer.getCorrectChannel(),
-                Msg.of("command.clearDebt.clear")
-                        .withPlayer(clearingPlayer, PlayerForm.REPRESENTATION)
-                        .with("count", debtCountToClear)
-                        .with("recipient", Arg.player(clearedPlayer, PlayerForm.REPRESENTATION))
-                        .with("pool", pool)
+                SendDebtService.withPool(
+                                Msg.of("command.clearDebt.clear")
+                                        .withPlayer(clearingPlayer)
+                                        .with("count", debtCountToClear)
+                                        .with("recipient", Arg.player(clearedPlayer, PlayerForm.REPRESENTATION)),
+                                pool)
                         .build(game));
     }
 

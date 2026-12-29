@@ -8,7 +8,6 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
-import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -36,14 +35,12 @@ class ExhaustSC extends GameStateSubcommand {
             getGame().setStoredValue("exhaustedSC" + sc, "Exhausted");
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("agenda.command.strategyCardExhausted").with("card", Arg.raw(Helper.getSCName(sc, game))),
+                    Msg.of("agenda.command.strategyCardExhausted").with("card", Helper.getSCName(sc, game)),
                     game);
         } else {
             getGame().setStoredValue("exhaustedSC" + sc, "");
             MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Msg.of("agenda.command.strategyCardReadied").with("card", Arg.raw(Helper.getSCName(sc, game))),
-                    game);
+                    event, Msg.of("agenda.command.strategyCardReadied").with("card", Helper.getSCName(sc, game)), game);
         }
     }
 }

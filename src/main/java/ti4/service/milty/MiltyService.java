@@ -24,7 +24,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.settingsFramework.menus.MiltySettings;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
@@ -208,7 +207,8 @@ public class MiltyService {
             GenerateSlicesService.Result result = GenerateSlicesService.generateSlices(event, draftManager, specs);
             if (result.impossibleReason() != null) {
                 MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(), result.impossibleSettingsMessage(specs.numSlices));
+                        event.getMessageChannel(),
+                        result.impossibleSettingsMessage(specs.numSlices).build(game));
             } else if (!result.slicesCreated()) {
                 String msg = Msg.of("setup.milty.run.failed").build(game);
                 if (specs.numSlices == maxSlices) {
@@ -234,9 +234,7 @@ public class MiltyService {
                     if (p != draftManager.getCurrentDraftPlayer(game) && p.getCardsInfoThread() != null) {
                         MessageHelper.sendMessageToChannel(
                                 p.getCardsInfoThread(),
-                                Msg.of("setup.milty.run.queue")
-                                        .withPlayer(p, PlayerForm.REPRESENTATION)
-                                        .build(game),
+                                Msg.of("setup.milty.run.queue").withPlayer(p).build(game),
                                 draftManager.getQueueButtons(p, game));
                     }
                 }
@@ -416,7 +414,9 @@ public class MiltyService {
                 .collect(Collectors.toCollection(ArrayList::new));
         tilesWithAnchors.add(new TileAndAnchor(new Tile(tileID, "tl"), anchorPos));
         if (tilesWithAnchors.size() > 4) {
-            String err = "# " + game.getPing() + " UNABLE TO ADD ANOTHER CORNER TILE. PLEASE RESOLVE.";
+            String err = Msg.of("setup.milty.cornerTile")
+                    .with("ping", game.getPing())
+                    .build(game);
             MessageHelper.sendMessageToChannel(game.getActionsChannel(), err);
             return null;
         }

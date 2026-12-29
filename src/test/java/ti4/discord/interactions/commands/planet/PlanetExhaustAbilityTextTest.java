@@ -42,7 +42,7 @@ class PlanetExhaustAbilityTextTest extends BaseTi4Test {
     @Test
     void usedHeaderMatches() {
         assertThat(Msg.of("planet.planetAbility.used")
-                        .with("emoji", "F")
+                        .with("faction", "F")
                         .with("planet", "Mallice")
                         .build(SupportedLanguage.EN))
                 .isEqualTo("F" + " used the " + "Mallice" + " ability:");

@@ -57,7 +57,7 @@ class ModifyUnitsMessagesTest extends BaseTi4Test {
         assertThat(en(TacticalActionMessages.removeUnitButton("Infantry", SYSTEM, null)))
                 .isEqualTo("Infantry" + " from " + SYSTEM + " In Space");
         assertThat(en(TacticalActionMessages.removeUnitButton("Infantry", SYSTEM, PLANET)))
-                .isEqualTo("Infantry" + " from " + SYSTEM + " On " + PLANET);
+                .isEqualTo("Infantry" + " from " + SYSTEM + " on " + PLANET);
         for (String holder : List.of("space", "jord")) {
             assertThat(en(TacticalActionMessages.captureUnitButton("Fighter", SYSTEM, holder)))
                     .isEqualTo("Fighter" + " from " + SYSTEM + " "

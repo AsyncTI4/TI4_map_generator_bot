@@ -47,7 +47,7 @@ public class ThirtyKIndustrialExploreHandler {
         MessageHelper.sendMessageToEventChannelWithButtons(
                 event,
                 Msg.of("explore.thirtyKIndustrialExplore.youMaySpend5ResourcesTo")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(planetID, game))
                         .build(game),
                 buttons);
@@ -97,7 +97,7 @@ public class ThirtyKIndustrialExploreHandler {
         MessageHelper.sendMessageToEventChannelWithButtons(
                 event,
                 Msg.of("explore.thirtyKIndustrialExplore.youMayReplace1InfantryOn")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(planetID, game))
                         .build(game),
                 List.of(
@@ -117,8 +117,8 @@ public class ThirtyKIndustrialExploreHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("explore.thirtyKIndustrialExplore.followingManualLetterRefits1")
-                        .with("player", String.valueOf(player.getRepresentationNoPing()))
-                        .with("planet", String.valueOf(Helper.getPlanetRepresentation(planetID, game)))
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planetID, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);
     }
@@ -128,7 +128,7 @@ public class ThirtyKIndustrialExploreHandler {
         MessageHelper.sendMessageToEventChannelWithButtons(
                 event,
                 Msg.of("explore.thirtyKIndustrialExplore.gain2CommoditiesOrSpend1")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(planetID, game))
                         .build(game),
                 List.of(

@@ -1,0 +1,27 @@
+# Floors for English text that a helper method returns, read by ti4.i18n.I18nRatchetTest.
+#
+# One line per entry of i18n-ratchet.txt: <package or class> <max>. An entry that is missing here has a floor of 0.
+#   Return a Msg, or text built with Msg.of(...), and lower the floor when a PR lowers the count.
+ti4.discord.interactions.buttons.handlers.agenda.resolver 1
+ti4.discord.interactions.commands.agenda 1
+ti4.discord.interactions.commands.cardsac 1
+ti4.discord.interactions.commands.cardspn 1
+ti4.discord.interactions.commands.status 3
+ti4.discord.interactions.commands.transaction 1
+ti4.discord.interactions.commands.uncategorized.CardsInfoCommand 1
+ti4.game.Game 2
+ti4.game.Player 3
+ti4.helpers.ActionCardHelper 3
+ti4.helpers.AgendaHelper 5
+ti4.helpers.ButtonHelperAbilities 3
+ti4.helpers.ButtonHelperCommanders 1
+ti4.helpers.ButtonHelperFactionSpecific 1
+ti4.helpers.ButtonHelperModifyUnits 1
+ti4.helpers.Helper 5
+ti4.helpers.RelicHelper 1
+ti4.helpers.TransactionHelper 1
+ti4.service.actioncard 2
+ti4.service.fow.FogTokenRemovalService 1
+ti4.service.leader.agent.AgentModule 2
+ti4.service.strategycard 1
+ti4.service.tactical 1

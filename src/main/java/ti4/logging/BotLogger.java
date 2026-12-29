@@ -406,9 +406,10 @@ public class BotLogger {
         LogBufferManager.addLogMessage(new ButtonInteractionEventLog(new LogOrigin(event)));
     }
 
-    public static void logSlashCommand(SlashCommandInteractionEvent event, Message commandResponseMessage) {
+    public static void logSlashCommand(
+            SlashCommandInteractionEvent event, Message commandResponseMessage, String responseText) {
         LogBufferManager.addLogMessage(
-                new SlashCommandEventLog(new LogOrigin(event, commandResponseMessage), commandResponseMessage));
+                new SlashCommandEventLog(new LogOrigin(event, commandResponseMessage), responseText));
     }
 
     public static void logCron(String message) {

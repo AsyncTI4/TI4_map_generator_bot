@@ -62,8 +62,8 @@ public class ObsidianPromissoryHandler {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 "resolvePNPlay_" + MALEVOLENCY,
-                Msg.of("transaction.pn.play.button")
-                        .with("pn", Mapper.getPromissoryNote(MALEVOLENCY).localizedName(Lang.of(player))),
+                Msg.of("common.play.button")
+                        .with("card", Mapper.getPromissoryNote(MALEVOLENCY).localizedName(Lang.of(player))),
                 Lang.of(player)));
         buttons.add(Buttons.declineDeleteButtons(Lang.of(player)));
         MessageHelper.sendMessageToChannel(
@@ -94,7 +94,7 @@ public class ObsidianPromissoryHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("faction.obsidianPromissory.chooseNeighbor")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .build(game),
                 neighborButtons);
     }

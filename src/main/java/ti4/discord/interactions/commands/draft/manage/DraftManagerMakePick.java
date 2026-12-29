@@ -65,14 +65,14 @@ class DraftManagerMakePick extends GameStateSubcommand {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
                         Msg.of("setup.draftManagerMakePick.couldNotMakePick")
-                                .with("outcome", String.valueOf(outcome))
+                                .with("error", String.valueOf(outcome))
                                 .build(game));
             }
             // TODO: Handle magic strings from routeCommand, such as "delete button"
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("setup.draftManagerMakePick.couldNotMakePickByError")
+                    Msg.of("setup.draftManagerMakePick.couldNotMakePick")
                             .with("error", String.valueOf(e.getMessage()))
                             .build(game));
         }

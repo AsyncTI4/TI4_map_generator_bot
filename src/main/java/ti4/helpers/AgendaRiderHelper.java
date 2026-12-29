@@ -54,8 +54,8 @@ public class AgendaRiderHelper {
         String choice = buttonID.substring(buttonID.indexOf('_') + 1);
         Player reversing = riderOwner == null ? announcer : riderOwner;
         Msg voteMessage = Msg.of("agenda.rider.reversed")
-                .with("player", Arg.player(reversing, PlayerForm.FACTION_EMOJI_OR_COLOR))
-                .with("choice", Arg.raw(choice));
+                .withPlayer(reversing, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                .with("choice", choice);
 
         rewriteVotes(game, piece -> !isRiderOf(piece, riderOwner, choice), null);
 
@@ -100,8 +100,8 @@ public class AgendaRiderHelper {
                 erased -> MessageHelper.sendMessageToCorrectChannel(
                         player,
                         Msg.of("agenda.rider.erased")
-                                .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI))
-                                .with("rider", Arg.raw(erased.split("_")[1]))));
+                                .withPlayer(player, PlayerForm.FACTION_EMOJI)
+                                .with("rider", erased.split("_")[1])));
     }
 
     private static void rewriteVotes(
@@ -158,10 +158,9 @@ public class AgendaRiderHelper {
         }
         Msg voteMessage = (game.isFowMode()
                         ? Msg.of("agenda.rider.placedFog")
-                        : Msg.of("agenda.rider.placed")
-                                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)))
-                .with("rider", Arg.raw(rider))
-                .with("choice", Arg.raw(StringUtils.capitalize(cleanedChoice)));
+                        : Msg.of("agenda.rider.placed").withPlayer(player, PlayerForm.REPRESENTATION_NO_PING))
+                .with("rider", rider)
+                .with("choice", StringUtils.capitalize(cleanedChoice));
 
         String identifier = game.isFowMode() ? player.getColor() : player.getFaction();
 
@@ -189,8 +188,7 @@ public class AgendaRiderHelper {
 
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToCorrectChannel(
-                player,
-                Msg.of("agenda.rider.decideMoreAfters").with("player", Arg.player(player, PlayerForm.REPRESENTATION)));
+                player, Msg.of("agenda.rider.decideMoreAfters").withPlayer(player));
     }
 
     /**
@@ -243,7 +241,7 @@ public class AgendaRiderHelper {
         if (!game.isFowMode()) {
             return all;
         }
-        return NewStuffHelper.buttonPagination(all, null, navPrefix, 25, page, false);
+        return NewStuffHelper.buttonPagination(all, null, navPrefix, 25, page, false, Lang.of(game));
     }
 
     public static List<Button> getAgendaButtons(String riderName, Game game, String prefix) {
@@ -297,7 +295,7 @@ public class AgendaRiderHelper {
         for (Tile tile : game.getTileMap().values()) {
             if (fractureOnly && !tile.isFracture()) continue;
             String label = Msg.of("agenda.rider.system.button")
-                    .with("position", Arg.raw(tile.getPosition()))
+                    .with("position", tile.getPosition())
                     .build(game);
             Button button = rider == null
                     ? Buttons.blue(prefix + "_" + tile.getPosition(), label)
@@ -391,9 +389,9 @@ public class AgendaRiderHelper {
                 planetOwner, player, game, player.factionButtonChecker(), rider, navPrefix, page);
         Msg voteMessage = (game.isFowMode()
                         ? Msg.of("agenda.rider.planetFog")
-                        : Msg.of("agenda.rider.planetOf").with("owner", Arg.raw(factionOrColor)))
+                        : Msg.of("agenda.rider.planetOf").with("owner", factionOrColor))
                 .with("paged", Arg.yesNo(page > 0))
-                .with("page", String.valueOf(page + 1));
+                .with("page", page + 1);
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(), voteMessage, Lang.of(player), outcomeActionRow);

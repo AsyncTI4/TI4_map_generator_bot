@@ -27,7 +27,6 @@ import ti4.helpers.SecretObjectiveHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -94,10 +93,11 @@ public class SilverFlameService {
             resolveSilverFlameRoll(silverFlameGame, silverFlameGame.getPlayer(flamePlayer.getUserID()), target);
         };
         String drumrollMessage = Msg.of("explore.relic.silverFlame.rolling")
-                .withPlayer(flamePlayer, PlayerForm.REPRESENTATION)
+                .withPlayer(flamePlayer)
                 .with("relic", rep())
                 .build(flamePlayer);
-        DrumrollService.doDrumroll(flamePlayer.getCorrectChannel(), drumrollMessage, 5, onCompletion);
+        DrumrollService.doDrumroll(
+                flamePlayer.getCorrectChannel(), drumrollMessage, Lang.of(flamePlayer), 5, onCompletion);
     }
 
     private void resolveSilverFlameRoll(Game game, Player flamePlayer, int target) {
@@ -128,7 +128,7 @@ public class SilverFlameService {
         MessageHelper.sendMessageToCorrectChannelWithButtons(
                 flamePlayer,
                 Msg.of("explore.relic.silverFlame.rolled")
-                        .withPlayer(flamePlayer, PlayerForm.REPRESENTATION)
+                        .withPlayer(flamePlayer)
                         .with("dice", dice)
                         .with("marbles", Arg.yesNo(allTheMarbles))
                         .with("buttons", buttons.size() == 1 ? "one" : "other"),
@@ -155,9 +155,7 @@ public class SilverFlameService {
         Helper.checkEndGame(game, player);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("explore.relic.silverFlame.scored")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .with("added", Arg.yesNo(added)),
+                Msg.of("explore.relic.silverFlame.scored").withPlayer(player).with("added", Arg.yesNo(added)),
                 Lang.of(player));
         ButtonHelper.deleteAllButtons(event);
         FractureService.enterPlayOrExplain(null, game, player, null);
@@ -211,8 +209,8 @@ public class SilverFlameService {
         DisasterWatchHelper.sendMessageInFlameWatch(game, message);
         String localMessage = Msg.of("explore.relic.silverFlame.purged")
                 .with("relic", rep())
-                .with("emoji", Arg.player(player, PlayerForm.FACTION_EMOJI))
-                .with("game", Arg.raw(game.getName()))
+                .withFaction(player)
+                .with("game", game.getName())
                 .with("units", Arg.yesNo(!allUnitsCount.isEmpty()))
                 .build(player);
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), localMessage + purgedUnitLines);

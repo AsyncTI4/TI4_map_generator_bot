@@ -220,7 +220,7 @@ public class ThirtyKCulturalExploreHandler {
         MessageHelper.sendMessageToEventChannelWithButtons(
                 event,
                 Msg.of("explore.thirtyKCulturalExplore.youMaySpend1CommodityOr")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(planetID, game))
                         .build(game),
                 buttons);
@@ -268,9 +268,9 @@ public class ThirtyKCulturalExploreHandler {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("explore.thirtyKCulturalExplore.settlersManySpeciesJoinColony")
-                        .with("player", String.valueOf(player.getRepresentationNoPing()))
-                        .with("infantry", String.valueOf(infantry))
-                        .with("planet", String.valueOf(Helper.getPlanetRepresentation(planetID, game)))
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("infantry", infantry)
+                        .with("planet", Helper.getPlanetRepresentation(planetID, game))
                         .build(game));
     }
 
@@ -317,7 +317,7 @@ public class ThirtyKCulturalExploreHandler {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("explore.thirtyKCulturalExplore.festivalOpensGreatFanfareDraws")
-                        .with("player", String.valueOf(player.getRepresentationNoPing()))
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .build(game));
     }
 

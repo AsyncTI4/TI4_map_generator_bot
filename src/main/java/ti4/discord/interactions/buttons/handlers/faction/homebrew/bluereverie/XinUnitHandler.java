@@ -23,7 +23,6 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -232,7 +231,7 @@ public class XinUnitHandler {
         MessageHelper.sendMessageToChannel(
                 target.getCorrectChannel(),
                 Msg.of("homebrew.xinUnit.hitsWereAssignedToYourShips")
-                        .withPlayer(target, PlayerForm.REPRESENTATION)
+                        .withPlayer(target)
                         .with("system", tile.getRepresentationForButtons(game, target))
                         .with("summary", summary)
                         .build(game));

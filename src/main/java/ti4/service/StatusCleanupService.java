@@ -66,7 +66,7 @@ public class StatusCleanupService {
                         }
                         if (CommandCounterHelper.hasCC(player, tile)) {
                             String msg = Msg.of("common.orderRemoveCommandTokenTileNeed")
-                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                    .withPlayer(player)
                                     .with("system", tile.getRepresentationForButtons(Lang.of(game)))
                                     .build(game);
                             List<Button> buttons = new ArrayList<>();
@@ -176,7 +176,7 @@ public class StatusCleanupService {
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCardsInfoThread(),
                             Msg.of("common.statusCleanup.autoPassed")
-                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                    .withPlayer(player)
                                     .build(player),
                             buttons);
                     game.setStoredValue("passOnAllWhensNAfters" + player.getFaction(), "Yes");
@@ -289,9 +289,12 @@ public class StatusCleanupService {
                             && tech != null) {
                         game.removeStoredValue(shareKnowledgeConst);
                         player.removeTech(sharedKnowledge);
-                        String msg = player.getRepresentation() + ", " + tech.getRepresentation(false)
-                                + " has been removed, and _Share Knowledge_ has been returned to "
-                                + (game.isFrankenGame() ? "the owner" : "the Deepwrought player") + ".";
+                        String msg = Msg.of("status.shareKnowledge.returned")
+                                .withPlayer(player)
+                                .with("tech", tech.getRepresentation(false, Lang.of(game)))
+                                .with("note", pnModel.localizedName(Lang.of(game)))
+                                .with("franken", Arg.yesNo(game.isFrankenGame()))
+                                .build(game);
                         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
                     }
                 }

@@ -97,7 +97,7 @@ public class ScoreForOthersService {
         String message = Msg.of("status.scoring.forOthers.announce")
                 .withPlayer(actor, PlayerForm.REPRESENTATION_NO_PING)
                 .with("target", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
-                .with("objective", Arg.raw(Mapper.getPublicObjective(objective).localizedName(lang)))
+                .with("objective", Mapper.getPublicObjective(objective).localizedName(lang))
                 .build(lang);
         MessageHelper.sendMessageToChannel(game.getMainGameChannel(), message);
     }

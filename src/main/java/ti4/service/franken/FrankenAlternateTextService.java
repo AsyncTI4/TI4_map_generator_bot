@@ -192,7 +192,7 @@ public class FrankenAlternateTextService {
                 showUnlockConditions,
                 includeFlavourText,
                 useTwilightsFallText,
-                SupportedLanguage.EN);
+                Lang.of(game));
     }
 
     public static MessageEmbed getLeaderEmbed(

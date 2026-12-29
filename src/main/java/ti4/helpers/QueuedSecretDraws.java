@@ -68,9 +68,7 @@ public final class QueuedSecretDraws {
                 .build(game);
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
-                Msg.of("common.queuedSecret.yours")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .build(game));
+                Msg.of("common.queuedSecret.yours").withPlayer(player).build(game));
         if (player.hasAbility("multitasking")) {
             LunariumAbilityHandler.offerFactionSheetCCButtons(game, player);
         }

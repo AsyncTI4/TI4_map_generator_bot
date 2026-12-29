@@ -362,7 +362,7 @@ class Replace extends GameStateSubcommand {
                 channel,
                 Msg.of("setup.replace.accessGranted")
                         .with("channel", String.valueOf(channel.getName()))
-                        .with("member", String.valueOf(member.getAsMention()))
+                        .with("member", member.getAsMention())
                         .build(Lang.forChannel(channel)));
     }
 

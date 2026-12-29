@@ -13,7 +13,7 @@ import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.game.CreateGameLaunchPostService;
-import ti4.service.game.CreateGameService;
+import ti4.service.game.RandomGameNames;
 
 class CreateGameButton extends Subcommand {
 
@@ -47,7 +47,7 @@ class CreateGameButton extends Subcommand {
 
         String gameFunName = event.getOption(Constants.GAME_FUN_NAME).getAsString();
         if ("_".equals(gameFunName)) {
-            gameFunName = CreateGameService.autoGenerateGameName();
+            gameFunName = RandomGameNames.generate(Lang.forChannel(event.getChannel()));
         }
 
         if (members.isEmpty()) {

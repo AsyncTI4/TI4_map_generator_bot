@@ -18,7 +18,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -86,9 +85,9 @@ public class TheodisiOutpostActionCardHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("ac.theodisiOutpostActionCard.attachedTo")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .with("outpost", outpost.replace('_', ' '))
+                Msg.of("common.attachedTo")
+                        .withPlayer(player)
+                        .with("name", outpost.replace('_', ' '))
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game));
         ButtonHelper.deleteMessage(event);
@@ -148,7 +147,7 @@ public class TheodisiOutpostActionCardHandler {
                         if (planetModel != null && !planetModel.getPlanetTypes().isEmpty()) {
                             buttons.add(Buttons.green(
                                     player.factionButtonChecker() + "resolveExplorationOutpost_" + otherPlanet,
-                                    Msg.of("ac.archaeologistCoopLL.explore.button")
+                                    Msg.of("common.explore.button")
                                             .with("planet", Helper.getPlanetRepresentation(otherPlanet, game))
                                             .build(game)));
                         }
@@ -213,7 +212,7 @@ public class TheodisiOutpostActionCardHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("common.chooseHowExplore")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
                         .build(game),
                 buttons);
@@ -231,7 +230,7 @@ public class TheodisiOutpostActionCardHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("ac.theodisiOutpostActionCard.produceUpTo1UnitIn")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
                 Helper.getPlaceUnitButtons(event, player, game, tile, "assemblyOutpost", "place"));

@@ -14,7 +14,6 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -132,7 +131,7 @@ public class DreamLeadersHandler {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("homebrew.dreamLeaders.placedANexusTokenIn")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
         sendDreamHeroNexusMenu(game, player);
@@ -177,8 +176,8 @@ public class DreamLeadersHandler {
             if (fromPosition.equals(toTile.getPosition()) || DreamAbilitiesHandler.hasNexusToken(toTile)) continue;
             buttons.add(Buttons.blue(
                     "dream_hero_move_nexus_" + fromPosition + "_to_" + toTile.getPosition(),
-                    Msg.of("ac.tacticalRetreatLL.moveTo.button")
-                            .with("system", toTile.getRepresentationForButtons(game, player))
+                    Msg.of("ac.moveTo.button")
+                            .with("destination", toTile.getRepresentationForButtons(game, player))
                             .build(game)));
         }
         String message = player.getRepresentation() + ", choose where to move that nexus token.";
@@ -226,7 +225,7 @@ public class DreamLeadersHandler {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("homebrew.dreamBreakthrough.movedANexusTokenTo")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("system", toTile.getRepresentationForButtons(game, player))
                         .build(game));
         sendDreamHeroNexusMenu(game, player);
@@ -288,7 +287,7 @@ public class DreamLeadersHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.dreamLeaders.chooseHowManyDestroyersToPlace")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
                 buttons);
@@ -318,8 +317,8 @@ public class DreamLeadersHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("homebrew.dreamLeaders.placedIn")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                Msg.of("common.placedIn")
+                        .withPlayer(player)
                         .with("units", units)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));

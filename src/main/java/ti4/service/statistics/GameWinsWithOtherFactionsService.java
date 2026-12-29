@@ -51,16 +51,16 @@ public class GameWinsWithOtherFactionsService {
                 .map(faction -> {
                     double winCount = factionWinCount.getOrDefault(faction, 0);
                     double gameCount = factionGameCount.getOrDefault(faction, 0);
-                    return Map.entry(faction, gameCount == 0 ? 0 : Math.round(100 * winCount / gameCount));
+                    return Map.entry(faction, gameCount == 0 ? 0.0 : 100 * winCount / gameCount);
                 })
-                .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
+                .sorted(Map.Entry.<String, Double>comparingByValue().reversed())
                 .forEach(entry -> {
                     FactionModel factionModel = Mapper.getFaction(entry.getKey());
                     String factionName =
                             factionModel != null ? factionModel.getFactionNameWithSourceEmoji() : entry.getKey();
                     String factionEmoji = FactionStatisticsHelper.getFactionEmoji(entry.getKey());
                     sb.append('`')
-                            .append(StringUtils.leftPad(entry.getValue().toString(), 4))
+                            .append(StringUtils.leftPad(String.valueOf(Math.round(entry.getValue())), 4))
                             .append("%` (")
                             .append(factionGameCount.getOrDefault(entry.getKey(), 0))
                             .append(" games) ")

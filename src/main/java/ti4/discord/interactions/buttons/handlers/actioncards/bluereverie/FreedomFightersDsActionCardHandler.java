@@ -11,7 +11,6 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.combat.StartCombatService;
@@ -61,7 +60,7 @@ public class FreedomFightersDsActionCardHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("ac.freedomFightersDsActionCard.placedInfantryOnViaFreedomFighters")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("infantry", infantry)
                         .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                         .build(game));

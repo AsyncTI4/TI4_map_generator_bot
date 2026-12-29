@@ -111,6 +111,10 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
         return Optional.ofNullable(tfShortName).orElse(getTFNameIfAble());
     }
 
+    public String localizedNotes(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.LEADER, id, "notes", notes, language);
+    }
+
     public String localizedName(SupportedLanguage language) {
         return Mapper.getLocalizedText().field(ModelType.LEADER, id, "name", name, language);
     }
@@ -194,10 +198,6 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
             return MiscEmojis.tf_paradigm;
         }
         return LeaderEmojis.getLeaderTypeEmoji(type);
-    }
-
-    private Optional<String> getFlavourText() {
-        return Optional.ofNullable(flavourText);
     }
 
     public Optional<String> getHomebrewReplacesID() {
@@ -297,8 +297,14 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
                             "name",
                             factionModel.getFactionName(),
                             language);
-            description.append(factionEmoji).append(' ').append(factionName).append(' ');
-            description.append(' ').append(StringUtils.capitalize(type));
+            description
+                    .append(factionEmoji)
+                    .append(' ')
+                    .append(Msg.of("leader.card.factionAndType")
+                            .with("faction", factionName)
+                            .with("type", type)
+                            .with("typeName", StringUtils.capitalize(type))
+                            .build(language));
         }
         if (showUnlockConditions && !"agent".equals(type))
             description
@@ -331,11 +337,12 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
         if (useTwilightsFallText && (tfNotes != null)) {
             fieldContent += "\n-# [" + tfNotes + "]";
         } else if (notes != null) {
-            fieldContent += "\n-# [" + notes + "]";
+            fieldContent += "\n-# [" + localizedNotes(language) + "]";
         }
         eb.addField(fieldTitle, fieldContent, false);
-        if (includeFlavourText && getFlavourText().isPresent()) {
-            eb.addField(" ", "*" + getFlavourText().get() + "*", false);
+        String flavor = localized.flavorText(ModelType.LEADER, id, flavourText, language);
+        if (includeFlavourText && flavor != null) {
+            eb.addField(" ", "*" + flavor + "*", false);
         }
 
         // FOOTER
@@ -358,9 +365,30 @@ public class LeaderModel implements ModelInterface, EmbeddableModel {
     }
 
     public String getNameRepresentation() {
+        return getNameRepresentation(SupportedLanguage.EN);
+    }
+
+    public String getNameRepresentation(SupportedLanguage language) {
         return FactionEmojis.getFactionIcon(faction) + " " + LeaderEmojis.getLeaderTypeEmoji(type)
-                + getLeaderEmoji() + " " + name + " " + " (" + title + ") "
+                + getLeaderEmoji() + " " + localizedName(language) + " " + " (" + localizedTitle(language) + ") "
                 + source.emoji();
+    }
+
+    public String localizedTitle(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.LEADER, id, "title", title, language);
+    }
+
+    public Optional<String> translatedAbilityText(SupportedLanguage language) {
+        return Optional.ofNullable(Mapper.getLocalizedText().field(ModelType.LEADER, id, "text", null, language));
+    }
+
+    public String localizedAbilityName(SupportedLanguage language) {
+        return Mapper.getLocalizedText()
+                .field(ModelType.LEADER, id, "abilityName", getAbilityName().orElse(""), language);
+    }
+
+    public String localizedUnlockCondition(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.LEADER, id, "unlock", unlockCondition, language);
     }
 
     public boolean search(String searchString) {

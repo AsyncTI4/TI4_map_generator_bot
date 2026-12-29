@@ -10,7 +10,6 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.relic.SendRelicService;
@@ -52,8 +51,8 @@ class RelicSend extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Msg.of("explore.relic.command.playerLacksRelic")
-                            .with("user", Arg.raw(player1.getUserName()))
-                            .with("relic", Arg.raw(relicID)),
+                            .with("user", player1.getUserName())
+                            .with("relic", relicID),
                     getGame());
             return;
         }

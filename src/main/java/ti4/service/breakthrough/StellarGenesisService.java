@@ -19,7 +19,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RegexHelper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.combat.StartCombatService;
@@ -60,7 +59,7 @@ public class StellarGenesisService {
             AddPlanetService.addPlanet(player, Constants.AVERNUS, game, event, false);
             player.getExhaustedPlanets().remove(Constants.AVERNUS);
             String message = Msg.of("faction.stellarGenesis.placed")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .with("tile", tile.getRepresentationForButtons(game, player))
                     .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
@@ -78,9 +77,7 @@ public class StellarGenesisService {
             if (tile.isHomeSystem(game)) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Msg.of("faction.stellarGenesis.home")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
-                                .build(game));
+                        Msg.of("faction.stellarGenesis.home").withPlayer(player).build(game));
                 return;
             }
             TokenPlanetService.moveTokenPlanet(game, player, tile, Constants.AVERNUS);

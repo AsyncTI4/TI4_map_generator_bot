@@ -14,6 +14,7 @@ import ti4.game.Planet;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
 import ti4.image.io.ImageHelper;
 import ti4.image.io.ImageResources;
 import ti4.logging.BotLogger;
@@ -102,7 +103,7 @@ final class HolderTokens {
             Point centerPosition,
             String tokenID,
             boolean containsDMZ) {
-        String tokenPath = ImageResources.tokenOrAttachment(tokenID);
+        String tokenPath = ImageResources.tokenOrAttachment(tokenID, Lang.of(game));
         if (tokenPath == null) {
             BotLogger.warning(new LogOrigin(game), "Could not find token file for: " + tokenID);
             return;

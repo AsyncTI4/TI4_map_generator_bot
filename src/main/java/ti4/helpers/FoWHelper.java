@@ -203,17 +203,19 @@ public final class FoWHelper {
      * Twilight's Fall action-card buttons.
      */
     public static Button fogSafeTargetButton(String buttonId, String style, Player target) {
-        boolean fogged = target.getGame().isFowMode();
-        String label = fogged
-                ? target.getFactionNameOrColor()
-                : target.getFactionModel().getShortName();
+        return styledButton(style, buttonId, fogSafeTargetName(target), target.fogSafeEmoji());
+    }
+
+    public static String fogSafeTargetName(Player target) {
+        if (target.getGame().isFowMode()) {
+            return target.getFactionNameOrColor();
+        }
         if (target.getFaction().contains("franken")
-                && !fogged
                 && target.getDisplayName() != null
                 && !target.getDisplayName().isEmpty()) {
-            label = target.getDisplayName();
+            return target.getDisplayName();
         }
-        return styledButton(style, buttonId, label, target.fogSafeEmoji());
+        return target.getFactionModel().getShortName();
     }
 
     /**
@@ -1068,7 +1070,10 @@ public final class FoWHelper {
                 .filter(viewer -> initializeAndCheckStatVisibility(game, playerWithChange, viewer))
                 .collect(Collectors.toSet());
 
-        String playerMessage = playerWithChange.getRepresentation() + " stats changed: " + message;
+        String playerMessage = Msg.of("fow.statsChanged.details")
+                .withPlayer(playerWithChange)
+                .with("message", message)
+                .build(game);
         for (Player player_ : playersToPing) {
             MessageHelper.sendPrivateMessageToPlayer(player_, game, playerMessage);
         }
@@ -1165,7 +1170,7 @@ public final class FoWHelper {
             SupportedLanguage lang = Lang.of(player_);
             String message = Msg.of("transaction.fow.sent")
                     .with("sender", transactionSide(sendingPlayer, senderVisible, Arg.FOG_SOMEONE_CAPITAL, lang, game))
-                    .with("object", Arg.raw(transactedObject.apply(lang)))
+                    .with("object", transactedObject.apply(lang))
                     .with("receiver", transactionSide(receivingPlayer, receiverVisible, Arg.FOG_SOMEONE, lang, game))
                     .build(lang);
             if (!senderVisible && !receiverVisible) {

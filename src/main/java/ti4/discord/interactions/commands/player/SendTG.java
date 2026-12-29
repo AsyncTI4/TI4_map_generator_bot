@@ -72,9 +72,9 @@ class SendTG extends GameStateSubcommand {
                 .with("emoji", MiscEmojis.getTGorNomadCoinEmoji(game))
                 .build(game);
         String message = Msg.of("command.sendTG.sentGoods")
-                .with("p1", p1)
-                .with("tgString", tgString)
-                .with("p2", p2)
+                .with("sender", p1)
+                .with("tradeGoods", tgString)
+                .with("receiver", p2)
                 .build(game);
         MessageHelper.sendMessageToEventChannel(event, message);
 
@@ -83,7 +83,7 @@ class SendTG extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Msg.of("command.sendCommodities.paid")
-                            .withPlayer(targetPlayer, PlayerForm.REPRESENTATION)
+                            .withPlayer(targetPlayer)
                             .with("count", sendTG)
                             .with("recipient", Arg.player(player, PlayerForm.REPRESENTATION))
                             .build(game));

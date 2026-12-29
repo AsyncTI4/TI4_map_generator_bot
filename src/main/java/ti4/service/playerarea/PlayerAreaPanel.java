@@ -32,6 +32,7 @@ import ti4.game.Player;
 import ti4.helpers.FoWHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.leak.EnglishLeakCounter;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.message.componentsV2.ComponentPanel;
@@ -143,6 +144,7 @@ public class PlayerAreaPanel {
             ComponentPanel.tell(event, Msg.of("fow.area.missing").build(game));
             return;
         }
+        EnglishLeakCounter.checkEmbeds(event.getChannel(), embeds);
         for (List<MessageEmbed> part : MessageHelper.getPartitionedEmbedLists(embeds)) {
             event.getHook()
                     .sendMessageEmbeds(part)

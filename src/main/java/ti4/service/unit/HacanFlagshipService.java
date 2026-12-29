@@ -29,8 +29,10 @@ public class HacanFlagshipService {
     public static void startHacanFlagshipNormal(
             GenericInteractionCreateEvent event, Game game, Player player, Tile tile, int amount) {
         if (player.getTg() == 0 && amount > 0) {
-            String message = player.getRepresentation() + ", you would have been able to score up to ";
-            message += amount + " extra hits, but you don't have any trade goods :(";
+            String message = Msg.of("common.hacanFlagship.noTradeGoods")
+                    .withPlayer(player)
+                    .with("count", amount)
+                    .build(game);
             if (game.isFowMode()) {
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
             } else {
@@ -84,17 +86,17 @@ public class HacanFlagshipService {
         buttons.add(Buttons.doneDeleteButtons(Lang.of(game)).withLabel(closeLabel.build(game)));
 
         String message = Msg.of("common.hacanFlagship.prompt")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                .with("dice", String.valueOf(tot))
+                .withPlayer(player)
+                .with("dice", tot)
                 .with("flagship", flagship())
                 .with("fog", Arg.yesNo(game.isFowMode()))
-                .with("tg", String.valueOf(player.getTg()))
+                .with("tg", player.getTg())
                 .build(game);
         if (game.isFowMode()) {
             MessageHelper.sendMessageToCorrectChannel(
                     player,
                     Msg.of("common.hacanFlagship.fogTradeGoods")
-                            .with("tg", String.valueOf(player.getTg()))
+                            .with("tg", player.getTg())
                             .with("flagship", flagship()));
         }
         MessageHelper.sendMessageToEventChannelWithButtons(event, message, buttons);
@@ -132,9 +134,9 @@ public class HacanFlagshipService {
 
             String gain = player.gainTG(-1 * hits);
             String msg = Msg.of("common.hacanFlagship.spent")
-                    .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                     .with("hits", hits)
-                    .with("gain", Arg.raw(game.isFowMode() ? "" : " " + gain))
+                    .with("gain", game.isFowMode() ? "" : " " + gain)
                     .build(game);
             MessageHelper.sendMessageToEventChannel(event, msg);
 

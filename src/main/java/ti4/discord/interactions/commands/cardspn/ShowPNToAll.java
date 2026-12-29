@@ -9,7 +9,6 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.PromissoryNoteHelper;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -50,7 +49,7 @@ class ShowPNToAll extends GameStateSubcommand {
         player.setPromissoryNote(pnID);
 
         String message = Msg.of("transaction.command.shownAll")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .build(language);
         PromissoryNoteHelper.sendPromissoryNoteInfo(getGame(), player, false);
         MessageHelper.sendMessageToChannelWithEmbed(event.getChannel(), message, pnEmbed);

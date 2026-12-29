@@ -23,7 +23,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -404,7 +403,7 @@ public class OblivionLeadersHandler {
         ButtonHelper.deleteMessage(event);
 
         String result = Msg.of("homebrew.oblivionLeaders.placed")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("system", placedTile.getRepresentationForButtons(game, player))
                 .build(game);
         if (placedTile.getPlanetUnitHolders().isEmpty()) {

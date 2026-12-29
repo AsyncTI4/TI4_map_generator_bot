@@ -28,6 +28,7 @@ import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
@@ -250,14 +251,14 @@ public class VeiledHeartService {
                     String.format(buttonIdFormat, veiledCard),
                     Msg.of("common.veiled.foreign.numbered.button")
                             .with("type", typeArg(type))
-                            .with("number", String.valueOf(i)),
+                            .with("number", i),
                     Lang.of(activePlayer)));
             msgForTarget
                     .append("\n")
                     .append(Msg.of("common.veiled.foreign.line")
                             .with("type", typeArg(type))
-                            .with("number", String.valueOf(i))
-                            .with("card", getRepresentation(type, veiledCard))
+                            .with("number", i)
+                            .with("card", getRepresentation(type, veiledCard, Lang.of(activePlayer)))
                             .build(targetPlayer));
             i++;
         }
@@ -293,7 +294,7 @@ public class VeiledHeartService {
         return getVeiledCards(VeiledCardType.ABILITY, sender)
                 .map(veiledAbility -> Buttons.red(
                         sender.factionButtonChecker() + "coerceStep3_" + recipient.getFaction() + "_" + veiledAbility,
-                        getRepresentation(VeiledCardType.ABILITY, veiledAbility)))
+                        getRepresentation(VeiledCardType.ABILITY, veiledAbility, Lang.of(sender))))
                 .toList();
     }
 
@@ -301,7 +302,7 @@ public class VeiledHeartService {
         return getVeiledCards(VeiledCardType.ABILITY, activePlayer)
                 .map(veiledAbility -> Buttons.red(
                         "transposeStep3_" + targetPlayer.getFaction() + "_" + veiledAbility,
-                        getRepresentation(VeiledCardType.ABILITY, veiledAbility)))
+                        getRepresentation(VeiledCardType.ABILITY, veiledAbility, Lang.of(activePlayer))))
                 .toList();
     }
 
@@ -314,19 +315,20 @@ public class VeiledHeartService {
                 "transposeStep4_" + targetPlayer.getFaction() + "_" + abilityToGive + "_%s");
     }
 
-    private static String getRepresentation(VeiledCardType type, String card) {
+    private static String getRepresentation(VeiledCardType type, String card, SupportedLanguage language) {
         return switch (type) {
-            case ABILITY -> Mapper.getTech(card).getName();
-            case UNIT -> Mapper.getUnit(card).getName();
-            case GENOME, PARADIGM -> Mapper.getLeader(card).getName();
+            case ABILITY -> Mapper.getTech(card).localizedName(language);
+            case UNIT -> Mapper.getUnit(card).localizedName(language);
+            case GENOME, PARADIGM -> Mapper.getLeader(card).localizedName(language);
         };
     }
 
-    private static MessageEmbed getRepresentationEmbed(VeiledCardType type, String card) {
+    private static MessageEmbed getRepresentationEmbed(VeiledCardType type, String card, SupportedLanguage language) {
         return switch (type) {
-            case ABILITY -> Mapper.getTech(card).getRepresentationEmbed();
-            case UNIT -> Mapper.getUnit(card).getRepresentationEmbed();
-            case GENOME, PARADIGM -> Mapper.getLeader(card).getRepresentationEmbed(false, true, false, false, true);
+            case ABILITY -> Mapper.getTech(card).getRepresentationEmbed(false, false, language);
+            case UNIT -> Mapper.getUnit(card).getRepresentationEmbed(false, language);
+            case GENOME, PARADIGM ->
+                Mapper.getLeader(card).getRepresentationEmbed(false, true, false, false, true, language);
         };
     }
 
@@ -343,7 +345,7 @@ public class VeiledHeartService {
     private static void sendVeiledButtons(VeiledCardAction action, VeiledCardType type, Player player) {
         String buttonIdPrefix = "veiled_" + action + "_" + type + "_";
         List<Button> buttons = new ArrayList<>(getVeiledCards(type, player)
-                .map(card -> type.toButton(buttonIdPrefix + card, getRepresentation(type, card)))
+                .map(card -> type.toButton(buttonIdPrefix + card, getRepresentation(type, card, Lang.of(player))))
                 .toList());
         if (buttons.isEmpty()) {
             return;
@@ -352,7 +354,7 @@ public class VeiledHeartService {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
                 Msg.of("common.veiled.choose")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("type", typeArg(type))
                         .with("action", actionArg(action))
                         .build(player),
@@ -413,9 +415,9 @@ public class VeiledHeartService {
                     player.getCorrectChannel(),
                     Msg.of("common.veiled.unitDiscarded")
                             .with("player", player.getFactionNameOrColor())
-                            .with("unit", Mapper.getUnit(unit).getName())
+                            .with("unit", Mapper.getUnit(unit).localizedName(Lang.of(player)))
                             .build(player),
-                    Mapper.getUnit(unit).getRepresentationEmbed());
+                    Mapper.getUnit(unit).getRepresentationEmbed(false, Lang.of(player)));
         }
         if (!unitsToRemove.isEmpty()) {
             String replacementUnit = Mapper.getUnit(unitToKeep).getBaseType();
@@ -444,8 +446,8 @@ public class VeiledHeartService {
         }
 
         String msgPrivate = Msg.of("common.veiled.duplicate.private")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
-                .with("unit", Mapper.getUnit(newUnit).getName())
+                .withPlayer(player)
+                .with("unit", Mapper.getUnit(newUnit).localizedName(Lang.of(player)))
                 .with("count", keepButtons.size())
                 .build(player);
         String msgPublic = Msg.of("common.veiled.duplicate.public")
@@ -498,8 +500,8 @@ public class VeiledHeartService {
                                     MessageHelper.sendMessageToChannel(
                                             player.getCorrectChannel(),
                                             Msg.of("common.veiled.lostUpgrade")
-                                                    .withPlayer(player, PlayerForm.REPRESENTATION)
-                                                    .with("unit", u.getNameRepresentation())
+                                                    .withPlayer(player)
+                                                    .with("unit", u.getNameRepresentation(null, Lang.of(player)))
                                                     .build(player),
                                             buttons);
                                 }
@@ -525,7 +527,7 @@ public class VeiledHeartService {
                                     MessageHelper.sendMessageToChannel(
                                             player.getCorrectChannel(),
                                             Msg.of("common.twilightsFall.floatingFactory.moved")
-                                                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                                                    .withPlayer(player)
                                                     .build(player));
                                 }
                                 player.removeOwnedUnitByID(u.getId());
@@ -559,18 +561,18 @@ public class VeiledHeartService {
             case DISCARD -> msg = veiledMsg("common.veiled.discarded", type, player);
             case UNVEIL -> {
                 msg = Msg.of("common.veiled.unveiled")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("type", typeArg(type))
-                        .with("card", getRepresentation(type, card))
+                        .with("card", getRepresentation(type, card, Lang.of(player)))
                         .build(player);
                 MessageHelper.sendMessageToChannelWithEmbed(
-                        player.getCorrectChannel(), msg, getRepresentationEmbed(type, card));
+                        player.getCorrectChannel(), msg, getRepresentationEmbed(type, card, Lang.of(player)));
                 doSilentAction(action, type, player, card);
                 return;
             }
             default ->
                 msg = Msg.of("common.veiled.failed")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("type", typeArg(type))
                         .with("action", actionArg(action))
                         .build(player);
@@ -586,7 +588,7 @@ public class VeiledHeartService {
         MessageHelper.sendMessageToChannel(
                 activePlayer.getCorrectChannel(),
                 Msg.of("common.veiled.forced.public")
-                        .withPlayer(activePlayer, PlayerForm.REPRESENTATION)
+                        .withPlayer(activePlayer)
                         .with("target", Arg.player(targetPlayer, PlayerForm.REPRESENTATION))
                         .with("type", typeArg(type))
                         .with("action", actionArg(action))
@@ -597,9 +599,9 @@ public class VeiledHeartService {
                         .withPlayer(activePlayer, PlayerForm.REPRESENTATION_NO_PING)
                         .with("type", typeArg(type))
                         .with("action", actionArg(action))
-                        .with("card", getRepresentation(type, card))
+                        .with("card", getRepresentation(type, card, Lang.of(activePlayer)))
                         .build(targetPlayer),
-                getRepresentationEmbed(type, card));
+                getRepresentationEmbed(type, card, Lang.of(activePlayer)));
     }
 
     public static void doManipulate(String typeStr, Player activePlayer, String card, Player targetPlayer) {
@@ -610,18 +612,20 @@ public class VeiledHeartService {
             String msgForActivePlayer = Msg.of("common.veiled.manipulate.active")
                     .with("target", Arg.player(targetPlayer, PlayerForm.REPRESENTATION_NO_PING))
                     .with("type", typeArg(type))
-                    .with("card", getRepresentation(type, card))
+                    .with("card", getRepresentation(type, card, Lang.of(activePlayer)))
                     .build(activePlayer);
             String msgForTargetPlayer = Msg.of("common.veiled.manipulate.target")
                     .withPlayer(activePlayer, PlayerForm.REPRESENTATION_NO_PING)
                     .with("type", typeArg(type))
-                    .with("card", getRepresentation(type, card))
+                    .with("card", getRepresentation(type, card, Lang.of(activePlayer)))
                     .build(targetPlayer);
 
             MessageHelper.sendMessageToChannel(activePlayer.getCorrectChannel(), msgPublic);
             MessageHelper.sendMessageToChannel(activePlayer.getCardsInfoThread(), msgForActivePlayer);
             MessageHelper.sendMessageToChannelWithEmbed(
-                    targetPlayer.getCardsInfoThread(), msgForTargetPlayer, getRepresentationEmbed(type, card));
+                    targetPlayer.getCardsInfoThread(),
+                    msgForTargetPlayer,
+                    getRepresentationEmbed(type, card, Lang.of(activePlayer)));
         });
     }
 
@@ -634,24 +638,26 @@ public class VeiledHeartService {
         addVeiledCard(recipient, ability);
 
         String msgPublic = Msg.of("common.veiled.coerce.public")
-                .withPlayer(recipient, PlayerForm.REPRESENTATION)
+                .withPlayer(recipient)
                 .with("target", Arg.player(sender, PlayerForm.REPRESENTATION))
-                .with("ability", abilityArg(type, ability, givingVeiled))
+                .with("ability", abilityArg(type, ability, givingVeiled, Lang.of(sender)))
                 .with("veiled", Arg.yesNo(givingVeiled))
                 .build(sender);
         String msgForSender = Msg.of("common.veiled.coerce.sender")
-                .with("ability", getRepresentation(type, ability))
+                .with("ability", getRepresentation(type, ability, Lang.of(sender)))
                 .withPlayer(recipient, PlayerForm.REPRESENTATION_NO_PING)
                 .build(sender);
         String msgForRecipient = Msg.of("common.veiled.coerce.recipient")
                 .withPlayer(sender, PlayerForm.REPRESENTATION_NO_PING)
-                .with("ability", getRepresentation(type, ability))
+                .with("ability", getRepresentation(type, ability, Lang.of(sender)))
                 .build(recipient);
 
         MessageHelper.sendMessageToChannel(sender.getCorrectChannel(), msgPublic);
         MessageHelper.sendMessageToChannel(sender.getCardsInfoThread(), msgForSender);
         MessageHelper.sendMessageToChannelWithEmbed(
-                recipient.getCardsInfoThread(), msgForRecipient, getRepresentationEmbed(type, ability));
+                recipient.getCardsInfoThread(),
+                msgForRecipient,
+                getRepresentationEmbed(type, ability, Lang.of(sender)));
 
         if (!givingVeiled) {
             ButtonHelperTwilightsFallActionCards.checkForSingularityTransfer(sender, recipient, ability);
@@ -673,38 +679,42 @@ public class VeiledHeartService {
         addVeiledCard(activePlayer, abilityToTake);
 
         String msgPublic = Msg.of("common.veiled.transpose.public")
-                .withPlayer(activePlayer, PlayerForm.REPRESENTATION)
-                .with("given", abilityArg(type, abilityToGive, givingVeiled))
+                .withPlayer(activePlayer)
+                .with("given", abilityArg(type, abilityToGive, givingVeiled, Lang.of(activePlayer)))
                 .with("target", Arg.player(targetPlayer, PlayerForm.REPRESENTATION))
-                .with("taken", abilityArg(type, abilityToTake, takingVeiled))
+                .with("taken", abilityArg(type, abilityToTake, takingVeiled, Lang.of(activePlayer)))
                 .with("targetName", Arg.player(targetPlayer, PlayerForm.REPRESENTATION_NO_PING))
                 .with(
                         "outcome",
                         transposeOutcome(
                                 activePlayer,
                                 targetPlayer,
-                                getRepresentation(type, abilityToGive),
-                                getRepresentation(type, abilityToTake),
+                                getRepresentation(type, abilityToGive, Lang.of(activePlayer)),
+                                getRepresentation(type, abilityToTake, Lang.of(activePlayer)),
                                 givingVeiled,
                                 takingVeiled))
                 .build(activePlayer);
 
         String msgForActivePlayer = Msg.of("common.veiled.transpose.active")
-                .with("given", getRepresentation(type, abilityToGive))
+                .with("given", getRepresentation(type, abilityToGive, Lang.of(activePlayer)))
                 .with("target", Arg.player(targetPlayer, PlayerForm.REPRESENTATION_NO_PING))
-                .with("taken", getRepresentation(type, abilityToTake))
+                .with("taken", getRepresentation(type, abilityToTake, Lang.of(activePlayer)))
                 .build(activePlayer);
         String msgForTargetPlayer = Msg.of("common.veiled.transpose.target")
                 .withPlayer(activePlayer, PlayerForm.REPRESENTATION_NO_PING)
-                .with("taken", getRepresentation(type, abilityToTake))
-                .with("given", getRepresentation(type, abilityToGive))
+                .with("taken", getRepresentation(type, abilityToTake, Lang.of(activePlayer)))
+                .with("given", getRepresentation(type, abilityToGive, Lang.of(activePlayer)))
                 .build(targetPlayer);
 
         MessageHelper.sendMessageToChannel(activePlayer.getCorrectChannel(), msgPublic);
         MessageHelper.sendMessageToChannelWithEmbed(
-                activePlayer.getCardsInfoThread(), msgForActivePlayer, getRepresentationEmbed(type, abilityToTake));
+                activePlayer.getCardsInfoThread(),
+                msgForActivePlayer,
+                getRepresentationEmbed(type, abilityToTake, Lang.of(activePlayer)));
         MessageHelper.sendMessageToChannelWithEmbed(
-                targetPlayer.getCardsInfoThread(), msgForTargetPlayer, getRepresentationEmbed(type, abilityToGive));
+                targetPlayer.getCardsInfoThread(),
+                msgForTargetPlayer,
+                getRepresentationEmbed(type, abilityToGive, Lang.of(activePlayer)));
 
         if (!givingVeiled) {
             ButtonHelperTwilightsFallActionCards.checkForSingularityTransfer(activePlayer, targetPlayer, abilityToGive);
@@ -719,9 +729,7 @@ public class VeiledHeartService {
         if (!hasVeiledCard(player, card)) {
             return;
         }
-        String msg = Msg.of("common.veiled.telepathic.offer")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
-                .build(player);
+        String msg = Msg.of("common.veiled.telepathic.offer").withPlayer(player).build(player);
         PrePlayService.sendPrePlayButtons(
                 player, card, msg, Msg.of("common.veiled.telepathic.button").build(player));
     }
@@ -746,24 +754,21 @@ public class VeiledHeartService {
     }
 
     private static String veiledMsg(String key, VeiledCardType type, Player player) {
-        return Msg.of(key)
-                .withPlayer(player, PlayerForm.REPRESENTATION)
-                .with("type", typeArg(type))
-                .build(player);
+        return Msg.of(key).withPlayer(player).with("type", typeArg(type)).build(player);
     }
 
     private static String keepLabel(Player player, String unit, String state) {
         return Msg.of("common.veiled.keep.button")
-                .with("unit", Mapper.getUnit(unit).getName())
+                .with("unit", Mapper.getUnit(unit).localizedName(Lang.of(player)))
                 .with("state", state)
                 .build(player);
     }
 
-    private static Msg abilityArg(VeiledCardType type, String ability, boolean veiled) {
+    private static Msg abilityArg(VeiledCardType type, String ability, boolean veiled, SupportedLanguage language) {
         if (veiled) {
             return Msg.of("common.veiled.ability.hidden");
         }
-        return Msg.of("common.veiled.ability.named").with("ability", getRepresentation(type, ability));
+        return Msg.of("common.veiled.ability.named").with("ability", getRepresentation(type, ability, language));
     }
 
     private static Msg transposeOutcome(

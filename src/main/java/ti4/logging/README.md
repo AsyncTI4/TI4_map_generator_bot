@@ -136,7 +136,7 @@ JDA.
 | Entry point | Channel | Thread | Recorded content |
 | --- | --- | --- | --- |
 | `logButton(event)` | `button-log` | None | User, button representation, and source message link. |
-| `logSlashCommand(event, responseMessage)` | `slash-command-log` | None | User, command string, and response display text prefixed with `Response: `. |
+| `logSlashCommand(event, responseMessage, responseText)` | `slash-command-log` | None | User, command string, and the English response text prefixed with `Response: `. |
 | `logCron(message)` | `bot-log` | `cron-log` | Timestamp and supplied message. |
 
 The buffer preserves entry order within each destination; destination groups have

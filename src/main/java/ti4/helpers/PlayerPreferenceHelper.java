@@ -63,7 +63,7 @@ public final class PlayerPreferenceHelper {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Msg.of("cardsinfo.preferences.prompt").withPlayer(player, PlayerForm.REPRESENTATION),
+                Msg.of("cardsinfo.preferences.prompt").withPlayer(player),
                 game,
                 buttons);
     }
@@ -76,7 +76,7 @@ public final class PlayerPreferenceHelper {
             case "afkTimes" -> offerAFKTimeOptions(player);
             case "tacticalAction" -> {
                 List<Button> buttons = new ArrayList<>();
-                Msg msg = Msg.of("cardsinfo.preferences.distance").withPlayer(player, PlayerForm.REPRESENTATION);
+                Msg msg = Msg.of("cardsinfo.preferences.distance").withPlayer(player);
                 buttons.add(Buttons.green(
                         "playerPrefDecision_true_distance",
                         Msg.of("cardsinfo.preferences.distance.button"),
@@ -89,7 +89,7 @@ public final class PlayerPreferenceHelper {
             }
             case "autoNoWhensAfters" -> {
                 List<Button> buttons = new ArrayList<>();
-                Msg msg = Msg.of("cardsinfo.preferences.agenda").withPlayer(player, PlayerForm.REPRESENTATION);
+                Msg msg = Msg.of("cardsinfo.preferences.agenda").withPlayer(player);
                 buttons.add(
                         Buttons.green("playerPrefDecision_true_agenda", Msg.of("common.turn.button"), Lang.of(game)));
                 buttons.add(Buttons.green(
@@ -145,7 +145,7 @@ public final class PlayerPreferenceHelper {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Msg.of("cardsinfo.preferences.map").withPlayer(player, PlayerForm.REPRESENTATION),
+                Msg.of("cardsinfo.preferences.map").withPlayer(player),
                 player.getGame(),
                 buttons);
     }
@@ -376,9 +376,7 @@ public final class PlayerPreferenceHelper {
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("cardsinfo.preferences.hour")
-                        .with("emoji", player.getFactionEmoji())
-                        .with("time", time),
+                Msg.of("cardsinfo.preferences.hour").withFaction(player).with("time", time),
                 player.getGame());
     }
 }

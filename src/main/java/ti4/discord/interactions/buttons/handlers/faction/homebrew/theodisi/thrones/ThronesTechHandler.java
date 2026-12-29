@@ -17,7 +17,6 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -203,7 +202,7 @@ public class ThronesTechHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("homebrew.thronesTech.moved1FromToWithSpecter")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("name", ship.localizedName(Lang.of(game)))
                         .with("system", source.getRepresentationForButtons(game, player))
                         .with("system2", destination.getRepresentationForButtons(game, player))
@@ -283,7 +282,7 @@ public class ThronesTechHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.thronesTech.moved1ToWithSpecterStep")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("name", unit.localizedName(Lang.of(game)))
                         .with("system", destination.getRepresentationForButtons(game, player))
                         .build(game));
@@ -448,7 +447,7 @@ public class ThronesTechHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.thronesTech.exhaustedRiftTouchedBastionIsTreated")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game));
 

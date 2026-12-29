@@ -36,7 +36,7 @@ public class Texts {
         }
         Map<String, Object> resolved = new LinkedHashMap<>();
         msg.args().forEach((name, value) -> resolved.put(name, resolve(value, lang)));
-        String text = source.format(msg.key(), resolved, lang.locale());
+        String text = FracturePositions.localized(source.format(msg.key(), resolved, lang.locale()), lang);
         return lang == SupportedLanguage.PSEUDO ? PseudoLocalizer.decorate(text) : text;
     }
 
@@ -51,17 +51,17 @@ public class Texts {
     private Object resolve(@Nullable Object value, SupportedLanguage lang) {
         return switch (value) {
             case null -> "null";
-            case Arg.Count count -> count.value();
-            case Arg.Decimal decimal -> decimal.value();
             case Arg.Raw raw -> raw.text();
-            case Arg.SlashCommand command -> CommandLocalization.displayCommand(command.text(), lang);
+            case Arg.SlashCommand command -> CommandLocalization.displayCommand(command, lang);
             case Arg.Emoji emoji -> emoji.text();
             case Arg.Model model -> Mapper.getLocalizedText().name(model.type(), model.id(), lang);
             case Arg.PlayerName playerName -> playerText(playerName, lang);
             case Msg nested -> build(nested, lang);
             case String text -> text;
             case Number number -> number;
-            default -> value.toString();
+            default ->
+                throw new IllegalArgumentException(
+                        "Unsupported message argument type: " + value.getClass().getName());
         };
     }
 

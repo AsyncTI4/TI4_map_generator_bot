@@ -188,7 +188,7 @@ public class VoiceOfArvidHandler {
                 game.getMainGameChannel(),
                 Msg.of("agenda.arvid.result")
                         .with("player", actor(game, player))
-                        .with("agenda", agenda.getName())
+                        .with("agenda", agenda.localizedName(Lang.of(game)))
                         .with("relic", RELIC_NAME)
                         .with("outcome", outcomeName)
                         .build(game),
@@ -300,7 +300,7 @@ public class VoiceOfArvidHandler {
         if (hasValidTarget(game, agendaId)) {
             return Buttons.green(
                     CHOOSE + agendaId,
-                    Msg.of("agenda.arvid.choose.button").with("agenda", agendaName(agendaId)),
+                    Msg.of("common.choose.button").with("name", agendaName(agendaId)),
                     Lang.of(game));
         }
         return Buttons.gray(
@@ -365,7 +365,7 @@ public class VoiceOfArvidHandler {
                 Msg.of("agenda.arvid.manual")
                         .with("gm", gmPing(game))
                         .with("player", actor(game, player))
-                        .with("agenda", agenda.getName())
+                        .with("agenda", agenda.localizedName(Lang.of(game)))
                         .with("relic", RELIC_NAME)
                         .build(game),
                 agenda.getRepresentationEmbed(Lang.of(game)));
@@ -383,7 +383,7 @@ public class VoiceOfArvidHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("agenda.arvid.purge")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("relic", RELIC_NAME)
                         .build(player.getGame()));
         RelicInfoService.sendRelicInfo(player);

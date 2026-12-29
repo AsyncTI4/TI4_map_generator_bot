@@ -13,7 +13,6 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.SecretObjectiveHelper;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -61,12 +60,11 @@ class SecretObjectiveButtonHandler {
                     }
                 }
                 if (amountLeftToDiscard > -1) {
-                    discarded =
-                            Msg.of("status.secret.discarded.remaining").with("count", Arg.count(amountLeftToDiscard));
+                    discarded = Msg.of("status.secret.discarded.remaining").with("count", amountLeftToDiscard);
                 }
             }
             MessageHelper.sendMessageToCorrectChannel(
-                    player, discarded.with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)));
+                    player, discarded.withPlayer(player, PlayerForm.REPRESENTATION_NO_PING));
             if (!DiscardSecretService.discardSO(player, soIndex, game)) {
                 return;
             }
@@ -82,9 +80,7 @@ class SecretObjectiveButtonHandler {
                             .queue(Consumers.nop(), BotLogger::catchRestError);
                 }
                 MessageHelper.sendMessageToCorrectChannel(
-                        player,
-                        Msg.of("status.secret.replacementDrawn")
-                                .with("player", Arg.player(player, PlayerForm.REPRESENTATION)));
+                        player, Msg.of("status.secret.replacementDrawn").withPlayer(player));
             }
             if (game.getRound() == 1 && !game.isFowMode() && !game.isCommunityMode()) {
                 var userSettings = UserSettingsManager.get(player.getUserID());
@@ -95,8 +91,7 @@ class SecretObjectiveButtonHandler {
                     buttons.add(Buttons.red("deleteButtons", Msg.of("common.no.button"), lang));
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCardsInfoThread(),
-                            Msg.of("status.secret.survey.prompt")
-                                    .with("player", Arg.player(player, PlayerForm.REPRESENTATION)),
+                            Msg.of("status.secret.survey.prompt").withPlayer(player),
                             lang,
                             buttons);
                 }
@@ -105,7 +100,7 @@ class SecretObjectiveButtonHandler {
             BotLogger.error(new LogOrigin(event, player), "Could not parse SO ID: " + soID, e);
             event.getChannel()
                     .sendMessage(Msg.of("status.secret.discard.parseFailed")
-                            .with("id", Arg.raw(soID))
+                            .with("id", soID)
                             .build(Lang.of(event, game)))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
             return;
@@ -124,7 +119,7 @@ class SecretObjectiveButtonHandler {
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
                 Msg.of("status.secret.retrieve.notice")
-                        .with("ping", Arg.raw(game.getPing()))
+                        .with("ping", game.getPing())
                         .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR),
                 game);
         ButtonHelper.deleteMessage(event);
@@ -198,7 +193,7 @@ class SecretObjectiveButtonHandler {
     }
 
     private static String waitingOnLine(String key, Player player, PlayerForm form, SupportedLanguage lang, Game game) {
-        return Msg.of(key).with("player", Arg.player(player, form)).build(lang);
+        return Msg.of(key).withPlayer(player, form).build(lang);
     }
 
     private static Player findUnsetKeleres(Game game) {

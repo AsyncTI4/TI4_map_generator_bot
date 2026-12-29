@@ -65,7 +65,7 @@ class DraftLimits extends GameStateSubcommand {
                 event.getMessageChannel(),
                 Msg.of("setup.draftLimits.successfullySet")
                         .with("limitName", String.valueOf(limitName))
-                        .with("value", String.valueOf(value))
+                        .with("value", value)
                         .build(game));
     }
 }

@@ -21,8 +21,8 @@ public class TurnMessages {
 
     public static Msg turnStartHeader(Player player, int turn, int round) {
         return Msg.of("turn.start.header")
-                .with("player", Arg.player(player, PlayerForm.UNFOGGED))
-                .with("turn", Arg.count(turn))
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .with("turn", turn)
                 .with("turnNum", String.valueOf(turn))
                 .with("round", String.valueOf(round));
     }
@@ -40,7 +40,7 @@ public class TurnMessages {
             msg = Msg.of("turn.start.nextPlayer.noOthersUnpassed");
         } else {
             msg = Msg.of("turn.start.nextPlayer.othersUnpassed")
-                    .with("count", Arg.count(numUnpassed))
+                    .with("count", numUnpassed)
                     .with("countNum", String.valueOf(numUnpassed));
         }
         return msg.with("next", Arg.player(next, form));
@@ -54,47 +54,47 @@ public class TurnMessages {
     }
 
     public static Msg statsChangedStartedTurn(Player player) {
-        return Msg.of("fow.statsChanged.startedTurn").with("player", Arg.player(player, PlayerForm.REPRESENTATION));
+        return Msg.of("fow.statsChanged.startedTurn").withPlayer(player);
     }
 
     public static Msg statsChangedEndedTurn(Player player) {
-        return Msg.of("fow.statsChanged.endedTurn").with("player", Arg.player(player, PlayerForm.REPRESENTATION));
+        return Msg.of("fow.statsChanged.endedTurn").withPlayer(player);
     }
 
     public static Msg fogTurnSummary(int turn, int round, String summary) {
         return Msg.of("turn.end.fogSummary")
                 .with("turn", String.valueOf(turn))
                 .with("round", String.valueOf(round))
-                .with("summary", Arg.raw(summary));
+                .with("summary", summary);
     }
 
     public static Msg endOfTurnMapCaption(Player player, int turn, int round) {
         return Msg.of("turn.end.mapCaption")
                 .with("turn", String.valueOf(turn))
                 .with("round", String.valueOf(round))
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING));
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING);
     }
 
     public static Msg fogEndOfTurnHeader(Player player, int turn, int round) {
         return Msg.of("turn.end.fogHeader")
                 .with("turn", String.valueOf(turn))
                 .with("round", String.valueOf(round))
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION));
+                .withPlayer(player);
     }
 
     public static Msg endedTurn(Player player) {
-        return Msg.of("turn.end.endedTurn").with("player", Arg.player(player, PlayerForm.UNFOGGED_NO_PING));
+        return Msg.of("turn.end.endedTurn").withPlayer(player, PlayerForm.UNFOGGED_NO_PING);
     }
 
     public static Msg turnSummaryLine(Player player, int turn, String summary) {
         return Msg.of("turn.end.summaryLine")
                 .with("turn", String.valueOf(turn))
-                .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI))
-                .with("summary", Arg.raw(summary));
+                .withPlayer(player, PlayerForm.FACTION_EMOJI)
+                .with("summary", summary);
     }
 
     public static Msg sandbagPrompt(Player player) {
-        return Msg.of("turn.end.sandbag.prompt").with("player", Arg.player(player, PlayerForm.REPRESENTATION));
+        return Msg.of("turn.end.sandbag.prompt").withPlayer(player);
     }
 
     public static Msg sandbagAllowButton() {
@@ -110,7 +110,7 @@ public class TurnMessages {
     }
 
     public static Msg styxWin(Player player) {
-        return Msg.of("turn.end.styxWin").with("player", Arg.player(player, PlayerForm.REPRESENTATION));
+        return Msg.of("turn.end.styxWin").withPlayer(player);
     }
 
     public static Msg puppetsPrompt() {
@@ -132,7 +132,7 @@ public class TurnMessages {
     public static Msg endTurnButton(int abilities) {
         if (abilities > 0) {
             return Msg.of("turn.end.endTurnWithAbilities.button")
-                    .with("count", Arg.count(abilities))
+                    .with("count", abilities)
                     .with("countNum", String.valueOf(abilities));
         }
         return Msg.of("turn.end.endTurn.button");
@@ -168,7 +168,7 @@ public class TurnMessages {
 
     public static Msg passed(Player player, boolean autoPass) {
         return Msg.of(autoPass ? "turn.pass.passedPreset" : "turn.pass.passed")
-                .with("player", Arg.player(player, PlayerForm.UNFOGGED_NO_PING));
+                .withPlayer(player, PlayerForm.UNFOGGED_NO_PING);
     }
 
     public static Msg ordinianUnused() {
@@ -179,13 +179,13 @@ public class TurnMessages {
         return Msg.of("turn.pass.mapCaption")
                 .with("turn", String.valueOf(turn))
                 .with("round", String.valueOf(round))
-                .with("player", Arg.player(player, PlayerForm.FACTION_EMOJI));
+                .withPlayer(player, PlayerForm.FACTION_EMOJI);
     }
 
     public static Msg passButton(int abilities) {
         if (abilities > 0) {
             return Msg.of("turn.pass.passWithAbilities.button")
-                    .with("count", Arg.count(abilities))
+                    .with("count", abilities)
                     .with("countNum", String.valueOf(abilities));
         }
         return Msg.of("turn.pass.pass.button");
@@ -196,42 +196,40 @@ public class TurnMessages {
     }
 
     public static Msg petraPrompt(Player player) {
-        return Msg.of("turn.pass.petra.prompt")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                .with("planet", Arg.model(ModelType.PLANET, "petra"));
+        return Msg.of("turn.pass.petra.prompt").withPlayer(player).with("planet", Arg.model(ModelType.PLANET, "petra"));
     }
 
     public static Msg petraButton(String legendaryAbilityName) {
-        return Msg.of("turn.pass.petra.button").with("ability", Arg.raw(legendaryAbilityName));
+        return Msg.of("common.useAbility.button").with("ability", legendaryAbilityName);
     }
 
     public static Msg aiDevelopmentAlgorithmOffer(Player player) {
         return Msg.of("turn.pass.aida.offer")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                .withPlayer(player)
                 .with("tech", Arg.model(ModelType.TECHNOLOGY, "absol_aida"));
     }
 
     public static Msg aiDevelopmentAlgorithmButtonPrompt(Player player) {
-        return Msg.of("turn.pass.aida.useButton").with("player", Arg.player(player, PlayerForm.UNFOGGED));
+        return Msg.of("turn.pass.aida.useButton").withPlayer(player, PlayerForm.UNFOGGED);
     }
 
     public static Msg aiDevelopmentAlgorithmPropagation(Player player, String commandTokens) {
         return Msg.of("turn.pass.aida.propagation")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                .withPlayer(player)
                 .with("ability", Arg.model(ModelType.ABILITY, "propagation"))
-                .with("tokens", Arg.raw(commandTokens));
+                .with("tokens", commandTokens);
     }
 
     public static Msg deliberateActionOffer(Player player) {
         return Msg.of("turn.pass.deliberateAction.offer")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                .withPlayer(player)
                 .with("ability", Arg.model(ModelType.ABILITY, "deliberate_action"));
     }
 
     public static Msg deliberateActionTokens(Player player, String commandTokens) {
         return Msg.of("turn.pass.deliberateAction.tokens")
-                .with("player", Arg.player(player, PlayerForm.UNFOGGED))
-                .with("tokens", Arg.raw(commandTokens));
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .with("tokens", commandTokens);
     }
 
     public static Msg lazaxGateFoldingPlaced(Player player) {
@@ -249,21 +247,19 @@ public class TurnMessages {
     }
 
     private static Msg lazaxGateFolding(String key, Player player) {
-        return Msg.of(key)
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                .with("tech", Arg.model(ModelType.TECHNOLOGY, "lgf_br"));
+        return Msg.of(key).withPlayer(player).with("tech", Arg.model(ModelType.TECHNOLOGY, "lgf_br"));
     }
 
     public static Msg appliedBiothermics(Player player, int before, int after) {
         return Msg.of("turn.pass.appliedBiothermics")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                .withPlayer(player)
                 .with("tech", Arg.model(ModelType.TECHNOLOGY, "dskolug"))
                 .with("before", String.valueOf(before))
                 .with("after", String.valueOf(after));
     }
 
     public static Msg flaahOrbitals(Player player) {
-        return Msg.of("turn.pass.flaahOrbitals").with("player", Arg.player(player, PlayerForm.REPRESENTATION));
+        return Msg.of("turn.pass.flaahOrbitals").withPlayer(player);
     }
 
     public static Msg endTurnPromptAnotherAction() {

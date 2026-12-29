@@ -19,7 +19,6 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperTacticalAction;
 import ti4.helpers.Helper;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -131,7 +130,7 @@ public class KairnAbilityHandler {
                 ButtonHelper.getLoseCCButtons(player));
         List<String> revealedCards = new ArrayList<>();
         StringBuilder message = new StringBuilder(Msg.of("homebrew.kairnAbility.reveal")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("trait", Msg.of("homebrew.planet.traitName.button").with("trait", trait))
                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                 .build(game));
@@ -167,7 +166,7 @@ public class KairnAbilityHandler {
                     tile,
                     planetName,
                     Msg.of("homebrew.kairnAbility.resolvedAnAttachmentWithColonyOutposts")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                            .withPlayer(player)
                             .with(
                                     "planet",
                                     Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
@@ -285,9 +284,9 @@ public class KairnAbilityHandler {
             for (String trait : List.of("cultural", "hazardous", "industrial")) {
                 buttons.add(Buttons.gray(
                         player.factionButtonChecker() + "movedNExplored_filler_" + planet.getName() + "_" + trait,
-                        Msg.of("homebrew.kairnAbility.exploreAs.button")
+                        Msg.of("homebrew.exploreAs.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                                .with("stringUtils", StringUtils.capitalize(trait))
+                                .with("trait", StringUtils.capitalize(trait))
                                 .build(game),
                         ExploreEmojis.getTraitEmoji(trait)));
             }

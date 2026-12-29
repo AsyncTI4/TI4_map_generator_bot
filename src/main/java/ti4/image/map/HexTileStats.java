@@ -14,6 +14,7 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.image.draw.ColorUtil;
 import ti4.image.draw.FactionIcons;
 import ti4.image.draw.HexOverlays;
@@ -148,7 +149,7 @@ final class HexTileStats {
         point.translate(statTileMid.x, statTileMid.y);
         String factionText = player.getFactionModel() == null
                 ? StringUtils.capitalize(player.getFaction())
-                : player.getFactionModel().getShortName();
+                : ImageLabels.factionShortName(player, player.getFactionModel().getShortName(), ctx.language());
         if (player.getDisplayName() != null && !"null".equals(player.getDisplayName())) {
             factionText = player.getDisplayName();
         }
@@ -158,7 +159,10 @@ final class HexTileStats {
     private void drawVictoryPoints(Player player, Point statTileMid, HorizontalAlign center) {
         Point point;
         g2.setFont(Fonts.ti(32));
-        String vpCount = "VP: " + player.getTotalVictoryPoints() + " / " + game.getVp();
+        String vpCount = Msg.of("image.stats.vpOfGoal")
+                .with("vp", player.getTotalVictoryPoints())
+                .with("goal", game.getVp())
+                .build(ctx.language());
         point = MapPositionMapper.getPlayerStats("newvp");
         point.translate(statTileMid.x, statTileMid.y);
         OutlinedText.draw(g2, vpCount, point.x, point.y, Color.WHITE, center, null, Strokes.STROKE_5, Color.BLACK);
@@ -309,7 +313,7 @@ final class HexTileStats {
     }
 
     private void drawSpeaker(Player player, Point miscTile, int offBoardHighlighting) {
-        BufferedImage groupSpeakerToken = SpeakerOffset.groupSpeakerToken(player);
+        BufferedImage groupSpeakerToken = SpeakerOffset.groupSpeakerToken(player, ctx.language());
         if (groupSpeakerToken != null) {
             drawSpeakerToken(groupSpeakerToken, miscTile, offBoardHighlighting);
         } else if (player.isSpeaker()) {
@@ -320,8 +324,8 @@ final class HexTileStats {
         }
     }
 
-    private static BufferedImage readToken(String tokenId) {
-        return ImageHelper.read(ImageResources.token(Mapper.getTokenID(tokenId)));
+    private BufferedImage readToken(String tokenId) {
+        return ImageHelper.read(ImageResources.token(Mapper.getTokenID(tokenId), ctx.language()));
     }
 
     private void drawSpeakerToken(BufferedImage token, Point miscTile, int offBoardHighlighting) {

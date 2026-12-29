@@ -10,6 +10,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
+import ti4.i18n.FracturePositions;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -94,7 +95,7 @@ class SetupBotPlayer extends GameStateSubcommand {
                     event,
                     Msg.of("command.setup.colorNotValidOptions")
                             .with("color", String.valueOf(color))
-                            .with("colors", String.valueOf(Mapper.getColors()))
+                            .with("colors", String.join(", ", Mapper.getColorNames()))
                             .build(game));
             return;
         }
@@ -103,7 +104,9 @@ class SetupBotPlayer extends GameStateSubcommand {
         boolean setSpeaker = event.getOption(Constants.SPEAKER, Boolean.FALSE, OptionMapping::getAsBoolean);
         // Substring to grab "305" from "305 Moll Primus (Mentak)" autocomplete
         String positionHS = StringUtils.substringBefore(
-                event.getOption(Constants.HS_TILE_POSITION, "", OptionMapping::getAsString), " ");
+                FracturePositions.canonical(
+                        event.getOption(Constants.HS_TILE_POSITION, "", OptionMapping::getAsString)),
+                " ");
         PlayerSetupState setupState = new PlayerSetupState(color, faction, positionHS, setSpeaker);
         PlayerSetupService.setupPlayer(setupState, player, game, event);
     }

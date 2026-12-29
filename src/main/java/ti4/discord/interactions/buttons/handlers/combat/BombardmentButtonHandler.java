@@ -85,9 +85,7 @@ class BombardmentButtonHandler {
                 && !player.hasTech("dsxinystar")) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("combat.bombard.inEntropicScar")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(player));
+                    Msg.of("combat.bombard.inEntropicScar").withPlayer(player).build(player));
             return;
         }
         if (BombardmentService.getBombardablePlanets(player, game, tile).isEmpty()) {
@@ -95,8 +93,7 @@ class BombardmentButtonHandler {
                     ? Msg.of("combat.bombard.noPlanetsConventions")
                     : Msg.of("combat.bombard.noPlanets");
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    key.withPlayer(player, PlayerForm.REPRESENTATION).build(player));
+                    event.getChannel(), key.withPlayer(player).build(player));
             return;
         }
 
@@ -104,8 +101,8 @@ class BombardmentButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
                 Msg.of("combat.bombard.assigning")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .with("summary", Arg.raw(getBombardmentSummary(player, game)))
+                        .withPlayer(player)
+                        .with("summary", getBombardmentSummary(player, game))
                         .build(player),
                 getBombardmentAssignmentButtons(player, game));
     }
@@ -257,11 +254,11 @@ class BombardmentButtonHandler {
     }
 
     private static Msg unitLabel(Msg key, String unit, String planet, Game game) {
-        return planetLabel(key, planet, game).with("unit", Arg.raw(unit));
+        return planetLabel(key, planet, game).with("unit", unit);
     }
 
     private static Msg planetLabel(Msg key, String planet, Game game) {
-        return key.with("planet", Arg.raw(Helper.getPlanetRepresentationNoResInf(planet, game)));
+        return key.with("planet", Helper.getPlanetRepresentationNoResInf(planet, game));
     }
 
     private static String getBombardmentSummary(Player player, Game game) {
@@ -274,7 +271,7 @@ class BombardmentButtonHandler {
         for (String planet : BombardmentService.getBombardablePlanets(player, game, tile)) {
             summary.append(Msg.of("combat.bombard.summaryPlanet")
                             .withPlayer(player, PlayerForm.FACTION_EMOJI)
-                            .with("planet", Arg.raw(Helper.getPlanetRepresentationNoResInf(planet, game)))
+                            .with("planet", Helper.getPlanetRepresentationNoResInf(planet, game))
                             .build(player))
                     .append('\n');
             for (Player p2 : game.getRealAndEliminatedPlayers()) {
@@ -286,8 +283,8 @@ class BombardmentButtonHandler {
                                     .with("owner", Arg.player(p2, PlayerForm.FACTION_EMOJI))
                                     .with(
                                             "units",
-                                            Arg.raw(ExploreHelper.getUnitListEmojisOnPlanetForHazardousExplorePurposes(
-                                                    game, p2, planet, Lang.of(player))))
+                                            ExploreHelper.getUnitListEmojisOnPlanetForHazardousExplorePurposes(
+                                                    game, p2, planet, Lang.of(player)))
                                     .build(player))
                             .append('\n');
                     break;

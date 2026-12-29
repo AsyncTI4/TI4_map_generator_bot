@@ -51,18 +51,14 @@ class ArmsDealAcd2ButtonHandler {
         buttons.add(Buttons.red("deleteButtons", Msg.of("ac.effect.place.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 p2.getCorrectChannel(),
-                Msg.of("ac.effect.cruiser")
-                        .withPlayer(p2, PlayerForm.REPRESENTATION)
-                        .build(game),
+                Msg.of("ac.effect.cruiser").withPlayer(p2).build(game),
                 buttons);
         buttons = new ArrayList<>(
                 Helper.getTileWithShipsPlaceUnitButtons(p2, game, "destroyer", "placeOneNDone_skipbuild"));
         buttons.add(Buttons.red("deleteButtons", Msg.of("ac.effect.place.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 p2.getCorrectChannel(),
-                Msg.of("ac.effect.destroyer")
-                        .withPlayer(p2, PlayerForm.REPRESENTATION)
-                        .build(game),
+                Msg.of("ac.effect.destroyer").withPlayer(p2).build(game),
                 buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }

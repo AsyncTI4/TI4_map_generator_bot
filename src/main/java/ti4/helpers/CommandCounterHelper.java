@@ -87,15 +87,18 @@ public final class CommandCounterHelper {
                 MessageHelper.sendMessageToChannel(
                         (MessageChannel) event.getChannel(),
                         Msg.of("common.commandCounter.commandCounterNotValidAnd")
-                                .with("player", String.valueOf(player.getColor()))
+                                .with("color", String.valueOf(player.getColor()))
                                 .build(player.getGame()));
             }
             return;
         }
         if (player.getGame().isFowMode() && ping) {
-            String colorMention = player.getColorEmojiWithName();
             FoWHelper.pingSystem(
-                    player.getGame(), tile.getPosition(), colorMention + " has placed a command token in the system.");
+                    player.getGame(),
+                    tile.getPosition(),
+                    Msg.of("fow.commandToken.placed")
+                            .with("color", player.getColorEmojiWithName())
+                            .build(player.getGame()));
         }
         tile.addCC(ccID);
         Game game = player.getGame();
@@ -142,7 +145,7 @@ public final class CommandCounterHelper {
         if (ccPath == null && event != null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.commandCounter.commandCounterNotValidAndNot")
+                    Msg.of("common.commandCounter.commandCounterNotValidAnd")
                             .with("color", String.valueOf(color))
                             .build(Lang.of(event, null)));
         }

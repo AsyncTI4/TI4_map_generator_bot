@@ -12,7 +12,6 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -32,7 +31,7 @@ class RetrofitAcd2ButtonHandler {
                 if (tile.getSpaceUnitHolder().getUnitCount(type, player) > 0) {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "retrofitShip_" + tile.getPosition() + "_" + type.name(),
-                            Msg.of("ac.hijackAcd2.in.button")
+                            Msg.of("common.unitInSystem.button")
                                     .with(
                                             "unit",
                                             Msg.of("common.unitType.name")
@@ -77,7 +76,7 @@ class RetrofitAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("ac.retrofitAcd2.sInGainsSpaceCannon5")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with(
                                 "unit",
                                 Msg.of("common.unitType.name")

@@ -29,9 +29,7 @@ class FreedomFightersAcd2ButtonHandler {
         if (activeSystem == null || activeSystem.getPlanetUnitHolders().isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("ac.effect.planets")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game));
+                    Msg.of("ac.effect.planets").withPlayer(player).build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -46,9 +44,7 @@ class FreedomFightersAcd2ButtonHandler {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("ac.effect.fighters")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .build(game),
+                Msg.of("ac.effect.fighters").withPlayer(player).build(game),
                 buttons);
     }
 

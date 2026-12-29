@@ -24,6 +24,7 @@ import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.unit.DestroyUnitService;
 import ti4.service.unit.ParsedUnit;
+import ti4.service.unit.UnitMessages;
 
 @UtilityClass
 public class YinImpulseCoreButtonHandler {
@@ -73,7 +74,7 @@ public class YinImpulseCoreButtonHandler {
             buttons.add(Buttons.red(
                     player.factionButtonChecker() + RESOLVE_IMPULSE_CORE + tile.getPosition() + "_"
                             + ship.unitTypeVal(),
-                    Msg.of("faction.yin.destroy.button").with("ship", ship.humanReadableName()),
+                    Msg.of("faction.yin.destroy.button").with("ship", UnitMessages.name(ship.unitType())),
                     Lang.of(game),
                     ship.unitEmoji()));
         }
@@ -81,9 +82,7 @@ public class YinImpulseCoreButtonHandler {
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("faction.yin.choose")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .build(game),
+                Msg.of("faction.yin.choose").withPlayer(player).build(game),
                 buttons);
     }
 
@@ -110,9 +109,7 @@ public class YinImpulseCoreButtonHandler {
         if (player.hasTech(MILTYMOD_IMPULSE_CORE)) {
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
-                    Msg.of("faction.yin.target")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game),
+                    Msg.of("faction.yin.target").withPlayer(player).build(game),
                     ButtonHelperModifyUnits.getOpposingUnitsToHit(player, game, tile, false));
             return;
         }

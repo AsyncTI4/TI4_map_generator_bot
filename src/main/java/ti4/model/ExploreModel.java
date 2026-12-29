@@ -52,10 +52,6 @@ public class ExploreModel implements ModelInterface, EmbeddableModel {
         return Optional.ofNullable(attachmentId);
     }
 
-    private Optional<String> getFlavorText() {
-        return Optional.ofNullable(flavorText);
-    }
-
     /**
      * @deprecated This only exists to support legacy code reliant on String.split(";")
      */
@@ -157,8 +153,9 @@ public class ExploreModel implements ModelInterface, EmbeddableModel {
             eb.setFooter(sb.toString());
         }
 
-        if (showFlavorText && getFlavorText().isPresent()) {
-            eb.addField("", getFlavorText().get(), false);
+        if (showFlavorText) {
+            String flavor = Mapper.getLocalizedText().flavorText(ModelType.EXPLORE, id, flavorText, language);
+            if (flavor != null) eb.addField("", flavor, false);
         }
 
         return eb.build();

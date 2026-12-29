@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Msg;
 import ti4.image.draw.WebsiteOverlays;
 import ti4.image.io.ImageHelper;
 import ti4.service.fow.FogViewer;
@@ -88,7 +89,7 @@ public final class DossierAreas {
         int maxWidth = totalWidth - x;
         int baseline = y + SPECTATOR_LINE;
         String line = "";
-        for (String word : ("SPECTATORS  " + names).split(" ")) {
+        for (String word : (Msg.of("image.dossier.spectators").build(ctx.language()) + "  " + names).split(" ")) {
             String candidate = line.isEmpty() ? word : line + " " + word;
             if (!line.isEmpty() && DossierPaint.width(g2, candidate, SPECTATOR_SIZE) > maxWidth) {
                 DossierPaint.text(g2, line, SPECTATOR_SIZE, DossierPaint.MUTED, x, baseline);

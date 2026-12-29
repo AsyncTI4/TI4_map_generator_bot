@@ -256,8 +256,8 @@ public class VaettirAbilityHandler {
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + MOVE_COMMUNION_DESTINATION + payload[0] + "|" + payload[1] + "|"
                                 + payload[2] + "|" + tile.getPosition(),
-                        Msg.of("ac.tacticalRetreatLL.moveTo.button")
-                                .with("system", tile.getRepresentationForButtons(Lang.of(game)))
+                        Msg.of("ac.moveTo.button")
+                                .with("destination", tile.getRepresentationForButtons(Lang.of(game)))
                                 .build(game),
                         FactionEmojis.vaettir))
                 .toList();
@@ -308,7 +308,7 @@ public class VaettirAbilityHandler {
                                         player.factionButtonChecker() + REMOVE_COMMUNION_ROOT + tile.getPosition() + "|"
                                                 + planet.getName() + "|" + rootType,
                                         Msg.of("homebrew.vaettirAbility.removeRootFrom.button")
-                                                .with("rootType", rootType)
+                                                .with("root", rootType)
                                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                                 .build(game),
                                         FactionEmojis.vaettir))))

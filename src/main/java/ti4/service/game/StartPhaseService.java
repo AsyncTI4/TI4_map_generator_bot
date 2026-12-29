@@ -188,7 +188,7 @@ public class StartPhaseService {
                     for (Player player : game.getRealPlayers()) {
                         if (!game.getStoredValue("endofround" + x + player.getFaction())
                                 .isEmpty()) {
-                            summary.append(player.getFactionEmoji())
+                            summary.append(player.fogSafeEmoji())
                                     .append(": ")
                                     .append(game.getStoredValue("endofround" + x + player.getFaction()))
                                     .append('\n');
@@ -255,7 +255,7 @@ public class StartPhaseService {
             numQueued = 0;
         }
         Msg prompt = game.isFowMode()
-                ? Msg.of("status.queue.fog").withPlayer(player, PlayerForm.REPRESENTATION)
+                ? Msg.of("status.queue.fog").withPlayer(player)
                 : Msg.of("status.queue.normal")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("number", number);
@@ -778,10 +778,9 @@ public class StartPhaseService {
                     Player owner = game.getPNOwner(pn);
                     Button transact = Buttons.green(
                             "resolvePNPlay_" + pn,
-                            Msg.of("transaction.pn.play.button")
-                                    .with("pn", promissoryNote.localizedName(Lang.of(game))),
+                            Msg.of("common.play.button").with("card", promissoryNote.localizedName(Lang.of(game))),
                             Lang.of(game),
-                            owner.getFactionEmoji());
+                            owner.fogSafeEmoji());
                     List<Button> buttons = new ArrayList<>();
                     buttons.add(transact);
                     buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
@@ -809,8 +808,10 @@ public class StartPhaseService {
                             if (p.isRealPlayer()) {
                                 MessageHelper.sendMessageToChannel(
                                         p.getCorrectChannel(),
-                                        p.getRepresentationUnfogged() + ", units in Pulsar (" + pulsar.getPosition()
-                                                + ") were destroyed.");
+                                        Msg.of("common.pulsar.unitsDestroyed")
+                                                .withPlayer(p, PlayerForm.UNFOGGED)
+                                                .with("position", pulsar.getPosition())
+                                                .build(game));
                             }
                         }));
 
@@ -1036,9 +1037,7 @@ public class StartPhaseService {
                 && !MonumentsService.isMonumentOnBoard(game, player, "winnu_monument")) {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCardsInfoThread(),
-                    Msg.of("status.window.vault")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game),
+                    Msg.of("status.window.vault").withPlayer(player).build(game),
                     List.of(
                             Buttons.green(
                                     player.factionButtonChecker() + "winnuMonumentSpendResources",
@@ -1057,6 +1056,12 @@ public class StartPhaseService {
                             + " from _The Imperial Vault_."
                             + " Their trade goods are now " + player.getTg() + ".");
         }
+    }
+
+    private static String homeworkCard(Game game, ModelType type, String id) {
+        return Msg.of("status.transition.homeworkCard")
+                .with("card", Arg.model(type, id))
+                .build(game);
     }
 
     public static void startStatusHomework(GenericInteractionCreateEvent event, Game game) {
@@ -1127,9 +1132,7 @@ public class StartPhaseService {
                         Lang.of(game)));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Msg.of("status.window.minister")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
-                                .build(game),
+                        Msg.of("status.window.minister").withPlayer(player).build(game),
                         absButtons);
             }
         }
@@ -1139,7 +1142,8 @@ public class StartPhaseService {
                 Msg.of("status.end.readyFor.button").with("phase", statusEndNextPhase(game)),
                 Lang.of(game));
         if (custodiansTaken || game.isOmegaPhaseMode()) {
-            message2 += "- _Political Stability_\n- _Ancient Burial Sites_\n";
+            message2 += homeworkCard(game, ModelType.ACTION_CARD, "stability")
+                    + homeworkCard(game, ModelType.ACTION_CARD, "abs");
             boolean crownPresent = false, mawPresent = false, neuraloopPresent = false, oraclePresent = false;
             for (Player p : game.getRealPlayers()) {
                 crownPresent |= p.hasRelic("emphidia");
@@ -1147,12 +1151,14 @@ public class StartPhaseService {
                 neuraloopPresent |= p.hasRelic("neuraloop");
                 oraclePresent |= p.hasLeader("naaluHero");
             }
-            if (crownPresent) message2 += "- _The Crown of Emphidia_\n";
-            if (mawPresent) message2 += "- _Maw of Worlds_\n";
-            if (neuraloopPresent) message2 += "- _Neuraloop_\n";
+            if (crownPresent) message2 += homeworkCard(game, ModelType.RELIC, "emphidia");
+            if (mawPresent) message2 += homeworkCard(game, ModelType.RELIC, "mawofworlds");
+            if (neuraloopPresent) message2 += homeworkCard(game, ModelType.RELIC, "neuraloop");
             if (oraclePresent) message2 += Msg.of("status.transition.oracle").build(game);
         } else {
-            message2 += "- _Political Stability_\n- _Summit_\n- _Manipulate Investments_\n";
+            message2 += homeworkCard(game, ModelType.ACTION_CARD, "stability")
+                    + homeworkCard(game, ModelType.ACTION_CARD, "summit")
+                    + homeworkCard(game, ModelType.ACTION_CARD, "investments");
         }
         message2 += Msg.of("status.transition.ready")
                 .with("button", passOnAbilities.getLabel())

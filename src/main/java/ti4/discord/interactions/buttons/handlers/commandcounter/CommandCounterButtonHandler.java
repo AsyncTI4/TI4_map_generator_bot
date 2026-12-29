@@ -71,7 +71,7 @@ public class CommandCounterButtonHandler {
         event.getMessage().editMessage(editedMessage).queue(Consumers.nop(), BotLogger::catchRestError);
         if (ButtonHelper.isLawInPlay(game, "regulations") && player.getEffectiveFleetCC() > 4) {
             String msg = Msg.of("common.reminderFleetRegulationsLawPlayLimiting")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .build(game);
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
         }
@@ -117,9 +117,7 @@ public class CommandCounterButtonHandler {
         List<Button> buttons = ButtonHelper.getLoseCCButtons(player);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.tokens.lost")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .build(game));
+                Msg.of("common.tokens.lost").withPlayer(player).build(game));
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -237,7 +235,7 @@ public class CommandCounterButtonHandler {
     public static void gainCCNoDelete(ButtonInteractionEvent event, Player player, Game game) {
         String message = "";
 
-        String message2 = Msg.of("common.agenda.currentCommandTokensGainCommandTokens")
+        String message2 = Msg.of("common.currentCommandTokensGainCommandTokens")
                 .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("tokens", player.getCCRepresentation())
                 .build(game);

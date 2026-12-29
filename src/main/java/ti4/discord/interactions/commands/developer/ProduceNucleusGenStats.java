@@ -14,6 +14,8 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Tile;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.MapTemplateModel;
 import ti4.model.Mapper;
@@ -67,7 +69,7 @@ class ProduceNucleusGenStats extends GameStateSubcommand {
         Game game = draftSpecs.getGame();
         MapTemplateModel mapTemplate = draftSpecs.getTemplate();
 
-        Map<String, Integer> failureReasonCount = new HashMap<>();
+        Map<Msg, Integer> failureReasonCount = new HashMap<>();
         List<Integer> successAfterAttempts = new ArrayList<>();
 
         DraftTileManager tileManager = game.getDraftTileManager();
@@ -144,12 +146,12 @@ class ProduceNucleusGenStats extends GameStateSubcommand {
                     .append(" ms\n");
         }
         result.append("- Failures: ").append(failureReasonCount.size()).append(" distinct:\n");
-        List<Map.Entry<String, Integer>> failureReasonCounts = new ArrayList<>(failureReasonCount.entrySet().stream()
+        List<Map.Entry<Msg, Integer>> failureReasonCounts = new ArrayList<>(failureReasonCount.entrySet().stream()
                 .sorted(Map.Entry.comparingByValue())
                 .toList());
         Collections.reverse(failureReasonCounts);
         failureReasonCounts.forEach((entry) -> result.append("  - ")
-                .append(entry.getKey())
+                .append(entry.getKey().build(SupportedLanguage.EN))
                 .append(": ")
                 .append(entry.getValue())
                 .append('\n'));

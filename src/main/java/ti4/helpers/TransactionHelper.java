@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Function;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
@@ -50,6 +49,7 @@ import ti4.helpers.thirtyk.ThirtyKTransactions;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.image.card.TransactionGenerator;
@@ -149,6 +149,10 @@ public class TransactionHelper {
 
     private static String entanglementKey(Player player) {
         return "entanglement_" + player.getFaction();
+    }
+
+    private static String leaderName(Leader leader, SupportedLanguage lang) {
+        return leader.getLeaderModel().map(model -> model.localizedName(lang)).orElseGet(leader::getName);
     }
 
     private static List<Leader> getEntanglementLeaders(Player player) {
@@ -307,10 +311,10 @@ public class TransactionHelper {
             shortfalls.add(new Shortfall(
                     sender,
                     Msg.of("transaction.shortfall.tradeGoods")
-                            .with("tgDemand", String.valueOf(tgDemand))
-                            .with("commDemand", String.valueOf(commDemand))
-                            .with("tg", String.valueOf(tg))
-                            .with("comms", String.valueOf(comms))));
+                            .with("tgDemand", tgDemand)
+                            .with("commDemand", commDemand)
+                            .with("tg", tg)
+                            .with("comms", comms)));
         }
         for (Map.Entry<String, Integer> demand : fragmentDemand.entrySet()) {
             addCountShortfall(
@@ -346,8 +350,8 @@ public class TransactionHelper {
     private static void addCountShortfall(
             List<Shortfall> shortfalls, Player sender, int demand, int held, Msg description) {
         if (demand > held) {
-            shortfalls.add(new Shortfall(
-                    sender, description.with("demand", String.valueOf(demand)).with("held", String.valueOf(held))));
+            shortfalls.add(
+                    new Shortfall(sender, description.with("demand", demand).with("held", held)));
         }
     }
 
@@ -800,9 +804,9 @@ public class TransactionHelper {
                         .build(lang));
             }
             case "shipOrders" ->
-                trans.append(Mapper.getRelic(furtherDetail).getName()).append(FactionEmojis.axis);
+                trans.append(Mapper.getRelic(furtherDetail).localizedName(lang)).append(FactionEmojis.axis);
             case "starCharts" ->
-                trans.append(Mapper.getRelic(furtherDetail).getName()).append(SourceEmojis.DiscordantStars);
+                trans.append(Mapper.getRelic(furtherDetail).localizedName(lang)).append(SourceEmojis.DiscordantStars);
             case "ACs" -> {
                 switch (furtherDetail) {
                     case "generic" ->
@@ -833,7 +837,7 @@ public class TransactionHelper {
                         trans.append(CardEmojis.getACEmoji(game));
                         if (!hidePrivateCardText) {
                             trans.append(" _")
-                                    .append(Mapper.getActionCard(acID).getName())
+                                    .append(Mapper.getActionCard(acID).localizedName(lang))
                                     .append("_");
                         }
                     }
@@ -884,11 +888,13 @@ public class TransactionHelper {
                         if (!hidePrivateCardText) {
                             if (Mapper.getPromissoryNote(id) != null) {
                                 trans.append(' ')
-                                        .append(StringUtils.capitalize(Mapper.getPromissoryNote(id)
+                                        .append(Mapper.getPromissoryNote(id)
                                                 .getColor()
-                                                .orElse("")))
+                                                .map(color -> StringUtils.capitalize(Mapper.getLocalizedText()
+                                                        .name(ModelType.COLOR, color, lang)))
+                                                .orElse(""))
                                         .append(" _")
-                                        .append(Mapper.getPromissoryNote(id).getName())
+                                        .append(Mapper.getPromissoryNote(id).localizedName(lang))
                                         .append("_");
                             } else {
                                 trans.append(' ')
@@ -911,7 +917,7 @@ public class TransactionHelper {
                         trans.append(CardEmojis.SecretObjective);
                         if (!hidePrivateCardText)
                             trans.append(" _")
-                                    .append(Mapper.getSecretObjective(soID).getName())
+                                    .append(Mapper.getSecretObjective(soID).localizedName(lang))
                                     .append("_");
                     }
                 }
@@ -921,17 +927,17 @@ public class TransactionHelper {
                     var fragment = Mapper.getExplore(furtherDetail);
                     trans.append(ExploreEmojis.getFragEmoji(fragment.getType()));
                     if (!hidePrivateCardText) {
-                        trans.append(" _").append(fragment.getName()).append("_");
+                        trans.append(" _").append(fragment.localizedName(lang)).append("_");
                     }
                 } else {
                     trans.repeat(ExploreEmojis.getFragEmoji(furtherDetail).toString(), amountToTransact);
                 }
             }
-            case "Technology" -> trans.append(Mapper.getTech(furtherDetail).getRepresentation(false));
+            case "Technology" -> trans.append(Mapper.getTech(furtherDetail).getRepresentation(false, lang));
             case "EntanglementAgent", "EntanglementCommander" ->
-                trans.append(Mapper.getLeader(furtherDetail).getName());
+                trans.append(Mapper.getLeader(furtherDetail).localizedName(lang));
             case "EntanglementTechnology" ->
-                trans.append(Mapper.getTech(furtherDetail).getRepresentation(false));
+                trans.append(Mapper.getTech(furtherDetail).getRepresentation(false, lang));
             case "MonumentUnits" -> {
                 String[] unitDetails = furtherDetail.split("\\|", 4);
                 Tile tile = unitDetails.length == 4 ? game.getTileByPosition(unitDetails[0]) : null;
@@ -954,7 +960,7 @@ public class TransactionHelper {
             case "Planets", "AlliancePlanets", "dmz" ->
                 trans.append(Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(furtherDetail, game));
             case "Relics" ->
-                trans.append(Mapper.getRelic(furtherDetail).getName()).append(ExploreEmojis.Relic);
+                trans.append(Mapper.getRelic(furtherDetail).localizedName(lang)).append(ExploreEmojis.Relic);
             case "action" ->
                 trans.append(Msg.of("transaction.item.action")
                         .with("action", furtherDetail)
@@ -976,251 +982,253 @@ public class TransactionHelper {
     private static String toBeSpecified(int amount, String emoji, SupportedLanguage lang, Game game) {
         return Msg.of("transaction.item.toBeSpecified")
                 .with("emoji", emoji)
-                .with("count", String.valueOf(amount))
+                .with("count", amount)
                 .build(lang);
     }
 
-    private static final List<String> nothingMessages = Arrays.asList(
-            "Nothing",
-            "Nothing",
-            "Nothing",
-            "Nothing",
-            "Nothing",
-            "Nothing But Respect And Good Will",
-            "Some Pocket Lint",
-            "Sunshine And Rainbows",
-            "A Sense Of Pride And Accomplishment",
-            "A Crisp High Five",
-            "A Well Written Thank-You Note",
-            "Heartfelt Thanks",
-            "The Best Vibes",
-            "A Blessing",
-            "Good Karma",
-            "A Mewling Kitten",
-            "A Lost Virtual Puppy",
-            "A Fortune Cookie",
-            "A Firm Handshake",
-            "A Friendly Wave",
-            "Well Wishes",
-            "A Home-Cooked Meal",
-            "$1000 In Monopoly Money",
-            "Forgiveness For Past Mistakes",
-            "A Lucky Rock",
-            "A Warm Cup Of Tea",
-            "A Poorly Drawn But Deeply Meaningful Picture",
-            "An Unexpected Hug",
-            "A Magic Trick",
-            "A Pair Of Comfy Socks",
-            "A Whiff Of Fresh Cookies",
-            "A Charming Smile",
-            "A Promise To Call Later",
-            "A Supportive Cheer",
-            "A Playful Joke",
-            "A Chance To See A Beautiful Sunset",
-            "A Treasure Map",
-            "A Song",
-            "A Book Recommendation",
-            "A Cozy Blanket",
-            "A Cheery Greeting",
-            "A Bucket Of Joy",
-            "A Gentle Reminder",
-            "A Heartwarming Story",
-            "A Whisper Of Kindness",
-            "An Expired Gift Certificate",
-            "A Free Trial CD For AOL",
-            "Compost For Your Garden",
-            "A Tupperware Party Invitation",
-            "A Picture Of A Sandwich",
-            "Thoughtful Advice About Your Current Situation",
-            "Zip; Zilch; Nada",
-            String.format(
-                    "Approximately %,d Unique Snow Globes",
-                    5 * ThreadLocalRandom.current().nextInt(200, 2000)
-                            + ThreadLocalRandom.current().nextInt(1, 5)),
-            "Forgiveness For Future Mistakes (Terms And Conditions Apply)",
-            "A Token Labelled \"Traid Gud\"",
-            "A Hill Of Beans",
-            "This Small Portrait Of Benjamin Franklin, Done In Oil Paints",
-            "Favourable Timing On Bureaucracy",
-            "A Comfortable Sinecure, When I'm Galactic Emperor",
-            "This Box Of One Dozen Starving, Crazed Weasels",
-            "A jpeg Depicting A Cartoon Monkey",
-            "A Somewhat Rare Beanie Baby",
-            "Some Good News About Our Lord And Saviour, Harrugh Gefhara",
-            "No Spoilers For That TV Show You're Watching",
-            "Payment In Exposure",
-            "A VHS Recording Of An Episode Of _Bill Nye The Science Guy_",
-            "A Short But Comprehensive Lecture On Medieval Siege Weaponry",
-            "An _E.T. the Extra-Terrestrial_ Cartridge For The Atari 2600",
-            "A Nice Solid Thumbs Up",
-            "A Handful Of Dog Treats",
-            "One (1) Peppercorn",
-            "Poutine",
-            "The Deputy Speakership",
-            "Half A Slice Of Pizza, With Or Without Pineapple",
-            "The Wi-Fi Password",
-            "A Second-Hand Toothbrush",
-            "A Lamp That Might Contain A Genie, But Probably Doesn't",
-            "An Acoustic Rendition Of _Wonderwall_",
-            "As Many Spiders As You Desire",
-            "Fruit Salad (yummy, yummy)",
-            "One Chocolate Chip Muffin Amongst Eleven Raisin Muffins",
-            "Invoking The A̴̰̽̑ͅn̶͙͝ĉ̸̤̜̽i̶̯̯͋ě̶͓̜͑n̶̤̩̉t̸̯̎͊͜ ̷́ͅP̶̘̀a̸̧̔̅c̶̣̋̔t̷̺̪͛͋",
-            "Some Perfunctory Laughter At Your Next Attempt At A Joke",
-            "The Front Half Of Our Pantomime Horse",
-            "~~False~~ Reassurances",
-            "A Big Mouth Billy Bass",
-            "More Cowbell",
-            "Some Subpar Macaroni Art",
-            "A Chocolate Teapot",
-            "Some Week-Old Sushi",
-            "My Second Finest Bottle Of Wine Drink™",
-            "A Riddle, Wrapped In A Mystery, Inside An Enigma, Coated In Chocolate",
-            "A Brand-New Luxury Car, Missing Only Fuel, Tires And Car",
-            "Either \"Peace\" Or \"Peas\"; The Ambassador Failed To Elaborate",
-            "A Year's Supply Of Brussels Sprouts",
-            "A Nintendo Power Glove; ***Now You're Playing With Power***",
-            "A Wooden Spoon",
-            "An Ingot Of Pyrite",
-            "A White Elephant",
-            "Ennui",
-            "A Smurf TV Tray",
-            "A Creepy Doll",
-            "A Ziploc Bag Of Ranch Dressing",
-            "Nothing. And Furthermore, Carthage Must Be Destroyed!",
-            "All The Goulash",
-            "Waldo's Location",
-            "A Billet Of Ea-nāṣir's Finest Copper",
-            "All The Silver In Fort Knox",
-            "A Controlling Share Of The Bereg Jet Ski Company",
-            "A Handful Of Specially Marked Cereal Boxtops",
-            "An Aperture Science Thing We Don't Know What It Does",
-            "Nothing, Because I'm A Cheapskate",
-            "A Brick, Delivery Speed TBD",
-            "An Inanimate Carbon Rod",
-            "A Set Of Left-Handed Sarween Tools",
-            "A Bridge That's For Sale",
-            "In return for this small, helpful deed // A limerick is what I shall cede // It won't cost me a dime // If I trade you this rhyme // For that thing that I want, yes indeed!",
-            "The Chameleon's Dish",
-            "The Sound Of One Hand Clapping",
-            "An Unpaired Sock",
-            "\"101 Ways To Make Toast\"",
-            "A Chess Set With 31 Missing Pieces",
-            "Your Horoscope Reading",
-            "Just Deserts",
-            "Surprise And Delight",
-            "`//Could somebody get ChatGPT to generate a few more messages - Dev`",
-            "Some Free Candy, From My Windowless Van",
-            "A Phial Of Dihydrogen Monoxide",
-            "A Gizmo, A Doohickey, Or Perhaps Even A Whatchamacallit",
-            "Nothing (Don't Spend It All At Once)",
-            "Industrial Quantities Of Glitter",
-            "Potent Potables",
-            "A Succulent Chinese Meal?",
-            "The Cheap Plastic Imitation Of The Amulet Of Yendor",
-            "A Millstone",
-            "Behind Door #" + ThreadLocalRandom.current().nextInt(1, 4) + ": A Goat!",
-            "A Runcible Spoon",
-            "_Nullam Rem Natam_",
-            "A Jubba Cloak",
-            "The Pretence That Your Secrets Are Unscorable",
-            "Double Nothing",
-            "A First-Born Child",
-            "The Opportunity To Be Your Own Boss",
-            "Artisanal, Hand-Crafted Nothing",
-            "Reticulating Splines",
-            "ADDITIONAL PYLONS",
-            "A State-of-the-Art Turbo Encabulator",
-            "Help! I'm Trapped In A Transaction Factory!",
-            "Emotional Support For The Throne",
-            "My Frayed Agreement",
-            "A Rock-Shaped Rock",
-            "Not Attacking You Through The Samekh Wormhole",
-            "A Thneed",
-            "Smashing That Like Button",
-            "A Sickle Of Leather",
-            "A Fish's Bicycle",
-            "One Red Paperclip",
-            "ACME Bird Seed",
-            "Your Choice Of Mountain Dew Or Crab Juice",
-            // generates a Sidereal Confluence trade offer in the form of
-            // "Two Food/Life Support Cubes And One Biotechnology Cube"
-            String.format(String.format(
-                    String.format(
-                            "%s And %s",
-                            switch (Math.min(
-                                    ThreadLocalRandom.current().nextInt(5),
-                                    ThreadLocalRandom.current().nextInt(5))) {
-                                case 0 -> "One %s Cube";
-                                case 1 -> "Two %s Cubes";
-                                case 2 -> "Three %s Cubes";
-                                case 3 -> "Four %s Cubes";
-                                default -> "Five %s Cubes";
-                            },
-                            switch (Math.min(
-                                    ThreadLocalRandom.current().nextInt(5),
-                                    ThreadLocalRandom.current().nextInt(5))) {
-                                case 0 -> "One %s Cube";
-                                case 1 -> "Two %s Cubes";
-                                case 2 -> "Three %s Cubes";
-                                case 3 -> "Four %s Cubes";
-                                default -> "Five %s Cubes";
-                            }),
-                    switch (ThreadLocalRandom.current().nextInt(3)) {
-                        case 0 -> "Food/Life Support";
-                        case 1 -> "Culture";
-                        default -> "Industry";
-                    },
-                    switch (ThreadLocalRandom.current().nextInt(3)) {
-                        case 0 -> "Information";
-                        case 1 -> "Biotechnology";
-                        default -> "Power/Electrical";
-                    })),
-            "The Golden Skull of Rauhl",
-            "This Defective Postage Stamp, Which Has The Aeroplane Printed Upside-Down",
-            "A Flanian Pobble Bead",
-            "A Red Herring",
-            "∅", // empty set
-            switch (ThreadLocalRandom.current().nextInt(0, 30)) {
-                case 0 -> "Asgjë (As They Would Say In Albania)";
-                case 1 -> "Нищо (As They Would Say In Bulgaria)";
-                case 2 -> "Ništa (As They Would Say In Croatia)";
-                case 3 -> "Intet (As They Would Say In Denmark)";
-                case 4 -> "Niets (As They Would Say In The Netherlands)";
-                case 5 -> "Mitte Midagi (As They Would Say In Estonia)";
-                case 6 -> "Rien (As They Would Say In France)";
-                case 7 -> "არაფერი (As They Would Say In Georgia)";
-                case 8 -> "Nichts (As They Would Say In Germany)";
-                case 9 -> "Τίποτα (As They Would Say In Greece)";
-                case 10 -> "ʻAʻOhe Mea (As They Would Say In Hawaii)";
-                case 11 -> "कुछ नहीं (As They Would Say In India)";
-                case 12 -> "Ekkert (As They Would Say In Iceland)";
-                case 13 -> "Niente (As They Would Say In Italy)";
-                case 14 -> "아무것도 아님 (As They Would Say In Korea)";
-                case 15 -> "Nekas (As They Would Say In Latvia)";
-                case 16 -> "Nieko (As They Would Say In Lithuania)";
-                case 17 -> "Näischt (As They Would Say In Luxembourg)";
-                case 18 -> "Ништо (As They Would Say In Macedonia)";
-                case 19 -> "Kaore He Mea (As They Would Say In New Zealand)";
-                case 20 -> "Юу Ч Биш (As They Would Say In Mongolia)";
-                case 21 -> "केही छैन (As They Would Say In Nepal)";
-                case 22 -> "Ikke Noe (As They Would Say In Norway)";
-                case 23 -> "Chan Eil Dad (As They Would Say In Scotland)";
-                case 24 -> "Ништа (As They Would Say In Serbia)";
-                case 25 -> "Hakuna Kitu (As They Would Say In Tanzania)";
-                case 26 -> "Ingenting (As They Would Say In Sweden)";
-                case 27 -> "Нічого (As They Would Say In Ukraine)";
-                case 28 -> "Không Có Gì (As They Would Say In Vietnam)";
-                default -> "Dim Byd (As They Would Say In Wales)";
-            },
-            "An Air Freshener To Hang On Your Dreadnought's Rear View Mirror",
-            "A Participation Trophy",
-            "Second-Hand Nothing",
-            "A Promissory Vibe",
-            "[Nothing](<https://youtu.be/dQw4w9WgXcQ>)",
-            "||Surprise Nothing||",
-            "A Witty Pop Culture Reference",
-            "Hwat's This‽ A Transaction Proposal Woefully Underpopulated By Bees‽ My Briefcase Full Of Bees Ought To Put A Stop To That!");
+    private static List<String> nothingMessages() {
+        return Arrays.asList(
+                "Nothing",
+                "Nothing",
+                "Nothing",
+                "Nothing",
+                "Nothing",
+                "Nothing But Respect And Good Will",
+                "Some Pocket Lint",
+                "Sunshine And Rainbows",
+                "A Sense Of Pride And Accomplishment",
+                "A Crisp High Five",
+                "A Well Written Thank-You Note",
+                "Heartfelt Thanks",
+                "The Best Vibes",
+                "A Blessing",
+                "Good Karma",
+                "A Mewling Kitten",
+                "A Lost Virtual Puppy",
+                "A Fortune Cookie",
+                "A Firm Handshake",
+                "A Friendly Wave",
+                "Well Wishes",
+                "A Home-Cooked Meal",
+                "$1000 In Monopoly Money",
+                "Forgiveness For Past Mistakes",
+                "A Lucky Rock",
+                "A Warm Cup Of Tea",
+                "A Poorly Drawn But Deeply Meaningful Picture",
+                "An Unexpected Hug",
+                "A Magic Trick",
+                "A Pair Of Comfy Socks",
+                "A Whiff Of Fresh Cookies",
+                "A Charming Smile",
+                "A Promise To Call Later",
+                "A Supportive Cheer",
+                "A Playful Joke",
+                "A Chance To See A Beautiful Sunset",
+                "A Treasure Map",
+                "A Song",
+                "A Book Recommendation",
+                "A Cozy Blanket",
+                "A Cheery Greeting",
+                "A Bucket Of Joy",
+                "A Gentle Reminder",
+                "A Heartwarming Story",
+                "A Whisper Of Kindness",
+                "An Expired Gift Certificate",
+                "A Free Trial CD For AOL",
+                "Compost For Your Garden",
+                "A Tupperware Party Invitation",
+                "A Picture Of A Sandwich",
+                "Thoughtful Advice About Your Current Situation",
+                "Zip; Zilch; Nada",
+                String.format(
+                        "Approximately %,d Unique Snow Globes",
+                        5 * RandomHelper.current().nextInt(200, 2000)
+                                + RandomHelper.current().nextInt(1, 5)),
+                "Forgiveness For Future Mistakes (Terms And Conditions Apply)",
+                "A Token Labelled \"Traid Gud\"",
+                "A Hill Of Beans",
+                "This Small Portrait Of Benjamin Franklin, Done In Oil Paints",
+                "Favourable Timing On Bureaucracy",
+                "A Comfortable Sinecure, When I'm Galactic Emperor",
+                "This Box Of One Dozen Starving, Crazed Weasels",
+                "A jpeg Depicting A Cartoon Monkey",
+                "A Somewhat Rare Beanie Baby",
+                "Some Good News About Our Lord And Saviour, Harrugh Gefhara",
+                "No Spoilers For That TV Show You're Watching",
+                "Payment In Exposure",
+                "A VHS Recording Of An Episode Of _Bill Nye The Science Guy_",
+                "A Short But Comprehensive Lecture On Medieval Siege Weaponry",
+                "An _E.T. the Extra-Terrestrial_ Cartridge For The Atari 2600",
+                "A Nice Solid Thumbs Up",
+                "A Handful Of Dog Treats",
+                "One (1) Peppercorn",
+                "Poutine",
+                "The Deputy Speakership",
+                "Half A Slice Of Pizza, With Or Without Pineapple",
+                "The Wi-Fi Password",
+                "A Second-Hand Toothbrush",
+                "A Lamp That Might Contain A Genie, But Probably Doesn't",
+                "An Acoustic Rendition Of _Wonderwall_",
+                "As Many Spiders As You Desire",
+                "Fruit Salad (yummy, yummy)",
+                "One Chocolate Chip Muffin Amongst Eleven Raisin Muffins",
+                "Invoking The A̴̰̽̑ͅn̶͙͝ĉ̸̤̜̽i̶̯̯͋ě̶͓̜͑n̶̤̩̉t̸̯̎͊͜ ̷́ͅP̶̘̀a̸̧̔̅c̶̣̋̔t̷̺̪͛͋",
+                "Some Perfunctory Laughter At Your Next Attempt At A Joke",
+                "The Front Half Of Our Pantomime Horse",
+                "~~False~~ Reassurances",
+                "A Big Mouth Billy Bass",
+                "More Cowbell",
+                "Some Subpar Macaroni Art",
+                "A Chocolate Teapot",
+                "Some Week-Old Sushi",
+                "My Second Finest Bottle Of Wine Drink™",
+                "A Riddle, Wrapped In A Mystery, Inside An Enigma, Coated In Chocolate",
+                "A Brand-New Luxury Car, Missing Only Fuel, Tires And Car",
+                "Either \"Peace\" Or \"Peas\"; The Ambassador Failed To Elaborate",
+                "A Year's Supply Of Brussels Sprouts",
+                "A Nintendo Power Glove; ***Now You're Playing With Power***",
+                "A Wooden Spoon",
+                "An Ingot Of Pyrite",
+                "A White Elephant",
+                "Ennui",
+                "A Smurf TV Tray",
+                "A Creepy Doll",
+                "A Ziploc Bag Of Ranch Dressing",
+                "Nothing. And Furthermore, Carthage Must Be Destroyed!",
+                "All The Goulash",
+                "Waldo's Location",
+                "A Billet Of Ea-nāṣir's Finest Copper",
+                "All The Silver In Fort Knox",
+                "A Controlling Share Of The Bereg Jet Ski Company",
+                "A Handful Of Specially Marked Cereal Boxtops",
+                "An Aperture Science Thing We Don't Know What It Does",
+                "Nothing, Because I'm A Cheapskate",
+                "A Brick, Delivery Speed TBD",
+                "An Inanimate Carbon Rod",
+                "A Set Of Left-Handed Sarween Tools",
+                "A Bridge That's For Sale",
+                "In return for this small, helpful deed // A limerick is what I shall cede // It won't cost me a dime // If I trade you this rhyme // For that thing that I want, yes indeed!",
+                "The Chameleon's Dish",
+                "The Sound Of One Hand Clapping",
+                "An Unpaired Sock",
+                "\"101 Ways To Make Toast\"",
+                "A Chess Set With 31 Missing Pieces",
+                "Your Horoscope Reading",
+                "Just Deserts",
+                "Surprise And Delight",
+                "`//Could somebody get ChatGPT to generate a few more messages - Dev`",
+                "Some Free Candy, From My Windowless Van",
+                "A Phial Of Dihydrogen Monoxide",
+                "A Gizmo, A Doohickey, Or Perhaps Even A Whatchamacallit",
+                "Nothing (Don't Spend It All At Once)",
+                "Industrial Quantities Of Glitter",
+                "Potent Potables",
+                "A Succulent Chinese Meal?",
+                "The Cheap Plastic Imitation Of The Amulet Of Yendor",
+                "A Millstone",
+                "Behind Door #" + RandomHelper.current().nextInt(1, 4) + ": A Goat!",
+                "A Runcible Spoon",
+                "_Nullam Rem Natam_",
+                "A Jubba Cloak",
+                "The Pretence That Your Secrets Are Unscorable",
+                "Double Nothing",
+                "A First-Born Child",
+                "The Opportunity To Be Your Own Boss",
+                "Artisanal, Hand-Crafted Nothing",
+                "Reticulating Splines",
+                "ADDITIONAL PYLONS",
+                "A State-of-the-Art Turbo Encabulator",
+                "Help! I'm Trapped In A Transaction Factory!",
+                "Emotional Support For The Throne",
+                "My Frayed Agreement",
+                "A Rock-Shaped Rock",
+                "Not Attacking You Through The Samekh Wormhole",
+                "A Thneed",
+                "Smashing That Like Button",
+                "A Sickle Of Leather",
+                "A Fish's Bicycle",
+                "One Red Paperclip",
+                "ACME Bird Seed",
+                "Your Choice Of Mountain Dew Or Crab Juice",
+                // generates a Sidereal Confluence trade offer in the form of
+                // "Two Food/Life Support Cubes And One Biotechnology Cube"
+                String.format(String.format(
+                        String.format(
+                                "%s And %s",
+                                switch (Math.min(
+                                        RandomHelper.current().nextInt(5),
+                                        RandomHelper.current().nextInt(5))) {
+                                    case 0 -> "One %s Cube";
+                                    case 1 -> "Two %s Cubes";
+                                    case 2 -> "Three %s Cubes";
+                                    case 3 -> "Four %s Cubes";
+                                    default -> "Five %s Cubes";
+                                },
+                                switch (Math.min(
+                                        RandomHelper.current().nextInt(5),
+                                        RandomHelper.current().nextInt(5))) {
+                                    case 0 -> "One %s Cube";
+                                    case 1 -> "Two %s Cubes";
+                                    case 2 -> "Three %s Cubes";
+                                    case 3 -> "Four %s Cubes";
+                                    default -> "Five %s Cubes";
+                                }),
+                        switch (RandomHelper.current().nextInt(3)) {
+                            case 0 -> "Food/Life Support";
+                            case 1 -> "Culture";
+                            default -> "Industry";
+                        },
+                        switch (RandomHelper.current().nextInt(3)) {
+                            case 0 -> "Information";
+                            case 1 -> "Biotechnology";
+                            default -> "Power/Electrical";
+                        })),
+                "The Golden Skull of Rauhl",
+                "This Defective Postage Stamp, Which Has The Aeroplane Printed Upside-Down",
+                "A Flanian Pobble Bead",
+                "A Red Herring",
+                "∅", // empty set
+                switch (RandomHelper.current().nextInt(0, 30)) {
+                    case 0 -> "Asgjë (As They Would Say In Albania)";
+                    case 1 -> "Нищо (As They Would Say In Bulgaria)";
+                    case 2 -> "Ništa (As They Would Say In Croatia)";
+                    case 3 -> "Intet (As They Would Say In Denmark)";
+                    case 4 -> "Niets (As They Would Say In The Netherlands)";
+                    case 5 -> "Mitte Midagi (As They Would Say In Estonia)";
+                    case 6 -> "Rien (As They Would Say In France)";
+                    case 7 -> "არაფერი (As They Would Say In Georgia)";
+                    case 8 -> "Nichts (As They Would Say In Germany)";
+                    case 9 -> "Τίποτα (As They Would Say In Greece)";
+                    case 10 -> "ʻAʻOhe Mea (As They Would Say In Hawaii)";
+                    case 11 -> "कुछ नहीं (As They Would Say In India)";
+                    case 12 -> "Ekkert (As They Would Say In Iceland)";
+                    case 13 -> "Niente (As They Would Say In Italy)";
+                    case 14 -> "아무것도 아님 (As They Would Say In Korea)";
+                    case 15 -> "Nekas (As They Would Say In Latvia)";
+                    case 16 -> "Nieko (As They Would Say In Lithuania)";
+                    case 17 -> "Näischt (As They Would Say In Luxembourg)";
+                    case 18 -> "Ништо (As They Would Say In Macedonia)";
+                    case 19 -> "Kaore He Mea (As They Would Say In New Zealand)";
+                    case 20 -> "Юу Ч Биш (As They Would Say In Mongolia)";
+                    case 21 -> "केही छैन (As They Would Say In Nepal)";
+                    case 22 -> "Ikke Noe (As They Would Say In Norway)";
+                    case 23 -> "Chan Eil Dad (As They Would Say In Scotland)";
+                    case 24 -> "Ништа (As They Would Say In Serbia)";
+                    case 25 -> "Hakuna Kitu (As They Would Say In Tanzania)";
+                    case 26 -> "Ingenting (As They Would Say In Sweden)";
+                    case 27 -> "Нічого (As They Would Say In Ukraine)";
+                    case 28 -> "Không Có Gì (As They Would Say In Vietnam)";
+                    default -> "Dim Byd (As They Would Say In Wales)";
+                },
+                "An Air Freshener To Hang On Your Dreadnought's Rear View Mirror",
+                "A Participation Trophy",
+                "Second-Hand Nothing",
+                "A Promissory Vibe",
+                "[Nothing](<https://youtu.be/dQw4w9WgXcQ>)",
+                "||Surprise Nothing||",
+                "A Witty Pop Culture Reference",
+                "Hwat's This‽ A Transaction Proposal Woefully Underpopulated By Bees‽ My Briefcase Full Of Bees Ought To Put A Stop To That!");
+    }
 
     public static String emptyOfferText(String stored, SupportedLanguage lang) {
         if (lang.isEnglish()) return stored.isEmpty() ? "Nothing" : stored;
@@ -1232,9 +1240,10 @@ public class TransactionHelper {
             return "The joy of sharing a one in a million empty transaction offer message";
         }
 
-        int result = RandomHelper.current().nextInt(0, nothingMessages.size());
+        List<String> messages = nothingMessages();
+        int result = RandomHelper.current().nextInt(0, messages.size());
         try {
-            return nothingMessages.get(result);
+            return messages.get(result);
         } catch (Exception e) {
             return "Nothing";
         }
@@ -1257,13 +1266,13 @@ public class TransactionHelper {
         if (hiddenAgendaBlocksTransactions(game)) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Msg.of("transaction.start.hiddenAgenda").withPlayer(player, PlayerForm.REPRESENTATION),
+                    Msg.of("transaction.start.hiddenAgenda").withPlayer(player),
                     lang);
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Msg.of("transaction.start.choosePlayer").withPlayer(player, PlayerForm.REPRESENTATION),
+                Msg.of("transaction.start.choosePlayer").withPlayer(player),
                 lang,
                 buttons);
     }
@@ -1425,7 +1434,7 @@ public class TransactionHelper {
                     stuffToTransButtons.add(Buttons.gray(
                             "offerToTransact_" + thingToTrans + "_" + p1.getColor() + "_" + p2.getColor() + "_"
                                     + leader.getId(),
-                            leader.getName()));
+                            leaderName(leader, lang)));
                 }
             }
             case "EntanglementTechnology" -> {
@@ -1475,7 +1484,7 @@ public class TransactionHelper {
                         Button transact = Buttons.green(
                                 "offerToTransact_ACs_" + p1.getColor() + "_" + p2.getColor() + "_generic" + x,
                                 Msg.of("transaction.new.actionCards.count.button")
-                                        .with("count", String.valueOf(x)),
+                                        .with("count", x),
                                 lang);
                         stuffToTransButtons.add(transact);
                     }
@@ -1594,7 +1603,7 @@ public class TransactionHelper {
                             MessageHelper.sendMessageToChannel(
                                     player.getCorrectChannel(),
                                     Msg.of("transaction.new.promissoryNotes.nullOwner")
-                                            .withPlayer(player, PlayerForm.REPRESENTATION)
+                                            .withPlayer(player)
                                             .with(
                                                     "number",
                                                     String.valueOf(p1.getPromissoryNotes()
@@ -1627,7 +1636,7 @@ public class TransactionHelper {
                         stuffToTransButtons.add(Buttons.green(
                                 prefix + x,
                                 Msg.of("transaction.new.secretObjectives.count.button")
-                                        .with("count", String.valueOf(x)),
+                                        .with("count", x),
                                 lang,
                                 CardEmojis.SecretObjective));
                     }
@@ -1653,7 +1662,7 @@ public class TransactionHelper {
                 for (int x = 1; x <= fragmentPickerLimit(p1, Constants.CULTURAL, seeP1); x++) {
                     stuffToTransButtons.add(Buttons.blue(
                             prefix + "_CRF" + x,
-                            Msg.of("transaction.new.fragments.cultural.button").with("count", String.valueOf(x)),
+                            Msg.of("transaction.new.fragments.cultural.button").with("count", x),
                             lang,
                             ExploreEmojis.CFrag));
                 }
@@ -1661,21 +1670,21 @@ public class TransactionHelper {
                     stuffToTransButtons.add(Buttons.green(
                             prefix + "_IRF" + x,
                             Msg.of("transaction.new.fragments.industrial.button")
-                                    .with("count", String.valueOf(x)),
+                                    .with("count", x),
                             lang,
                             ExploreEmojis.IFrag));
                 }
                 for (int x = 1; x <= fragmentPickerLimit(p1, Constants.HAZARDOUS, seeP1); x++) {
                     stuffToTransButtons.add(Buttons.red(
                             prefix + "_HRF" + x,
-                            Msg.of("transaction.new.fragments.hazardous.button").with("count", String.valueOf(x)),
+                            Msg.of("transaction.new.fragments.hazardous.button").with("count", x),
                             lang,
                             ExploreEmojis.HFrag));
                 }
                 for (int x = 1; x <= fragmentPickerLimit(p1, Constants.FRONTIER, seeP1); x++) {
                     stuffToTransButtons.add(Buttons.gray(
                             prefix + "_URF" + x,
-                            Msg.of("transaction.new.fragments.unknown.button").with("count", String.valueOf(x)),
+                            Msg.of("transaction.new.fragments.unknown.button").with("count", x),
                             lang,
                             ExploreEmojis.UFrag));
                 }
@@ -1823,8 +1832,8 @@ public class TransactionHelper {
         rescindSentOffer(game, player, opposing);
         player.addTransactionItem("sending" + player.getFaction() + "_receiving" + opposing.getFaction() + "_details_"
                 + thoughts.replace("_", "").replace(",", "").replace("\n", "").replace(" ", "fin777"));
-        String message = clickPrompt(
-                Msg.of("transaction.offer.currentLowercase"), player, opposing, opposing, true, false, game);
+        String message =
+                clickPrompt(Msg.of("transaction.offer.current"), player, opposing, opposing, true, false, game);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(), message, getStuffToTransButtonsNew(game, player, player, opposing));
     }
@@ -1854,8 +1863,8 @@ public class TransactionHelper {
         rescindSentOffer(game, player, opposing);
         player.addTransactionItem("sending" + opposing.getFaction() + "_receiving" + player.getFaction() + "_details_"
                 + thoughts.replace("_", "").replace(",", "").replace("\n", "").replace(" ", "fin777"));
-        String message = clickPrompt(
-                Msg.of("transaction.offer.currentLowercase"), player, opposing, opposing, false, false, game);
+        String message =
+                clickPrompt(Msg.of("transaction.offer.current"), player, opposing, opposing, false, false, game);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(), message, getStuffToTransButtonsNew(game, player, opposing, player));
     }
@@ -1956,8 +1965,7 @@ public class TransactionHelper {
         if (player == p2) {
             opposing = p1;
         }
-        String message =
-                clickPrompt(Msg.of("transaction.offer.currentLowercase"), player, opposing, p1, false, false, game);
+        String message = clickPrompt(Msg.of("transaction.offer.current"), player, opposing, p1, false, false, game);
         if (p1 == player) {
             message = clickPrompt(Msg.of("transaction.offer.current"), player, opposing, p2, true, false, game);
         }
@@ -2002,7 +2010,7 @@ public class TransactionHelper {
                 Msg offerMessage = Msg.of("transaction.send.public")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("target", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING))
-                        .with("offer", Arg.raw(publicOfferText));
+                        .with("offer", publicOfferText);
                 MessageHelper.sendMessageToChannel(tableTalkChannel, offerMessage, game);
             }
         }
@@ -2033,9 +2041,7 @@ public class TransactionHelper {
                 Msg.of("transaction.send.yours")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("target", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING))
-                        .with(
-                                "offer",
-                                Arg.raw(buildTradeOfferText(player, p2, game, false, pillageNotice, senderLang))),
+                        .with("offer", buildTradeOfferText(player, p2, game, false, pillageNotice, senderLang)),
                 senderLang,
                 buttons);
 
@@ -2069,9 +2075,9 @@ public class TransactionHelper {
     private static String receivedOffer(
             Game game, Player p1, Player p2, PillageNotice pillageNotice, SupportedLanguage lang) {
         return Msg.of("transaction.send.received")
-                .withPlayer(p2, PlayerForm.REPRESENTATION)
+                .withPlayer(p2)
                 .with("sender", Arg.player(p1, PlayerForm.REPRESENTATION_NO_PING))
-                .with("offer", Arg.raw(buildTradeOfferText(p1, p2, game, false, pillageNotice, lang)))
+                .with("offer", buildTradeOfferText(p1, p2, game, false, pillageNotice, lang))
                 .build(lang);
     }
 
@@ -2126,18 +2132,17 @@ public class TransactionHelper {
             List<String> pillaged = pillagerToPillaged.getValue();
             boolean hasSecond = pillaged.size() > 1;
             Msg line = Msg.of("transaction.pillage.line")
-                    .with("tg", MiscEmojis.tg.toString())
-                    .with("first", Arg.raw(pillaged.getFirst()))
+                    .with("tg", MiscEmojis.tg)
+                    .with("first", pillaged.getFirst())
                     .with(
                             "second",
-                            Arg.raw(
-                                    hasSecond
-                                            ? String.join(
-                                                    " " + Msg.of("common.and").build(lang) + " ",
-                                                    pillaged.subList(1, pillaged.size()))
-                                            : ""))
+                            hasSecond
+                                    ? String.join(
+                                            " " + Msg.of("common.and").build(lang) + " ",
+                                            pillaged.subList(1, pillaged.size()))
+                                    : "")
                     .with("hasSecond", Arg.yesNo(hasSecond))
-                    .with("pillager", Arg.raw(pillagerToPillaged.getKey()));
+                    .with("pillager", pillagerToPillaged.getKey());
             notice.append("\n").append(line.build(lang));
         }
         return notice.toString();
@@ -2310,9 +2315,8 @@ public class TransactionHelper {
                         ButtonHelper.getTradePlanetsWithAlliancePartnerButtons(p1, p2, game));
             }
             case "ACs" -> {
-                String message = Msg.of("transaction.old.actionCards")
-                        .withPlayer(p1, PlayerForm.REPRESENTATION)
-                        .build(lang);
+                String message =
+                        Msg.of("transaction.old.actionCards").withPlayer(p1).build(lang);
                 for (String acShortHand : p1.getActionCards().keySet()) {
                     Button transact = Buttons.green(
                             factionChecker + "send_ACs_" + FoWHelper.factionOrColorForButtonId(p2) + "_"
@@ -2390,12 +2394,12 @@ public class TransactionHelper {
             }
             case "SOs" -> {
                 String message = Msg.of("transaction.old.secretObjectives")
-                        .withPlayer(p1, PlayerForm.REPRESENTATION)
+                        .withPlayer(p1)
                         .build(lang);
 
                 String prefix = factionChecker + "send_SOs_" + FoWHelper.factionOrColorForButtonId(p2) + "_";
                 for (Map.Entry<String, Integer> secret : p1.getSecretsUnscored().entrySet()) {
-                    String name = Mapper.getSecretObjective(secret.getKey()).getName();
+                    String name = Mapper.getSecretObjective(secret.getKey()).localizedName(lang);
                     stuffToTransButtons.add(
                             Buttons.green(prefix + secret.getValue(), name, CardEmojis.SecretObjective));
                 }
@@ -2423,7 +2427,7 @@ public class TransactionHelper {
                     stuffToTransButtons.add(Buttons.gray(
                             factionChecker + "send_" + thingToTrans + "_" + FoWHelper.factionOrColorForButtonId(p2)
                                     + "_" + leader.getId(),
-                            leader.getName()));
+                            leaderName(leader, lang)));
                 }
                 MessageHelper.sendMessageToChannelWithButtons(p1.getCardsInfoThread(), message, stuffToTransButtons);
             }
@@ -2448,7 +2452,7 @@ public class TransactionHelper {
                     for (int x = 1; x < culturalFragments + 1; x++) {
                         Button transact = Buttons.blue(
                                 factionChecker + "send_Frags_" + FoWHelper.factionOrColorForButtonId(p2) + "_CRF" + x,
-                                Msg.of("common.actionMenu.cultural.button").with("count", String.valueOf(x)),
+                                Msg.of("common.actionMenu.cultural.button").with("count", x),
                                 lang);
                         stuffToTransButtons.add(transact);
                     }
@@ -2457,7 +2461,7 @@ public class TransactionHelper {
                     for (int x = 1; x < industrialFragments + 1; x++) {
                         Button transact = Buttons.green(
                                 factionChecker + "send_Frags_" + FoWHelper.factionOrColorForButtonId(p2) + "_IRF" + x,
-                                Msg.of("common.actionMenu.industrial.button").with("count", String.valueOf(x)),
+                                Msg.of("common.actionMenu.industrial.button").with("count", x),
                                 lang);
                         stuffToTransButtons.add(transact);
                     }
@@ -2466,7 +2470,7 @@ public class TransactionHelper {
                     for (int x = 1; x < hazardousFragments + 1; x++) {
                         Button transact = Buttons.red(
                                 factionChecker + "send_Frags_" + FoWHelper.factionOrColorForButtonId(p2) + "_HRF" + x,
-                                Msg.of("common.actionMenu.hazardous.button").with("count", String.valueOf(x)),
+                                Msg.of("common.actionMenu.hazardous.button").with("count", x),
                                 lang);
                         stuffToTransButtons.add(transact);
                     }
@@ -2476,7 +2480,7 @@ public class TransactionHelper {
                     for (int x = 1; x < frontierFragments + 1; x++) {
                         Button transact = Buttons.gray(
                                 factionChecker + "send_Frags_" + FoWHelper.factionOrColorForButtonId(p2) + "_URF" + x,
-                                Msg.of("common.actionMenu.frontier.button").with("count", String.valueOf(x)),
+                                Msg.of("common.actionMenu.frontier.button").with("count", x),
                                 lang);
                         stuffToTransButtons.add(transact);
                     }
@@ -2603,9 +2607,7 @@ public class TransactionHelper {
             case "shipOrders", "starCharts" -> {
                 message2 = lines(
                         List.of(sentLine(Msg.of("transaction.extra.sent"), p1, p2)
-                                .with(
-                                        "item",
-                                        Arg.raw(Mapper.getRelic(amountToTrans).getName()))),
+                                .with("item", Mapper.getRelic(amountToTrans).localizedName(Lang.of(game)))),
                         game);
                 if (!p1.hasRelic(amountToTrans)) {
                     if (amountToTrans.contains("duplicate") && p1.hasRelic(amountToTrans.replace("duplicate", ""))) {
@@ -2714,8 +2716,7 @@ public class TransactionHelper {
                     pnIndex = Integer.parseInt(amountToTrans);
                 } catch (NumberFormatException e) {
                     MessageHelper.sendMessageToCorrectChannel(
-                            p1,
-                            Msg.of("transaction.sent.promissoryNoteFailed").withPlayer(p1, PlayerForm.REPRESENTATION));
+                            p1, Msg.of("transaction.sent.promissoryNoteFailed").withPlayer(p1));
                     return;
                 }
                 for (Map.Entry<String, Integer> pn : p1.getPromissoryNotes().entrySet()) {
@@ -2786,11 +2787,9 @@ public class TransactionHelper {
                     Msg fragmentSent = sentLine(Msg.of("transaction.sent.supermassive"), p1, p2)
                             .with(
                                     "emoji",
-                                    Arg.raw(String.valueOf(ExploreEmojis.getFragEmoji(
-                                            Mapper.getExplore(amountToTrans).getType()))))
-                            .with(
-                                    "fragment",
-                                    Arg.raw(Mapper.getExplore(amountToTrans).getName()));
+                                    ExploreEmojis.getFragEmoji(
+                                            Mapper.getExplore(amountToTrans).getType()))
+                            .with("fragment", Mapper.getExplore(amountToTrans).localizedName(Lang.of(game)));
                     message2 = lines(List.of(fragmentSent), game);
                 } else {
                     String fragType = amountToTrans.substring(0, 3).toUpperCase();
@@ -2812,25 +2811,23 @@ public class TransactionHelper {
                 MessageHelper.sendMessageToCorrectChannel(
                         p2,
                         Msg.of("transaction.sent.technologyReceived")
-                                .withPlayer(p2, PlayerForm.REPRESENTATION)
-                                .with("technology", Arg.raw(String.valueOf(Mapper.getTech(amountToTrans)))));
+                                .withPlayer(p2)
+                                .with(
+                                        "technology",
+                                        Mapper.getTech(amountToTrans).localizedName(Lang.of(game))));
             }
             case "EntanglementAgent", "EntanglementCommander" -> {
                 if (!transferEntanglementLeader(p1, p2, amountToTrans, game)) return;
                 message2 = lines(
                         List.of(sentLine(Msg.of("transaction.extra.sent"), p1, p2)
-                                .with(
-                                        "item",
-                                        Arg.raw(Mapper.getLeader(amountToTrans).getName()))),
+                                .with("item", Mapper.getLeader(amountToTrans).localizedName(Lang.of(game)))),
                         game);
             }
             case "EntanglementTechnology" -> {
                 if (!transferEntanglementTechnology(p1, p2, amountToTrans, game)) return;
                 message2 = lines(
                         List.of(sentLine(Msg.of("transaction.extra.sent"), p1, p2)
-                                .with(
-                                        "item",
-                                        Arg.raw(Mapper.getTech(amountToTrans).getName()))),
+                                .with("item", Mapper.getTech(amountToTrans).localizedName(Lang.of(game)))),
                         game);
             }
             case "Relics" ->
@@ -2878,7 +2875,7 @@ public class TransactionHelper {
         if (oldWay) {
             MessageHelper.sendMessageToChannelWithButtons(
                     p1.getCardsInfoThread(),
-                    Msg.of("transaction.sent.complete").withPlayer(p1, PlayerForm.REPRESENTATION),
+                    Msg.of("transaction.sent.complete").withPlayer(p1),
                     p1Lang,
                     goAgainButtons);
         }
@@ -2915,18 +2912,17 @@ public class TransactionHelper {
     }
 
     private static Msg sentLine(Msg msg, Player sender, Player receiver) {
-        return msg.withPlayer(sender, PlayerForm.REPRESENTATION)
-                .with("target", Arg.player(receiver, PlayerForm.REPRESENTATION));
+        return msg.withPlayer(sender).with("target", Arg.player(receiver, PlayerForm.REPRESENTATION));
     }
 
     private static Msg washLine(Player washer, Player partner, int washed, int tradeGoodsBefore) {
         return Msg.of("transaction.sent.wash")
-                .withPlayer(washer, PlayerForm.REPRESENTATION)
+                .withPlayer(washer)
                 .with("count", washed)
                 .with("partner", Arg.player(partner, PlayerForm.FACTION_EMOJI_OR_COLOR))
                 .with("self", Arg.player(washer, PlayerForm.FACTION_EMOJI_OR_COLOR))
-                .with("before", String.valueOf(tradeGoodsBefore))
-                .with("after", String.valueOf(washer.getTg()));
+                .with("before", tradeGoodsBefore)
+                .with("after", washer.getTg());
     }
 
     private static Function<SupportedLanguage, String> lines(List<Msg> lines, Game game) {
@@ -2977,7 +2973,7 @@ public class TransactionHelper {
                     Msg.of("transaction.extra.policyOther")
                             .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("target", Arg.player(player2, PlayerForm.REPRESENTATION_NO_PING))
-                            .with("icon", FactionEmojis.olradin.toString()),
+                            .with("icon", FactionEmojis.olradin),
                     game);
         }
     }
@@ -2987,7 +2983,7 @@ public class TransactionHelper {
                 player.getCorrectChannel(),
                 Msg.of("transaction.extra.policySelf")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("icon", FactionEmojis.olradin.toString()),
+                        .with("icon", FactionEmojis.olradin),
                 game);
     }
 
@@ -3213,8 +3209,8 @@ public class TransactionHelper {
                     Msg.of("transaction.button.dmz.button")
                             .with(
                                     "planet",
-                                    Arg.raw(Mapper.getPlanet(ButtonHelper.playerHasDMZPlanet(p1, game))
-                                            .getName())),
+                                    Mapper.getPlanet(ButtonHelper.playerHasDMZPlanet(p1, game))
+                                            .getName()),
                     lang);
             stuffToTransButtons.add(transact);
         }
@@ -3331,8 +3327,8 @@ public class TransactionHelper {
             PromissoryNoteHelper.sendPromissoryNoteInfo(game, p1, false);
             PromissoryNoteHelper.sendPromissoryNoteInfo(game, p2, false);
             Msg message2 = Msg.of("transaction.returnNote.returned")
-                    .withPlayer(p1, PlayerForm.REPRESENTATION)
-                    .with("note", Arg.raw(Mapper.getPromissoryNote(id).getName()))
+                    .withPlayer(p1)
+                    .with("note", Mapper.getPromissoryNote(id).localizedName(Lang.of(game)))
                     .with("owner", Arg.player(p2, PlayerForm.REPRESENTATION));
             MessageHelper.sendMessageToCorrectChannel(p2, message2);
             if (game.isFowMode()) {
@@ -3469,8 +3465,8 @@ public class TransactionHelper {
                     Msg.of("transaction.button.dmz.button")
                             .with(
                                     "planet",
-                                    Arg.raw(Mapper.getPlanet(ButtonHelper.playerHasDMZPlanet(p1, game))
-                                            .getName())),
+                                    Mapper.getPlanet(ButtonHelper.playerHasDMZPlanet(p1, game))
+                                            .getName()),
                     lang);
             stuffToTransButtons.add(transact);
         }
@@ -3521,13 +3517,13 @@ public class TransactionHelper {
         MessageHelper.sendMessageToPlayerCardsInfoThread(
                 receiver,
                 Msg.of("transaction.rescind.received")
-                        .withPlayer(receiver, PlayerForm.REPRESENTATION)
+                        .withPlayer(receiver)
                         .with("sender", Arg.player(offerer, PlayerForm.REPRESENTATION_NO_PING)));
         MessageHelper.sendMessageToPlayerCardsInfoThread(
                 offerer,
                 Msg.of("transaction.rescind.sent")
-                        .withPlayer(offerer, PlayerForm.REPRESENTATION)
-                        .with("target", Arg.raw(receiver.getRepresentation(false, false))));
+                        .withPlayer(offerer)
+                        .with("target", receiver.getRepresentation(false, false)));
     }
 
     private static boolean isClosedOffer(Game game, Player offerer, Player receiver, String buttonID) {
@@ -3572,7 +3568,7 @@ public class TransactionHelper {
             MessageHelper.sendMessageToPlayerCardsInfoThread(
                     p1,
                     Msg.of("transaction.reject.notice")
-                            .withPlayer(p1, PlayerForm.REPRESENTATION)
+                            .withPlayer(p1)
                             .with("target", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)));
             clearEntanglement(game, p1, player);
         }
@@ -3626,7 +3622,7 @@ public class TransactionHelper {
                 .withPlayer(accepter, PlayerForm.UNFOGGED)
                 .with("offerer", Arg.player(offerer, PlayerForm.REPRESENTATION_NO_PING))
                 .with("cannotCover", Arg.yesNo(!accepterShort.isEmpty()))
-                .with("items", Arg.raw(String.join("\n- ", accepterShort)))
+                .with("items", String.join("\n- ", accepterShort))
                 .with("theirSide", Arg.yesNo(offererShort));
         MessageHelper.sendMessageToPlayerCardsInfoThread(accepter, accepterMessage);
         if (offererShort) {
@@ -3638,8 +3634,7 @@ public class TransactionHelper {
                             .with("accepter", Arg.player(accepter, PlayerForm.REPRESENTATION_NO_PING))
                             .with(
                                     "items",
-                                    Arg.raw(String.join(
-                                            "\n- ", describeShortfallsOf(offerer, shortfalls, offererLang, game)))));
+                                    String.join("\n- ", describeShortfallsOf(offerer, shortfalls, offererLang, game))));
         }
     }
 

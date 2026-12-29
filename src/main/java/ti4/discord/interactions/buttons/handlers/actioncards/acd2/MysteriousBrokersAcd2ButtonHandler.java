@@ -30,7 +30,7 @@ class MysteriousBrokersAcd2ButtonHandler {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "mysteriousBrokersPurge_" + relicId,
                     Msg.of("common.purge.button")
-                            .with("relic", Mapper.getRelic(relicId).getName()),
+                            .with("relic", Mapper.getRelic(relicId).localizedName(Lang.of(player))),
                     Lang.of(player.getGame())));
         }
         int tgGain = neighborsNotPassed(player);

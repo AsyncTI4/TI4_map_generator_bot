@@ -4,11 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 import org.junit.jupiter.api.Test;
 import ti4.game.Game;
+import ti4.i18n.SupportedLanguage;
+import ti4.testUtils.BaseTi4Test;
 
-class SliceFeasibilityTest {
+class SliceFeasibilityTest extends BaseTi4Test {
 
     private static final int SLICES = 2;
 
@@ -21,7 +24,7 @@ class SliceFeasibilityTest {
     void satisfiableSettingsAreAllowed() {
         tiers.get(0).get(0).setLegendary(true);
 
-        assertThat(SliceFeasibility.findImpossibility(tiers, SLICES, 0, spec)).isEmpty();
+        assertThat(findImpossibility(tiers, SLICES, 0, spec)).isEmpty();
     }
 
     @Test
@@ -29,14 +32,14 @@ class SliceFeasibilityTest {
         tiers.get(0).get(0).setLegendary(true);
         tiers.set(4, new ArrayList<>(List.of(tile(t -> {}))));
 
-        assertThat(SliceFeasibility.findImpossibility(tiers, SLICES, 0, spec))
-                .contains("the tile tiers only hold enough tiles for 1 slice");
+        assertThat(findImpossibility(tiers, SLICES, 0, spec))
+                .contains("The tile tiers only hold enough tiles for 1 slice.");
     }
 
     @Test
     void tooFewLegendariesForTheMinimum() {
-        assertThat(SliceFeasibility.findImpossibility(tiers, SLICES, 0, spec))
-                .contains("at most 0 legendary planets can end up in the slices, but the minimum is 1");
+        assertThat(findImpossibility(tiers, SLICES, 0, spec))
+                .contains("At most 0 legendary planets can end up in the slices, but the minimum is 1.");
     }
 
     @Test
@@ -47,8 +50,8 @@ class SliceFeasibilityTest {
         spec.minLegend = 3;
         spec.maxLegend = 1;
 
-        assertThat(SliceFeasibility.findImpossibility(tiers, SLICES, 0, spec))
-                .contains("at most 2 legendary planets can end up in the slices, but the minimum is 3");
+        assertThat(findImpossibility(tiers, SLICES, 0, spec))
+                .contains("At most 2 legendary planets can end up in the slices, but the minimum is 3.");
     }
 
     @Test
@@ -57,8 +60,8 @@ class SliceFeasibilityTest {
         markAll(tiers.get(0), t -> t.setLegendary(true));
         markAll(tiers.get(1), t -> t.setLegendary(true));
 
-        assertThat(SliceFeasibility.findImpossibility(tiers, SLICES, 0, spec))
-                .contains("at least 4 legendary planets must end up in the slices, but the maximum is 2");
+        assertThat(findImpossibility(tiers, SLICES, 0, spec))
+                .contains("At least 4 legendary planets must end up in the slices, but the maximum is 2.");
     }
 
     @Test
@@ -67,8 +70,8 @@ class SliceFeasibilityTest {
         tiers.get(1).get(0).setHasAlphaWH(true);
         tiers.get(2).get(0).setHasBetaWH(true);
 
-        assertThat(SliceFeasibility.findImpossibility(tiers, SLICES, 3, spec))
-                .contains("at most 2 wormholes can end up in the slices, but extra wormholes needs 3");
+        assertThat(findImpossibility(tiers, SLICES, 3, spec))
+                .contains("At most 2 wormholes can end up in the slices, but extra wormholes needs 3.");
     }
 
     @Test
@@ -77,8 +80,8 @@ class SliceFeasibilityTest {
         markAll(tiers.get(1), t -> t.setHasAlphaWH(true));
         markAll(tiers.get(2), t -> t.setHasAlphaWH(true));
 
-        assertThat(SliceFeasibility.findImpossibility(tiers, SLICES, 0, spec))
-                .contains("some slice would have to hold two alpha or two beta wormholes");
+        assertThat(findImpossibility(tiers, SLICES, 0, spec))
+                .contains("Some slice would have to hold two alpha or two beta wormholes.");
     }
 
     @Test
@@ -86,8 +89,8 @@ class SliceFeasibilityTest {
         tiers.get(0).get(0).setLegendary(true);
         spec.minTot = 11;
 
-        assertThat(SliceFeasibility.findImpossibility(tiers, SLICES, 0, spec))
-                .contains("even the best tiles average 10.0 optimal total value per slice, below the minimum of 11");
+        assertThat(findImpossibility(tiers, SLICES, 0, spec))
+                .contains("Even the best tiles average 10.0 optimal total value per slice, below the minimum of 11.");
     }
 
     @Test
@@ -95,8 +98,8 @@ class SliceFeasibilityTest {
         tiers.get(0).get(0).setLegendary(true);
         spec.maxTot = 9;
 
-        assertThat(SliceFeasibility.findImpossibility(tiers, SLICES, 0, spec))
-                .contains("even the weakest tiles average 10.0 optimal total value per slice, above the maximum of 9");
+        assertThat(findImpossibility(tiers, SLICES, 0, spec))
+                .contains("Even the weakest tiles average 10.0 optimal total value per slice, above the maximum of 9.");
     }
 
     @Test
@@ -104,9 +107,9 @@ class SliceFeasibilityTest {
         tiers.get(0).get(0).setLegendary(true);
         spec.minInf = 6.0;
 
-        assertThat(SliceFeasibility.findImpossibility(tiers, SLICES, 0, spec))
+        assertThat(findImpossibility(tiers, SLICES, 0, spec))
                 .contains(
-                        "even the highest-influence tiles average 5.0 optimal influence per slice, below the minimum of 6.0");
+                        "Even the highest-influence tiles average 5.0 optimal influence per slice, below the minimum of 6.0.");
     }
 
     @Test
@@ -116,13 +119,47 @@ class SliceFeasibilityTest {
         spec.minRes = 6.0;
         spec.maxTot = 20;
 
-        assertThat(SliceFeasibility.findImpossibility(tiers, SLICES, 0, spec))
+        assertThat(findImpossibility(tiers, SLICES, 0, spec))
                 .contains(
-                        "even the highest-resource tiles average 5.0 optimal resources per slice, below the minimum of 6.0");
+                        "Even the highest-resource tiles average 5.0 optimal resources per slice, below the minimum of 6.0.");
 
         markAll(tiers.get(4), t -> t.setHasScar(true));
 
-        assertThat(SliceFeasibility.findImpossibility(tiers, SLICES, 0, spec)).isEmpty();
+        assertThat(findImpossibility(tiers, SLICES, 0, spec)).isEmpty();
+    }
+
+    @Test
+    void reasonsAreTranslatedInsideTheSettingsMessage() {
+        spec.minLegend = 5;
+        var reason = SliceFeasibility.findImpossibility(tiers, SLICES, 0, spec).orElseThrow();
+        var result = new GenerateSlicesService.Result(false, reason);
+
+        assertThat(result.impossibleSettingsMessage(5).build(SupportedLanguage.EN))
+                .isEqualTo(
+                        "These slice settings can't produce 5 slices. At most 0 legendary planets can end up in the slices, but the minimum is 5. Adjust the slice settings and try again.");
+        assertThat(result.impossibleSettingsMessage(5).build(SupportedLanguage.RU))
+                .startsWith(
+                        "С такими настройками нельзя создать 5 секторов. В секторах может оказаться не больше 0 легендарных планет")
+                .doesNotContainPattern("[A-Za-z]");
+    }
+
+    @Test
+    void averagesUseTheDecimalMarkOfTheLanguage() {
+        tiers.get(0).get(0).setLegendary(true);
+        spec.minInf = 6.0;
+
+        assertThat(SliceFeasibility.findImpossibility(tiers, SLICES, 0, spec)
+                        .orElseThrow()
+                        .build(SupportedLanguage.RU))
+                .contains("5,0")
+                .contains("6,0")
+                .doesNotContainPattern("[A-Za-z]");
+    }
+
+    private static Optional<String> findImpossibility(
+            List<List<MiltyDraftTile>> tiers, int sliceCount, int requiredWormholes, MiltyDraftSpec spec) {
+        return SliceFeasibility.findImpossibility(tiers, sliceCount, requiredWormholes, spec)
+                .map(reason -> reason.build(SupportedLanguage.EN));
     }
 
     private static MiltyDraftSpec specFor(int sliceCount) {

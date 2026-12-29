@@ -8,11 +8,13 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import ti4.game.Game;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.model.Mapper;
 import ti4.model.PublicObjectiveModel;
 import ti4.service.objectives.CustomObjective;
+import ti4.service.objectives.ObjectiveNames;
 
 record Objective(
         String key,
@@ -68,7 +70,7 @@ record Objective(
 
     String localizedName(SupportedLanguage language) {
         if (type == Type.Custom) {
-            return CustomObjective.englishName(key);
+            return ObjectiveNames.customName(key, language);
         }
         PublicObjectiveModel po = Mapper.getPublicObjective(key);
         if (po == null) {
@@ -79,15 +81,27 @@ record Objective(
     }
 
     public String getDisplayText(Game game) {
+        SupportedLanguage language = Lang.of(game);
         Integer worth = getWorth(game);
         if (revealed) {
-            return String.format(
-                    "(%d) %s - %d VP",
-                    game.getRevealedPublicObjectives().get(key), localizedName(Lang.of(game)), worth);
+            return Msg.of("image.objective.revealed")
+                    .with(
+                            "number",
+                            String.valueOf(game.getRevealedPublicObjectives().get(key)))
+                    .with("name", localizedName(language))
+                    .with("vp", String.valueOf(worth))
+                    .build(language);
         } else if (game.isRedTapeMode()) {
-            return String.format("(%d) <Unrevealed> %s - %d VP", index, localizedName(Lang.of(game)), worth);
+            return Msg.of("image.objective.hiddenNamed")
+                    .with("number", String.valueOf(index))
+                    .with("name", localizedName(language))
+                    .with("vp", String.valueOf(worth))
+                    .build(language);
         }
-        return String.format("(%d) <Unrevealed> - %d VP", index, worth);
+        return Msg.of("image.objective.hidden")
+                .with("number", String.valueOf(index))
+                .with("vp", String.valueOf(worth))
+                .build(language);
     }
 
     public Boolean isMultiScoring(Game game) {

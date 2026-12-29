@@ -39,6 +39,7 @@ import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.FracturePositions;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -199,7 +200,9 @@ public final class FOWPlusService {
     public static void doBlindActivation(ModalInteractionEvent event, Player player, Game game) {
         String factionChecker = player.factionButtonChecker();
         String origMessageId = event.getModalId().replace("blindActivation_", "");
-        String position = event.getValue(Constants.POSITION).getAsString().trim();
+        String position = FracturePositions.canonical(
+                        event.getValue(Constants.POSITION).getAsString())
+                .trim();
 
         if (!MapPositionMapper.isTilePositionValid(position)) {
             MessageHelper.sendMessageToChannel(
@@ -271,9 +274,7 @@ public final class FOWPlusService {
     public static void resolveVoidActivation(Player player, Game game) {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("fow.fowPlus.void")
-                        .with("emoji", MiscEmojis.GravityRift.toString())
-                        .build(game));
+                Msg.of("fow.fowPlus.void").with("emoji", MiscEmojis.GravityRift).build(game));
 
         Map<String, Map<UnitKey, List<Integer>>> unitsGoingToVoid = game.getTacticalActionDisplacement();
         float valueOfUnitsLost = 0.0f;
@@ -373,8 +374,8 @@ public final class FOWPlusService {
                             player.getCorrectChannel(),
                             Msg.of("fow.fowPlus.vortex.fightersLost")
                                     .withPlayer(player, PlayerForm.UNFOGGED)
-                                    .with("count", String.valueOf(nonCarriedFF))
-                                    .with("emoji", UnitEmojis.fighter.toString())
+                                    .with("count", nonCarriedFF)
+                                    .with("emoji", UnitEmojis.fighter)
                                     .build(game));
                 }
                 break;
@@ -448,8 +449,8 @@ public final class FOWPlusService {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("fow.fowPlus.destroyedAllGroundForces")
-                        .with("stringUtils", String.valueOf(StringUtils.repeat(UnitEmojis.mech.toString(), mechs)))
-                        .with("planet", String.valueOf(Helper.getPlanetRepresentation(planetID, game)))
+                        .with("stringUtils", StringUtils.repeat(UnitEmojis.mech.toString(), mechs))
+                        .with("planet", Helper.getPlanetRepresentation(planetID, game))
                         .build(game));
     }
 
@@ -474,10 +475,10 @@ public final class FOWPlusService {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("fow.fowPlus.wave.ejected")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("position", targetPos)
                         .with("left", Arg.yesNo(infs > 0))
-                        .with("count", String.valueOf(infs))
+                        .with("count", infs)
                         .with("emoji", StringUtils.repeat(UnitEmojis.infantry.toString(), infs))
                         .build(game));
 

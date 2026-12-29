@@ -24,7 +24,7 @@ class PathToken extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Msg.of("homebrew.pathToken.setPathTokenCount")
-                        .with("count", String.valueOf(count))
+                        .with("count", count)
                         .build(getGame()));
     }
 }

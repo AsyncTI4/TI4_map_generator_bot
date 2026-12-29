@@ -17,6 +17,7 @@ import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.WebsiteOverlays;
 import ti4.model.Mapper;
 import ti4.service.fow.FogViewer;
@@ -106,9 +107,9 @@ class DossierAreasTest extends BaseTi4Test {
         Graphics2D g2 = canvas.createGraphics();
         LawsBand.Drawn drawn;
         try {
-            drawn = LawsBand.draw(g2, PlayerAreaStyle.EMOJI, cards, 0, 0, 2900);
+            drawn = LawsBand.draw(g2, PlayerAreaStyle.EMOJI, cards, 0, 0, 2900, SupportedLanguage.EN);
             // no laws and no events: nothing is drawn and the section takes no room
-            assertThat(LawsBand.draw(g2, PlayerAreaStyle.EMOJI, List.of(), 0, 40, 2900)
+            assertThat(LawsBand.draw(g2, PlayerAreaStyle.EMOJI, List.of(), 0, 40, 2900, SupportedLanguage.EN)
                             .bottom())
                     .isEqualTo(40);
         } finally {

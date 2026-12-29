@@ -7,7 +7,6 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
-import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.objectives.CustomObjective;
@@ -58,8 +57,8 @@ class AddCustomPO extends GameStateSubcommand {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("status.command.customPo.added")
-                        .with("index", Arg.raw(String.valueOf(poIndex)))
-                        .with("name", Arg.raw(poName)),
+                        .with("index", String.valueOf(poIndex))
+                        .with("name", poName),
                 game);
     }
 }

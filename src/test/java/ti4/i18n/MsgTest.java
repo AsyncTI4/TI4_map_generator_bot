@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import ti4.service.emoji.TI4Emoji;
 
 class MsgTest {
 
@@ -46,7 +47,10 @@ class MsgTest {
     @Test
     void nullKeyOrValueIsRejected() {
         assertThatThrownBy(() -> Msg.of(null)).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> Msg.of("common.sample").with("a", null)).isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> Msg.of("common.sample").with("a", (String) null))
+                .isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> Msg.of("common.sample").with("a", (TI4Emoji) null))
+                .isInstanceOf(NullPointerException.class);
     }
 
     @Test

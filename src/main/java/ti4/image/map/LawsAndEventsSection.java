@@ -11,6 +11,9 @@ import javax.annotation.Nullable;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.DisplayType;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.ColorUtil;
 import ti4.image.draw.FactionIcons;
 import ti4.image.draw.PlayerTokens;
@@ -131,6 +134,7 @@ final class LawsAndEventsSection {
 
     private static List<LawCard> lawCards(Game game, FontMetrics bodyMetrics) {
         List<LawCard> cards = new ArrayList<>();
+        SupportedLanguage language = Lang.of(game);
         Map<String, String> lawsInfo = game.getLawsInfo();
         for (Map.Entry<String, Integer> lawEntry : game.getLaws().entrySet()) {
             String lawID = lawEntry.getKey();
@@ -143,22 +147,20 @@ final class LawsAndEventsSection {
                 BotLogger.error("Unable to find law with id '" + lawID + "' during map generation. Skipping.");
                 continue;
             }
+            agendaTitle = Mapper.getLocalizedText().field(ModelType.AGENDA, lawID, "name", agendaTitle, language);
             if (optionalText != null
                     && !optionalText.isEmpty()
                     && game.getPlayerFromColorOrFaction(optionalText) == null) {
-                agendaTitle += "   [" + optionalText + "]";
+                agendaTitle += "   [" + LawsBandSection.electedLabel(optionalText, language) + "]";
             }
-            String agendaText = Mapper.getAgendaText(lawID);
+            AgendaModel agenda = Mapper.getAgenda(lawID);
+            String agendaText = agenda == null ? null : agenda.localizedMapText(language);
             if (agendaText == null) {
                 agendaText = Mapper.getAgendaForOnly(lawID);
             }
             agendaText = "(" + lawEntry.getValue() + ") " + agendaText;
             cards.add(new LawCard(
-                    lawEntry,
-                    optionalText,
-                    Mapper.getAgenda(lawID),
-                    agendaTitle,
-                    CardBox.bodyLines(bodyMetrics, agendaText, true)));
+                    lawEntry, optionalText, agenda, agendaTitle, CardBox.bodyLines(bodyMetrics, agendaText, true)));
         }
         return cards;
     }

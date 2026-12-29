@@ -22,6 +22,9 @@ import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.CombatRollService;
@@ -48,7 +51,8 @@ public class MigoHarvestHandler {
         }
         buttons.add(Buttons.green(
                 player.factionButtonChecker() + USE_YELLOW_HARVEST + tile.getPosition(),
-                "Use Biomechanical Splicing",
+                Msg.of("common.useAbility.button").with("ability", Arg.model(ModelType.ABILITY, "harvest_yellow")),
+                game,
                 FactionEmojis.migo));
     }
 

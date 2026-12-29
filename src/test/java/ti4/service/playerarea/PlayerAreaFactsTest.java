@@ -275,7 +275,7 @@ class PlayerAreaFactsTest extends BaseTi4Test {
                 PlayerAreaFacts.of(game, sol, owner -> owner == hacan).in(Category.CARDS);
         assertThat(hidden)
                 .extracting(Item::name)
-                .containsOnly(PlayerAreaFacts.HIDDEN_NOTE_NAME)
+                .containsOnly("Promissory note (owner hidden)")
                 .hasSize(2);
         // ids end up in select-menu values, so they must not carry the real note id either
         assertThat(hidden).extracting(Item::id).doesNotHaveDuplicates().doesNotContain("convoys", "yellow_an");
@@ -320,7 +320,7 @@ class PlayerAreaFactsTest extends BaseTi4Test {
                 .filteredOn(item -> item.kind() == PlayerAreaFacts.Kind.BORROWED_COMMANDER)
                 .singleElement()
                 .satisfies(item -> {
-                    assertThat(item.name()).isEqualTo(PlayerAreaFacts.HIDDEN_COMMANDER_NAME);
+                    assertThat(item.name()).isEqualTo("Commander (owner hidden)");
                     assertThat(item.id()).doesNotContain("hacan");
                 });
     }

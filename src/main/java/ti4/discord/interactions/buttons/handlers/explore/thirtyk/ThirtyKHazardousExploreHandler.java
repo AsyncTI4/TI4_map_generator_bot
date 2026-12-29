@@ -186,7 +186,7 @@ public class ThirtyKHazardousExploreHandler {
 
     private static String imitationMessage(Game game, Player player, String planetID) {
         return Msg.of("explore.thirtyKHazardousExplore.chooseAHazardousExplorationCardFrom")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("planet", Helper.getPlanetRepresentation(planetID, game))
                 .build(game);
     }
@@ -243,7 +243,7 @@ public class ThirtyKHazardousExploreHandler {
         int hits = (int) results.stream().filter(result -> result <= 2).count();
         StringBuilder message = new StringBuilder(Msg.of("explore.corrosive.results")
                 .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                .with("results", results)
+                .with("results", results.toString())
                 .with("goods", tradeGoods)
                 .with("hits", hits)
                 .with("planet", Helper.getPlanetRepresentation(planetID, game))

@@ -74,7 +74,7 @@ public class AlluringThroneService {
             AddPlanetService.addPlanet(player, ILLUSTRION, game, event, false);
             player.getExhaustedPlanets().remove(ILLUSTRION);
             String message = Msg.of("explore.alluringThrone.placed")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .with("system", tile.getRepresentationForButtons(game, player))
                     .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
@@ -165,7 +165,7 @@ public class AlluringThroneService {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("explore.alluringThrone.used")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("active", activePlayerName(game, activePlayer))
                         .build(game));
         FoWHelper.notifyAffectedInFog(

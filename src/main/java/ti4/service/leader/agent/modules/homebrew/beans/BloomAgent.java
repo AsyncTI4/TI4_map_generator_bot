@@ -69,10 +69,10 @@ public final class BloomAgent extends TargetedAgent {
         target.refreshPlanet(planetName);
         MessageHelper.sendMessageToChannel(
                 target.getCorrectChannel(),
-                Msg.of("homebrew.bloomAgent.readiedWith")
+                Msg.of("common.readiedWith")
                         .withPlayer(target, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .with("agentNameShownTo", agentNameShownTo(game, target))
+                        .with("agent", agentNameShownTo(game, target))
                         .build(game));
         if (owner != target) {
             offerCoexistencePlacement(game, owner, target, planetName);

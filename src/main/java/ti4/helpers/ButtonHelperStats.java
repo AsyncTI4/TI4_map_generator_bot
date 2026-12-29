@@ -16,6 +16,7 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.game.MonumentsService;
+import ti4.service.leader.AhkSieverIncome;
 import ti4.service.leader.CommanderUnlockCheckService;
 
 public final class ButtonHelperStats {
@@ -25,10 +26,10 @@ public final class ButtonHelperStats {
         boolean deleteMsg = !buttonID.endsWith("_stay");
         int amt = Integer.parseInt(buttonID.split("_")[1]);
         Tile tile = null;
-        if (deleteMsg && buttonID.split("_").length == 3) {
+        if (deleteMsg && buttonID.split("_").length >= 3) {
             tile = game.getTileByPosition(buttonID.split("_")[2]);
         }
-        convertComms(event, game, player, amt, deleteMsg, tile);
+        convertComms(event, game, player, amt, deleteMsg, tile, AhkSieverIncome.isFromAhkSiever(buttonID));
     }
 
     @ButtonHandler("gainComms_") // gainComms_12(_stay)
@@ -36,10 +37,10 @@ public final class ButtonHelperStats {
         boolean deleteMsg = !buttonID.endsWith("_stay");
         int amt = Integer.parseInt(buttonID.split("_")[1]);
         Tile tile = null;
-        if (deleteMsg && buttonID.split("_").length == 3) {
+        if (deleteMsg && buttonID.split("_").length >= 3) {
             tile = game.getTileByPosition(buttonID.split("_")[2]);
         }
-        gainComms(event, game, player, amt, deleteMsg, false, tile);
+        gainComms(event, game, player, amt, deleteMsg, false, tile, AhkSieverIncome.isFromAhkSiever(buttonID));
     }
 
     public static void convertComms(ButtonInteractionEvent event, Game game, Player player, int amt) {
@@ -49,11 +50,18 @@ public final class ButtonHelperStats {
 
     public static void convertComms(
             ButtonInteractionEvent event, Game game, Player player, int amt, boolean deleteMsg) {
-        convertComms(event, game, player, amt, deleteMsg, null);
+        convertComms(event, game, player, amt, deleteMsg, null, false);
     }
 
     private static void convertComms(
-            ButtonInteractionEvent event, Game game, Player player, int amt, boolean deleteMsg, Tile tile) {
+            ButtonInteractionEvent event,
+            Game game,
+            Player player,
+            int amt,
+            boolean deleteMsg,
+            Tile tile,
+            boolean fromAhkSiever) {
+        int initComm = player.getCommodities();
         Msg message;
         if (player.getCommodities() >= amt) {
             player.setCommodities(player.getCommodities() - amt);
@@ -76,8 +84,12 @@ public final class ButtonHelperStats {
                     game, event, player, withCombatNote(game, message.with("fog", Arg.yesNo(true)), tile));
 
         CommanderUnlockCheckService.checkPlayer(player, "hacan");
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(), withCombatNote(game, message.with("fog", Arg.yesNo(false)), tile));
+        String convertedText = withCombatNote(game, message.with("fog", Arg.yesNo(false)), tile);
+        if (fromAhkSiever) {
+            AhkSieverIncome.recordConverted(player, initComm - player.getCommodities());
+            convertedText += "\n" + AhkSieverIncome.totalNote(game, player);
+        }
+        MessageHelper.sendMessageToChannel(player.getCorrectChannel(), convertedText);
 
         if (deleteMsg) ButtonHelper.deleteMessage(event);
     }
@@ -103,7 +115,7 @@ public final class ButtonHelperStats {
             int amt,
             boolean deleteMsg,
             boolean skipOutput) {
-        gainComms(event, game, player, amt, deleteMsg, skipOutput, null);
+        gainComms(event, game, player, amt, deleteMsg, skipOutput, null, false);
     }
 
     private static void gainComms(
@@ -113,7 +125,8 @@ public final class ButtonHelperStats {
             int amt,
             boolean deleteMsg,
             boolean skipOutput,
-            Tile tile) {
+            Tile tile,
+            boolean fromAhkSiever) {
         int initComm = player.getCommodities();
         boolean limited = player.getCommodities() + amt > player.getCommoditiesTotal() && !game.isAgeOfCommerceMode();
         if (limited) {
@@ -140,6 +153,11 @@ public final class ButtonHelperStats {
                     + Msg.of("common.stats.dueToCombat")
                             .with("tile", tile.getPosition())
                             .build(game);
+        }
+
+        if (fromAhkSiever) {
+            AhkSieverIncome.recordGained(player, finalComm - initComm);
+            message += "\n" + AhkSieverIncome.totalNote(game, player);
         }
 
         if (!skipOutput) MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
@@ -214,7 +232,7 @@ public final class ButtonHelperStats {
             GenericInteractionCreateEvent event, Game game, Player player, int amt, boolean skipOutput) {
         if (amt == 0) return;
         Msg message = Msg.of("common.stats.gainedTradeGoods")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("count", amt)
                 .with("change", player.gainTG(amt));
         if (!skipOutput)
@@ -250,7 +268,7 @@ public final class ButtonHelperStats {
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation()); // redundant
 
         String message = Msg.of("common.stats.gainTokens")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("tokens", player.getCCRepresentation())
                 .with("redistribute", Arg.yesNo(redistribute))
                 .build(game);

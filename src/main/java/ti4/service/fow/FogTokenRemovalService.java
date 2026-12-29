@@ -28,6 +28,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.FracturePositions;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -125,7 +126,8 @@ public class FogTokenRemovalService {
     @ModalHandler(NEGOTIATE_RESOLVE)
     public static void resolveNegotiation(ModalInteractionEvent event, Game game, Player remover) {
         String[] parts = event.getModalId().replace(NEGOTIATE_RESOLVE, "").split("~");
-        String position = event.getValue(POSITION).getAsString().trim();
+        String position = FracturePositions.canonical(event.getValue(POSITION).getAsString())
+                .trim();
         resolve(event, game, remover, parts[0], parts[1], game.getTileByPosition(position), true);
         if (event.getMessage() != null) {
             event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);

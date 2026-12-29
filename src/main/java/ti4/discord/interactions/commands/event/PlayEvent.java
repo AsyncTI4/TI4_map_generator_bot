@@ -15,6 +15,7 @@ import ti4.helpers.Constants;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
+import ti4.message.EmbedMessages;
 import ti4.message.MessageHelper;
 import ti4.model.EventModel;
 import ti4.model.Mapper;
@@ -80,8 +81,7 @@ class PlayEvent extends GameStateSubcommand {
         game.discardEvent(eventModel.getAlias());
         player.removeEvent(eventModel.getAlias());
 
-        game.getActionsChannel()
-                .sendMessageEmbeds(eventModel.getRepresentationEmbed(false, null, Lang.of(game)))
+        EmbedMessages.create(game.getActionsChannel(), eventModel.getRepresentationEmbed(false, null, Lang.of(game)))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
 
         Integer discardedEventNumericalID = game.getDiscardedEvents().get(eventModel.getAlias());

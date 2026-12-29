@@ -5,6 +5,7 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.io.ImageHelper;
 import ti4.image.io.ImageResources;
 import ti4.logging.BotLogger;
@@ -14,8 +15,12 @@ public final class PaImage {
     private PaImage() {}
 
     public static Rectangle draw(Graphics2D g, int x, int y, String resourceName) {
+        return draw(g, x, y, resourceName, SupportedLanguage.EN);
+    }
+
+    public static Rectangle draw(Graphics2D g, int x, int y, String resourceName, SupportedLanguage language) {
         try {
-            String resourcePath = ImageResources.playerArea(resourceName);
+            String resourcePath = ImageResources.playerArea(resourceName, language);
             BufferedImage resourceBufferedImage = ImageHelper.read(resourcePath);
             g.drawImage(resourceBufferedImage, x, y, null);
             if (resourceBufferedImage != null)
@@ -27,8 +32,12 @@ public final class PaImage {
     }
 
     public static void drawGeneral(Graphics2D g2, int x, int y, String resourceName) {
+        drawGeneral(g2, x, y, resourceName, SupportedLanguage.EN);
+    }
+
+    public static void drawGeneral(Graphics2D g2, int x, int y, String resourceName, SupportedLanguage language) {
         try {
-            String resourcePath = ImageResources.general(resourceName);
+            String resourcePath = ImageResources.general(resourceName, language);
             BufferedImage resourceBufferedImage = ImageHelper.read(resourcePath);
             g2.drawImage(resourceBufferedImage, x, y, null);
         } catch (Exception e) {

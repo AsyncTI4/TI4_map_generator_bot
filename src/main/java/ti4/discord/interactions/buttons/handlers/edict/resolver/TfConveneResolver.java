@@ -44,9 +44,7 @@ public class TfConveneResolver implements EdictResolver {
                 player.getCorrectChannel(), Msg.of("agenda.edict.revealed").build(game), embeds);
 
         Player speaker = game.getSpeaker();
-        String addl = Msg.of("agenda.edict.assign")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
-                .build(game);
+        String addl = Msg.of("agenda.edict.assign").withPlayer(player).build(game);
         MessageHelper.sendMessageToChannelWithButtons(speaker.getCorrectChannel(), playerPing(speaker, addl), buttons);
     }
 
@@ -59,8 +57,8 @@ public class TfConveneResolver implements EdictResolver {
             game.removeStoredValue("conveneStarter");
             game.setStoredValue("convenePlayers", game.getStoredValue("convenePlayers") + tyrant.getFaction());
             String msg = Msg.of("agenda.edict.obtained")
-                    .withPlayer(tyrant, PlayerForm.REPRESENTATION)
-                    .with("ability", Mapper.getTech(cardID).getName())
+                    .withPlayer(tyrant)
+                    .with("ability", Mapper.getTech(cardID).localizedName(Lang.of(game)))
                     .build(game);
             if (game.isVeiledHeartMode()) {
                 msg += " " + Msg.of("agenda.edict.veiled").build(game);
@@ -90,8 +88,8 @@ public class TfConveneResolver implements EdictResolver {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("agenda.edict.recipient")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .with("ability", Mapper.getTech(cardID).getName())
+                            .withPlayer(player)
+                            .with("ability", Mapper.getTech(cardID).localizedName(Lang.of(game)))
                             .build(game),
                     buttons);
         }
@@ -129,8 +127,8 @@ public class TfConveneResolver implements EdictResolver {
         game.setStoredValue("convenePlayers", game.getStoredValue("convenePlayers") + p2.getFaction());
 
         String msg = Msg.of("agenda.edict.obtained")
-                .withPlayer(p2, PlayerForm.REPRESENTATION)
-                .with("ability", Mapper.getTech(cardID).getName())
+                .withPlayer(p2)
+                .with("ability", Mapper.getTech(cardID).localizedName(Lang.of(game)))
                 .build(game);
         if (game.isVeiledHeartMode()) {
             msg += " " + Msg.of("agenda.edict.veiled").build(game);

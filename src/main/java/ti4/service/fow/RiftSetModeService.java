@@ -130,7 +130,7 @@ public final class RiftSetModeService {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Msg.of("fow.riftSetMode.agendaNotFound")
-                            .with("cRUCIBLE", String.valueOf(CRUCIBLE_AGENDA))
+                            .with("cRUCIBLE", CRUCIBLE_AGENDA)
                             .build(game));
             return;
         }
@@ -158,7 +158,8 @@ public final class RiftSetModeService {
         PromissoryNoteModel pnModel = Mapper.getPromissoryNotes().get(CRUCIBLE_PN);
         MessageHelper.sendMessageToChannel(
                 winner.getCorrectChannel(),
-                winner.getRepresentation(true, true) + ", you received " + CardEmojis.PN + pnModel.getName() + ".");
+                winner.getRepresentation(true, true) + ", you received " + CardEmojis.PN
+                        + pnModel.localizedName(Lang.of(game)) + ".");
     }
 
     public static void resolveExplore(String exploreCardId, Player player, Game game) {
@@ -257,7 +258,7 @@ public final class RiftSetModeService {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Msg.of("fow.riftSetMode.followingUnitsCurrentlyHeldCaptive")
-                        .with("player", String.valueOf(player.getRepresentation(false, false)))
+                        .with("player", player.getRepresentation(false, false))
                         .with("capturedUnits", String.valueOf(capturedUnits))
                         .with("empty", Arg.yesNo(capturedUnits.isEmpty()))
                         .build(game));
@@ -303,7 +304,6 @@ public final class RiftSetModeService {
             ButtonInteractionEvent event, String buttonID, Game game, Player player) {
         String pos = buttonID.replace("rollSacrifice_", "");
         Tile tile = game.getTileByPosition(pos);
-        String ident = player.getFactionEmoji();
         int totalTGsGained = 0;
         for (Map.Entry<String, UnitHolder> entry : tile.getUnitHolders().entrySet()) {
             UnitHolder unitHolder = entry.getValue();
@@ -337,7 +337,7 @@ public final class RiftSetModeService {
                             sacrificedUnits++;
                         }
                         MessageHelper.sendMessageToChannel(
-                                player.getCorrectChannel(), RiftUnitsHelper.rolledInSystem(game, ident, roll));
+                                player.getCorrectChannel(), RiftUnitsHelper.rolledInSystem(game, player, roll));
                     }
                     totalUnits -= damagedUnits;
                     for (int x = 1; x < totalUnits + 1; x++) {
@@ -347,7 +347,7 @@ public final class RiftSetModeService {
                             sacrificedUnits++;
                         }
                         MessageHelper.sendMessageToChannel(
-                                player.getCorrectChannel(), RiftUnitsHelper.rolledInSystem(game, ident, roll));
+                                player.getCorrectChannel(), RiftUnitsHelper.rolledInSystem(game, player, roll));
                     }
 
                     totalTGsGained += (int) (sacrificedUnits * unitModel.getCost());

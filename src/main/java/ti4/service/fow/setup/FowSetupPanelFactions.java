@@ -140,7 +140,7 @@ final class FowSetupPanelFactions {
         }
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.blue(DEAL_MODAL, Msg.of("fow.factions.deal.button"), Lang.of(game)));
-        buttons.add(Buttons.gray(BAN_PAGE_PREFIX + 0, Msg.of("fow.factions.banMenu.button"), Lang.of(game)));
+        buttons.add(Buttons.gray(BAN_PAGE_PREFIX + 0, Msg.of("fow.factions.bans.button"), Lang.of(game)));
         buttons.add(Buttons.green(RANDOMIZE, Msg.of("fow.factions.shuffle.button"), Lang.of(game)));
         buttons.add(Buttons.gray("fowSetupShowBoards", Msg.of("fow.factions.show.button"), Lang.of(game)));
         if (game.isAllianceMode() && game.getRealPlayers().size() >= 2) {
@@ -349,7 +349,7 @@ final class FowSetupPanelFactions {
         event.replyModal(positionModal(
                         game,
                         POSITION_RESOLVE_PREFIX + userId,
-                        Msg.of("fow.factions.positionTitle").build(game),
+                        Msg.of("fow.factions.homePosition").build(game),
                         game.getPlayer(userId)))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -366,8 +366,7 @@ final class FowSetupPanelFactions {
                         .with("name", player.getUserName())
                         .build(game);
         return Modal.create(modalId, StringUtils.left(fullTitle, Modal.MAX_TITLE_LENGTH))
-                .addComponents(
-                        Label.of(Msg.of("fow.factions.position.modalLabel").build(game), position))
+                .addComponents(Label.of(Msg.of("fow.factions.tile.modalLabel").build(game), position))
                 .build();
     }
 

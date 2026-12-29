@@ -217,9 +217,10 @@ public class TwilightsFallMonumentsButtonHandler {
                 continue;
             }
             buttons.add(Buttons.gray(
-                    player.factionButtonChecker() + "selectOrangeTfMonumentTarget_" + target.getFaction(),
-                    "Choose " + target.getFactionModel().getShortName(),
-                    target.getFactionEmoji()));
+                    player.factionButtonChecker() + "selectOrangeTfMonumentTarget_"
+                            + FoWHelper.factionOrColorForButtonId(target),
+                    "Choose " + FoWHelper.fogSafeTargetName(target),
+                    target.fogSafeEmoji()));
         }
         if (buttons.isEmpty()) {
             MessageHelper.sendEphemeralMessageToEventChannel(event, "No player has an eligible mech.");
@@ -608,10 +609,11 @@ public class TwilightsFallMonumentsButtonHandler {
                 continue;
             }
             buttons.add(Buttons.red(
-                    player.factionButtonChecker() + "resolveGreenTfMonument_" + target.getFaction() + "|"
-                            + combatTile.getPosition() + "|" + combatHolder.getName(),
-                    "Produce 1 Hit Against " + target.getFactionModel().getShortName(),
-                    target.getFactionEmoji()));
+                    player.factionButtonChecker() + "resolveGreenTfMonument_"
+                            + FoWHelper.factionOrColorForButtonId(target) + "|" + combatTile.getPosition() + "|"
+                            + combatHolder.getName(),
+                    "Produce 1 Hit Against " + FoWHelper.fogSafeTargetName(target),
+                    target.fogSafeEmoji()));
         }
         if (buttons.isEmpty()) {
             MessageHelper.sendEphemeralMessageToEventChannel(event, "There are no eligible players on that planet.");

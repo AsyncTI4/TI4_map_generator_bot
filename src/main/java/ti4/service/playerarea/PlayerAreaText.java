@@ -25,8 +25,6 @@ import ti4.model.FactionModel;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
 import ti4.model.PlanetModel;
-import ti4.model.RelicModel;
-import ti4.model.SecretObjectiveModel;
 import ti4.model.TechSpecialtyModel;
 import ti4.model.TechnologyModel;
 import ti4.model.UnitModel;
@@ -53,7 +51,7 @@ import ti4.service.playerarea.PlayerAreaFacts.Kind;
 import ti4.service.playerarea.PlayerAreaFacts.State;
 
 @UtilityClass
-class PlayerAreaText {
+public class PlayerAreaText {
 
     private static final String SEPARATOR = " · ";
     private static final int EXTRAS_MAX_CHARACTERS = 3800;
@@ -114,12 +112,12 @@ class PlayerAreaText {
                 .with("reserve", header.tokensInReinforcements())
                 .with("tg", MiscEmojis.getTGorNomadCoinEmoji(game).toString())
                 .with("goods", header.tradeGoods())
-                .with("comm", MiscEmojis.comm.toString())
+                .with("comm", MiscEmojis.comm)
                 .with("commodities", header.commodities())
                 .with("limit", header.commodityLimit())
                 .build(game);
         StringBuilder hand = new StringBuilder(Msg.of("fow.summary.hand")
-                .with("secret", CardEmojis.SecretObjective.toString())
+                .with("secret", CardEmojis.SecretObjective)
                 .with("secrets", header.secrets())
                 .with("ac", CardEmojis.getACEmoji(game).toString())
                 .with("actions", header.actionCards())
@@ -127,7 +125,7 @@ class PlayerAreaText {
         if (header.promissories() != Header.NOT_SHOWN)
             hand.append(SEPARATOR)
                     .append(Msg.of("fow.summary.notes")
-                            .with("pn", CardEmojis.PN.toString())
+                            .with("pn", CardEmojis.PN)
                             .with("count", header.promissories())
                             .build(game));
         if (header.hydromorphicCards() != Header.NOT_SHOWN)
@@ -285,7 +283,7 @@ class PlayerAreaText {
         String text = icon(item) + " " + name(game, item);
         if (item.kind() == PlayerAreaFacts.Kind.PLANET) {
             text += " " + MiscEmojis.getResourceEmoji(item.resources()) + MiscEmojis.getInfluenceEmoji(item.influence())
-                    + techSkips(game, item.id()) + planetNotes(details);
+                    + techSkips(game, item.id()) + planetNotes(game, details);
         }
         if ((item.kind() == PlayerAreaFacts.Kind.LEADER || item.kind() == PlayerAreaFacts.Kind.BREAKTHROUGH)
                 && item.amount() > 0) {
@@ -300,16 +298,27 @@ class PlayerAreaText {
         return item.isSpent() ? "-# " + text : text;
     }
 
-    private static String planetNotes(PlanetDetails details) {
-        List<String> notes = new ArrayList<>(
-                details.markers().stream().sorted().map(Marker::label).toList());
+    private static String planetNotes(Game game, PlanetDetails details) {
+        List<String> notes = new ArrayList<>(details.markers().stream()
+                .sorted()
+                .map(marker -> markerLabel(game, marker))
+                .toList());
         if (details.commodities() > 0) {
-            notes.add(details.commodities() + " commodities on planet");
+            notes.add(Msg.of("fow.area.commodities")
+                    .with("count", details.commodities())
+                    .build(game));
         }
         if (details.harvest() > 0) {
             notes.add(details.harvest() + " harvest");
         }
         return notes.isEmpty() ? "" : " · " + String.join(", ", notes);
+    }
+
+    private static String markerLabel(Game game, Marker marker) {
+        return Msg.of("fow.area.planetMarker")
+                .with("marker", marker.name())
+                .with("label", marker.label())
+                .build(game);
     }
 
     private static String techSkips(Game game, String planetId) {
@@ -331,7 +340,7 @@ class PlayerAreaText {
                 .collect(Collectors.joining());
     }
 
-    static String itemName(Game game, Item item) {
+    public static String itemName(Game game, Item item) {
         var lang = Lang.of(game);
         if (lang.isEnglish()) return item.name();
         ModelType type = switch (item.kind()) {
@@ -478,7 +487,7 @@ class PlayerAreaText {
         return switch (item.state()) {
             case READY -> null;
             case ACTIVE -> Msg.of("fow.state.active").build(game);
-            case EXHAUSTED -> Msg.of("fow.state.exhausted").build(game);
+            case EXHAUSTED -> Msg.of("common.cardState.exhausted").build(game);
             case LOCKED -> Msg.of("fow.state.locked").build(game);
             case PURGED -> Msg.of("fow.state.purged").build(game);
         };
@@ -503,7 +512,8 @@ class PlayerAreaText {
         ComponentCards.View view = ComponentCards.View.inGame(game, seat, viewer, language);
         return switch (item.kind()) {
             case TECH, FACTION_TECH_NOT_RESEARCHED -> ComponentCards.techs(List.of(item.id()), view);
-            case PLANET -> single(Mapper.getPlanet(item.id()), PlanetModel::getRepresentationEmbed);
+            case PLANET ->
+                single(Mapper.getPlanet(item.id()), planet -> planet.getRepresentationEmbed(false, language));
             case LEADER ->
                 ComponentCards.leaders(
                         seat.getLeaders().stream()
@@ -519,14 +529,15 @@ class PlayerAreaText {
                                 .limit(1)
                                 .toList(),
                         view);
-            case RELIC -> single(Mapper.getRelic(item.id()), RelicModel::getRepresentationEmbed);
+            case RELIC -> single(Mapper.getRelic(item.id()), relic -> relic.getRepresentationEmbed(language));
             case PROMISSORY, OWN_PROMISSORY ->
                 item.kind() == Kind.PROMISSORY && PlayerAreaFacts.isAlliance(item.id())
                         ? single(allianceCommanderEmbed(game, item.id()), embed -> embed)
                         : ComponentCards.promissoryNotes(List.of(item.id()), view);
             case UNIT -> ComponentCards.unitIds(List.of(item.id()), view);
             case ABILITY -> ComponentCards.abilities(List.of(item.id()), view);
-            case SECRET -> single(Mapper.getSecretObjective(item.id()), SecretObjectiveModel::getRepresentationEmbed);
+            case SECRET ->
+                single(Mapper.getSecretObjective(item.id()), secret -> secret.getRepresentationEmbed(language));
             case BREAKTHROUGH -> {
                 BreakthroughModel model = seat.getBreakthroughModel(item.id());
                 yield model == null ? List.of() : ComponentCards.breakthroughs(List.of(model), view);

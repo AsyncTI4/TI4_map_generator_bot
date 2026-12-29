@@ -4,7 +4,6 @@ import java.util.Optional;
 import lombok.experimental.UtilityClass;
 import ti4.game.Game;
 import ti4.game.Player;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 
 @UtilityClass
@@ -19,7 +18,7 @@ public class CommandTokenChangeMessage {
 
     static String render(Game game, Player player, String originalCCs, int netGain) {
         return Msg.of("common.tokens.change")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("original", originalCCs)
                 .with("current", player.getCCRepresentation())
                 .with("gain", netGain)

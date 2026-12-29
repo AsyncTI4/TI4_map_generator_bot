@@ -43,8 +43,8 @@ class ObsidianPromissoryHandlerTextTest extends BaseTi4Test {
 
     @Test
     void playButtonMatches() {
-        assertThat(Msg.of("transaction.pn.play.button")
-                        .with("pn", Mapper.getPromissoryNote("malevolency").localizedName(SupportedLanguage.EN))
+        assertThat(Msg.of("common.play.button")
+                        .with("card", Mapper.getPromissoryNote("malevolency").localizedName(SupportedLanguage.EN))
                         .build(SupportedLanguage.EN))
                 .isEqualTo("Play Malevolency");
     }

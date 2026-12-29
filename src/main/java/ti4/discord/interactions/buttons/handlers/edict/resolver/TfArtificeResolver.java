@@ -48,10 +48,10 @@ public class TfArtificeResolver implements EdictResolver {
                     Msg.of("agenda.edict.relic")
                             .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                             .build(game),
-                    mod.getRepresentationEmbed());
+                    mod.getRepresentationEmbed(Lang.of(game)));
 
             String msg = Msg.of("agenda.edict.behind")
-                    .withPlayer(player, PlayerForm.REPRESENTATION)
+                    .withPlayer(player)
                     .with("count", vpDifference)
                     .build(game);
             List<Button> buttons = new ArrayList<>();
@@ -104,9 +104,7 @@ public class TfArtificeResolver implements EdictResolver {
             }
             MessageHelper.sendMessageToChannel(
                     game.isVeiledHeartMode() ? player.getCardsInfoThread() : player.getCorrectChannel(),
-                    Msg.of("agenda.edict.pick")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game),
+                    Msg.of("agenda.edict.pick").withPlayer(player).build(game),
                     buttons);
             if (game.isVeiledHeartMode()) {
                 MessageHelper.sendMessageToChannel(
@@ -144,8 +142,8 @@ public class TfArtificeResolver implements EdictResolver {
         MessageHelper.sendMessageToChannel(
                 game.isVeiledHeartMode() ? player.getCardsInfoThread() : player.getCorrectChannel(),
                 Msg.of("agenda.edict.kept")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .with("paradigm", Mapper.getLeader(paradigm).getName())
+                        .withPlayer(player)
+                        .with("paradigm", Mapper.getLeader(paradigm).localizedName(Lang.of(game)))
                         .build(game));
         if (game.isVeiledHeartMode()) {
             MessageHelper.sendMessageToChannel(

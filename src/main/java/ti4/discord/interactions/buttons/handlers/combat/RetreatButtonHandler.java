@@ -8,6 +8,7 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.contest.replay.service.CombatReplayService;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.vaylerian.VaylerianPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.vaylerian.VaylerianUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.kalora.KaloraAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.kalora.KaloraBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.WftvMonumentsHandler;
@@ -21,7 +22,6 @@ import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKExploreHooks;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -63,7 +63,7 @@ class RetreatButtonHandler {
                         event.getChannel(),
                         Msg.of("combat.retreat.foresight")
                                 .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
-                                .with("emoji", Arg.raw(FactionEmojis.Naalu.toString()))
+                                .with("emoji", FactionEmojis.Naalu)
                                 .build(player));
                 player.setStrategicCC(player.getStrategicCC() - 1);
             }
@@ -120,12 +120,18 @@ class RetreatButtonHandler {
         String both = buttonID.replace("retreatUnitsFrom_", "");
         String pos1 = both.split("_")[0];
         String pos2 = both.split("_")[1];
+        if (VaylerianUnitHandler.isRetreatBlocked(game, player, pos1, pos2)) {
+            MessageHelper.sendEphemeralMessageToEventChannel(event, Msg.of("homebrew.lostCause.retreatBlocked"), game);
+            ButtonHelper.deleteTheOneButton(event);
+            return;
+        }
         if (player.hasUnlockedBreakthrough("kalorabt")) {
             KaloraBreakthroughHandler.bypassOperationsRetreat(player, game, game.getTileByPosition(pos1), event);
         }
         ThirtyKExploreHooks.beforeRetreatInto(game, player, game.getTileByPosition(pos2));
         WftvMonumentsHandler.resolveQueensMemoryOnRetreat(event, game, player, pos1, pos2);
         ButtonHelperModifyUnits.retreatSpaceUnits(buttonID, event, game, player);
+        VaylerianUnitHandler.clearCombat(game, pos1);
         if (buttonID.contains(VaylerianPromissoryHandler.RETREAT_MARKER)) {
             Tile destination = game.getTileByPosition(pos2);
             if (destination != null && !CommandCounterHelper.hasCC(player, destination)) {
@@ -136,7 +142,7 @@ class RetreatButtonHandler {
                 event.getMessageChannel(),
                 Msg.of("combat.retreat.retreatedSpaceTo")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("system", Arg.raw(game.getTileByPosition(pos2).getRepresentationForButtons(game, player)))
+                        .with("system", game.getTileByPosition(pos2).getRepresentationForButtons(game, player))
                         .build(player));
         SpringContext.getBean(CombatReplayService.class)
                 .mirrorRetreatResolved(
@@ -175,7 +181,7 @@ class RetreatButtonHandler {
             breakthroughButtons.add(Buttons.declineDeleteButtons(Lang.of(game)));
             String breakthroughMessage = Msg.of("combat.retreat.moveAvernus")
                     .withPlayer(player, PlayerForm.UNFOGGED)
-                    .with("system", Arg.raw(game.getTileByPosition(pos2).getRepresentationForButtons(game, player)))
+                    .with("system", game.getTileByPosition(pos2).getRepresentationForButtons(game, player))
                     .build(player);
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(), breakthroughMessage, breakthroughButtons);
@@ -188,7 +194,7 @@ class RetreatButtonHandler {
             List<Button> flagButtons = new ArrayList<>();
             flagButtons.add(Buttons.blue(
                     player.factionButtonChecker() + "anarchy7Build_" + pos1,
-                    Msg.of("combat.retreat.buildIn.button").with("tile", Arg.raw(pos1)),
+                    Msg.of("combat.retreat.buildIn.button").with("tile", pos1),
                     Lang.of(player),
                     FactionEmojis.Muaat));
             flagButtons.add(Buttons.declineDeleteButtons(Lang.of(game)));

@@ -31,6 +31,7 @@ import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.MiltyDraftEmojis;
 import ti4.service.emoji.MiscEmojis;
 import ti4.service.emoji.SourceEmojis;
+import ti4.service.map.MapTemplateText;
 import tools.jackson.databind.JsonNode;
 
 // This is a sub-menu
@@ -84,8 +85,8 @@ public class GameSettings extends SettingsMenu {
         mapTemplate.setAllValues(Mapper.getMapTemplates().stream()
                 .filter(getNucleusTemplatePredicate())
                 .collect(Collectors.toMap(MapTemplateModel::getAlias, x -> x)));
-        mapTemplate.setShow(MapTemplateModel::getAlias);
-        mapTemplate.setGetExtraInfo(MapTemplateModel::getDescr);
+        mapTemplate.setShow(template -> MapTemplateText.name(template, menuLanguage));
+        mapTemplate.setGetExtraInfo(template -> MapTemplateText.description(template, menuLanguage));
 
         // Get the correct JSON node for initialization if applicable.
         // Add additional names here to support new generated JSON as needed.

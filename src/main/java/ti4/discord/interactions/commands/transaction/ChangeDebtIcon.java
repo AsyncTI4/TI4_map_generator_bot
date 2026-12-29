@@ -10,7 +10,6 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -53,18 +52,18 @@ class ChangeDebtIcon extends GameStateSubcommand {
 
         if (Constants.DEBT_DEFAULT_POOL.equals(pool)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("transaction.debt.iconUnloadableReset").with("icon", Arg.raw(icon)), game);
+                    event, Msg.of("transaction.debt.iconUnloadableReset").with("icon", icon), game);
             game.clearDebtPoolIcon(pool);
         } else {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("transaction.debt.iconUnloadable").with("icon", Arg.raw(icon)), game);
+                    event, Msg.of("transaction.debt.iconUnloadable").with("icon", icon), game);
         }
     }
 
     private static Msg iconSet(Player player, String pool, String icon) {
         return Msg.of("transaction.debt.iconSet")
-                .with("player", Arg.player(player, PlayerForm.UNFOGGED))
-                .with("pool", Arg.raw(pool))
-                .with("icon", Arg.raw(icon));
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .with("pool", pool)
+                .with("icon", icon);
     }
 }

@@ -17,6 +17,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.MapTemplateHelper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.settingsFramework.menus.BaseGameMiniMiltySettings;
+import ti4.i18n.Msg;
 import ti4.model.MapTemplateModel;
 import ti4.model.MapTemplateModel.MapTemplateTile;
 import ti4.model.Source.ComponentSource;
@@ -34,20 +35,20 @@ public class BaseGameMiniMiltyService {
         Game game = settings.getGame();
         MapTemplateModel template = settings.getResolvedMapTemplate();
         if (template == null) {
-            return "No standard map template is available for this player count.";
+            return Msg.of("setup.miniMilty.noTemplate").build(game);
         }
         if (settings.getPlayerUserIds().isEmpty()) {
-            return "Mini-Milty needs at least 1 player.";
+            return Msg.of("setup.miniMilty.noPlayers").build(game);
         }
         if (MapTemplateHelper.getPlayerHomeSystemLocation(1, template.getAlias()) == null) {
-            return "The selected map template does not define valid home system locations.";
+            return Msg.of("setup.miniMilty.noHomes").build(game);
         }
         if (template.bluePerPlayer() != 3 || template.redPerPlayer() != 2) {
-            return "Mini-Milty currently requires a map template with exactly 3 blue and 2 red tiles per slice.";
+            return Msg.of("setup.miniMilty.sliceShape").build(game);
         }
 
         if (!WeirdGameSetup.applyBaseGameMode(event, game)) {
-            return "Could not switch the game into base game mode.";
+            return Msg.of("setup.miniMilty.noBaseGame").build(game);
         }
         game.setMapTemplateID(template.getAlias());
 
@@ -94,7 +95,7 @@ public class BaseGameMiniMiltyService {
             GenericInteractionCreateEvent event, Game game, BaseGameMiniMiltySettings settings) {
         MapTemplateModel template = settings.getResolvedMapTemplate();
         if (template == null) {
-            return "No standard map template is available for this player count.";
+            return Msg.of("setup.miniMilty.noTemplate").build(game);
         }
 
         PartialMapService.placeFromTemplate(template, game);
@@ -117,7 +118,7 @@ public class BaseGameMiniMiltyService {
         for (Integer playerNumber : getSlicePlayerNumbers(template)) {
             if (bluePointer + BLUE_TILES_PER_SLICE > blueTiles.size()
                     || redPointer + RED_TILES_PER_SLICE > redTiles.size()) {
-                return "Could not generate enough base-game tiles for the selected map template.";
+                return Msg.of("setup.miniMilty.fewTiles").build(game);
             }
 
             List<MiltyDraftTile> sliceTiles = buildSliceTiles(

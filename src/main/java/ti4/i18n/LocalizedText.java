@@ -83,6 +83,26 @@ public final class LocalizedText {
     }
 
     @Nullable
+    public String flavorText(
+            ModelType type, @Nullable String id, @Nullable String english, SupportedLanguage language) {
+        return flavorText(type, id, "flavorText", "text", english, language);
+    }
+
+    @Nullable
+    public String flavorText(
+            ModelType type,
+            @Nullable String id,
+            String field,
+            String fieldOfTranslatedCard,
+            @Nullable String english,
+            SupportedLanguage language) {
+        String translated = translatedField(type, id, field, language);
+        if (english == null || translated != null) return translated;
+        boolean cardIsTranslated = translatedField(type, id, fieldOfTranslatedCard, language) != null;
+        return cardIsTranslated ? null : english;
+    }
+
+    @Nullable
     private String translatedField(ModelType type, @Nullable String id, String field, SupportedLanguage language) {
         if (language.isEnglish() || language == SupportedLanguage.PSEUDO || id == null || id.isBlank()) {
             return null;

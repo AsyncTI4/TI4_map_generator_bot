@@ -62,11 +62,11 @@ public class ScorePublicObjectiveService {
                 MessageHelper.sendMessageToCorrectChannel(
                         player,
                         Msg.of("status.score.requirementsNotMet")
-                                .with("faction", Arg.raw(player.getFactionEmoji()))
-                                .with("objective", Arg.raw(poName))
-                                .with("progress", Arg.raw(String.valueOf(playerProgress)))
-                                .with("threshold", Arg.raw(String.valueOf(threshold)))
-                                .with("id", Arg.raw(String.valueOf(poID))));
+                                .withFaction(player)
+                                .with("objective", poName)
+                                .with("progress", playerProgress)
+                                .with("threshold", threshold)
+                                .with("id", poID));
                 return;
             }
         }
@@ -77,7 +77,7 @@ public class ScorePublicObjectiveService {
         }
         if (!scored) {
             MessageHelper.sendMessageToCorrectChannel(
-                    player, Msg.of("status.score.notFound").with("faction", Arg.raw(player.getFactionEmoji())));
+                    player, Msg.of("status.score.notFound").withFaction(player));
         } else {
             StatusHelper.recordObjectiveScored(game, player, id, "PUBLIC");
             int tgBefore = player.getTg();
@@ -144,9 +144,9 @@ public class ScorePublicObjectiveService {
         String emojiName = both.split("_")[1];
 
         String message = Msg.of("status.score.scored")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                .with("emoji", Arg.raw(emojiName))
-                .with("objective", Arg.raw(poName))
+                .withPlayer(player)
+                .with("emoji", emojiName)
+                .with("objective", poName)
                 .build(Lang.of(player));
         MessageHelper.sendMessageToChannel(channel, message);
         if (game.isFowMode()) {
@@ -156,9 +156,7 @@ public class ScorePublicObjectiveService {
         if (player.hasAbility("dark_purpose") && !poName.toLowerCase().contains("custodian")) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("status.scoringBonus.dark")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .build(game));
+                    Msg.of("status.scoringBonus.dark").withPlayer(player).build(game));
             List<Button> buttons = ButtonHelper.getGainCCButtons(player);
             String message2 = Msg.of("common.currentCommandTokensGain1Command")
                     .withPlayer(player, PlayerForm.UNFOGGED)
@@ -172,8 +170,7 @@ public class ScorePublicObjectiveService {
         if (player.hasTech("tf-yinascendant") && !poName.toLowerCase().contains("custodian")) {
             SupportedLanguage lang = Lang.of(player);
             MessageHelper.sendMessageToCorrectChannel(
-                    player,
-                    Msg.of("status.score.yinAscendant").with("player", Arg.player(player, PlayerForm.REPRESENTATION)));
+                    player, Msg.of("status.score.yinAscendant").withPlayer(player));
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.drawOneAbility(Lang.of(game)));
             buttons.add(Buttons.drawOneUnitUpgrade(Lang.of(game)));
@@ -181,7 +178,7 @@ public class ScorePublicObjectiveService {
             buttons.add(Buttons.doneRedDeleteButtons(lang));
             MessageHelper.sendMessageToCorrectChannelWithButtons(
                     player,
-                    Msg.of("status.score.yinAscendant.resolve").with("player", Arg.player(player, PlayerForm.UNFOGGED)),
+                    Msg.of("status.score.yinAscendant.resolve").withPlayer(player, PlayerForm.UNFOGGED),
                     buttons);
         }
         if (!poName.toLowerCase().contains("custodian")
@@ -209,9 +206,7 @@ public class ScorePublicObjectiveService {
             if (p2 != null && !p2.getFaction().equalsIgnoreCase(player.getFaction())) {
                 MessageHelper.sendMessageToChannel(
                         p2.getCorrectChannel(),
-                        Msg.of("status.scoringBonus.draw")
-                                .withPlayer(p2, PlayerForm.REPRESENTATION)
-                                .build(game));
+                        Msg.of("status.scoringBonus.draw").withPlayer(p2).build(game));
                 DrawSecretService.drawSO(event, game, p2);
             }
         }
@@ -227,7 +222,7 @@ public class ScorePublicObjectiveService {
                 || poName.toLowerCase().contains("hold vast reserves")) {
             SupportedLanguage lang = Lang.of(player);
             String exhaustPrompt = Msg.of("status.score.exhaustPlanets")
-                    .with("player", Arg.player(player, PlayerForm.UNFOGGED))
+                    .withPlayer(player, PlayerForm.UNFOGGED)
                     .build(lang);
             String message2 = exhaustPrompt;
             if (player.hasLeaderUnlocked("xxchahero")
@@ -281,16 +276,16 @@ public class ScorePublicObjectiveService {
                                 game,
                                 event,
                                 Msg.of("common.muaat.reason.scored")
-                                        .with("emoji", Arg.emoji(CardEmojis.Public2))
+                                        .with("emoji", CardEmojis.Public2)
                                         .with("objective", Arg.model(ModelType.PUBLIC_OBJECTIVE, "galvanize")));
                     }
                     player.setStrategicCC(currentStrat - requiredSpend);
                     MessageHelper.sendMessageToCorrectChannel(
                             player,
                             Msg.of("status.score.galvanize.fromStrategy")
-                                    .withPlayer(player, PlayerForm.REPRESENTATION)
-                                    .with("before", Arg.raw(String.valueOf(currentStrat)))
-                                    .with("after", Arg.raw(String.valueOf(player.getStrategicCC()))));
+                                    .withPlayer(player)
+                                    .with("before", currentStrat)
+                                    .with("after", player.getStrategicCC()));
                 } else {
                     String currentCC = player.getCCRepresentation();
                     int subtract = requiredSpend - currentStrat;
@@ -300,7 +295,7 @@ public class ScorePublicObjectiveService {
                                 game,
                                 event,
                                 Msg.of("common.muaat.reason.scored")
-                                        .with("emoji", Arg.emoji(CardEmojis.Public2))
+                                        .with("emoji", CardEmojis.Public2)
                                         .with("objective", Arg.model(ModelType.PUBLIC_OBJECTIVE, "galvanize")));
                     }
                     player.setStrategicCC(0);
@@ -309,26 +304,26 @@ public class ScorePublicObjectiveService {
                         MessageHelper.sendMessageToCorrectChannel(
                                 player,
                                 Msg.of("status.score.galvanize.fromTactic")
-                                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                                        .with("before", Arg.raw(currentCC))
-                                        .with("after", Arg.raw(player.getCCRepresentation())));
+                                        .withPlayer(player)
+                                        .with("before", currentCC)
+                                        .with("after", player.getCCRepresentation()));
                     } else {
                         MessageHelper.sendMessageToCorrectChannel(
                                 player,
                                 Msg.of("status.score.galvanize.fromBoth")
-                                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                                        .with("tactic", Arg.raw(String.valueOf(subtract)))
-                                        .with("strategy", Arg.raw(String.valueOf(currentStrat)))
-                                        .with("before", Arg.raw(currentCC))
-                                        .with("after", Arg.raw(player.getCCRepresentation())));
+                                        .withPlayer(player)
+                                        .with("tactic", subtract)
+                                        .with("strategy", currentStrat)
+                                        .with("before", currentCC)
+                                        .with("after", player.getCCRepresentation()));
                     }
                 }
             } else {
                 MessageHelper.sendMessageToCorrectChannel(
                         player,
                         Msg.of("status.score.commandTokensShort")
-                                .withPlayer(player, PlayerForm.REPRESENTATION)
-                                .with("amount", Arg.raw("6")));
+                                .withPlayer(player)
+                                .with("amount", "6"));
             }
         }
     }
@@ -343,9 +338,7 @@ public class ScorePublicObjectiveService {
         if (currentStrat + currentTact < requiredSpend) {
             MessageHelper.sendMessageToCorrectChannel(
                     player,
-                    Msg.of("status.score.commandTokensShort")
-                            .withPlayer(player, PlayerForm.REPRESENTATION)
-                            .with("amount", Arg.raw(String.valueOf(requiredSpend))));
+                    Msg.of("status.score.commandTokensShort").withPlayer(player).with("amount", requiredSpend));
             return;
         }
 
@@ -356,7 +349,7 @@ public class ScorePublicObjectiveService {
                     game,
                     event,
                     Msg.of("common.muaat.reason.scored")
-                            .with("emoji", Arg.emoji(CardEmojis.Public1))
+                            .with("emoji", CardEmojis.Public1)
                             .with("objective", Arg.model(ModelType.PUBLIC_OBJECTIVE, "lead")));
         }
         player.setStrategicCC(currentStrat - spentFromStrat);
@@ -367,9 +360,9 @@ public class ScorePublicObjectiveService {
         MessageHelper.sendMessageToCorrectChannel(
                 player,
                 Msg.of("status.score.leadFromTheFront.spent")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .with("strategy", Arg.count(spentFromStrat))
-                        .with("tactic", Arg.count(spentFromTactics))
+                        .withPlayer(player)
+                        .with("strategy", spentFromStrat)
+                        .with("tactic", spentFromTactics)
                         .with("emelpar", Arg.yesNo(hasReadiedEmelpar)));
         if ("action".equalsIgnoreCase(game.getPhaseOfGame())) {
             List<Button> buttons = new ArrayList<>();
@@ -383,16 +376,16 @@ public class ScorePublicObjectiveService {
         int oldtg = player.getTg();
         if (oldtg < amount) {
             MessageHelper.sendMessageToCorrectChannel(
-                    player, Msg.of("status.score.tradeGoodsShort").with("amount", Arg.raw(String.valueOf(amount))));
+                    player, Msg.of("status.score.tradeGoodsShort").with("amount", amount));
             return;
         }
         player.setTg(oldtg - amount);
         MessageHelper.sendMessageToCorrectChannel(
                 player,
                 Msg.of("status.score.tradeGoodsDeducted")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .with("amount", Arg.raw(String.valueOf(amount)))
-                        .with("before", Arg.raw(String.valueOf(oldtg)))
-                        .with("after", Arg.raw(String.valueOf(player.getTg()))));
+                        .withPlayer(player)
+                        .with("amount", amount)
+                        .with("before", oldtg)
+                        .with("after", player.getTg()));
     }
 }

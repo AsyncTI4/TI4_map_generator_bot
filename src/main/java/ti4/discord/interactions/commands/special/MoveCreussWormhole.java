@@ -13,7 +13,6 @@ import ti4.game.Tile;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -50,7 +49,7 @@ class MoveCreussWormhole extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Msg.of("command.moveCoatl.couldNotResolveTileidTile")
-                            .with("tileName", String.valueOf(tileName))
+                            .with("tileName", tileName)
                             .build(game));
             return;
         }
@@ -81,7 +80,7 @@ class MoveCreussWormhole extends GameStateSubcommand {
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("command.moveCreussWormhole.moved")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("system", tile.getRepresentation(Lang.of(game)))
                         .with("origin", origin)
                         .with("from", Arg.yesNo(!origin.isEmpty()))

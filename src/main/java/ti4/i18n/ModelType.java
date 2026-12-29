@@ -23,6 +23,7 @@ import ti4.model.PlanetModel;
 import ti4.model.PromissoryNoteModel;
 import ti4.model.PublicObjectiveModel;
 import ti4.model.RelicModel;
+import ti4.model.RuleModel;
 import ti4.model.SecretObjectiveModel;
 import ti4.model.StrategyCardModel;
 import ti4.model.TechnologyModel;
@@ -36,16 +37,39 @@ public enum ModelType {
             id -> Mapper.isValidActionCard(id) ? Mapper.getActionCard(id) : null,
             ActionCardModel::getName,
             "window",
-            "text"),
-    AGENDA("agendas", Mapper::getAgenda, AgendaModel::getName, "text1", "text2"),
-    PROMISSORY_NOTE("promissory_notes", Mapper::getPromissoryNote, PromissoryNoteModel::getName, "shortName", "text"),
-    SECRET_OBJECTIVE("secret_objectives", Mapper::getSecretObjective, SecretObjectiveModel::getName, "text"),
-    PUBLIC_OBJECTIVE("public_objectives", Mapper::getPublicObjective, PublicObjectiveModel::getName, "text"),
-    RELIC("relics", Mapper::getRelic, RelicModel::getName, "shortName", "text"),
-    EXPLORE("explores", Mapper::getExplore, ExploreModel::getName, "text"),
-    TECHNOLOGY("technologies", Mapper::getTech, TechnologyModel::getName, "shortName", "text"),
-    UNIT("units", Mapper::getUnit, UnitModel::getName, "ability"),
-    PLANET("planets", Mapper::getPlanet, PlanetModel::getName, "shortName", "legendaryAbilityName", "artworkName"),
+            "text",
+            "notes",
+            "flavorText"),
+    AGENDA("agendas", Mapper::getAgenda, AgendaModel::getName, "target", "text1", "text2", "notes"),
+    PROMISSORY_NOTE(
+            "promissory_notes", Mapper::getPromissoryNote, PromissoryNoteModel::getName, "shortName", "text", "notes"),
+    SECRET_OBJECTIVE("secret_objectives", Mapper::getSecretObjective, SecretObjectiveModel::getName, "text", "notes"),
+    PUBLIC_OBJECTIVE("public_objectives", Mapper::getPublicObjective, PublicObjectiveModel::getName, "text", "notes"),
+    RELIC("relics", Mapper::getRelic, RelicModel::getName, "shortName", "text", "notes", "flavorText"),
+    EXPLORE("explores", Mapper::getExplore, ExploreModel::getName, "text", "flavorText"),
+    RULE(
+            "rules",
+            Mapper::getRule,
+            RuleModel::rawTitle,
+            "description",
+            "fieldTitle1",
+            "fieldText1",
+            "fieldTitle2",
+            "fieldText2",
+            "fieldTitle3",
+            "fieldText3"),
+    TECHNOLOGY("technologies", Mapper::getTech, TechnologyModel::getName, "shortName", "text", "notes"),
+    UNIT("units", Mapper::getUnit, UnitModel::getName, "ability", "notes"),
+    PLANET(
+            "planets",
+            Mapper::getPlanet,
+            PlanetModel::getName,
+            "shortName",
+            "legendaryAbilityName",
+            "artworkName",
+            "legendaryAbilityText",
+            "legendaryAbilityFlavorText",
+            "flavorText"),
     LEADER(
             "leaders",
             Mapper::getLeader,
@@ -56,15 +80,18 @@ public enum ModelType {
             "title",
             "unlock",
             "abilityName",
-            "text"),
-    FACTION("factions", Mapper::getFaction, FactionModel::getFactionName, "shortName", "wikiURL"),
+            "text",
+            "notes",
+            "flavorText"),
+    FACTION("factions", Mapper::getFaction, FactionModel::getFactionName, "shortName", "wikiURL", "lore", "quotes"),
     STRATEGY_CARD("strategy_cards", Mapper::getStrategyCard, StrategyCardModel::getName, "primary", "secondary"),
-    ABILITY("abilities", Mapper::getAbility, AbilityModel::getName, "shortName", "text"),
+    ABILITY("abilities", Mapper::getAbility, AbilityModel::getName, "shortName", "text", "notes"),
     SYSTEM("systems", TileHelper::getTileById, TileModel::getNameNullSafe),
-    GALACTIC_EVENT("galactic_events", Mapper::getGalacticEvent, GalacticEventModel::getName, "text"),
-    BREAKTHROUGH("breakthroughs", Mapper::getBreakthrough, BreakthroughModel::getName, "shortName", "text"),
+    GALACTIC_EVENT(
+            "galactic_events", Mapper::getGalacticEvent, GalacticEventModel::getName, "text", "notes", "flavorText"),
+    BREAKTHROUGH("breakthroughs", Mapper::getBreakthrough, BreakthroughModel::getName, "shortName", "text", "notes"),
     ATTACHMENT("attachments", Mapper::getAttachmentInfo, AttachmentModel::getName),
-    GENERIC_CARD("genericcards", id -> Mapper.getGenericCards().get(id), GenericCardModel::getName, "text"),
+    GENERIC_CARD("genericcards", id -> Mapper.getGenericCards().get(id), GenericCardModel::getName, "text", "notes"),
     COLOR("colors", Mapper::getColor, ColorModel::getName);
 
     private final String dataFolder;
@@ -108,6 +135,7 @@ public enum ModelType {
             case PublicObjectiveModel ignored -> PUBLIC_OBJECTIVE;
             case RelicModel ignored -> RELIC;
             case ExploreModel ignored -> EXPLORE;
+            case RuleModel ignored -> RULE;
             case TechnologyModel ignored -> TECHNOLOGY;
             case UnitModel ignored -> UNIT;
             case PlanetModel ignored -> PLANET;

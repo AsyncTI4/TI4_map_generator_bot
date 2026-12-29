@@ -23,18 +23,16 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ComponentActionHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
-import ti4.model.AgendaModel;
-import ti4.model.BreakthroughModel;
 import ti4.model.FactionModel;
 import ti4.model.GenericCardModel;
 import ti4.model.Mapper;
-import ti4.model.PromissoryNoteModel;
-import ti4.model.TechnologyModel;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.UnitEmojis;
 import ti4.service.leader.CommanderUnlockCheckService;
@@ -102,7 +100,7 @@ public class PuppetsOfTheBladeService {
             MessageHelper.sendMessageToChannel(
                     puppet.getCorrectChannel(),
                     Msg.of("faction.puppets.revealedToPuppet")
-                            .withPlayer(puppet, PlayerForm.REPRESENTATION)
+                            .withPlayer(puppet)
                             .with("faction", factionName)
                             .with("plots", plotNames)
                             .build(language));
@@ -126,9 +124,10 @@ public class PuppetsOfTheBladeService {
 
     private static void flipFactionToObsidian(Game game, Player player) {
         List<String> outputStrings = new ArrayList<>(flipFirmamentComponentsToObsidianComponents(game, player));
-        String msg = "### " + player.getRepresentationUnfogged();
-        msg += " the following components have been updated:\n> ";
-        msg += String.join("\n> ", outputStrings);
+        String msg = Msg.of("faction.puppets.componentsUpdated")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game)
+                + "\n> " + String.join("\n> ", outputStrings);
 
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
         resolveFirmamentMechFlip(game, player);
@@ -182,7 +181,7 @@ public class PuppetsOfTheBladeService {
         player.setHomeSystemPosition(newHome.getPosition());
         replaceAppliedFrankenItemAliases(player, DraftCategory.HOMESYSTEM, "firmament", "obsidian");
 
-        return "Sucessfully replaced home system tile.";
+        return Msg.of("faction.puppets.homeSystemReplaced").build(player);
     }
 
     private static List<String> flipFirmamentFactionTechs(Player player) {
@@ -195,12 +194,10 @@ public class PuppetsOfTheBladeService {
             String newTech = e.getValue();
 
             if (player.getFactionTechs().contains(oldTech)) {
-                TechnologyModel oldModel = Mapper.getTech(oldTech);
-                TechnologyModel newModel = Mapper.getTech(newTech);
                 player.removeFactionTech(oldTech);
                 player.addFactionTech(newTech);
                 replaceAppliedFrankenItemAliases(player, DraftCategory.TECH, oldTech, newTech);
-                outputs.add("Flipped _" + oldModel.getName() + "_ to _" + newModel.getName() + "_.");
+                outputs.add(flippedText(player, ModelType.TECHNOLOGY, oldTech, newTech));
             }
             if (player.hasTech(oldTech)) {
                 player.removeTech(oldTech);
@@ -237,12 +234,25 @@ public class PuppetsOfTheBladeService {
         player.removeAbility(oldAbility);
         player.addAbility(newAbility);
         replaceAppliedFrankenItemAliases(player, DraftCategory.ABILITY, oldAbility, newAbility);
-        return "Successfully flipped _" + Mapper.getAbility(oldAbility).getName() + "_ to _"
-                + Mapper.getAbility(newAbility).getName() + "_.";
+        return flippedText(player, ModelType.ABILITY, oldAbility, newAbility);
+    }
+
+    private static String flippedText(Player player, ModelType type, String oldId, String newId) {
+        return Msg.of("faction.puppets.flipped")
+                .with("before", Arg.model(type, oldId))
+                .with("after", Arg.model(type, newId))
+                .build(player);
+    }
+
+    private static String flippedUnitText(Player player, UnitEmojis unitEmoji, String oldId, String newId) {
+        return Msg.of("faction.puppets.flippedUnit")
+                .with("emojis", FactionEmojis.Firma_Obs + " " + unitEmoji)
+                .with("before", Arg.model(ModelType.UNIT, oldId))
+                .with("after", Arg.model(ModelType.UNIT, newId))
+                .build(player);
     }
 
     private static List<String> flipFirmamentLeaders(Player player) {
-        String fmt = "Successfully replaced %s with %s.";
         List<String> output = new ArrayList<>();
         if (player.getGame().isFrankenGame()
                 ? player.hasLeader("firmamentagent")
@@ -254,7 +264,7 @@ public class PuppetsOfTheBladeService {
             Leader newLeader = new Leader("obsidianagent");
             player.addLeader(newLeader);
             replaceAppliedFrankenItemAliases(player, DraftCategory.AGENT, "firmamentagent", "obsidianagent");
-            output.add(String.format(fmt, oldLeader.getName(), newLeader.getName()));
+            output.add(flippedText(player, ModelType.LEADER, "firmamentagent", "obsidianagent"));
         }
         player.getLeaderByID("firmamentcommander").ifPresent(oldLeader -> {
             player.removeLeader(oldLeader);
@@ -263,20 +273,18 @@ public class PuppetsOfTheBladeService {
             CommanderUnlockCheckService.checkPlayer(player, "obsidian");
             replaceAppliedFrankenItemAliases(
                     player, DraftCategory.COMMANDER, "firmamentcommander", "obsidiancommander");
-            output.add(String.format(fmt, oldLeader.getName(), newLeader.getName()));
+            output.add(flippedText(player, ModelType.LEADER, "firmamentcommander", "obsidiancommander"));
         });
         boolean frankenHero = player.getStoredList("appliedFrankenItems").contains("HERO:firmamenthero");
         boolean shouldFlipHero = !player.getGame().isFrankenGame() || frankenHero || player.hasLeader("firmamenthero");
         if (shouldFlipHero) {
-            String oldHeroName = Mapper.getLeader("firmamenthero").getName();
-            String newHeroName = Mapper.getLeader("obsidianhero").getName();
             player.getLeaderByID("firmamenthero").ifPresent(player::removeLeader);
             player.addLeader("obsidianhero");
             HeroUnlockCheckService.checkIfHeroUnlocked(player.getGame(), player);
             if (frankenHero) {
                 replaceAppliedFrankenItemAliases(player, DraftCategory.HERO, "firmamenthero", "obsidianhero");
             }
-            output.add(String.format(fmt, oldHeroName, newHeroName));
+            output.add(flippedText(player, ModelType.LEADER, "firmamenthero", "obsidianhero"));
         }
         return output;
     }
@@ -287,8 +295,7 @@ public class PuppetsOfTheBladeService {
         player.removeOwnedUnitByID("firmament_mech");
         player.addOwnedUnitByID("obsidian_mech");
         replaceAppliedFrankenItemAliases(player, DraftCategory.MECH, "firmament_mech", "obsidian_mech");
-        String emojis = FactionEmojis.Firma_Obs + " " + UnitEmojis.mech;
-        return "Successfully flipped " + emojis + " _Viper EX-23_ to _Viper Hollow_.";
+        return flippedUnitText(player, UnitEmojis.mech, "firmament_mech", "obsidian_mech");
     }
 
     @Nullable
@@ -297,8 +304,7 @@ public class PuppetsOfTheBladeService {
         player.removeOwnedUnitByID("firmament_flagship");
         player.addOwnedUnitByID("obsidian_flagship");
         replaceAppliedFrankenItemAliases(player, DraftCategory.FLAGSHIP, "firmament_flagship", "obsidian_flagship");
-        String emojis = FactionEmojis.Firma_Obs + " " + UnitEmojis.flagship;
-        return "Successfully flipped " + emojis + " _Heaven's Eye_ to _Heaven's Hollow_.";
+        return flippedUnitText(player, UnitEmojis.flagship, "firmament_flagship", "obsidian_flagship");
     }
 
     @Nullable
@@ -307,7 +313,7 @@ public class PuppetsOfTheBladeService {
         player.removeOwnedUnitByID("firmament_monument");
         player.addOwnedUnitByID("obsidian_monument");
         replaceAppliedFrankenItemAliases(player, DraftCategory.MONUMENT, "firmament_monument", "obsidian_monument");
-        return "Successfully flipped Firmament Monument to Obsidian Monument.";
+        return Msg.of("homebrew.monuments.firmamentFlipped").build(game);
     }
 
     @Nullable
@@ -325,12 +331,12 @@ public class PuppetsOfTheBladeService {
         player.setPromissoryNote("malevolency");
         player.addOwnedPromissoryNoteByID("malevolency");
 
-        PromissoryNoteModel oldPN = Mapper.getPromissoryNote("blackops");
-        PromissoryNoteModel newPN = Mapper.getPromissoryNote("malevolency");
         if (stillHas) {
-            return "Successfully flipped _" + oldPN.getName() + "_ to _" + newPN.getName() + "_.";
+            return flippedText(player, ModelType.PROMISSORY_NOTE, "blackops", "malevolency");
         }
-        return "Successfully gained _" + newPN.getName() + "_.";
+        return Msg.of("faction.puppets.gainedNote")
+                .with("note", Arg.model(ModelType.PROMISSORY_NOTE, "malevolency"))
+                .build(player);
     }
 
     @Nullable
@@ -338,32 +344,27 @@ public class PuppetsOfTheBladeService {
         if (!player.hasBreakthrough("firmamentbt")) return null;
         if (!player.changeBreakthrough("firmamentbt", "obsidianbt")) return null;
         replaceAppliedFrankenItemAliases(player, DraftCategory.BREAKTHROUGH, "firmamentbt", "obsidianbt");
-        BreakthroughModel firma = Mapper.getBreakthrough("firmamentbt");
-        BreakthroughModel obs = Mapper.getBreakthrough("obsidianbt");
-        return "Successfully flipped " + firma.getNameRepresentation() + " to " + obs.getNameRepresentation() + ".";
+        return flippedText(player, ModelType.BREAKTHROUGH, "firmamentbt", "obsidianbt");
     }
 
     private static void resolveFirmamentMechFlip(Game game, Player player) {
         if (!player.hasUnit("obsidian_mech")) return;
-        int count = 0;
-        StringBuilder output = new StringBuilder("### " + player.getRepresentationUnfogged());
-        output.append(", the following planet has been taken control of by your Viper Hollow:");
+        List<String> planetNames = new ArrayList<>();
         for (String planet : game.getPlanetsPlayerIsCoexistingOn(player)) {
             UnitHolder uH = game.getUnitHolderFromPlanet(planet);
             if (uH != null && uH.getUnitCount(UnitType.Mech, player) > 0) {
-                count++;
-                output.append("\n> ").append(Helper.getPlanetRepresentation(planet, game));
+                planetNames.add(Helper.getPlanetRepresentation(planet, game));
                 AddPlanetService.addPlanet(player, planet, game);
             }
         }
 
-        if (count > 0) {
-            String msg = output.toString();
-            if (count > 1) {
-                String plural = "planets have been taken control of by Vipers";
-                String singular = "planet has been taken control of by your Viper";
-                msg = msg.replace(singular, plural);
-            }
+        if (!planetNames.isEmpty()) {
+            String msg = Msg.of("faction.puppets.planetsTaken")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .with("count", planetNames.size())
+                            .with("mech", Arg.model(ModelType.UNIT, "obsidian_mech"))
+                            .build(game)
+                    + "\n> " + String.join("\n> ", planetNames);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
         }
     }
@@ -385,7 +386,9 @@ public class PuppetsOfTheBladeService {
         for (String ability : obsidian.getAbilities()) {
             player.addAbility(ability);
         }
-        outputs.add("Successfully updated faction sheet to _Obsidian_.");
+        outputs.add(Msg.of("faction.puppets.sheetUpdated")
+                .with("faction", Arg.model(ModelType.FACTION, "obsidian"))
+                .build(game));
 
         // Replace laws and stuff
         outputs.add(replaceLaws(game, "firmament", "obsidian"));
@@ -403,13 +406,14 @@ public class PuppetsOfTheBladeService {
         for (String law : laws) {
             if (game.getLawsInfo().get(law).equalsIgnoreCase(oldFaction)) {
                 game.reviseLaw(game.getLaws().get(law), newFaction);
-                AgendaModel model = Mapper.getAgenda(law);
-                updated.add(model.getName());
+                updated.add(Mapper.getAgenda(law).localizedName(Lang.of(game)));
             }
         }
         if (updated.isEmpty()) return null;
 
-        return "Successfully updated laws: _[" + String.join(", ", updated) + "]_";
+        return Msg.of("faction.puppets.lawsUpdated")
+                .with("laws", String.join(", ", updated))
+                .build(game);
     }
 
     private static String replaceStoredValues(Game game, String oldAlias, String newAlias) {
@@ -489,7 +493,7 @@ public class PuppetsOfTheBladeService {
         if (oldAlias.equals(game.getExpeditions().getSecret()))
             game.getExpeditions().setSecret(newAlias);
 
-        return "Successfully updated game stored values.";
+        return Msg.of("faction.puppets.storedValuesUpdated").build(game);
     }
 
     private static void replaceAppliedFrankenItemAliases(

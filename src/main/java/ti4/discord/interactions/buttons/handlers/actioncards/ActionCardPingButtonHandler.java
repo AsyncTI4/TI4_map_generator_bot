@@ -29,6 +29,7 @@ import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
+import ti4.model.Mapper;
 import ti4.model.TileModel;
 import ti4.service.fow.BlindSelectionService;
 import ti4.service.fow.GMService;
@@ -68,12 +69,22 @@ public class ActionCardPingButtonHandler {
                 Buttons.red("deleteButtons", Msg.of("ac.ping.noTarget.button"), lang)));
         Msg prompt = Msg.of("ac.ping.prompt")
                 .withPlayer(player, PlayerForm.UNFOGGED)
-                .with("card", Arg.raw(actionCardTitle))
-                .with("planetEmoji", Arg.raw(PLANET_EMOJI))
-                .with("systemEmoji", Arg.raw(SYSTEM_EMOJI))
-                .with("playerEmoji", Arg.raw(PLAYER_EMOJI))
+                .with("card", displayTitle(actionCardTitle, lang))
+                .with("planetEmoji", PLANET_EMOJI)
+                .with("systemEmoji", SYSTEM_EMOJI)
+                .with("playerEmoji", PLAYER_EMOJI)
                 .with("scope", planetScope(player.getGame(), titleForButtonId));
         sendPrivately(player, prompt.build(player), buttons);
+    }
+
+    private static String displayTitle(String cardTitle, SupportedLanguage lang) {
+        String storedTitle = StringUtils.truncate(cardTitle, MAX_TITLE_LENGTH_IN_BUTTON_ID);
+        return Mapper.getActionCards().values().stream()
+                .filter(card -> StringUtils.truncate(card.getName(), MAX_TITLE_LENGTH_IN_BUTTON_ID)
+                        .equals(storedTitle))
+                .findFirst()
+                .map(card -> card.localizedName(lang))
+                .orElse(cardTitle);
     }
 
     private static String planetScope(Game game, String cardTitle) {
@@ -247,11 +258,7 @@ public class ActionCardPingButtonHandler {
             buttons.add(FoWHelper.fogSafeTargetButton(buttonPrefix + "_" + candidate.getFaction(), "gray", candidate));
         }
         if (buttons.isEmpty()) {
-            sendPrivately(
-                    player,
-                    Msg.of("ac.ping.nobodyElse")
-                            .withPlayer(player, PlayerForm.UNFOGGED)
-                            .build(player));
+            sendPrivately(player, Msg.of("ac.ping.nobodyElse").withPlayer(player, PlayerForm.UNFOGGED));
             return;
         }
         sendPrivately(
@@ -319,46 +326,49 @@ public class ActionCardPingButtonHandler {
 
     public static boolean pingPlanetTarget(
             Game game, Player actor, String planetId, boolean isPublic, String cardTitle) {
-        return routePlanet(game, actor, planetId, isPublic, targetingLine(game, actor, cardTitle));
+        return routePlanet(game, actor, planetId, isPublic, targeting(actor, cardTitle));
     }
 
     public static boolean pingSystemTarget(
             Game game, Player actor, String position, boolean isPublic, String cardTitle) {
-        return routeSystem(game, actor, position, isPublic, targetingLine(game, actor, cardTitle));
+        return routeSystem(game, actor, position, isPublic, targeting(actor, cardTitle));
     }
 
     public static boolean pingPlayerTarget(
             Game game, Player actor, String faction, boolean isPublic, String cardTitle) {
-        return routePlayer(game, actor, faction, isPublic, targetingLine(game, actor, cardTitle));
+        return routePlayer(game, actor, faction, isPublic, targeting(actor, cardTitle));
     }
 
-    private static boolean routePlanet(Game game, Player actor, String planetId, boolean isPublic, String actorLine) {
+    private static boolean routePlanet(Game game, Player actor, String planetId, boolean isPublic, Msg targeting) {
         Tile tile = game.getTileFromPlanet(planetId);
         if (tile == null || !planetExists(game, planetId) || !actorCouldKnowPlanet(game, actor, planetId)) {
             return false;
         }
         if (isPublic) {
-            return postPublicly(game, planetPingFor(game, null, planetId, actorLine));
+            return postPublicly(game, planetPingFor(game, null, planetId, targeting));
         }
         for (Player recipient : playersSeeing(game, actor, tile)) {
-            sendPrivately(
-                    recipient,
-                    recipient.getRepresentationUnfogged() + " - "
-                            + planetPingFor(game, recipient, planetId, actorLine));
+            sendPrivately(recipient, noticeTo(recipient, planetPingFor(game, recipient, planetId, targeting)));
         }
         confirmRevealedPing(actor, PLANET_EMOJI + " " + planetLabelFor(game, actor, planetId));
         return true;
     }
 
-    private static String planetPingFor(Game game, Player viewer, String planetId, String actorLine) {
-        return actorLine + " " + PLANET_EMOJI + " " + planetLabelFor(game, viewer, planetId) + ".";
+    private static Msg planetPingFor(Game game, Player viewer, String planetId, Msg targeting) {
+        return targeting.with("target", PLANET_EMOJI + " " + planetLabelFor(game, viewer, planetId));
+    }
+
+    private static Msg noticeTo(Player recipient, Msg announcement) {
+        return Msg.of("ac.ping.notice")
+                .withPlayer(recipient, PlayerForm.UNFOGGED)
+                .with("announcement", announcement);
     }
 
     private static String planetLabelFor(Game game, Player viewer, String planetId) {
         return PlanetTargetService.fogSafeLabeller(game, viewer).apply(planetId);
     }
 
-    private static boolean routeSystem(Game game, Player actor, String position, boolean isPublic, String actorLine) {
+    private static boolean routeSystem(Game game, Player actor, String position, boolean isPublic, Msg targeting) {
         Tile tile = game.getTileByPosition(position);
         if (!isSystem(tile)) {
             if (!isPublic) {
@@ -367,19 +377,17 @@ public class ActionCardPingButtonHandler {
             return true;
         }
         if (isPublic) {
-            return postPublicly(game, systemPingFor(game, null, tile, actorLine));
+            return postPublicly(game, systemPingFor(game, null, tile, targeting));
         }
         for (Player recipient : playersSeeing(game, actor, tile)) {
-            sendPrivately(
-                    recipient,
-                    recipient.getRepresentationUnfogged() + " - " + systemPingFor(game, recipient, tile, actorLine));
+            sendPrivately(recipient, noticeTo(recipient, systemPingFor(game, recipient, tile, targeting)));
         }
         confirmRevealedPing(actor, SYSTEM_EMOJI + " " + tile.getRepresentationForButtons(game, actor));
         return true;
     }
 
-    private static String systemPingFor(Game game, Player viewer, Tile tile, String actorLine) {
-        return actorLine + " " + SYSTEM_EMOJI + " " + tile.getRepresentationForButtons(game, viewer) + ".";
+    private static Msg systemPingFor(Game game, Player viewer, Tile tile, Msg targeting) {
+        return targeting.with("target", SYSTEM_EMOJI + " " + tile.getRepresentationForButtons(game, viewer));
     }
 
     private static List<Player> playersSeeing(Game game, Player actor, Tile tile) {
@@ -393,49 +401,52 @@ public class ActionCardPingButtonHandler {
     private static void confirmRevealedPing(Player actor, String targetLabel) {
         sendPrivately(
                 actor,
-                actor.getRepresentationUnfogged() + ", any players who can currently see " + targetLabel
-                        + " have been privately notified that it is being targeted.");
+                Msg.of("ac.ping.placeNotified")
+                        .withPlayer(actor, PlayerForm.UNFOGGED)
+                        .with("target", targetLabel));
     }
 
-    private static boolean routePlayer(Game game, Player actor, String faction, boolean isPublic, String actorLine) {
+    private static boolean routePlayer(Game game, Player actor, String faction, boolean isPublic, Msg targeting) {
         Player target = game.getPlayerFromColorOrFaction(faction);
         if (target == null || target == actor) {
             return false;
         }
         String targetLabel = target.fogSafeEmoji() + " " + target.getFactionNameOrColor();
         if (isPublic) {
-            return postPublicly(game, actorLine + " " + PLAYER_EMOJI + " " + targetLabel + ".");
+            return postPublicly(game, targeting.with("target", PLAYER_EMOJI + " " + targetLabel));
         }
-        return pingTargetPrivately(actor, target, targetLabel, actorLine);
+        return pingTargetPrivately(actor, target, targetLabel, targeting);
     }
 
-    private static boolean postPublicly(Game game, String message) {
+    private static boolean postPublicly(Game game, Msg message) {
         MessageChannel mainChannel = game.getMainGameChannel();
         if (mainChannel == null) {
             return false;
         }
-        MessageHelper.sendMessageToChannel(mainChannel, message);
+        MessageHelper.sendMessageToChannel(mainChannel, message.build(game));
         return true;
     }
 
-    private static boolean pingTargetPrivately(Player actor, Player target, String targetLabel, String actorLine) {
-        String targetMessage = target.getRepresentationUnfogged() + " - " + actorLine + " you " + PLAYER_EMOJI + ".";
+    private static boolean pingTargetPrivately(Player actor, Player target, String targetLabel, Msg targeting) {
+        Msg targetMessage =
+                noticeTo(target, targeting.with("target", PLAYER_EMOJI).with("toReader", Arg.yesNo(true)));
         if (!sendPrivately(target, targetMessage)) {
             return false;
         }
         sendPrivately(
                 actor,
-                actor.getRepresentationUnfogged() + ", " + PLAYER_EMOJI + " " + targetLabel
-                        + " has been privately notified that they are being targeted.");
+                Msg.of("ac.ping.playerNotified")
+                        .withPlayer(actor, PlayerForm.UNFOGGED)
+                        .with("target", PLAYER_EMOJI + " " + targetLabel));
         return true;
     }
 
-    private static boolean sendPrivately(Player player, String message) {
+    private static boolean sendPrivately(Player player, Msg message) {
         TextChannel privateChannel = privateChannelOrReport(player);
         if (privateChannel == null) {
             return false;
         }
-        MessageHelper.sendMessageToChannel(privateChannel, message);
+        MessageHelper.sendMessageToChannel(privateChannel, message.build(player));
         return true;
     }
 
@@ -461,12 +472,12 @@ public class ActionCardPingButtonHandler {
         return privateChannel;
     }
 
-    private static String targetingLine(Game game, Player actor, String cardTitle) {
-        String actorName = FoWHelper.actorOrAnon(game, actor, "Someone");
-        if (StringUtils.isBlank(cardTitle)) {
-            return actorName + " is targeting";
-        }
-        return actorName + "'s action card _" + cardTitle + "_ is targeting";
+    private static Msg targeting(Player actor, String cardTitle) {
+        return Msg.of("ac.ping.targeting")
+                .with("actor", Arg.playerOrFog(actor, Arg.FOG_SOMEONE_CAPITAL))
+                .with("hasCard", Arg.yesNo(StringUtils.isNotBlank(cardTitle)))
+                .with("card", displayTitle(cardTitle, Lang.of(actor)))
+                .with("toReader", Arg.yesNo(false));
     }
 
     private static boolean planetExists(Game game, String planetId) {

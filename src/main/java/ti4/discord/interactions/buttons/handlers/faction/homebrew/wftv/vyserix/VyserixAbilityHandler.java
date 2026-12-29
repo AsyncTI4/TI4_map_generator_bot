@@ -25,7 +25,7 @@ public class VyserixAbilityHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.vyserixAbility.placed1PdsOnDueTo")
-                        .with("faction", player.getFactionEmoji())
+                        .withFaction(player)
                         .with("planet", Helper.getPlanetRepresentation(unitHolder.getName(), game))
                         .build(game));
         AddUnitService.addUnits(event, tile, game, player.getColor(), "pds " + unitHolder.getName());

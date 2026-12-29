@@ -248,8 +248,10 @@ public class AddUnitService {
         FoWHelper.pingSystem(
                 game,
                 tile.getPosition(),
-                ColorEmojis.getColorEmojiWithName(color, Lang.of(game)) + " has modified units in the system: "
-                        + unitList);
+                Msg.of("fow.system.unitsModified")
+                        .with("color", ColorEmojis.getColorEmojiWithName(color, Lang.of(game)))
+                        .with("units", unitList)
+                        .build(game));
 
         markTileAsPinged(game, tile);
     }

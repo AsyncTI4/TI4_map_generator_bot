@@ -111,7 +111,7 @@ class SetupGameChannels extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Msg.of("game.setupGameChannels.invalid")
-                            .with("playerConstant", playerConstant)
+                            .with("option", playerConstant)
                             .build(game));
             return;
         }
@@ -128,7 +128,7 @@ class SetupGameChannels extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Msg.of("game.setupGameChannels.channel")
-                            .with("channelConstant", channelConstant)
+                            .with("option", channelConstant)
                             .build(game));
             return;
         }

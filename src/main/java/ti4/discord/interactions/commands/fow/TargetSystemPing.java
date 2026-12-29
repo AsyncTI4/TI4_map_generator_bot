@@ -8,6 +8,7 @@ import ti4.discord.interactions.buttons.handlers.actioncards.ActionCardPingButto
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.FracturePositions;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.MapPositionMapper;
@@ -31,7 +32,8 @@ class TargetSystemPing extends GameStateSubcommand {
             MessageHelper.replyToMessage(event, Msg.of("fow.ping.fogOnly").build(game));
             return;
         }
-        String position = event.getOption(Constants.POSITION).getAsString().toLowerCase();
+        String position = FracturePositions.canonical(
+                event.getOption(Constants.POSITION).getAsString().toLowerCase());
         if (!MapPositionMapper.isTilePositionValid(position)) {
             MessageHelper.replyToMessage(
                     event, Msg.of("fow.ping.invalidPosition").build(game));

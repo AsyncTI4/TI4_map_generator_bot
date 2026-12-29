@@ -78,9 +78,9 @@ class SendCommodities extends GameStateSubcommand {
         String commString =
                 Msg.of("command.commodity").with("count", sendCommodities).build(game);
         String message = Msg.of("command.sendCommodities.sent")
-                .with("p1", p1)
-                .with("commString", commString)
-                .with("p2", p2)
+                .with("sender", p1)
+                .with("commodities", commString)
+                .with("receiver", p2)
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
         ButtonHelperFactionSpecific.resolveDarkPactCheck(game, player, targetPlayer, sendCommodities);
@@ -92,7 +92,7 @@ class SendCommodities extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Msg.of("command.sendCommodities.paid")
-                            .withPlayer(targetPlayer, PlayerForm.REPRESENTATION)
+                            .withPlayer(targetPlayer)
                             .with("count", sendCommodities)
                             .with("recipient", Arg.player(player, PlayerForm.REPRESENTATION))
                             .build(game));

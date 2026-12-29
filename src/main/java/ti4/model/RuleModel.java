@@ -6,6 +6,8 @@ import lombok.Data;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import ti4.helpers.StringHelper;
+import ti4.i18n.ModelType;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.model.Source.ComponentSource;
 
@@ -69,17 +71,33 @@ public class RuleModel implements ModelInterface, EmbeddableModel {
         return "_" + getTitle() + "_";
     }
 
+    public String rawTitle() {
+        return title;
+    }
+
+    private String translated(String field, String english, SupportedLanguage language) {
+        return StringHelper.replaceWithEmojis(
+                Mapper.getLocalizedText().field(ModelType.RULE, id, field, english, language));
+    }
+
     public MessageEmbed getRepresentationEmbed() {
+        return getRepresentationEmbed(SupportedLanguage.EN);
+    }
+
+    public MessageEmbed getRepresentationEmbed(SupportedLanguage language) {
         EmbedBuilder builder = new EmbedBuilder();
-        builder.setTitle("**__" + getTitle() + ":__**");
+        builder.setTitle("**__" + translated("name", title, language) + ":__**");
 
         if (!plainDescription().isBlank()) {
-            builder.setDescription(">>> " + plainDescription());
+            builder.setDescription(">>> " + translated("description", String.join("", description), language));
         }
 
+        int number = 1;
         for (RuleField field : getFields()) {
-            String fieldTitle = "**__" + field.getTitle() + ":__**";
-            String fieldDescr = ">>> " + field.plainDescription();
+            String fieldTitle = "**__" + translated("fieldTitle" + number, field.title, language) + ":__**";
+            String fieldDescr = ">>> "
+                    + translated("fieldText" + number, field.text == null ? "" : String.join("", field.text), language);
+            number++;
             builder.addField(fieldTitle, fieldDescr, field.inline());
         }
 

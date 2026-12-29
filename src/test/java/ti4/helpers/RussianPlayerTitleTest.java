@@ -62,7 +62,7 @@ class RussianPlayerTitleTest extends BaseTi4Test {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"setup.playerSetup.setDestroyerMax12Due", "setup.frankenAbility.setDestroyerMax12Due"})
+    @ValueSource(strings = {"setup.abilitySetup.setDestroyerMax12Due"})
     void setupMessagesNameTheAbilityInTheGameLanguage(String key) {
         Msg message = Msg.of(key)
                 .with("ability", Arg.model(ModelType.ABILITY, "private_fleet"))

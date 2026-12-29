@@ -94,7 +94,6 @@ import ti4.helpers.TIGLHelper.TIGLRank;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKRelicHooks;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -2617,7 +2616,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
                 MessageHelper.sendMessageToChannel(
                         holder.getCorrectChannel(),
                         Msg.of("common.twilightsFall.splice.allReacted")
-                                .withPlayer(holder, PlayerForm.REPRESENTATION)
+                                .withPlayer(holder)
                                 .with("card", Helper.getSCName(sc, game))
                                 .build(game));
                 if (holder.isNpc()) {
@@ -2644,7 +2643,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
                 }
                 game.setStoredValue("fleetLogWhenSCFinished", "");
                 Player p2 = game.getActivePlayer();
-                String message = p2.getRepresentation() + ", please end turn or do another action.";
+                String message = Msg.of("faction.visionariaSelect.endOrAct")
+                        .withPlayer(p2)
+                        .build(game);
                 List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(p2, game, true, event);
                 MessageHelper.sendMessageToChannelWithButtons(p2.getCorrectChannel(), message, systemButtons);
             }
@@ -3974,8 +3975,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
             return CheckUnitContainmentService.getTilesContainingPlayersUnits(game, this, UnitType.Flagship)
                     .getFirst();
         }
-        if (!getFaction().contains("franken") && game.getTile(AliasHandler.resolveTile(getFaction())) != null) {
-            return game.getTile(AliasHandler.resolveTile(getFaction()));
+        if (!getFaction().contains("franken")) {
+            Tile factionHome = game.getTile(AliasHandler.resolveTile(getFaction()));
+            if (factionHome != null) return factionHome;
         }
         for (Tile tile : game.getTileMap().values()) {
             if (tile.getPosition().equalsIgnoreCase(getPlayerStatsAnchorPosition()) && tile.isHomeSystem()) {

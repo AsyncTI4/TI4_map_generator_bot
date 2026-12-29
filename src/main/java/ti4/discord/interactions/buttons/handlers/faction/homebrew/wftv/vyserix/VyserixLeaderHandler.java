@@ -132,7 +132,7 @@ public class VyserixLeaderHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.vyserixLeader.attachedTriangulationToItNowCounts")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
         Player planetOwner = game.getPlayerThatControlsPlanet(planet);
@@ -140,7 +140,7 @@ public class VyserixLeaderHandler {
             MessageHelper.sendMessageToChannel(
                     planetOwner.getCorrectChannel(),
                     Msg.of("homebrew.vyserixLeader.attachedAnAttachmentToItNow")
-                            .withPlayer(planetOwner, PlayerForm.REPRESENTATION)
+                            .withPlayer(planetOwner)
                             .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game));
@@ -149,7 +149,7 @@ public class VyserixLeaderHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("homebrew.vyserixLeader.placed1PdsOnDueTo")
-                            .with("faction", player.getFactionEmoji())
+                            .withFaction(player)
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game));
             AddUnitService.addUnits(event, tile, game, player.getColor(), "pds " + planet);

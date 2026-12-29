@@ -32,7 +32,10 @@ public class VaettirTechHandler {
 
     public static Button getSacrificeButton(Player player) {
         return Buttons.red(
-                player.factionButtonChecker() + USE_SACRIFICE, "Use Yggdrasil's Sacrifice", FactionEmojis.vaettir);
+                player.factionButtonChecker() + USE_SACRIFICE,
+                Msg.of("common.actionMenu.use.button").with("name", "Yggdrasil's Sacrifice"),
+                player,
+                FactionEmojis.vaettir);
     }
 
     public static boolean canUseYggdrasilsSacrifice(Game game, Player player) {
@@ -62,8 +65,8 @@ public class VaettirTechHandler {
                                 .map(token -> Buttons.green(
                                         player.factionButtonChecker() + SELECT_SACRIFICE_ROOT + tile.getPosition() + "|"
                                                 + planet.getName() + "|" + token,
-                                        Msg.of("homebrew.vaettirTech.removeRootFrom.button")
-                                                .with("getRootType", getRootType(token))
+                                        Msg.of("homebrew.vaettirAbility.removeRootFrom.button")
+                                                .with("root", getRootType(token))
                                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                                 .build(game),
                                         FactionEmojis.vaettir))))

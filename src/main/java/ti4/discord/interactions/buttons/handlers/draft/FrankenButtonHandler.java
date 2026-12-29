@@ -278,7 +278,7 @@ public class FrankenButtonHandler {
                 MessageHelper.sendMessageToEventChannel(
                         event,
                         Msg.of("setup.bag.add")
-                                .with("category", item.getItemCategory())
+                                .with("category", item.getItemCategory().toString())
                                 .build(player.getGame()));
         }
     }
@@ -307,7 +307,7 @@ public class FrankenButtonHandler {
                 MessageHelper.sendMessageToEventChannel(
                         event,
                         Msg.of("setup.bag.remove")
-                                .with("category", item.getItemCategory())
+                                .with("category", item.getItemCategory().toString())
                                 .build(player.getGame()));
         }
     }
@@ -441,9 +441,9 @@ public class FrankenButtonHandler {
                             if (draft instanceof FrankenDrazDraft frankenDrazDraft) {
                                 FrankenDrazDraft.expandFactionPackages(game);
                             }
-                            String draftType = "FrankenDraft";
+                            String draftType = Msg.of("setup.bag.frankenDraft").build(game);
                             if (draft instanceof TwilightsFallFrankenDraft) {
-                                draftType = "Twilight's Fall Draft";
+                                draftType = Msg.of("setup.bag.twilightDraft").build(game);
                             }
                             String msg = Msg.of("setup.bag.complete")
                                     .with("ping", game.getPing())

@@ -5,6 +5,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.helpers.Constants;
+import ti4.i18n.FracturePositions;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -26,8 +27,8 @@ class AddAdjacencyOverride extends GameStateSubcommand {
 
     @Override
     public void execute(SlashCommandInteractionEvent event) {
-        String primaryTile =
-                event.getOption(Constants.PRIMARY_TILE).getAsString().toLowerCase();
+        String primaryTile = FracturePositions.canonical(
+                event.getOption(Constants.PRIMARY_TILE).getAsString().toLowerCase());
         int direction;
         switch (event.getOption(Constants.PRIMARY_TILE_DIRECTION).getAsString().toLowerCase()) {
             case "n", "north" -> direction = 0;
@@ -39,12 +40,11 @@ class AddAdjacencyOverride extends GameStateSubcommand {
             default -> direction = -1;
         }
 
-        String secondaryTile =
-                event.getOption(Constants.SECONDARY_TILE).getAsString().toLowerCase();
+        String secondaryTile = FracturePositions.canonical(
+                event.getOption(Constants.SECONDARY_TILE).getAsString().toLowerCase());
         if (primaryTile.isBlank() || secondaryTile.isBlank() || direction == -1) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Msg.of("map.addAdjacencyOverride.badDataTryAgain").build(getGame()));
+                    event.getChannel(), Msg.of("map.badDataTryAgain").build(getGame()));
             return;
         }
         getGame().addAdjacentTileOverride(primaryTile, direction, secondaryTile);

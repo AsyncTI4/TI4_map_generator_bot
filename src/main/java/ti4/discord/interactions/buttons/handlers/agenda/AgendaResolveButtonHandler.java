@@ -261,12 +261,12 @@ public class AgendaResolveButtonHandler {
             String id2 = game.revealAgenda(false);
             Map<String, Integer> discardAgendas = game.getDiscardAgendas();
             AgendaModel agendaDetails = Mapper.getAgenda(id2);
-            String agendaName = agendaDetails.getName();
+            String agendaName = agendaDetails.localizedName(Lang.of(game));
             AgendaTexts.toGame(game, Msg.of("agenda.resolve.hiddenAgenda").with("agenda", agendaName));
             MessageHelper.sendMessageToChannelWithEmbed(
                     game.getMainGameChannel(),
                     Msg.of("agenda.resolve.hiddenAgenda.title").build(game),
-                    agendaDetails.getRepresentationEmbed());
+                    agendaDetails.getRepresentationEmbed(Lang.of(game)));
             return discardAgendas.get(id2);
         } else {
             return Integer.parseInt(agendaid);
@@ -292,8 +292,7 @@ public class AgendaResolveButtonHandler {
                 playerWL.exhaustTech("pi");
                 MessageHelper.sendMessageToCorrectChannel(
                         playerWL,
-                        Msg.of("agenda.resolve.predictiveIntelligence")
-                                .withPlayer(playerWL, PlayerForm.REPRESENTATION));
+                        Msg.of("agenda.resolve.predictiveIntelligence").withPlayer(playerWL));
             }
         }
         game.setStoredValue("riskedPredictive", "");
@@ -333,7 +332,7 @@ public class AgendaResolveButtonHandler {
             }
         }
         if (playerWithSO == null) {
-            AgendaTexts.toChannel(event.getChannel(), game, Msg.of("agenda.resolve.secret.playerNotFound"));
+            AgendaTexts.toChannel(event.getChannel(), game, Msg.of("common.playerNotFound"));
             return;
         }
         if (winner.isEmpty()) {
@@ -348,9 +347,8 @@ public class AgendaResolveButtonHandler {
                 .withPlayer(playerWithSO, PlayerForm.UNFOGGED)
                 .with(
                         "objective",
-                        Arg.raw(String.valueOf(
-                                Mapper.getSecretObjectivesJustNames().get(winner))))
-                .with("index", Arg.raw(String.valueOf(poIndex)))
+                        String.valueOf(Mapper.getSecretObjectivesJustNames().get(winner)))
+                .with("index", String.valueOf(poIndex))
                 .with("fow", Arg.yesNo(game.isFowMode()));
         AgendaTexts.toChannel(event.getChannel(), game, madePublic);
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, playerWithSO, event);
@@ -484,9 +482,7 @@ public class AgendaResolveButtonHandler {
                 + (RelitigateLLButtonHandler.hasExtraAgenda(game) ? 1 : 0);
         if (aCount <= agendaLimit || game.isAbsolMode()) {
             buttons.add(Buttons.blue(
-                    "flip_agenda",
-                    Msg.of("agenda.resolve.flipAgenda.button").with("number", String.valueOf(aCount)),
-                    Lang.of(game)));
+                    "flip_agenda", Msg.of("agenda.resolve.flipAgenda.button").with("number", aCount), Lang.of(game)));
         }
         RiftSetModeService.includeCrucibleAgendaButton(buttons, game);
 
@@ -557,7 +553,7 @@ public class AgendaResolveButtonHandler {
         Player executiveOrderPlayer = game.getPlayerFromColorOrFaction(game.getStoredValue("executiveOrder"));
         if (executiveOrderPlayer != null) {
             voteMessage = Msg.of("agenda.resolve.executiveOrder.proceed")
-                    .withPlayer(executiveOrderPlayer, PlayerForm.REPRESENTATION)
+                    .withPlayer(executiveOrderPlayer)
                     .build(executiveOrderPlayer);
             buttons = StartTurnService.getStartOfTurnButtons(executiveOrderPlayer, game, true, event);
             game.removeStoredValue("executiveOrder");

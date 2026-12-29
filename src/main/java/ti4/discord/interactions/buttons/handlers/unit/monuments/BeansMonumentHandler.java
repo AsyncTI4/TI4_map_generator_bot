@@ -83,20 +83,33 @@ public class BeansMonumentHandler {
     private static final String RESOLVE_CHOIR_MONUMENT_SHIP = "resolveChoirMonumentShip_";
 
     public static Button getTaMonumentButton(Player player) {
-        return Buttons.green(player.factionButtonChecker() + USE_TA_MONUMENT, "Use The Exchange");
+        return Buttons.green(
+                player.factionButtonChecker() + USE_TA_MONUMENT,
+                Msg.of("common.actionMenu.use.button").with("name", "The Exchange"),
+                player);
     }
 
     public static Button getCrystellumMonumentButton(Player player) {
-        return Buttons.green(player.factionButtonChecker() + USE_CRYSTELLUM_MONUMENT, "Use The Glassway");
+        return Buttons.green(
+                player.factionButtonChecker() + USE_CRYSTELLUM_MONUMENT,
+                Msg.of("common.actionMenu.use.button").with("name", "The Glassway"),
+                player);
     }
 
     public static Button getBloomMonumentButton(Player player) {
-        return Buttons.green(player.factionButtonChecker() + USE_BLOOM_MONUMENT, "Use Symbiote", FactionEmojis.bloom);
+        return Buttons.green(
+                player.factionButtonChecker() + USE_BLOOM_MONUMENT,
+                Msg.of("common.actionMenu.use.button").with("name", "Symbiote"),
+                player,
+                FactionEmojis.bloom);
     }
 
     public static Button getChoirMonumentButton(Player player) {
         return Buttons.green(
-                player.factionButtonChecker() + USE_CHOIR_MONUMENT, "Use Silent Soliloquy", FactionEmojis.choir);
+                player.factionButtonChecker() + USE_CHOIR_MONUMENT,
+                Msg.of("common.actionMenu.use.button").with("name", "Silent Soliloquy"),
+                player,
+                FactionEmojis.choir);
     }
 
     public static void addHearthHomeCombatButton(List<Button> buttons, Game game, Player player) {
@@ -1125,7 +1138,7 @@ public class BeansMonumentHandler {
                 event.getMessageChannel(),
                 Msg.of("homebrew.beansMonument.movedFromToWithTheExchange")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("getAttachmentName", getAttachmentName(attachment))
+                        .with("attachment", getAttachmentName(attachment))
                         .with("planet", Helper.getPlanetRepresentation(sourcePlanet.getName(), game))
                         .with("planet2", Helper.getPlanetRepresentation(destinationPlanetName, game))
                         .build(game));
@@ -1187,7 +1200,7 @@ public class BeansMonumentHandler {
                 .map(planet -> Buttons.green(
                         player.factionButtonChecker() + MOVE_VALHAVN_MONUMENT_PDS + planet.getName() + "|"
                                 + monumentPlanet.getName() + "|" + activatedTile.getPosition(),
-                        Msg.of("homebrew.beansMonument.movePdsFrom.button")
+                        Msg.of("homebrew.movePdsFrom.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                 .build(game)))
                 .toList();

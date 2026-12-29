@@ -175,7 +175,7 @@ public final class DeepgloomService {
     private static Msg accessLabel(String key, AbilityModel ability, String playerName) {
         return Msg.of(key)
                 .with("ability", Arg.model(ModelType.ABILITY, ability.getAlias()))
-                .with("player", Arg.raw(playerName));
+                .with("player", playerName);
     }
 
     private static List<Button> getButtonsForAllowRevoke(Game game, Player yssaril, String ability) {

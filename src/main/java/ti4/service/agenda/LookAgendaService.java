@@ -6,7 +6,6 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import ti4.game.Game;
 import ti4.game.Player;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -21,8 +20,8 @@ public class LookAgendaService {
     public static void lookAtAgendas(Game game, Player player, int count, boolean lookFromBottom) {
         SupportedLanguage language = Lang.of(player);
         String sb = Msg.of("agenda.look.header")
-                .with("player", Arg.player(player, PlayerForm.UNFOGGED))
-                .with("count", Arg.count(count))
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .with("count", count)
                 .build(language);
         List<MessageEmbed> agendaEmbeds = getAgendaEmbeds(count, lookFromBottom, game, language);
         MessageHelper.sendMessageEmbedsToCardsInfoThread(player, sb, agendaEmbeds);

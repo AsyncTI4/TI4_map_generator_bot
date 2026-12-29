@@ -188,7 +188,7 @@ public class AshenUnitHandler {
                 attacker.getColor(),
                 infantryToCommit + " infantry " + planetHolder.getName());
         String pyreMessage = Msg.of("homebrew.ashenUnit.committedToWithThePyre")
-                .withPlayer(attacker, PlayerForm.REPRESENTATION)
+                .withPlayer(attacker)
                 .with("stringHelper", StringHelper.pluralize(infantryToCommit, "infantry"))
                 .with("planet", Helper.getPlanetRepresentation(planetHolder.getName(), game))
                 .build(game);
@@ -371,7 +371,7 @@ public class AshenUnitHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.ashenUnit.placed1BalefireSentinelOnYou")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .with("pending", pending)
                         .build(game));
@@ -475,13 +475,13 @@ public class AshenUnitHandler {
         String message =
                 combatSummary + unitRoll + CombatMessageHelper.displayHitResults(totalHits, useDoubleBoomEmoji);
         if (totalHits > 0 && usesX89c4) {
-            message += "\n" + player.getFactionEmoji() + " produced "
+            message += "\n" + player.fogSafeEmoji() + " produced "
                     + ((totalHits / 2) == 1 ? "1 additional hit" : (totalHits / 2) + " additional hits")
                     + " using "
                     + Mapper.getTech("x89c4").getNameRepresentation() + ".";
         }
         if (totalHits > 0 && player.hasTech("dszelir")) {
-            message += "\n" + player.getFactionEmoji()
+            message += "\n" + player.fogSafeEmoji()
                     + " You have _Shard Volley_ and thus should produce an additional hit to the ones rolled above.";
         }
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);

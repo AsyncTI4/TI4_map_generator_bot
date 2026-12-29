@@ -113,7 +113,7 @@ class MisallocatedFundingAcd2ButtonHandler {
                 Msg.of("ac.effect.returned")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("target", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
-                        .with("tech", returned.getNameRepresentation())
+                        .with("tech", returned.getNameRepresentation(Lang.of(game)))
                         .with("card", CARD)
                         .build(game));
         offerReplacementResearch(game, target, returned);
@@ -131,7 +131,7 @@ class MisallocatedFundingAcd2ButtonHandler {
                     target.getCorrectChannel(),
                     Msg.of("ac.effect.noColor")
                             .withPlayer(target, PlayerForm.UNFOGGED)
-                            .with("tech", returned.getNameRepresentation())
+                            .with("tech", returned.getNameRepresentation(Lang.of(game)))
                             .with("card", CARD)
                             .build(game));
             return;
@@ -140,7 +140,7 @@ class MisallocatedFundingAcd2ButtonHandler {
                 target.getCorrectChannel(),
                 Msg.of("ac.effect.research")
                         .withPlayer(target, PlayerForm.UNFOGGED)
-                        .with("tech", returned.getNameRepresentation())
+                        .with("tech", returned.getNameRepresentation(Lang.of(game)))
                         .with("card", CARD)
                         .build(game),
                 ListTechService.getTechButtons(options, target, "free"));

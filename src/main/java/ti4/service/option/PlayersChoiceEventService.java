@@ -22,7 +22,6 @@ import ti4.discord.interactions.commands.special.SetupNeutralPlayer;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.RandomHelper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
@@ -131,7 +130,7 @@ public class PlayersChoiceEventService {
         if (thread == null) return;
         List<String> blocks = new ArrayList<>();
         blocks.add(Msg.of("setup.choice.private")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
+                .withPlayer(player)
                 .with("count", EVENTS_DRAWN)
                 .build(player.getGame()));
         SupportedLanguage language = Lang.of(player);
@@ -146,6 +145,12 @@ public class PlayersChoiceEventService {
         GalacticEventModel model = Mapper.getGalacticEvent(event.id());
         if (model == null) return header;
         return header + model.localizedText(language).replace("For:", "**For:**") + "\n";
+    }
+
+    private static String flavorQuote(PoolEvent event, SupportedLanguage language) {
+        GalacticEventModel model = Mapper.getGalacticEvent(event.id());
+        String quote = model == null ? "" : model.flavorQuote(language).strip();
+        return quote.isEmpty() ? "" : quote + "\n";
     }
 
     private static void sendInOrder(
@@ -268,6 +273,7 @@ public class PlayersChoiceEventService {
         drawn.forEach(id -> findEvent(id)
                 .ifPresent(event -> message.append(cardText(
                                 event, language, CardEmojis.Event + "**__" + event.displayName(language) + "__**"))
+                        .append(flavorQuote(event, language))
                         .append("\n")));
         if (pickers(game).stream().anyMatch(PlayersChoiceEventService::hasFaction)) {
             message.append(Msg.of("setup.choice.manual").build(game));

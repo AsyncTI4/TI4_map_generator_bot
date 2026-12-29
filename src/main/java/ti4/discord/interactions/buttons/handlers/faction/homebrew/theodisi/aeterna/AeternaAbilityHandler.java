@@ -23,7 +23,6 @@ import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -58,11 +57,17 @@ public class AeternaAbilityHandler {
     }
 
     public static Button getHalfMoonButton(Player player) {
-        return Buttons.green(player.factionButtonChecker() + "newMoonChoose", "Use Half Moon");
+        return Buttons.green(
+                player.factionButtonChecker() + "newMoonChoose",
+                Msg.of("common.actionMenu.use.button").with("name", "Half Moon"),
+                player);
     }
 
     public static Button getNewMoonButton(Player player) {
-        return Buttons.green(player.factionButtonChecker() + "newMoonCapture", "Use New Moon");
+        return Buttons.green(
+                player.factionButtonChecker() + "newMoonCapture",
+                Msg.of("common.actionMenu.use.button").with("name", "New Moon"),
+                player);
     }
 
     public static boolean canReturnCapturedNeutralUnits(Game game, Player player, int minimumCost) {
@@ -264,7 +269,7 @@ public class AeternaAbilityHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("homebrew.aeternaAbility.placed1NeutralInWithHalf")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with(
                                 "unit",
                                 Msg.of("common.unitType.name")
@@ -346,7 +351,7 @@ public class AeternaAbilityHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 Msg.of("homebrew.aeternaAbility.chooseCapturedNeutralUnitsPlace")
-                        .with("tile", String.valueOf(tile.getRepresentationForButtons(game, player)))
+                        .with("tile", tile.getRepresentationForButtons(game, player))
                         .build(game),
                 buttons);
     }

@@ -77,7 +77,7 @@ class RemoveBorderAnomaly extends GameStateSubcommand {
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
                 Msg.of("map.removeBorderAnomaly.anomaliesRemoved")
-                        .with("amountRemoved", String.valueOf(amountRemoved))
+                        .with("amountRemoved", amountRemoved)
                         .build(game));
     }
 }

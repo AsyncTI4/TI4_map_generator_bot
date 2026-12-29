@@ -26,12 +26,15 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
 import ti4.model.MapTemplateModel;
 import ti4.model.MapTemplateModel.MapTemplateTile;
+import ti4.model.Mapper;
 import ti4.model.TileHelper;
 import ti4.service.draft.MantisMapBuildContext.PlayerTiles;
 import ti4.service.explore.AddFrontierTokensService;
@@ -72,7 +75,10 @@ public class MantisMapBuildService {
             case "mulligan" -> handleMulliganTile(event, mapBuildContext, actionParts[1]);
             case "repost" -> handleRepost(mapBuildContext);
             case "discard" -> handleDiscardTile(event, mapBuildContext, actionParts[1]);
-            default -> "Error: Unknown map build action type: " + actionType;
+            default ->
+                Msg.of("setup.mantisMapBuild.unknownAction")
+                        .with("action", actionType)
+                        .build(mapBuildContext.game());
         };
     }
 
@@ -82,7 +88,9 @@ public class MantisMapBuildService {
             @Nonnull String actionParams) {
         String[] params = actionParams.split("_", 2);
         if (params.length != 2) {
-            return "Error: Invalid parameters for place tile action: " + actionParams;
+            return Msg.of("setup.mantisMapBuild.invalidPlacement")
+                    .with("parameters", actionParams)
+                    .build(mapBuildContext.game());
         }
 
         String position = params[0];
@@ -96,12 +104,12 @@ public class MantisMapBuildService {
         // Get these before placing the tile, since the tile won't be available afterwards
         PlayerTiles playerTiles = getPlayerTilesWithTileId(mapBuildContext.availablePlayerTiles(), tileId);
         Player player = mapBuildContext.game().getPlayer(playerTiles.playerUserId());
-        DraftCategory tileCategory =
-                playerTiles.blueTileIds().contains(tileId) ? DraftCategory.BLUETILE : DraftCategory.REDTILE;
-        DraftItem placedTile = DraftItem.generate(tileCategory, tileId);
 
         if (!placeTile(mapBuildContext, position, tileId)) {
-            return "Error: Unable to place tile " + tileId + " at " + position + ".";
+            return Msg.of("setup.mantisMapBuild.cannotPlace")
+                    .with("tile", tileId)
+                    .with("position", position)
+                    .build(mapBuildContext.game());
         }
 
         // Persist 'null' for drawn tile and clear it from the context
@@ -109,12 +117,23 @@ public class MantisMapBuildService {
 
         // Post the pick
         MessageHelper.sendMessageToChannel(
-                mapBuildContext.game().getMainGameChannel(),
-                player.getRepresentation() + " placed " + placedTile.getShortDescription() + " at Position " + position
-                        + ".");
+                mapBuildContext.game().getMainGameChannel(), placedMessage(player, tileId, position, false));
 
         updateMapBuild(event, mapBuildContext);
         return DraftButtonService.DELETE_MESSAGE;
+    }
+
+    private String placedMessage(Player player, String tileId, String position, boolean automatic) {
+        return Msg.of("setup.mantisMapBuild.placed")
+                .withPlayer(player)
+                .with("tile", tileName(player.getGame(), tileId))
+                .with("position", position)
+                .with("automatic", Arg.yesNo(automatic))
+                .build(player);
+    }
+
+    private String tileName(Game game, String tileId) {
+        return Mapper.getTileRepresentation(tileId, Lang.of(game)) + " (" + tileId + ")";
     }
 
     private String handleMulliganTile(
@@ -138,7 +157,10 @@ public class MantisMapBuildService {
         DraftItem oldTileItem = DraftItem.generate(tileCategory, tileId);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation() + " mulliganed tile " + oldTileItem.getLongDescription() + ".");
+                Msg.of("setup.mantisMapBuild.mulliganed")
+                        .withPlayer(player)
+                        .with("tile", oldTileItem.getLongDescription(player.getGame()))
+                        .build(player));
         updateMapBuild(event, updatedContext);
         return DraftButtonService.DELETE_MESSAGE;
     }
@@ -167,7 +189,9 @@ public class MantisMapBuildService {
 
         if (!(playerTiles.blueTileIds().contains(tileId)
                 || playerTiles.redTileIds().contains(tileId))) {
-            return "Error: You do not have tile " + tileId + " drafted.";
+            return Msg.of("setup.mantisMapBuild.notDrafted")
+                    .with("tile", tileId)
+                    .build(mapBuildContext.game());
         }
 
         DraftCategory tileCategory =
@@ -224,31 +248,37 @@ public class MantisMapBuildService {
             Integer templatePlayerNum =
                     getPlayerNumberForTilePosition(mapBuildContext.mapTemplateModel(), tilePosition);
             if (templatePlayerNum == null) {
-                return "Error: Could not determine player number for tile position " + tilePosition + ".";
+                return Msg.of("setup.mantisMapBuild.noPlayerNumber")
+                        .with("position", tilePosition)
+                        .build(mapBuildContext.game());
             }
             Player tilePlayer = mapBuildContext
                     .getPlayerForPosition()
                     .apply(templatePlayerNum)
                     .orElse(null);
             if (tilePlayer == null) {
-                return "Error: Could not find player for tile position " + tilePosition + ".";
+                return Msg.of("setup.mantisMapBuild.noPlayer")
+                        .with("position", tilePosition)
+                        .build(mapBuildContext.game());
             }
             String tilePlayerUserId = tilePlayer.getUserID();
             if (event instanceof ButtonInteractionEvent buttonEvent
                     && !buttonEvent.getUser().getId().equals(tilePlayerUserId)) {
-                return DraftButtonService.USER_MISTAKE_PREFIX + "It's not your turn to place a tile.";
+                return DraftButtonService.USER_MISTAKE_PREFIX
+                        + Msg.of("setup.mantisMapBuild.notYourTurn").build(mapBuildContext.game());
             }
         }
 
         // Validate that the interacting player owns this tile
         PlayerTiles playerTiles = getPlayerTilesWithTileId(mapBuildContext.availablePlayerTiles(), tileId);
         if (playerTiles == null) {
-            return "Error: Could not find any player that has tile " + tileId + " drafted.";
+            return Msg.of("setup.mantisMapBuild.noOwner").with("tile", tileId).build(mapBuildContext.game());
         }
         String playerWithTileId = playerTiles.playerUserId();
         if (event instanceof ButtonInteractionEvent buttonEvent
                 && !buttonEvent.getUser().getId().equals(playerWithTileId)) {
-            return DraftButtonService.USER_MISTAKE_PREFIX + "It's not your tile to place.";
+            return DraftButtonService.USER_MISTAKE_PREFIX
+                    + Msg.of("setup.mantisMapBuild.notYourTile").build(mapBuildContext.game());
         }
 
         if (tilePosition != null) {
@@ -258,19 +288,22 @@ public class MantisMapBuildService {
             Integer templatePlayerNum =
                     getPlayerNumberForTilePosition(mapBuildContext.mapTemplateModel(), positionsToPlace.getFirst());
             if (templatePlayerNum == null) {
-                return "Error: Could not determine player number for tile position " + positionsToPlace.getFirst()
-                        + ".";
+                return Msg.of("setup.mantisMapBuild.noPlayerNumber")
+                        .with("position", positionsToPlace.getFirst())
+                        .build(mapBuildContext.game());
             }
             Player nextPlayerToPlace = mapBuildContext
                     .getPlayerForPosition()
                     .apply(templatePlayerNum)
                     .orElse(null);
             if (nextPlayerToPlace == null) {
-                return "Error: Could not find player for tile position " + positionsToPlace.getFirst() + ".";
+                return Msg.of("setup.mantisMapBuild.noPlayer")
+                        .with("position", positionsToPlace.getFirst())
+                        .build(mapBuildContext.game());
             }
             if (!nextPlayerToPlace.getUserID().equals(playerWithTileId)) {
                 return DraftButtonService.USER_MISTAKE_PREFIX
-                        + "It's not your turn. Are your buttons stale? Consider refreshing the draft info.";
+                        + Msg.of("setup.mantisMapBuild.staleButtons").build(mapBuildContext.game());
             }
         }
 
@@ -376,7 +409,7 @@ public class MantisMapBuildService {
             MessageHelper.sendMessageToChannel(
                     responseChannel,
                     Msg.of("setup.mantisMapBuild.errorCouldNotFindRemaining")
-                            .with("player", String.valueOf(player.getRepresentation()))
+                            .withPlayer(player)
                             .build(game));
             return;
         }
@@ -386,7 +419,7 @@ public class MantisMapBuildService {
             MessageHelper.sendMessageToChannel(
                     responseChannel,
                     Msg.of("setup.mantisMapBuild.errorCouldNotDrawNext")
-                            .with("player", String.valueOf(player.getRepresentation()))
+                            .withPlayer(player)
                             .build(game));
             return;
         }
@@ -409,9 +442,7 @@ public class MantisMapBuildService {
 
             MessageHelper.sendMessageToChannel(
                     mapBuildContext.game().getMainGameChannel(),
-                    player.getRepresentation() + " placed "
-                            + nextTile.getShortDescription() + " at Position " + nextGroup.getFirst()
-                            + " (automatically; no alternatives).");
+                    placedMessage(player, nextTile.getItemId(), nextGroup.getFirst(), true));
 
             // Regenerate possible tiles
             mapBuildContext = mapBuildContext.withRegeneratedPlayerTiles();
@@ -421,17 +452,20 @@ public class MantisMapBuildService {
             return;
         }
 
-        String mulliganString = canMulligan
-                ? " You can mulligan to draw a different tile (used " + mulligansUsed + " of "
-                        + mapBuildContext.mulliganLimit() + ")."
-                : mapBuildContext.mulliganLimit() > 0 ? " (No mulligans remaining.)" : "";
+        String mulliganState = canMulligan ? "available" : mapBuildContext.mulliganLimit() > 0 ? "spent" : "none";
+        Msg choosePosition = Msg.of("setup.mantisMapBuild.choosePosition")
+                .withPlayer(player)
+                .with("tile", nextTile.getLongDescription(player.getGame()))
+                .with("mulligan", mulliganState)
+                .with("used", mulligansUsed)
+                .with("limit", mapBuildContext.mulliganLimit());
 
         FileUpload mapImage = MantisBuildImageGeneratorService.tryGenerateImage(
                 mapBuildContext, IMAGE_UNIQUE_STRING, nextGroup, nextTile.getItemId());
         if (mapImage != null) {
             sendMapImage(event, responseChannel, mapImage);
         }
-        sendDraftButtons(event, mapBuildContext, player, nextTile, nextGroup, canMulligan, mulliganString);
+        sendDraftButtons(event, mapBuildContext, player, nextTile, nextGroup, canMulligan, choosePosition);
     }
 
     private void sendDraftButtons(
@@ -441,7 +475,7 @@ public class MantisMapBuildService {
             DraftItem nextTile,
             List<String> openPositions,
             boolean canMulligan,
-            String mulliganString) {
+            Msg choosePosition) {
         MessageChannel responseChannel =
                 event == null ? mapBuildContext.game().getMainGameChannel() : event.getMessageChannel();
 
@@ -449,7 +483,7 @@ public class MantisMapBuildService {
             MessageHelper.sendMessageToChannel(
                     responseChannel,
                     Msg.of("setup.mantisMapBuild.errorCouldNotFindAny")
-                            .with("player", String.valueOf(player.getRepresentation()))
+                            .withPlayer(player)
                             .build(player.getGame()));
             return;
         }
@@ -463,16 +497,15 @@ public class MantisMapBuildService {
         }
         if (canMulligan) {
             String buttonId = mapBuildContext.makeButtonId().apply(ACTION_PREFIX + "mulligan_" + nextTile.getItemId());
-            buttons.add(Buttons.gray(buttonId, "Mulligan"));
+            buttons.add(Buttons.gray(buttonId, Msg.of("setup.mantisMapBuild.mulligan.button"), player));
         }
-        buttons.add(Buttons.gray(mapBuildContext.makeButtonId().apply(ACTION_PREFIX + "repost"), "Repost build info"));
+        buttons.add(Buttons.gray(
+                mapBuildContext.makeButtonId().apply(ACTION_PREFIX + "repost"),
+                Msg.of("setup.mantisMapBuild.repost.button"),
+                player));
 
         // Build next message text
-        MessageHelper.sendMessageToChannel(
-                responseChannel,
-                player.getRepresentation() + " can pick a position to place " + nextTile.getLongDescription() + "."
-                        + mulliganString,
-                buttons);
+        MessageHelper.sendMessageToChannel(responseChannel, choosePosition.build(player), buttons);
     }
 
     private void sendMapImage(
@@ -552,7 +585,7 @@ public class MantisMapBuildService {
                         responseChannel,
                         Msg.of("setup.mantisMapBuild.errorPreviouslyDrawnTileNo")
                                 .with("drawnTileId", String.valueOf(drawnTileId))
-                                .with("player", String.valueOf(player.getRepresentation()))
+                                .withPlayer(player)
                                 .build(player.getGame()));
                 return null;
             }
@@ -570,7 +603,7 @@ public class MantisMapBuildService {
             MessageHelper.sendMessageToChannel(
                     responseChannel,
                     Msg.of("setup.mantisMapBuild.errorCouldNotFindAny")
-                            .with("player", String.valueOf(player.getRepresentation()))
+                            .withPlayer(player)
                             .build(player.getGame()));
             return null;
         }
@@ -774,9 +807,9 @@ public class MantisMapBuildService {
             String buttonId = mapBuildContext.makeButtonId().apply(ACTION_PREFIX + "discard_" + tileId);
             DraftItem item = DraftItem.generate(category, tileId);
             if (category == DraftCategory.BLUETILE) {
-                discardButtons.add(Buttons.blue(buttonId, item.getShortDescription(), item.getItemEmoji()));
+                discardButtons.add(Buttons.blue(buttonId, tileName(player.getGame(), tileId), item.getItemEmoji()));
             } else if (category == DraftCategory.REDTILE) {
-                discardButtons.add(Buttons.red(buttonId, item.getShortDescription(), item.getItemEmoji()));
+                discardButtons.add(Buttons.red(buttonId, tileName(player.getGame(), tileId), item.getItemEmoji()));
             }
         }
 
@@ -786,7 +819,10 @@ public class MantisMapBuildService {
         }
         MessageHelper.sendMessageToChannel(
                 playerChannel,
-                player.getRepresentation() + " You need to discard down to " + desiredAmount + " of these tiles",
+                Msg.of("setup.mantisMapBuild.discardDown")
+                        .withPlayer(player)
+                        .with("count", desiredAmount)
+                        .build(player),
                 discardButtons);
     }
 

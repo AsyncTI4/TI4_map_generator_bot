@@ -37,6 +37,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.SortHelper;
 import ti4.helpers.adjacency.GridRule;
+import ti4.i18n.FracturePositions;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -104,7 +105,7 @@ public class CustomHyperlaneService {
         int pageNum = StringUtils.isBlank(page) ? 1 : Integer.parseInt(page);
         List<Button> hyperlaneTileButtons = getHyperlaneButtons(game);
         List<ActionRow> buttons = Buttons.paginateButtons(
-                hyperlaneTileButtons, navigationButtons(game), pageNum, "customHyperlanePagination");
+                hyperlaneTileButtons, navigationButtons(game), pageNum, "customHyperlanePagination", Lang.of(game));
 
         if (StringUtils.isBlank(page)) {
             StringBuilder sb = new StringBuilder("### Manage Custom Hyperlanes");
@@ -337,7 +338,10 @@ public class CustomHyperlaneService {
         boolean adding = !event.getModalId().startsWith("hlBridgeSave_");
         String position = StringUtils.substringAfter(event.getModalId(), "hlBridgeSave_");
         if (adding && event.getValue(BRIDGE_POSITION) != null) {
-            position = event.getValue(BRIDGE_POSITION).getAsString().trim().toLowerCase();
+            position = FracturePositions.canonical(
+                            event.getValue(BRIDGE_POSITION).getAsString())
+                    .trim()
+                    .toLowerCase();
         }
         String typed = event.getValue(Constants.SETTING_VALUE).getAsString();
         MessageHelper.sendMessageToChannel(event.getChannel(), saveBridgeInput(game, position, typed, adding));

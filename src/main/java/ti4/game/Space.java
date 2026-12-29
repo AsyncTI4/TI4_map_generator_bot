@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
 import ti4.helpers.Units;
+import ti4.i18n.Msg;
 
 @JsonTypeName("space")
 public class Space extends UnitHolder {
@@ -40,7 +41,7 @@ public class Space extends UnitHolder {
     }
 
     public String getRepresentation(Game game) {
-        return "Space";
+        return Msg.of("tactical.tileSummary.space").build(game);
     }
 
     /** Read-only view of the fog-vision recipients; empty means everyone. */

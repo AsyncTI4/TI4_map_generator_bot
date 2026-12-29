@@ -11,7 +11,6 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.AgendaHelper;
 import ti4.helpers.Constants;
-import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -55,7 +54,7 @@ class RevealSpecificAgenda extends GameStateSubcommand {
         Integer uniqueID = discardAgendas.get(agendaID);
         if (uniqueID == null) {
             MessageHelper.sendMessageToChannel(
-                    channel, Msg.of("agenda.command.notInDiscard").with("id", Arg.raw(agendaID)), game);
+                    channel, Msg.of("agenda.command.notInDiscard").with("id", agendaID), game);
             return;
         }
         game.putAgendaBackIntoDeckOnTop(uniqueID);

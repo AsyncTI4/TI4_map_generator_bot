@@ -6,7 +6,6 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -31,9 +30,9 @@ class RelicReady extends GameStateSubcommand {
             player.removeExhaustedRelic(relicId);
             String relicName = Mapper.getRelic(relicId).localizedName(Lang.of(getGame()));
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("explore.relic.command.readied").with("relic", Arg.raw(relicName)), getGame());
+                    event, Msg.of("explore.relic.command.readied").with("relic", relicName), getGame());
         } else {
-            MessageHelper.sendMessageToEventChannel(event, Msg.of("explore.relic.command.notOwnedPeriod"), getGame());
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("explore.relic.command.notOwned"), getGame());
         }
     }
 

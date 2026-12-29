@@ -20,7 +20,6 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.RandomHelper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -100,7 +99,7 @@ public class OpaAbilitiesHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("homebrew.opaAbilities.replacedWithUsingOccupationalHazard")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
+                        .withPlayer(player)
                         .with("oldTileRepresentation", oldTileRepresentation)
                         .with("system", newTile.getRepresentationForButtons(game, player))
                         .build(game));
@@ -154,9 +153,8 @@ public class OpaAbilitiesHandler {
         }
         game.setStoredValue(BELTER_WAY_RESOLVED, player.getFaction());
 
-        StringBuilder message = new StringBuilder(Msg.of("homebrew.opa.belter")
-                .withPlayer(player, PlayerForm.REPRESENTATION)
-                .build(game));
+        StringBuilder message = new StringBuilder(
+                Msg.of("homebrew.opa.belter").withPlayer(player).build(game));
 
         Tile homeTile = player.getHomeSystemTile();
         if (homeTile != null) {

@@ -1,0 +1,56 @@
+# Floors for English text that is built in a variable and then sent, read by ti4.i18n.I18nRatchetTest.
+#
+# One line per entry of i18n-ratchet.txt: <package or class> <max>. An entry that is missing here has a floor of 0.
+#   Build the variable with Msg.of(...) instead, and lower the floor when a PR lowers the count.
+ti4.discord.interactions.buttons.handlers.actioncards 4
+ti4.discord.interactions.buttons.handlers.agenda.resolver 2
+ti4.discord.interactions.buttons.handlers.combat 2
+ti4.discord.interactions.buttons.handlers.faction.FactionMiscButtonHandler 2
+ti4.discord.interactions.buttons.handlers.faction.OtherHeroButtonHandler 3
+ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.PlotCardsService 1
+ti4.discord.interactions.buttons.handlers.other.DeleteButtonsButtonHandler 1
+ti4.discord.interactions.buttons.handlers.relics.JRStructureButtonHandler 1
+ti4.discord.interactions.buttons.handlers.spending.SpendingButtonHandler 1
+ti4.discord.interactions.commands.agenda 2
+ti4.discord.interactions.commands.cardsac 9
+ti4.discord.interactions.commands.explore 1
+ti4.discord.interactions.commands.planet.PlanetExhaustAbility 1
+ti4.discord.interactions.commands.relic 4
+ti4.discord.interactions.commands.status 1
+ti4.game.Player 1
+ti4.helpers.ActionCardHelper 8
+ti4.helpers.AgendaHelper 3
+ti4.helpers.AgendaWhensAftersHelper 4
+ti4.helpers.ButtonHelper 7
+ti4.helpers.ButtonHelperAbilities 29
+ti4.helpers.ButtonHelperActionCards 1
+ti4.helpers.ButtonHelperAgents 10
+ti4.helpers.ButtonHelperCommanders 12
+ti4.helpers.ButtonHelperExplore 1
+ti4.helpers.ButtonHelperFactionSpecific 30
+ti4.helpers.ButtonHelperHeroes 24
+ti4.helpers.ButtonHelperModifyUnits 7
+ti4.helpers.ButtonHelperStats 1
+ti4.helpers.ButtonHelperTacticalAction 15
+ti4.helpers.ButtonHelperTwilightsFallActionCards 3
+ti4.helpers.ComponentActionHelper 11
+ti4.helpers.FoWHelper 1
+ti4.helpers.Helper 1
+ti4.helpers.NewStuffHelper 1
+ti4.helpers.PromissoryNoteHelper 7
+ti4.helpers.RelicHelper 1
+ti4.helpers.StatusHelper 1
+ti4.helpers.thundersedge.BreakthroughCommandHelper 1
+ti4.helpers.thundersedge.TeHelperActionCards 1
+ti4.helpers.thundersedge.TeHelperTechs 1
+ti4.service.StatusCleanupService 1
+ti4.service.combat.CombatRollService 3
+ti4.service.combat.StartCombatService 5
+ti4.service.explore 12
+ti4.service.game.SpeakerService 1
+ti4.service.leader.PlayHeroService 13
+ti4.service.planet.AddPlanetService 8
+ti4.service.relic 1
+ti4.service.tactical.planet 1
+ti4.service.tech.ListTechService 1
+ti4.service.unit.DestroyUnitService 4

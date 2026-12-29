@@ -249,7 +249,7 @@
         "alias": "illusory_duplication_ds",
         "name": "Illusory Duplication",
         "phase": "Action",
-        "window": "At the start of space combat",
+        "window": "At the start of a space combat round",
         "text": "Each of your non-fighter ships in the active system that do not have SUSTAIN DAMAGE gain that unit ability this combat round.",
         "flavorText": "Sensors indicated only one Mortheus ship; it remained unclear which of the visible dozen it actually was.",
         "source": "ds",

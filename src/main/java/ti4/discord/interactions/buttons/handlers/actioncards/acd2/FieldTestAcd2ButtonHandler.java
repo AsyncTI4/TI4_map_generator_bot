@@ -38,7 +38,7 @@ class FieldTestAcd2ButtonHandler {
         for (TechnologyType type : TYPES) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "fieldTestType_" + type.name(),
-                    Msg.of("ac.effect.type.button").with("type", type),
+                    Msg.of("ac.effect.type.button").with("type", type.toString()),
                     Lang.of(game)));
         }
         buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
@@ -67,7 +67,7 @@ class FieldTestAcd2ButtonHandler {
                     player.getCorrectChannel(),
                     Msg.of("ac.effect.noField")
                             .withPlayer(player, PlayerForm.UNFOGGED)
-                            .with("type", type)
+                            .with("type", type.toString())
                             .build(game));
             return;
         }
@@ -100,7 +100,7 @@ class FieldTestAcd2ButtonHandler {
                     player.getCorrectChannel(),
                     Msg.of("ac.effect.owned")
                             .withPlayer(player, PlayerForm.UNFOGGED)
-                            .with("tech", tech.getName())
+                            .with("tech", tech.localizedName(Lang.of(game)))
                             .build(game));
             return;
         }
@@ -111,7 +111,7 @@ class FieldTestAcd2ButtonHandler {
                 player.getCorrectChannel(),
                 Msg.of("ac.effect.gained")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("tech", tech.getName())
+                        .with("tech", tech.localizedName(Lang.of(game)))
                         .build(game));
     }
 }

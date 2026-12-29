@@ -6,7 +6,6 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.planet.PlanetService;
@@ -26,10 +25,7 @@ public class PlanetRefreshAll extends GameStateSubcommand {
         Player player = getPlayer();
         PlanetService.refreshAllPlanets(player);
         MessageHelper.sendMessageToEventChannel(
-                event,
-                Msg.of("planet.planets.readiedAll")
-                        .withPlayer(player, PlayerForm.REPRESENTATION)
-                        .build(player));
+                event, Msg.of("planet.planets.readiedAll").withPlayer(player).build(player));
     }
 
     @Override
