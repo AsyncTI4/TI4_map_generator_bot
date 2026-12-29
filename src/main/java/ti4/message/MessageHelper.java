@@ -889,7 +889,7 @@ public class MessageHelper {
             return;
         }
 
-        EnglishLeakCounter.check(channel, messageText, buttons);
+        EnglishLeakCounter.check(channel, messageText, buttons, embeds);
 
         if (channel instanceof GuildMessageChannel guildChannel) {
             try {

@@ -40,11 +40,12 @@ public enum ModelType {
             "text",
             "notes",
             "flavorText"),
-    AGENDA("agendas", Mapper::getAgenda, AgendaModel::getName, "text1", "text2"),
-    PROMISSORY_NOTE("promissory_notes", Mapper::getPromissoryNote, PromissoryNoteModel::getName, "shortName", "text"),
+    AGENDA("agendas", Mapper::getAgenda, AgendaModel::getName, "target", "text1", "text2", "notes"),
+    PROMISSORY_NOTE(
+            "promissory_notes", Mapper::getPromissoryNote, PromissoryNoteModel::getName, "shortName", "text", "notes"),
     SECRET_OBJECTIVE("secret_objectives", Mapper::getSecretObjective, SecretObjectiveModel::getName, "text", "notes"),
-    PUBLIC_OBJECTIVE("public_objectives", Mapper::getPublicObjective, PublicObjectiveModel::getName, "text"),
-    RELIC("relics", Mapper::getRelic, RelicModel::getName, "shortName", "text", "flavorText"),
+    PUBLIC_OBJECTIVE("public_objectives", Mapper::getPublicObjective, PublicObjectiveModel::getName, "text", "notes"),
+    RELIC("relics", Mapper::getRelic, RelicModel::getName, "shortName", "text", "notes", "flavorText"),
     EXPLORE("explores", Mapper::getExplore, ExploreModel::getName, "text", "flavorText"),
     RULE(
             "rules",
@@ -57,7 +58,7 @@ public enum ModelType {
             "fieldText2",
             "fieldTitle3",
             "fieldText3"),
-    TECHNOLOGY("technologies", Mapper::getTech, TechnologyModel::getName, "shortName", "text"),
+    TECHNOLOGY("technologies", Mapper::getTech, TechnologyModel::getName, "shortName", "text", "notes"),
     UNIT("units", Mapper::getUnit, UnitModel::getName, "ability", "notes"),
     PLANET(
             "planets",
@@ -80,15 +81,17 @@ public enum ModelType {
             "unlock",
             "abilityName",
             "text",
+            "notes",
             "flavorText"),
     FACTION("factions", Mapper::getFaction, FactionModel::getFactionName, "shortName", "wikiURL", "lore", "quotes"),
     STRATEGY_CARD("strategy_cards", Mapper::getStrategyCard, StrategyCardModel::getName, "primary", "secondary"),
-    ABILITY("abilities", Mapper::getAbility, AbilityModel::getName, "shortName", "text"),
+    ABILITY("abilities", Mapper::getAbility, AbilityModel::getName, "shortName", "text", "notes"),
     SYSTEM("systems", TileHelper::getTileById, TileModel::getNameNullSafe),
-    GALACTIC_EVENT("galactic_events", Mapper::getGalacticEvent, GalacticEventModel::getName, "text", "flavorText"),
-    BREAKTHROUGH("breakthroughs", Mapper::getBreakthrough, BreakthroughModel::getName, "shortName", "text"),
+    GALACTIC_EVENT(
+            "galactic_events", Mapper::getGalacticEvent, GalacticEventModel::getName, "text", "notes", "flavorText"),
+    BREAKTHROUGH("breakthroughs", Mapper::getBreakthrough, BreakthroughModel::getName, "shortName", "text", "notes"),
     ATTACHMENT("attachments", Mapper::getAttachmentInfo, AttachmentModel::getName),
-    GENERIC_CARD("genericcards", id -> Mapper.getGenericCards().get(id), GenericCardModel::getName, "text"),
+    GENERIC_CARD("genericcards", id -> Mapper.getGenericCards().get(id), GenericCardModel::getName, "text", "notes"),
     COLOR("colors", Mapper::getColor, ColorModel::getName);
 
     private final String dataFolder;

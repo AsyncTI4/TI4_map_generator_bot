@@ -12,6 +12,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PublicObjectiveModel;
@@ -41,7 +42,7 @@ class PeekPublicObjectiveDeck extends GameStateSubcommand {
         for (int i = 0; i < count && i < publicObjectiveDeck.size(); i++) {
             String publicObjectiveId = publicObjectiveDeck.get(i);
             PublicObjectiveModel publicObjective = Mapper.getPublicObjective(publicObjectiveId);
-            publicObjectiveEmbedMessages.add(publicObjective.getRepresentationEmbed(true));
+            publicObjectiveEmbedMessages.add(publicObjective.getRepresentationEmbed(true, Lang.of(game)));
         }
 
         Player player = getPlayer();

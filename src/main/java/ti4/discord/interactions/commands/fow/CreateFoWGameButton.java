@@ -63,7 +63,9 @@ class CreateFoWGameButton extends Subcommand {
 
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
-                "createFoWGameChannels", Msg.of("fow.createFoWGame.createFowGame.button"), Lang.of(event, null)));
+                "createFoWGameChannels",
+                Msg.of("fow.createFoWGame.createFowGame.button"),
+                Lang.forChannel(event.getChannel())));
 
         StringBuilder buttonMsg = new StringBuilder("## Game Fun Name: " + gameFunName.replace(":", ""));
         buttonMsg

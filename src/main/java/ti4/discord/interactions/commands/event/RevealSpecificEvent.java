@@ -13,6 +13,7 @@ import ti4.helpers.Constants;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
+import ti4.message.EmbedMessages;
 import ti4.message.MessageHelper;
 import ti4.model.EventModel;
 import ti4.model.Mapper;
@@ -52,7 +53,7 @@ class RevealSpecificEvent extends GameStateSubcommand {
     private static void revealEvent(GenericInteractionCreateEvent event, MessageChannel channel, String eventID) {
         EventModel eventModel = Mapper.getEvent(eventID);
         if (eventModel != null) {
-            channel.sendMessageEmbeds(eventModel.getRepresentationEmbed(false, null, Lang.of(event, null)))
+            EmbedMessages.create(channel, eventModel.getRepresentationEmbed(false, null, Lang.of(event, null)))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
         } else {
             MessageHelper.sendMessageToEventChannel(

@@ -9,6 +9,7 @@ import ti4.draft.DraftItem;
 import ti4.game.Game;
 import ti4.helpers.PatternHelper;
 import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.DraftErrataModel;
 import ti4.model.FactionModel;
 import ti4.model.Mapper;
@@ -96,7 +97,7 @@ public class PNDraftItem extends DraftItem {
 
     @JsonIgnore
     @Override
-    public String getNotes() {
-        return getPn().getNotes();
+    public String getNotes(SupportedLanguage language) {
+        return getPn().localizedNotes(language);
     }
 }

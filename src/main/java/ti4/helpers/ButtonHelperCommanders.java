@@ -198,7 +198,7 @@ public class ButtonHelperCommanders {
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                player.getRepresentationUnfogged() + " use buttons to discard.",
+                Msg.of("common.discard").withPlayer(player, PlayerForm.UNFOGGED).build(game),
                 ActionCardHelper.getDiscardActionCardButtons(player, false));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -255,8 +255,8 @@ public class ButtonHelperCommanders {
             return;
         }
         StringBuilder summary = new StringBuilder(
-                player.getRepresentation() + " you could potentially use Vera Khage, the Veldyr Commander,"
-                        + " to ignore one prerequisite for these technologies (the bot did not check if you have the prerequisites otherwise):\n");
+                        Msg.of("leader.veldyr.summary").withPlayer(player).build(Lang.of(player)))
+                .append('\n');
         List<String> techsSummed = getVeldyrCommanderTechs(player, game, false);
         for (String tech : techsSummed) {
             TechnologyModel model = Mapper.getTech(tech);

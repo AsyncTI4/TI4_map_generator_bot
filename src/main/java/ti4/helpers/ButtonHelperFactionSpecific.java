@@ -5643,7 +5643,7 @@ public final class ButtonHelperFactionSpecific {
 
     private static Msg quashedMessage(Player player, int tokensBefore, boolean usedScepter) {
         Msg paid = usedScepter
-                ? Msg.of("faction.quash.paidWithScepter").with("relic", Arg.raw(RelicHelper.sillySpelling()))
+                ? Msg.of("faction.quash.paidWithScepter").with("scrambledScepter", Arg.raw(RelicHelper.sillySpelling()))
                 : Msg.of("faction.agendaOtherHasBeenQuash")
                         .with("before", tokensBefore)
                         .with("after", (tokensBefore - 1));

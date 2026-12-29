@@ -50,6 +50,7 @@ import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
+import ti4.message.EmbedMessages;
 import ti4.message.GameMessage;
 import ti4.message.GameMessageManager;
 import ti4.message.GameMessageType;
@@ -1661,8 +1662,7 @@ public final class ButtonHelperSCs {
                         .withPlayer(player, PlayerForm.FACTION_EMOJI)
                         .build(game));
         PublicObjectiveModel po = Mapper.getPublicObjective(objID);
-        player.getCardsInfoThread()
-                .sendMessageEmbeds(po.getRepresentationEmbed(Lang.of(player)))
+        EmbedMessages.create(player.getCardsInfoThread(), po.getRepresentationEmbed(Lang.of(player)))
                 .queue(m -> m.pin().queue(Consumers.nop(), BotLogger::catchRestError));
         buttons.add(Buttons.green("cutTape_" + objID, Msg.of("scs.options.reveal.button"), Lang.of(game)));
         buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
@@ -1778,9 +1778,9 @@ public final class ButtonHelperSCs {
         if (buttonID.contains("scepterE")) {
             MessageHelper.sendMessageToChannel(
                     channel,
-                    Msg.of("scs.options.exhausted")
+                    Msg.of("scs.options.scepterExhausted")
                             .withPlayer(player, PlayerForm.UNFOGGED)
-                            .with("name", RelicHelper.sillySpelling())
+                            .with("scrambledScepter", RelicHelper.sillySpelling())
                             .with("card", Helper.getSCName(scNum, game))
                             .build(game));
             player.addExhaustedRelic("emelpar");

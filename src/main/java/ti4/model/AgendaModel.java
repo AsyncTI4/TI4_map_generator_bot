@@ -132,6 +132,14 @@ public class AgendaModel implements ModelInterface, EmbeddableModel {
         };
     }
 
+    private String localizedTarget(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.AGENDA, alias, "target", String.valueOf(target), language);
+    }
+
+    public String localizedNotes(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.AGENDA, alias, "notes", notes, language);
+    }
+
     public String localizedName(SupportedLanguage language) {
         return Mapper.getLocalizedText().field(ModelType.AGENDA, alias, "name", name, language);
     }
@@ -152,7 +160,7 @@ public class AgendaModel implements ModelInterface, EmbeddableModel {
         sb.append('\n');
 
         sb.append("> ")
-                .append(heading(String.valueOf(type), String.valueOf(target), language))
+                .append(heading(String.valueOf(type), localizedTarget(language), language))
                 .append('\n');
         if (!getText1().isEmpty()) {
             sb.append("> ").append(displayText1(language, "**")).append('\n');
@@ -161,7 +169,7 @@ public class AgendaModel implements ModelInterface, EmbeddableModel {
             sb.append("> ").append(displayText2(language, "**")).append('\n');
         }
         if (notes != null) {
-            sb.append("> -# [").append(notes).append("]\n");
+            sb.append("> -# [").append(localizedNotes(language)).append("]\n");
         }
         if (footnote() != null) sb.append(footnote());
 
@@ -197,7 +205,7 @@ public class AgendaModel implements ModelInterface, EmbeddableModel {
         }
 
         // DESCRIPTION
-        StringBuilder text = new StringBuilder(heading(getType(), getTarget(), language)).append('\n');
+        StringBuilder text = new StringBuilder(heading(getType(), localizedTarget(language), language)).append('\n');
         if (!getText1().isEmpty()) {
             text.append(displayText1(language, "__**")).append('\n');
         }
@@ -205,7 +213,7 @@ public class AgendaModel implements ModelInterface, EmbeddableModel {
             text.append(displayText2(language, "__**")).append('\n');
         }
         if (notes != null) {
-            text.append("-# [").append(notes).append("]\n");
+            text.append("-# [").append(localizedNotes(language)).append("]\n");
         }
         eb.setDescription(text.toString());
 

@@ -20,6 +20,7 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
+import ti4.message.EmbedMessages;
 import ti4.message.MessageHelper;
 import ti4.model.GenericCardModel;
 import ti4.model.Mapper;
@@ -384,7 +385,7 @@ public final class DiscordantStarsHelper {
                 player.getRepresentation() + " drew " + count + " red back tiles from this list:\n> "
                         + tileToPullFromUnshuffled);
 
-        event.getMessageChannel().sendMessageEmbeds(tileEmbeds).queue(Consumers.nop(), BotLogger::catchRestError);
+        EmbedMessages.create(event.getMessageChannel(), tileEmbeds).queue(Consumers.nop(), BotLogger::catchRestError);
         if (ids.size() == 1) {
             ButtonHelper.starChartStep1(game, player, ids.getFirst());
         }
@@ -425,7 +426,7 @@ public final class DiscordantStarsHelper {
                 event.getMessageChannel(),
                 Msg.of("homebrew.discordantStars.useMapAddTileAdd").build(game));
 
-        event.getMessageChannel().sendMessageEmbeds(tileEmbeds).queue(Consumers.nop(), BotLogger::catchRestError);
+        EmbedMessages.create(event.getMessageChannel(), tileEmbeds).queue(Consumers.nop(), BotLogger::catchRestError);
         if (ids.size() == 1) {
             ButtonHelper.starChartStep1(game, player, ids.getFirst());
 

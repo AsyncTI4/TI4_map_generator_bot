@@ -195,7 +195,7 @@ class SelfPlaySecondSweepTextTest extends BaseTi4Test {
         Msg gained = Msg.of("tech.entropicScar.gained")
                 .with("player", P)
                 .with("tech", "Neuroglaive")
-                .with("relic", "Scepter of Emelpar")
+                .with("scrambledScepter", "Scepter of Emelpar")
                 .with("before", 3)
                 .with("after", 2);
         assertBoth(

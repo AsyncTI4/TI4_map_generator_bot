@@ -18,6 +18,7 @@ import ti4.helpers.omega_phase.PriorityTrackHelper.PriorityTrackMode;
 import ti4.helpers.omega_phase.VoiceOfTheCouncilHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.message.EmbedMessages;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.CardEmojis;
@@ -223,8 +224,8 @@ public class HomebrewService {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(), Msg.of("setup.homebrew.result.refracture"), game);
                 if (reference != null) {
-                    event.getMessageChannel()
-                            .sendMessageEmbeds(reference.getRepresentationEmbed(true))
+                    EmbedMessages.create(
+                                    event.getMessageChannel(), reference.getRepresentationEmbed(true, Lang.of(game)))
                             .queue();
                 }
             }

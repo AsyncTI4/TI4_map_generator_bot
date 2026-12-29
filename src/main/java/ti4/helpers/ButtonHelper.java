@@ -144,6 +144,7 @@ import ti4.image.map.MapRenderPipeline;
 import ti4.image.tile.SystemContextImage;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
+import ti4.message.EmbedMessages;
 import ti4.message.MessageHelper;
 import ti4.model.ColorModel;
 import ti4.model.ExploreModel;
@@ -6036,8 +6037,7 @@ public class ButtonHelper {
                                 .with("back", "blue")
                                 .with("tiles", tileString),
                         game);
-                event.getMessageChannel()
-                        .sendMessageEmbeds(tileEmbeds)
+                EmbedMessages.create(event.getMessageChannel(), tileEmbeds)
                         .queue(Consumers.nop(), BotLogger::catchRestError);
                 newTileID = ids.getFirst();
             } else {
@@ -6069,8 +6069,7 @@ public class ButtonHelper {
                                 .with("tiles", tileToPullFromUnshuffled.toString()),
                         game);
 
-                event.getMessageChannel()
-                        .sendMessageEmbeds(tileEmbeds)
+                EmbedMessages.create(event.getMessageChannel(), tileEmbeds)
                         .queue(Consumers.nop(), BotLogger::catchRestError);
 
                 newTileID = ids.getFirst();
@@ -8800,8 +8799,7 @@ public class ButtonHelper {
                                 .with("ping", game.getPing())
                                 .with("stage", 1),
                         game);
-                game.getMainGameChannel()
-                        .sendMessageEmbeds(po.getRepresentationEmbed(Lang.of(game)))
+                EmbedMessages.create(game.getMainGameChannel(), po.getRepresentationEmbed(Lang.of(game)))
                         .queue(m -> m.pin().queue(Consumers.nop(), BotLogger::catchRestError));
                 return;
             }
@@ -8820,8 +8818,7 @@ public class ButtonHelper {
                                 .with("ping", game.getPing())
                                 .with("stage", 2),
                         game);
-                game.getMainGameChannel()
-                        .sendMessageEmbeds(po.getRepresentationEmbed(Lang.of(game)))
+                EmbedMessages.create(game.getMainGameChannel(), po.getRepresentationEmbed(Lang.of(game)))
                         .queue(m -> m.pin().queue(Consumers.nop(), BotLogger::catchRestError));
                 return;
             }

@@ -3243,17 +3243,29 @@ public final class Helper {
                 }
                 if (player.ownsUnit("ghemina_flagship_lady") && resourcelimit > 7) {
                     Button wsButton = Buttons.green(
-                            checker + placePrefix + "_lady_" + tp, "Produce The Lady", UnitEmojis.flagship);
+                            checker + placePrefix + "_lady_" + tp,
+                            Msg.of("tactical.production.produceNamed.button")
+                                    .with("unit", Arg.model(ModelType.UNIT, "ghemina_flagship_lady")),
+                            lang,
+                            UnitEmojis.flagship);
                     unitButtons.add(wsButton);
                 }
                 if (player.ownsUnit("celdauri_celagrom") && resourcelimit > 4) {
                     Button wsButton = Buttons.green(
-                            checker + placePrefix + "_celagrom_" + tp, "Produce The Celagrom", UnitEmojis.flagship);
+                            checker + placePrefix + "_celagrom_" + tp,
+                            Msg.of("tactical.production.produceNamed.button")
+                                    .with("unit", Arg.model(ModelType.UNIT, "celdauri_celagrom")),
+                            lang,
+                            UnitEmojis.flagship);
                     unitButtons.add(wsButton);
                 }
                 if (player.ownsUnit("thrones_aurelion") && resourcelimit > 5) {
                     Button wsButton = Buttons.green(
-                            checker + placePrefix + "_aurelion_" + tp, "Produce Aurelion", UnitEmojis.flagship);
+                            checker + placePrefix + "_aurelion_" + tp,
+                            Msg.of("tactical.production.produceNamed.button")
+                                    .with("unit", Arg.model(ModelType.UNIT, "thrones_aurelion")),
+                            lang,
+                            UnitEmojis.flagship);
                     unitButtons.add(wsButton);
                 }
                 UnitModel deep = player.getPriorityUnitByAsyncID("thedeep", null);
@@ -3355,7 +3367,8 @@ public final class Helper {
                 && !"factorylease".equalsIgnoreCase(warfareNOtherstuff)) {
             unitButtons.add(Buttons.blue(
                     player.factionButtonChecker() + "desperadoDestroyer_" + tile.getPosition(),
-                    "Place Desperado Destroyer",
+                    Msg.of("homebrew.desperados.placeDestroyer.button"),
+                    lang,
                     FactionEmojis.nokar));
         }
         if (!"arboCommander".equalsIgnoreCase(warfareNOtherstuff)

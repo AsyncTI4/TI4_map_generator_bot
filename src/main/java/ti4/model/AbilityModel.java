@@ -106,7 +106,7 @@ public class AbilityModel implements ModelInterface, EmbeddableModel {
 
         description = Mapper.getLocalizedText().field(ModelType.ABILITY, id, "text", description, language);
         if (notes != null) {
-            description += "\n-# [" + notes + "]";
+            description += "\n-# [" + localizedNotes(language) + "]";
         }
 
         eb.setDescription(description);
@@ -122,6 +122,10 @@ public class AbilityModel implements ModelInterface, EmbeddableModel {
 
         eb.setColor(Color.black);
         return eb.build();
+    }
+
+    public String localizedNotes(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.ABILITY, id, "notes", notes, language);
     }
 
     public String localizedName(SupportedLanguage language) {

@@ -17,12 +17,14 @@ import ti4.game.Player;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
-import ti4.service.emoji.MiscEmojis;
+import ti4.model.PlanetModel;
 import ti4.service.emoji.PlanetEmojis;
 
 abstract class PlanetAddRemove extends GameStateSubcommand {
@@ -61,7 +63,8 @@ abstract class PlanetAddRemove extends GameStateSubcommand {
                 .toList());
 
         Player player = getPlayer();
-        MessageHelper.sendMessageToEventChannel(event, getActionHeaderMessage(player));
+        MessageHelper.sendMessageToEventChannel(
+                event, actionHeader(player, planetIDs.size()).build(getGame()));
 
         for (String planetID : planetIDs) {
             parseParameter(event, player, planetID, getGame());
@@ -117,46 +120,32 @@ abstract class PlanetAddRemove extends GameStateSubcommand {
 
     protected abstract void doAction(GenericInteractionCreateEvent event, Player player, String techID, Game game);
 
-    private String getActionHeaderMessage(Player player) {
-        String message = player.getRepresentation();
-        return switch (getName()) {
-            case Constants.PLANET_ADD -> message + " added planet(s):";
-            case Constants.PLANET_REMOVE -> message + " removed planet(s):";
-            case Constants.PLANET_EXHAUST -> message + " exhausted planet(s):";
-            case Constants.PLANET_REFRESH -> message + " readied planet(s):";
-            case Constants.PLANET_EXHAUST_ABILITY -> message + " exhausted the legendary ability:";
-            case Constants.PLANET_REFRESH_ABILITY -> message + " readied the legendary ability:";
-            default -> "";
+    private Msg actionHeader(Player player, int count) {
+        String key = switch (getName()) {
+            case Constants.PLANET_ADD -> "planet.planets.added";
+            case Constants.PLANET_REMOVE -> "planet.planets.removed";
+            case Constants.PLANET_EXHAUST -> "planet.planets.exhausted";
+            case Constants.PLANET_REFRESH -> "planet.planets.readied";
+            case Constants.PLANET_EXHAUST_ABILITY -> "planet.planets.abilityExhausted";
+            case Constants.PLANET_REFRESH_ABILITY -> "planet.planets.abilityReadied";
+            default -> throw new IllegalStateException("No header for " + getName());
         };
+        return Msg.of(key).withPlayer(player).with("count", count);
     }
 
     private String resolvePlanetMessage(String planet) {
-        if (Constants.PLANET_EXHAUST_ABILITY.equals(getName())) {
-            return switch (planet) {
-                case "hopesend" ->
-                    PlanetEmojis.HopesEnd + "" + MiscEmojis.LegendaryPlanet
-                            + " _Imperial Arms Vault_: You may exhaust this card at the end of your turn to place 1 mech from your reinforcements on any planet you control, or draw 1 action card";
-                case "primor" ->
-                    PlanetEmojis.Primor + "" + MiscEmojis.LegendaryPlanet
-                            + " _The Atrament_: You may exhaust this card at the end of your turn to place up to 2 infantry from your reinforcements on any planet you control";
-                case "mallice" ->
-                    PlanetEmojis.Mallice + "" + MiscEmojis.LegendaryPlanet
-                            + " _Exterrix Headquarters_: You may exhaust this card at the end of your turn to gain 2 trade goods or convert all of your commodities into trade goods";
-                case "mirage" ->
-                    MiscEmojis.LegendaryPlanet
-                            + " _Mirage Flight Academy_: You may exhaust this card at the end of your turn to place up to 2 fighters from your reinforcements in any system that contains 1 or more of your ships";
-                default -> planet;
-            };
-        }
-        if (Constants.PLANET_REFRESH_ABILITY.equals(getName())) {
-            return switch (planet) {
-                case "hopesend" -> PlanetEmojis.HopesEnd + "" + MiscEmojis.LegendaryPlanet + " _Imperial Arms Vault_";
-                case "primor" -> PlanetEmojis.Primor + "" + MiscEmojis.LegendaryPlanet + " _The Atrament_";
-                case "mallice" -> PlanetEmojis.Mallice + "" + MiscEmojis.LegendaryPlanet + " _Exterrix Headquarters_";
-                case "mirage" -> MiscEmojis.LegendaryPlanet + " _Mirage Flight Academy_";
-                default -> planet;
-            };
-        }
-        return Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, getGame());
+        return switch (getName()) {
+            case Constants.PLANET_EXHAUST_ABILITY -> legendaryAbility(planet, true);
+            case Constants.PLANET_REFRESH_ABILITY -> legendaryAbility(planet, false);
+            default -> Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, getGame());
+        };
+    }
+
+    private String legendaryAbility(String planetId, boolean includeText) {
+        PlanetModel planet = Mapper.getPlanet(planetId);
+        if (planet == null || planet.getLegendaryAbilityName() == null) return planetId;
+        SupportedLanguage language = Lang.of(getGame());
+        String name = PlanetEmojis.getPlanetEmoji(planetId) + planet.getLegendaryNameRepresentation(language);
+        return includeText ? name + ": " + planet.localizedLegendaryAbilityText(language) : name;
     }
 }

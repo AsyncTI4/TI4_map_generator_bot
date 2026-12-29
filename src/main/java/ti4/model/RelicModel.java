@@ -79,6 +79,10 @@ public class RelicModel implements ModelInterface, EmbeddableModel {
         return Mapper.getLocalizedText().field(ModelType.RELIC, alias, "text", text, language);
     }
 
+    public String localizedNotes(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.RELIC, alias, "notes", notes, language);
+    }
+
     public String localizedName(SupportedLanguage language) {
         return Mapper.getLocalizedText().field(ModelType.RELIC, alias, "name", name, language);
     }
@@ -133,7 +137,7 @@ public class RelicModel implements ModelInterface, EmbeddableModel {
 
         eb.setDescription(localizedText(language));
         if (notes != null) {
-            eb.setDescription(localizedText(language) + "\n-# [" + notes + "]");
+            eb.setDescription(localizedText(language) + "\n-# [" + localizedNotes(language) + "]");
         }
         if (automation != null) eb.appendDescription("\n" + automation.cardLine(automationNotes));
         String flavor = Mapper.getLocalizedText().flavorText(ModelType.RELIC, alias, flavourText, language);
@@ -157,7 +161,8 @@ public class RelicModel implements ModelInterface, EmbeddableModel {
                     .with("source", String.valueOf(source))
                     .build(language));
         }
-        if (isFakeRelic()) footer.append("\nNOTE: NOT ACTUALLY A RELIC");
+        if (isFakeRelic())
+            footer.append('\n').append(Msg.of("common.embed.notARelic").build(language));
         if (!footer.isEmpty()) eb.setFooter(footer.toString());
 
         return eb.build();

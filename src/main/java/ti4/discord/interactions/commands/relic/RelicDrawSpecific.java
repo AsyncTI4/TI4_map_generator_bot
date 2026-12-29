@@ -11,6 +11,7 @@ import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.RelicHelper;
 import ti4.helpers.thundersedge.TeHelperUnits;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -51,7 +52,7 @@ class RelicDrawSpecific extends GameStateSubcommand {
         }
         message += ".";
         MessageHelper.sendMessageToChannelWithEmbed(
-                event.getMessageChannel(), message, relicModel.getRepresentationEmbed(false, true));
+                event.getMessageChannel(), message, relicModel.getRepresentationEmbed(false, true, Lang.of(game)));
         RelicHelper.resolveDrawnRelicEffects(event, game, player, relicID);
         TeHelperUnits.serveIconoclastDeployAbility(game, player);
     }

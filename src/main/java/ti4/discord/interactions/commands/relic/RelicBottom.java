@@ -7,6 +7,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -39,7 +40,7 @@ class RelicBottom extends GameStateSubcommand {
         String message = "Put _" + relicModel.getName() + "_ on the bottom of the relic deck.";
 
         MessageHelper.sendMessageToChannelWithEmbed(
-                event.getMessageChannel(), message, relicModel.getRepresentationEmbed(false, true));
+                event.getMessageChannel(), message, relicModel.getRepresentationEmbed(false, true, Lang.of(game)));
     }
 
     @Override

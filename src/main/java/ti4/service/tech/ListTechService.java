@@ -168,7 +168,7 @@ public class ListTechService {
                         .withPlayer(player)
                         .with("tech", model.getNameRepresentation(Lang.of(game)))
                         .with("scepter", Arg.yesNo(scepter))
-                        .with("relic", scepter ? RelicHelper.sillySpelling() : "")
+                        .with("scrambledScepter", scepter ? RelicHelper.sillySpelling() : "")
                         .with("before", tokensBefore)
                         .with("after", tokensBefore - 1)
                         .build(game);

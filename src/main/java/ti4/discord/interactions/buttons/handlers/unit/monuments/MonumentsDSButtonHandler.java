@@ -1475,7 +1475,8 @@ public class MonumentsDSButtonHandler {
         }
         return Buttons.gray(
                 player.factionButtonChecker() + PRODUCE_FLORZEN_STASIS_FIGHTER + tile.getPosition(),
-                "Produce 1 Fighter to Stasis",
+                Msg.of("homebrew.corsairsCove.produceFighter.button"),
+                game,
                 UnitEmojis.fighter);
     }
 

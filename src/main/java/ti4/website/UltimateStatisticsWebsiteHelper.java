@@ -8,7 +8,7 @@ import lombok.experimental.UtilityClass;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import org.apache.commons.lang3.StringUtils;
-import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.json.JsonMapperManager;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -57,17 +57,17 @@ public class UltimateStatisticsWebsiteHelper {
                 TIGL_CHANGE_USERNAME_FAILURE_MESSAGE);
     }
 
-    public static void sendStatisticsOptIn(StatisticOptIn request, MessageChannel channel) {
+    public static void sendStatisticsOptIn(StatisticOptIn request, MessageChannel channel, SupportedLanguage language) {
         sendJson(
                 request,
                 PLAYER_SETTINGS_URL,
                 channel,
-                playerSettingsSuccessMessage(channel),
+                playerSettingsSuccessMessage(language),
                 PLAYER_SETTINGS_FAILURE_MESSAGE);
     }
 
-    private static String playerSettingsSuccessMessage(MessageChannel channel) {
-        return Lang.forChannel(channel).isEnglish()
+    private static String playerSettingsSuccessMessage(SupportedLanguage language) {
+        return language.isEnglish()
                 ? PLAYER_SETTINGS_SUCCESS_MESSAGE + STATISTICS_SITE_INVITATION
                 : PLAYER_SETTINGS_SUCCESS_MESSAGE;
     }

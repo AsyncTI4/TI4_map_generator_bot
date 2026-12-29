@@ -280,7 +280,9 @@ public class TechnologyModel implements ModelInterface, EmbeddableModel {
                     .append(localizedText(language).replace("\n", "\n> "))
                     .append('\n');
             if (notes != null) {
-                sb.append("> -# [").append(notes.replace("\n", "\n> -# ")).append("]\n");
+                sb.append("> -# [")
+                        .append(localizedNotes(language).replace("\n", "\n> -# "))
+                        .append("]\n");
             }
         }
         return sb.toString();
@@ -292,6 +294,10 @@ public class TechnologyModel implements ModelInterface, EmbeddableModel {
 
     public String localizedText(SupportedLanguage language) {
         return Mapper.getLocalizedText().field(ModelType.TECHNOLOGY, alias, "text", text, language);
+    }
+
+    public String localizedNotes(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.TECHNOLOGY, alias, "notes", notes, language);
     }
 
     public String localizedName(SupportedLanguage language) {
@@ -327,7 +333,10 @@ public class TechnologyModel implements ModelInterface, EmbeddableModel {
         }
         description.append(localizedText(language));
         if (notes != null) {
-            description.append("\n-# [").append(notes.replace("\n", "\n-# ")).append("]\n");
+            description
+                    .append("\n-# [")
+                    .append(localizedNotes(language).replace("\n", "\n-# "))
+                    .append("]\n");
         }
         eb.setDescription(description.toString());
 

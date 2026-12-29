@@ -145,7 +145,7 @@ public class StartScenario extends GameStateSubcommand {
             MessageHelper.sendMessageToChannelWithEmbed(
                     game.getMainGameChannel(),
                     Msg.of("setup.startScenario.hacanHasBegunAuctionRelic").build(game),
-                    relic.getRepresentationEmbed());
+                    relic.getRepresentationEmbed(Lang.of(game)));
         } else {
             String tech = drawRandomFactionTech(game);
             game.setStoredValue("auctionObject", "tech_" + tech);
@@ -153,7 +153,7 @@ public class StartScenario extends GameStateSubcommand {
             MessageHelper.sendMessageToChannelWithEmbed(
                     game.getMainGameChannel(),
                     Msg.of("setup.startScenario.hacanHasBegunAuctionTechnology").build(game),
-                    relic.getRepresentationEmbed());
+                    relic.getRepresentationEmbed(false, false, Lang.of(game)));
         }
 
         for (Player p : game.getRealPlayers()) {

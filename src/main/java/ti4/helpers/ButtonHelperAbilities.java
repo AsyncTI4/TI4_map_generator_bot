@@ -126,7 +126,7 @@ public final class ButtonHelperAbilities {
         MessageHelper.sendMessageToChannelWithEmbed(
                 player.getCorrectChannel(),
                 player.getRepresentation() + " has revealed a Heist Objective.",
-                Mapper.getSecretObjective(so).getRepresentationEmbed());
+                Mapper.getSecretObjective(so).getRepresentationEmbed(Lang.of(game)));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -151,7 +151,7 @@ public final class ButtonHelperAbilities {
         MessageHelper.sendMessageToChannelWithEmbed(
                 player.getCorrectChannel(),
                 player.getRepresentation() + " has removed a Heist Objective.",
-                Mapper.getSecretObjective(so).getRepresentationEmbed());
+                Mapper.getSecretObjective(so).getRepresentationEmbed(Lang.of(game)));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -2660,7 +2660,7 @@ public final class ButtonHelperAbilities {
             player.addExhaustedRelic("emelpar");
             return Msg.of("faction.starForge.relicExhausted")
                     .withPlayer(player, PlayerForm.UNFOGGED)
-                    .with("relic", RelicHelper.sillySpelling());
+                    .with("scrambledScepter", RelicHelper.sillySpelling());
         }
         Msg spent = Msg.of("faction.starForge.tokenSpent")
                 .withPlayer(player, PlayerForm.UNFOGGED)
