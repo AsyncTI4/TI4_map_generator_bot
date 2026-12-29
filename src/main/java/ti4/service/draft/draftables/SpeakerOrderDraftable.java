@@ -15,10 +15,12 @@ import ti4.helpers.omega_phase.PriorityTrackHelper;
 import ti4.helpers.omega_phase.PriorityTrackHelper.PriorityTrackMode;
 import ti4.helpers.settingsFramework.menus.DraftSystemSettings;
 import ti4.helpers.settingsFramework.menus.SettingsMenu;
+import ti4.i18n.Msg;
 import ti4.model.MapTemplateModel;
 import ti4.model.Mapper;
 import ti4.service.draft.DraftChoice;
 import ti4.service.draft.DraftManager;
+import ti4.service.draft.DraftMessages;
 import ti4.service.draft.DraftableType;
 import ti4.service.draft.NucleusImageGeneratorService;
 import ti4.service.draft.PlayerDraftState;
@@ -76,7 +78,7 @@ public class SpeakerOrderDraftable extends SinglePickDraftable {
     public String handleCustomCommand(
             GenericInteractionCreateEvent event, DraftManager draftManager, String playerUserId, String commandKey) {
 
-        return "Unknown command: " + commandKey;
+        return DraftMessages.unknownCommand(draftManager, commandKey);
     }
 
     @Override
@@ -124,13 +126,16 @@ public class SpeakerOrderDraftable extends SinglePickDraftable {
     @Override
     public String validateState(DraftManager draftManager) {
         if (numPicks < 1) {
-            return "Number of speaker positions must be at least 1, but is: " + numPicks
-                    + ". Fix it with `/draft pickorder set_num_picks`.";
+            return Msg.of("setup.draft.problem.noPositions")
+                    .with("count", numPicks)
+                    .build(draftManager.getGame());
         }
         int numDraftPlayers = draftManager.getPlayerStates().size();
         if (numPicks < numDraftPlayers) {
-            return "Number of speaker positions (" + numPicks + ") is less than number of players drafting ("
-                    + numDraftPlayers + "). Fix it with `/draft pickorder set_num_picks`.";
+            return Msg.of("setup.draft.problem.fewPositions")
+                    .with("count", numPicks)
+                    .with("players", numDraftPlayers)
+                    .build(draftManager.getGame());
         }
         return super.validateState(draftManager);
     }
@@ -171,11 +176,11 @@ public class SpeakerOrderDraftable extends SinglePickDraftable {
     @Override
     public String applySetupMenuChoices(GenericInteractionCreateEvent event, SettingsMenu menu) {
         if (!(menu instanceof DraftSystemSettings draftSystemSettings)) {
-            return "Error: Could not find parent draft system settings.";
+            return DraftMessages.missingSettings(event);
         }
         Game game = draftSystemSettings.getGame();
         if (game == null) {
-            return "Error: Could not find game instance.";
+            return DraftMessages.missingGame(event);
         }
         initialize(draftSystemSettings.getPlayerUserIds().size());
         return null;

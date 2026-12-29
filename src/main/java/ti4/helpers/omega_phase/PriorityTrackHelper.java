@@ -7,6 +7,7 @@ import java.util.Objects;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -14,7 +15,8 @@ public final class PriorityTrackHelper {
     private PriorityTrackHelper() {}
 
     public static void PrintPriorityTrack(Game game) {
-        StringBuilder sb = new StringBuilder("**Priority Track**\n");
+        StringBuilder sb =
+                new StringBuilder(Msg.of("setup.priorityTrack.header").build(game)).append("\n");
 
         var priorityTrack = getPriorityTrack(game);
         for (var i = 0; i < priorityTrack.size(); i++) {
@@ -73,15 +75,20 @@ public final class PriorityTrackHelper {
                 if (existingIndex.isPresent()) {
                     var existingPlayer = existingIndex.get();
                     existingPlayer.setPriorityPosition(-1); // Clear the existing player's priority
-                    messageOutput += existingPlayer.getRepresentation() + " has been removed from position " + priority
-                            + " on the priority track.\n";
+                    messageOutput += Msg.of("setup.priorityTrack.displaced")
+                                    .withPlayer(existingPlayer)
+                                    .with("position", priority)
+                                    .build(game)
+                            + "\n";
                 }
             }
         } else {
             if (player.hasPriorityPosition()) {
                 // If the player already has a priority position, we don't need to assign them again
-                messageOutput += player.getRepresentation() + " is already on the priority track at position "
-                        + player.getPriorityPosition() + ".\n";
+                messageOutput += Msg.of("setup.priorityTrack.alreadyPlaced")
+                        .withPlayer(player)
+                        .with("position", player.getPriorityPosition())
+                        .build(game);
                 MessageHelper.sendMessageToChannel(game.getActionsChannel(), messageOutput);
                 return;
             }
@@ -97,8 +104,9 @@ public final class PriorityTrackHelper {
             if (priority == null) {
                 // If no empty spot was found, return early with message
                 player.setPriorityPosition(-1); // Ensure data model matches inferred state
-                messageOutput += player.getRepresentation()
-                        + " could not be placed on the priority track because no empty spot was availble.\n";
+                messageOutput += Msg.of("setup.priorityTrack.noEmptySpot")
+                        .withPlayer(player)
+                        .build(game);
                 MessageHelper.sendMessageToChannel(game.getActionsChannel(), messageOutput);
                 return;
             }
@@ -107,15 +115,19 @@ public final class PriorityTrackHelper {
         if (priority > 0) {
             // Assign the player's priority
             player.setPriorityPosition(priority);
-            messageOutput += player.getRepresentationNoPing() + " has been assigned to position " + priority
-                    + " on the priority track.";
+            messageOutput += Msg.of("setup.priorityTrack.assigned")
+                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                    .with("position", priority)
+                    .build(game);
         } else if (player.hasPriorityPosition()) {
             // If priority is -1, remove the player from the priority track
             player.setPriorityPosition(-1);
-            messageOutput += player.getRepresentation() + " has been removed from the priority track.";
+            messageOutput +=
+                    Msg.of("setup.priorityTrack.removed").withPlayer(player).build(game);
         } else {
             // The player was to be removed, but was already off the track
-            messageOutput = player.getRepresentation() + " is not on the priority track.";
+            messageOutput =
+                    Msg.of("setup.priorityTrack.notPlaced").withPlayer(player).build(game);
         }
 
         MessageHelper.sendMessageToChannel(game.getActionsChannel(), messageOutput);

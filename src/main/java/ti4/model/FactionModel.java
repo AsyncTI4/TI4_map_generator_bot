@@ -177,6 +177,10 @@ public class FactionModel implements ModelInterface, EmbeddableModel {
     }
 
     @Nullable
+    public String localizedName(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.FACTION, alias, "name", factionName, language);
+    }
+
     public String getFactionSheetMessage(SupportedLanguage language) {
         return language.isEnglish() ? getEnglishFactionSheetMessage() : getWikiHeading(language);
     }

@@ -18,6 +18,7 @@ import ti4.game.Tile;
 import ti4.helpers.DistanceTool;
 import ti4.helpers.ListHelper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.MapTemplateModel;
@@ -69,9 +70,11 @@ public class NucleusSliceGeneratorService {
         Game game = draftSpecs.getGame();
         MapTemplateModel mapTemplate = draftSpecs.getTemplate();
         if (!mapTemplate.isNucleusTemplate()) {
-            String message = "Map template " + mapTemplate.getAlias()
-                    + " is not a nucleus template, but nucleus generation was requested.";
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("setup.nucleusGeneration.notNucleusTemplate")
+                            .with("template", mapTemplate.getAlias())
+                            .build(game));
             return null;
         }
 
@@ -109,10 +112,9 @@ public class NucleusSliceGeneratorService {
         String mapTemplateId = game.getMapTemplateID();
         MapTemplateModel mapTemplate = Mapper.getMapTemplate(mapTemplateId);
         if (!mapTemplate.isNucleusTemplate()) {
-            String message = "Map template " + mapTemplate.getAlias()
-                    + " is not a nucleus template, but nucleus generation was requested.";
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
-            return new NucleusOutcome(null, "Map template is not a nucleus template.");
+            return new NucleusOutcome(
+                    null,
+                    Msg.of("setup.nucleusGeneration.notNucleusTemplate").with("template", mapTemplate.getAlias()));
         }
 
         // Under certain conditions, we should be flexible about how tiles are selected.
@@ -120,7 +122,7 @@ public class NucleusSliceGeneratorService {
         // some specific rules
         // to be flexible.
         boolean strictMode = useStrictMode(mapTemplate);
-        Map<String, Integer> failureReasons = new HashMap<>();
+        Map<Msg, Integer> failureReasons = new HashMap<>();
         for (int i = 0; i < ATTEMPTS; i++) {
             NucleusOutcome outcome = tryGenerateNucleusAndSlices(game, mapTemplate, nucleusSpecs, strictMode);
             if (outcome.slices != null) {
@@ -130,10 +132,10 @@ public class NucleusSliceGeneratorService {
             failureReasons.put(outcome.failureReason(), failureReasons.getOrDefault(outcome.failureReason(), 0) + 1);
         }
 
-        String mostCommonFailure = failureReasons.entrySet().stream()
+        Msg mostCommonFailure = failureReasons.entrySet().stream()
                 .max(Map.Entry.comparingByValue())
                 .map(Map.Entry::getKey)
-                .orElse("No registered failures");
+                .orElse(Msg.of("setup.nucleusGeneration.noReason"));
         return new NucleusOutcome(null, mostCommonFailure);
     }
 
@@ -141,7 +143,7 @@ public class NucleusSliceGeneratorService {
         return mapTemplate.getPlayerCount() + mapTemplate.getNucleusSliceCount() < 14;
     }
 
-    public record NucleusOutcome(List<MiltyDraftSlice> slices, String failureReason) {}
+    public record NucleusOutcome(List<MiltyDraftSlice> slices, Msg failureReason) {}
 
     public NucleusOutcome tryGenerateNucleusAndSlices(
             Game game, MapTemplateModel mapTemplate, NucleusSpecs nucleusSpecs, boolean strictMode) {
@@ -149,7 +151,7 @@ public class NucleusSliceGeneratorService {
         // Reset map and draft tiles
         DraftTileManager tileManager = game.getDraftTileManager();
         if (tileManager.getAll().isEmpty()) {
-            return new NucleusOutcome(null, "No draft tiles available to generate nucleus and slices.");
+            return new NucleusOutcome(null, Msg.of("setup.nucleusGeneration.noTiles"));
         }
 
         int numPlayerSlices = Math.max(mapTemplate.getPlayerCount(), nucleusSpecs.numSlices());
@@ -225,7 +227,7 @@ public class NucleusSliceGeneratorService {
                 strictMode);
 
         if (playerSlices == null) {
-            return new NucleusOutcome(null, "Failed to generate player slices; could not place all required tiles.");
+            return new NucleusOutcome(null, Msg.of("setup.nucleusGeneration.slicesNotFilled"));
         }
 
         // Remove wormholes and legendaries that weren't placed as required tiles
@@ -254,7 +256,7 @@ public class NucleusSliceGeneratorService {
                 tileManager,
                 distanceTool,
                 strictMode)) {
-            return new NucleusOutcome(null, "Failed to fill Nucleus; could not find suitable tiles.");
+            return new NucleusOutcome(null, Msg.of("setup.nucleusGeneration.nucleusNotFilled"));
         }
 
         // Make some attempts to rebalance traits. This will modify parameter objects.
@@ -264,8 +266,7 @@ public class NucleusSliceGeneratorService {
         rebalanceTraits(playerSlices, allPlacedTiles, availableTiles);
 
         // Validate map and nucleus balance
-        String failureReason =
-                validateMapAndSlices(nucleusSpecs, allPlacedTiles, playerSlices, mapTemplate, distanceTool);
+        Msg failureReason = validateMapAndSlices(nucleusSpecs, allPlacedTiles, playerSlices, mapTemplate, distanceTool);
         if (failureReason != null) {
             return new NucleusOutcome(null, failureReason);
         }
@@ -277,7 +278,7 @@ public class NucleusSliceGeneratorService {
         return new NucleusOutcome(playerSlices, null);
     }
 
-    private String validateMapAndSlices(
+    private Msg validateMapAndSlices(
             NucleusSpecs nucleusSpecs,
             List<PlacedTile> placedTiles,
             List<MiltyDraftSlice> playerSlices,
@@ -358,39 +359,38 @@ public class NucleusSliceGeneratorService {
         }
 
         if (minSliceRes < nucleusSpecs.minSliceRes()) {
-            return "A player slice has less than " + nucleusSpecs.minSliceRes() + " total optimal resource.";
+            return Msg.of("setup.nucleusGeneration.sliceResources").with("min", nucleusSpecs.minSliceRes());
         }
         if (minSliceInf < nucleusSpecs.minSliceInf()) {
-            return "A player slice has less than " + nucleusSpecs.minSliceInf() + " total optimal influence.";
+            return Msg.of("setup.nucleusGeneration.sliceInfluence").with("min", nucleusSpecs.minSliceInf());
         }
         if (minSliceSpend < nucleusSpecs.minSliceValue()) {
-            return "A player slice has less than " + nucleusSpecs.minSliceValue() + " total optimal spend.";
+            return Msg.of("setup.nucleusGeneration.sliceLow").with("min", nucleusSpecs.minSliceValue());
         }
         if (maxSliceSpend > nucleusSpecs.maxSliceValue()) {
-            return "A player slice has more than " + nucleusSpecs.maxSliceValue() + " total optimal spend.";
+            return Msg.of("setup.nucleusGeneration.sliceHigh").with("max", nucleusSpecs.maxSliceValue());
         }
         if (minSlicePlanets < nucleusSpecs.minSlicePlanets()) {
-            return "A player slice has less than " + nucleusSpecs.minSlicePlanets() + " planets.";
+            return Msg.of("setup.nucleusGeneration.fewPlanets").with("min", nucleusSpecs.minSlicePlanets());
         }
         if (maxSlicePlanets > nucleusSpecs.maxSlicePlanets()) {
-            return "A player slice has more than " + nucleusSpecs.maxSlicePlanets() + " planets.";
+            return Msg.of("setup.nucleusGeneration.manyPlanets").with("max", nucleusSpecs.maxSlicePlanets());
         }
         if (totalRedTiles < nucleusSpecs.expectedRedTiles()) {
-            return "The map has less than the expected " + nucleusSpecs.expectedRedTiles()
-                    + " red/anomaly tiles total.";
+            return Msg.of("setup.nucleusGeneration.fewRedTiles").with("min", nucleusSpecs.expectedRedTiles());
         }
         if (minCoreSpend < nucleusSpecs.minNucleusValue()) {
-            return "A core slice has less than " + nucleusSpecs.minNucleusValue() + " total optimal spend.";
+            return Msg.of("setup.nucleusGeneration.coreLow").with("min", nucleusSpecs.minNucleusValue());
         }
         if (maxCoreSpend > nucleusSpecs.maxNucleusValue()) {
-            return "A core slice has more than " + nucleusSpecs.maxNucleusValue() + " total optimal spend.";
+            return Msg.of("setup.nucleusGeneration.coreHigh").with("max", nucleusSpecs.maxNucleusValue());
         }
         if (coreSliceBalance > nucleusSpecs.maxNucleusQualityDifference()) {
-            return "The core slices are imbalanced by more than " + nucleusSpecs.maxNucleusQualityDifference()
-                    + " total optimal spend.";
+            return Msg.of("setup.nucleusGeneration.coreImbalance")
+                    .with("max", nucleusSpecs.maxNucleusQualityDifference());
         }
         if (anomaliesTouching) {
-            return "Two or more anomalies are touching.";
+            return Msg.of("setup.nucleusGeneration.anomaliesTouch");
         }
 
         // Check for errors just in case
@@ -402,12 +402,13 @@ public class NucleusSliceGeneratorService {
         for (PlacedTile pt : placedTiles) {
             if (seenTileIds.contains(pt.draftTile.getTile().getTileID())) {
                 BotLogger.warning("Tile " + pt.draftTile.getTile().getTileID() + " appears more than once.");
-                return "A tile (" + pt.draftTile.getTile().getTileID() + ") appears more than once on the map.";
+                return Msg.of("setup.nucleusGeneration.duplicateOnMap")
+                        .with("tile", pt.draftTile.getTile().getTileID());
             }
             seenTileIds.add(pt.draftTile.getTile().getTileID());
             if (seenPositions.contains(pt.mapTile.getPos())) {
                 BotLogger.warning("Map position " + pt.mapTile.getPos() + " has more than one tile placed on it.");
-                return "A map position (" + pt.mapTile.getPos() + ") has more than one tile placed on it.";
+                return Msg.of("setup.nucleusGeneration.positionTaken").with("position", pt.mapTile.getPos());
             }
             seenPositions.add(pt.mapTile.getPos());
         }
@@ -416,7 +417,8 @@ public class NucleusSliceGeneratorService {
                 if (seenTileIds.contains(dt.getTile().getTileID())) {
                     BotLogger.warning("Tile " + dt.getTile().getTileID()
                             + " appears more than once (maybe once in map, once in slice).");
-                    return "A tile (" + dt.getTile().getTileID() + ") appears more than once on the map/slices.";
+                    return Msg.of("setup.nucleusGeneration.duplicateInSlices")
+                            .with("tile", dt.getTile().getTileID());
                 }
                 seenTileIds.add(dt.getTile().getTileID());
             }
@@ -427,7 +429,7 @@ public class NucleusSliceGeneratorService {
             if (!seenPositions.contains(mapTile.getPos())) {
                 BotLogger.warning(
                         "Map position " + mapTile.getPos() + " with a nucleus number has no tile placed on it.");
-                return "A map position (" + mapTile.getPos() + ") with a nucleus number has no tile placed on it.";
+                return Msg.of("setup.nucleusGeneration.positionEmpty").with("position", mapTile.getPos());
             }
         }
 

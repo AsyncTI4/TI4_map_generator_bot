@@ -112,7 +112,9 @@ public class VisionariaSelectService {
 
     @ButtonHandler("declineVisionaria")
     private void declineVisionaria(ButtonInteractionEvent event, Game game, Player player) {
-        String msg = "declined to use _Visionaria Select_.";
+        String msg = Msg.of("faction.visionariaSelect.declined.reaction")
+                .with("name", visionariaName(game))
+                .build(game);
         respondToVisionaria(event, game, player);
         ReactionService.addReaction(event, player.getGame(), player, msg);
     }
@@ -168,7 +170,9 @@ public class VisionariaSelectService {
         }
         if (firstTime) {
             respondToVisionaria(event, game, player);
-            String msg = " is using _Visionaria Select_.";
+            String msg = Msg.of("faction.visionariaSelect.using.reaction")
+                    .with("name", visionariaName(game))
+                    .build(game);
             ReactionService.addReaction(event, player.getGame(), player, msg);
         }
     }

@@ -34,8 +34,7 @@ public class DraftManager extends DraftPlayerManager {
         this.game = game;
     }
 
-    private static final String NO_ORCHESTRATOR_MESSAGE =
-            "No orchestrator has been set for the draft. Try `/draft manage set_orchestrator`.";
+    private static final Msg NO_ORCHESTRATOR = Msg.of("setup.draft.end.noOrchestrator");
 
     private final Game game;
 
@@ -232,7 +231,7 @@ public class DraftManager extends DraftPlayerManager {
             }
         }
         if (orchestrator == null) {
-            return NO_ORCHESTRATOR_MESSAGE;
+            return NO_ORCHESTRATOR.build(game);
         }
         return orchestrator.whatsStoppingDraftStart(this);
     }
@@ -256,7 +255,7 @@ public class DraftManager extends DraftPlayerManager {
      */
     public void endDraft(GenericInteractionCreateEvent event) {
         if (orchestrator == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), NO_ORCHESTRATOR_MESSAGE);
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), NO_ORCHESTRATOR.build(game));
             return;
         }
         String blockingReason = whatsStoppingDraftEnd();
@@ -308,7 +307,7 @@ public class DraftManager extends DraftPlayerManager {
             }
         }
         if (orchestrator == null) {
-            return NO_ORCHESTRATOR_MESSAGE;
+            return NO_ORCHESTRATOR.build(game);
         }
         return orchestrator.whatsStoppingDraftEnd(this);
     }
@@ -375,7 +374,7 @@ public class DraftManager extends DraftPlayerManager {
             }
         }
         if (orchestrator == null) {
-            return NO_ORCHESTRATOR_MESSAGE;
+            return NO_ORCHESTRATOR.build(game);
         }
         return orchestrator.whatsStoppingSetup(this);
     }

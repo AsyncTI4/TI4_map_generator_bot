@@ -24,6 +24,7 @@ import ti4.model.EventModel;
 import ti4.model.Mapper;
 import ti4.model.PlanetModel;
 import ti4.model.SecretObjectiveModel;
+import ti4.service.objectives.ObjectiveNames;
 import ti4.settings.users.PlayerAreaStyle;
 
 final class LawsBandSection {
@@ -121,7 +122,7 @@ final class LawsBandSection {
             return planet.localizedName(language);
         }
         SecretObjectiveModel secret = Mapper.getSecretObjective(elected);
-        return secret == null ? Objective.secretName(elected, language) : secret.localizedName(language);
+        return secret == null ? ObjectiveNames.secretName(elected, language) : secret.localizedName(language);
     }
 
     private static List<Token> tokensOnAgenda(Game game, FogView fog, int lawNumber) {

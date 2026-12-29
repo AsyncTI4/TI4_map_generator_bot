@@ -808,8 +808,10 @@ public class StartPhaseService {
                             if (p.isRealPlayer()) {
                                 MessageHelper.sendMessageToChannel(
                                         p.getCorrectChannel(),
-                                        p.getRepresentationUnfogged() + ", units in Pulsar (" + pulsar.getPosition()
-                                                + ") were destroyed.");
+                                        Msg.of("common.pulsar.unitsDestroyed")
+                                                .withPlayer(p, PlayerForm.UNFOGGED)
+                                                .with("position", pulsar.getPosition())
+                                                .build(game));
                             }
                         }));
 
@@ -1056,6 +1058,12 @@ public class StartPhaseService {
         }
     }
 
+    private static String homeworkCard(Game game, ModelType type, String id) {
+        return Msg.of("status.transition.homeworkCard")
+                .with("card", Arg.model(type, id))
+                .build(game);
+    }
+
     public static void startStatusHomework(GenericInteractionCreateEvent event, Game game) {
         StatusHelper.commitStatusScoringEvent(game);
         game.setPhaseOfGame("statusHomework");
@@ -1134,7 +1142,8 @@ public class StartPhaseService {
                 Msg.of("status.end.readyFor.button").with("phase", statusEndNextPhase(game)),
                 Lang.of(game));
         if (custodiansTaken || game.isOmegaPhaseMode()) {
-            message2 += "- _Political Stability_\n- _Ancient Burial Sites_\n";
+            message2 += homeworkCard(game, ModelType.ACTION_CARD, "stability")
+                    + homeworkCard(game, ModelType.ACTION_CARD, "abs");
             boolean crownPresent = false, mawPresent = false, neuraloopPresent = false, oraclePresent = false;
             for (Player p : game.getRealPlayers()) {
                 crownPresent |= p.hasRelic("emphidia");
@@ -1142,12 +1151,14 @@ public class StartPhaseService {
                 neuraloopPresent |= p.hasRelic("neuraloop");
                 oraclePresent |= p.hasLeader("naaluHero");
             }
-            if (crownPresent) message2 += "- _The Crown of Emphidia_\n";
-            if (mawPresent) message2 += "- _Maw of Worlds_\n";
-            if (neuraloopPresent) message2 += "- _Neuraloop_\n";
+            if (crownPresent) message2 += homeworkCard(game, ModelType.RELIC, "emphidia");
+            if (mawPresent) message2 += homeworkCard(game, ModelType.RELIC, "mawofworlds");
+            if (neuraloopPresent) message2 += homeworkCard(game, ModelType.RELIC, "neuraloop");
             if (oraclePresent) message2 += Msg.of("status.transition.oracle").build(game);
         } else {
-            message2 += "- _Political Stability_\n- _Summit_\n- _Manipulate Investments_\n";
+            message2 += homeworkCard(game, ModelType.ACTION_CARD, "stability")
+                    + homeworkCard(game, ModelType.ACTION_CARD, "summit")
+                    + homeworkCard(game, ModelType.ACTION_CARD, "investments");
         }
         message2 += Msg.of("status.transition.ready")
                 .with("button", passOnAbilities.getLabel())

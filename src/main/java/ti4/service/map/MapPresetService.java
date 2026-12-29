@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -44,7 +45,7 @@ public class MapPresetService {
 
         String ph = "-1"; // placeholder string. Either will never exist or will be a hyperlane added later
         String home = "0g"; // Home system placeholder
-        String error = "Not enough slices for selected preset, or slices are improperly formatted";
+        String error = Msg.of("setup.mapPreset.invalidSlices").build(game);
         switch (template) {
             case "Solo (1 slice)" -> {
                 if (s1 == null) {

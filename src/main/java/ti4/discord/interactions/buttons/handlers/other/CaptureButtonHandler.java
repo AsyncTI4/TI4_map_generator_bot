@@ -6,6 +6,8 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelperFactionSpecific;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -15,8 +17,9 @@ class CaptureButtonHandler {
     public static void getReleaseButtons(ButtonInteractionEvent event, Player player, Game game) {
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
-                player.getRepresentationUnfogged()
-                        + ", you may release units one at a time with the buttons. Reminder that captured units may only be released as part of an ability or a transaction.",
+                Msg.of("common.releaseCaptured.reminder")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(player),
                 ButtonHelperFactionSpecific.getReleaseButtons(player, game));
     }
 }

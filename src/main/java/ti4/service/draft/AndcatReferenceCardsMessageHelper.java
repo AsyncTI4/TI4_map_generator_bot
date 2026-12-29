@@ -379,7 +379,9 @@ public class AndcatReferenceCardsMessageHelper {
         }
         String[] tokens = commandKey.split("_");
         if (tokens.length > 2) {
-            return "Invalid assign command: " + commandKey;
+            return Msg.of("setup.draft.packages.invalidAssign")
+                    .with("command", commandKey)
+                    .build(draftManager.getGame());
         }
         String setupPart = tokens[0];
 
@@ -414,7 +416,7 @@ public class AndcatReferenceCardsMessageHelper {
         }
         ReferenceCardPackage refPackage = draftable.getPackageByChoiceKey(playerChoiceKey);
         if (refPackage == null) {
-            return "Cannot find reference card package for your pick.";
+            return Msg.of("setup.draft.packages.notFound").build(draftManager.getGame());
         }
         if (refPackage.choicesFinal() != null && refPackage.choicesFinal()) {
             return DraftButtonService.USER_MISTAKE_PREFIX
@@ -460,7 +462,9 @@ public class AndcatReferenceCardsMessageHelper {
 
         String factionAlias = tokens[1];
         if (factionAlias == null || factionAlias.isEmpty()) {
-            return "Invalid faction alias in command: " + commandKey;
+            return Msg.of("setup.draft.packages.invalidFaction")
+                    .with("command", commandKey)
+                    .build(draftManager.getGame());
         }
         if (refPackage.factions().stream().noneMatch(f -> f.equals(factionAlias))) {
             return DraftButtonService.USER_MISTAKE_PREFIX

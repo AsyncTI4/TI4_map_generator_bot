@@ -1302,7 +1302,9 @@ public class ButtonHelper {
             Helper.removePlayerPermissionsToGameChannel(event.getGuild(), channel, player.getUserID());
         }
         deleteMessage(event);
-        MessageHelper.sendMessageToChannel(game.getActionsChannel(), "Removed Permissions");
+        MessageHelper.sendMessageToChannel(
+                game.getActionsChannel(),
+                Msg.of("common.removeViewPermissions.done").build(game));
     }
 
     @ButtonHandler("resolveAlliancePlanetTrade_")
@@ -3924,7 +3926,11 @@ public class ButtonHelper {
     public static void draw7AC(Player p1, Game game, ButtonInteractionEvent event, String buttonID) {
         ActionCardHelper.drawActionCards(p1, 7 - p1.getActionCards().size());
         deleteMessage(event);
-        MessageHelper.sendMessageToChannel(p1.getCorrectChannel(), p1.getRepresentationNoPing() + " drew up to 7 AC.");
+        MessageHelper.sendMessageToChannel(
+                p1.getCorrectChannel(),
+                Msg.of("common.drewUpToSeven")
+                        .withPlayer(p1, PlayerForm.REPRESENTATION_NO_PING)
+                        .build(game));
     }
 
     @ButtonHandler("claimMMBoon")

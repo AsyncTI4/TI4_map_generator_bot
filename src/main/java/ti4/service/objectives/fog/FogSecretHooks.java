@@ -21,6 +21,11 @@ import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.SecretObjectiveModel;
@@ -42,8 +47,6 @@ public class FogSecretHooks {
     static final String DECIDING_WORD = "decidingwordfog";
     static final int LONG_RANGE_RECON_SYSTEMS = 3;
     static final int CONSENSUS_OTHER_VOTERS = 2;
-    private static final String ONLY_IF_YOU_WIN =
-            "\n**Only press Score if you win this combat, with your own units surviving it.**";
 
     static final String SIGHT_KEY = "fogSecretSight";
     static final String FOUND_KEY = "fogSecretFound";
@@ -82,11 +85,7 @@ public class FogSecretHooks {
         }
         if (holdsAny(player, APPEAR_FROM_NOWHERE)
                 && appearedNextToUnwatchingHome(game, player, activeTile, movedFrom)) {
-            offerScore(
-                    game,
-                    player,
-                    APPEAR_FROM_NOWHERE,
-                    "your ships arrived next to a home system from space its owner was not watching.");
+            offerScore(game, player, APPEAR_FROM_NOWHERE, Msg.of("fow.secretObjective.appearFromNowhere"));
         }
     }
 
@@ -144,24 +143,15 @@ public class FogSecretHooks {
         String position = tile.getPosition();
         boolean winnerIsActive = winner == game.getActivePlayer();
         if (winnerIsActive && struckFromTheFog(game, winner, loser)) {
-            offerScoreIfWon(
-                    game,
-                    winner,
-                    STRIKE_FROM_FOG,
-                    "the enemy fleet fell after you struck from systems your opponent could not see.");
+            offerScoreIfWon(game, winner, STRIKE_FROM_FOG, Msg.of("fow.secretObjective.strikeFromFog"));
         }
         if (winnerIsActive && wasUnknownAtStart(game, winner, position)) {
-            offerScoreIfWon(
-                    game, winner, INTO_THE_UNKNOWN, "the enemy fleet fell in a system you had not found before.");
+            offerScoreIfWon(game, winner, INTO_THE_UNKNOWN, Msg.of("fow.secretObjective.unknownSpaceCombat"));
         }
         if (loser.isRealPlayer()
                 && holdsAny(winner, BLIND_THEM)
                 && !FogSight.visible(game, loser).contains(position)) {
-            offerScore(
-                    game,
-                    winner,
-                    BLIND_THEM,
-                    "you destroyed the last ships of a player, who can no longer see that system.");
+            offerScore(game, winner, BLIND_THEM, Msg.of("fow.secretObjective.blindThem"));
         }
     }
 
@@ -184,7 +174,7 @@ public class FogSecretHooks {
                                 .filter(p -> p != active)
                                 .noneMatch(p -> FoWHelper.playerHasUnitsOnPlanet(p, planet)));
         if (wonAPlanet) {
-            offerScoreIfWon(game, active, INTO_THE_UNKNOWN, "the defenders fell in a system you had not found before.");
+            offerScoreIfWon(game, active, INTO_THE_UNKNOWN, Msg.of("fow.secretObjective.unknownGroundCombat"));
         }
     }
 
@@ -193,7 +183,7 @@ public class FogSecretHooks {
             if (watcher == loser || watcher == winner || !holdsAny(watcher, WITNESS_THE_FALL)) continue;
             if (FoWHelper.playerHasUnitsInSystem(watcher, tile)) continue;
             if (!FogSight.visible(game, watcher).contains(tile.getPosition())) continue;
-            offerScore(game, watcher, WITNESS_THE_FALL, "you watched a space combat in which a fleet was wiped out.");
+            offerScore(game, watcher, WITNESS_THE_FALL, Msg.of("fow.secretObjective.witnessTheFall"));
         }
     }
 
@@ -203,11 +193,7 @@ public class FogSecretHooks {
         Tile tile = game.getTileFromPlanet(planet);
         if (tile == null || !tile.getPosition().equals(game.getActiveSystem())) return;
         if (wasUnknownAtStart(game, player, tile.getPosition())) {
-            offerScore(
-                    game,
-                    player,
-                    INTO_THE_UNKNOWN,
-                    "you gained control of a planet in a system you had not found before.");
+            offerScore(game, player, INTO_THE_UNKNOWN, Msg.of("fow.secretObjective.unknownPlanet"));
         }
         if (holdsAny(player, SILENT_LANDING)) {
             game.setStoredValue(LANDED_KEY + player.getFaction(), tile.getPosition());
@@ -234,7 +220,7 @@ public class FogSecretHooks {
                     game,
                     player,
                     LONG_RANGE_RECON,
-                    "you found " + newlyFound.size() + " new systems during that tactical action.");
+                    Msg.of("fow.secretObjective.longRangeRecon").with("count", newlyFound.size()));
         }
     }
 
@@ -242,11 +228,7 @@ public class FogSecretHooks {
         String landed = game.getStoredValue(LANDED_KEY + player.getFaction());
         if (landed.isEmpty() || !holdsAny(player, SILENT_LANDING)) return;
         if (!FogSight.seenByAny(FogSight.visionOfOthers(game, player), landed)) {
-            offerScore(
-                    game,
-                    player,
-                    SILENT_LANDING,
-                    "you took a planet and ended your tactical action unseen by every other player.");
+            offerScore(game, player, SILENT_LANDING, Msg.of("fow.secretObjective.silentLanding"));
         }
     }
 
@@ -264,20 +246,16 @@ public class FogSecretHooks {
         List<Player> winningVoters = new ArrayList<>(winningVotes(game, outcome).keySet());
         if (isConsensus(game, outcome)) {
             for (Player voter : winningVoters) {
-                offerScoreEveryTime(
-                        voter, JOIN_THE_CONSENSUS, "every vote cast on that agenda went to the outcome you backed.");
+                offerScoreEveryTime(voter, JOIN_THE_CONSENSUS, Msg.of("fow.secretObjective.joinTheConsensus"));
             }
         }
         for (Player kingmaker : kingmakers(game, outcome)) {
-            offerScoreEveryTime(kingmaker, KINGMAKER, "your votes decided that agenda.");
+            offerScoreEveryTime(kingmaker, KINGMAKER, Msg.of("fow.secretObjective.kingmaker"));
         }
         if (opposingVotes(game, outcome) == 0) return;
         for (Player voter : winningVoters) {
             if (recordReadTheRoom(game, voter) >= 2) {
-                offerScoreEveryTime(
-                        voter,
-                        READ_THE_ROOM,
-                        "you voted for the contested elected outcome of both agendas this agenda phase.");
+                offerScoreEveryTime(voter, READ_THE_ROOM, Msg.of("fow.secretObjective.readTheRoom"));
             }
         }
     }
@@ -323,7 +301,7 @@ public class FogSecretHooks {
         if (!inPlay(game)) return;
         Player speaker = game.getSpeaker();
         if (speaker != null && holdsAny(speaker, DECIDING_WORD)) {
-            offerScoreEveryTime(speaker, DECIDING_WORD, "as the speaker, you broke the tie on that agenda.");
+            offerScoreEveryTime(speaker, DECIDING_WORD, Msg.of("fow.secretObjective.decidingWord"));
         }
     }
 
@@ -377,36 +355,43 @@ public class FogSecretHooks {
         return Arrays.stream(soIDs).anyMatch(unscored::containsKey);
     }
 
-    static void offerScore(Game game, Player holder, String soID, String reason) {
+    static void offerScore(Game game, Player holder, String soID, Msg reason) {
         if (!markOnce(game, soID + "+" + (holder == null ? "" : holder.getFaction()))) return;
         offerScoreEveryTime(holder, soID, reason);
     }
 
-    private static void offerScoreIfWon(Game game, Player holder, String soID, String reason) {
+    private static void offerScoreIfWon(Game game, Player holder, String soID, Msg reason) {
         if (!markOnce(game, soID + "+" + holder.getFaction())) return;
-        offerScoreEveryTime(holder, soID, reason, ONLY_IF_YOU_WIN);
+        offerScoreEveryTime(holder, soID, reason, true);
     }
 
-    static void offerScoreEveryTime(Player holder, String soID, String reason) {
-        offerScoreEveryTime(holder, soID, reason, "");
+    static void offerScoreEveryTime(Player holder, String soID, Msg reason) {
+        offerScoreEveryTime(holder, soID, reason, false);
     }
 
-    private static void offerScoreEveryTime(Player holder, String soID, String reason, String condition) {
+    private static void offerScoreEveryTime(Player holder, String soID, Msg reason, boolean onlyIfCombatWon) {
         if (!holdsAny(holder, soID)) return;
         SecretObjectiveModel so = Mapper.getSecretObjective(soID);
         if (so == null) return;
+        SupportedLanguage language = Lang.of(holder);
         List<Button> buttons = List.of(
                 Buttons.green(
                         holder.factionButtonChecker()
                                 + Constants.SO_SCORE_FROM_HAND
                                 + holder.getSecretsUnscored().get(soID),
-                        "Score " + so.getName(),
+                        Msg.of("fow.secretObjective.score.button").with("objective", so.localizedName(language)),
+                        language,
                         CardEmojis.SecretObjective),
-                Buttons.red(holder.factionButtonChecker() + "deleteButtons", "Decline"));
+                Buttons.red(
+                        holder.factionButtonChecker() + "deleteButtons", Msg.of("common.decline.button"), language));
         MessageHelper.sendMessageToChannelWithButtons(
                 holder.getCardsInfoThread(),
-                holder.getRepresentationUnfogged() + ", " + reason + " You may score _" + so.getName() + "_."
-                        + condition,
+                Msg.of("fow.secretObjective.offer")
+                        .withPlayer(holder, PlayerForm.UNFOGGED)
+                        .with("objective", so.localizedName(language))
+                        .with("reason", reason)
+                        .with("combat", Arg.yesNo(onlyIfCombatWon))
+                        .build(language),
                 buttons);
     }
 

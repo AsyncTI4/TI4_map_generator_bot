@@ -40,6 +40,7 @@ import ti4.helpers.omega_phase.PriorityTrackHelper;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.image.card.BannerGenerator;
@@ -65,6 +66,7 @@ import ti4.service.info.SecretObjectiveInfoService;
 import ti4.service.map.PlayerAreaWarningService;
 import ti4.service.megagame.MegagameGroupService;
 import ti4.service.objectives.CustomObjective;
+import ti4.service.objectives.ObjectiveNames;
 import ti4.service.objectives.ScoreForOthersService;
 import ti4.service.objectives.ScorePublicObjectiveService;
 import ti4.service.planet.EronousPlanetService;
@@ -786,8 +788,9 @@ public final class StatusHelper {
 
                     int remaining = game.changeCommsOnPlanet(1, planet.getName());
 
-                    String msg = "A commodity was placed upon the Monument to the Ages at "
-                            + Mapper.getPlanet(planet.getName()).localizedName(Lang.of(game)) + ".";
+                    String msg = Msg.of("common.status.monumentCommodity")
+                            .with("planet", Arg.model(ModelType.PLANET, planet.getName()))
+                            .build(game);
                     // TODO FOG LEAK: unconditionally reveals this planet's identity/location to
                     // game.getMainGameChannel()
                     // even in FoW games, regardless of what any player has actually explored. Should route through a
@@ -973,17 +976,17 @@ public final class StatusHelper {
             }
             if (poName != null) {
                 Integer value = objective.getValue();
+                String label = "(" + value + ") " + ObjectiveNames.name(key, Lang.of(game));
                 Button objectiveButton;
                 if (poStatus == 0) { // Stage 1 Objectives
-                    objectiveButton = Buttons.green(
-                            prefix + Constants.PO_SCORING + value, "(" + value + ") " + poName, CardEmojis.Public1alt);
+                    objectiveButton =
+                            Buttons.green(prefix + Constants.PO_SCORING + value, label, CardEmojis.Public1alt);
                     poButtons1.add(objectiveButton);
                 } else if (poStatus == 1) { // Stage 2 Objectives
-                    objectiveButton = Buttons.blue(
-                            prefix + Constants.PO_SCORING + value, "(" + value + ") " + poName, CardEmojis.Public2alt);
+                    objectiveButton = Buttons.blue(prefix + Constants.PO_SCORING + value, label, CardEmojis.Public2alt);
                     poButtons2.add(objectiveButton);
                 } else { // Other Objectives
-                    objectiveButton = Buttons.gray(prefix + Constants.PO_SCORING + value, "(" + value + ") " + poName);
+                    objectiveButton = Buttons.gray(prefix + Constants.PO_SCORING + value, label);
                     poButtonsCustom.add(objectiveButton);
                 }
             }

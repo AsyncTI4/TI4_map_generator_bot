@@ -3636,8 +3636,9 @@ public final class Helper {
                         "startMoyinsChosen", Msg.of("common.moyinsChosen.button"), Lang.of(game), FactionEmojis.Yin));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        player.getRepresentationUnfogged()
-                                + " if you made a destroyer, you may use this to place 1 fighter using the _Moyin's Chosen_ ability.",
+                        Msg.of("common.moyinsChosen.offer")
+                                .withPlayer(player, PlayerForm.UNFOGGED)
+                                .build(game),
                         unitButtons2);
             } else {
                 unitButtons.add(Buttons.gray(
