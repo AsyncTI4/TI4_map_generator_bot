@@ -8,6 +8,7 @@ import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.MycoharmoniesHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -92,6 +93,7 @@ public class CheiranTechHandler {
         player.resetProducedUnits();
         player.setProducedUnit(parts[1] + "_" + tile.getPosition() + "_space", 1);
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
+        if (player.hasTech("resarby")) buttons.add(MycoharmoniesHandler.paymentButton(player));
         for (UnitHolder holder : tile.getUnitHolders().values()) {
             for (UnitKey key : holder.getUnitKeys()) {
                 UnitModel unit = player.unitBelongsToPlayer(key) ? player.getUnitFromUnitKey(key) : null;

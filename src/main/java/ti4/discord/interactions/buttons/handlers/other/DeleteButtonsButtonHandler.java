@@ -28,6 +28,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirRootCardHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.valdyrjur.ValdyrjurAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.valdyrjur.ValdyrjurLeadersHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.MycoharmoniesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.WarEconomiesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.ardentia.ArdentiaAbilityHandler;
@@ -187,6 +188,11 @@ class DeleteButtonsButtonHandler {
                     && !game.getStoredValue("amalgAmount").isEmpty()) {
                 editedMessage = Helper.buildSpentThingsMessage(player, game, "res");
             }
+            if (kind == DoneButtonKind.EXHAUSTING
+                    && player.getSpentThingsThisWindow().contains(MycoharmoniesHandler.DISCOUNT)) {
+                editedMessage = Helper.buildSpentThingsMessage(
+                        player, game, buttonID.contains("freelancers") ? "freelancers" : "res");
+            }
             if (kind != DoneButtonKind.PRODUCING) {
                 ButtonHelper.sendMessageToRightStratThread(player, game, editedMessage, buttonID);
             }
@@ -288,6 +294,10 @@ class DeleteButtonsButtonHandler {
                         player.getSpentThingsThisWindow().contains(WarEconomiesHandler.PRODUCTION_MARKER);
 
                 List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
+                if (player.hasTech("resarby")
+                        && !player.getCurrentProducedUnits().isEmpty()) {
+                    buttons.add(MycoharmoniesHandler.paymentButton(player));
+                }
 
                 if (player.hasTechReady("htp")
                         && !"muaatagent".equalsIgnoreCase(buttonID)
