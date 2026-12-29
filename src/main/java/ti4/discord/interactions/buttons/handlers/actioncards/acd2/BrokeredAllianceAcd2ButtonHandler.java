@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
+import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
@@ -66,35 +67,64 @@ class BrokeredAllianceAcd2ButtonHandler {
         game.setStoredValue(REVEALED_KEY_PREFIX + player.getFaction(), commander);
         game.setStoredValue(REFUSED_KEY_PREFIX + player.getFaction(), "");
 
-        List<Button> buttons = new ArrayList<>();
-        for (Player other : game.getRealPlayers()) {
-            if (other == player) continue;
-            String suffix = "_" + player.getFaction();
-            buttons.add(Buttons.green(
-                    other.factionButtonChecker() + "brokeredAllianceAllow" + suffix,
-                    Msg.of("ac.effect.allow.button").with("name", other.getFlexibleDisplayName()),
-                    Lang.of(game)));
-            buttons.add(Buttons.red(
-                    other.factionButtonChecker() + "brokeredAllianceRefuse" + suffix,
-                    Msg.of("ac.effect.refuse.button").with("name", other.getFlexibleDisplayName()),
-                    Lang.of(game)));
-        }
         MessageHelper.sendMessageToChannelWithEmbed(
                 game.getActionsChannel(),
                 Msg.of("ac.effect.revealed")
-                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("player", anonymousInFog(player))
                         .build(game),
-                Mapper.getLeader(commander).getRepresentationEmbed(false, true, false, false, false, Lang.of(game)));
-        if (buttons.isEmpty()) {
+                allianceEmbed(game, commander));
+        List<Player> others =
+                game.getRealPlayers().stream().filter(other -> other != player).toList();
+        if (others.isEmpty()) {
             purgeAndGainTokens(player, game, commander);
             return;
         }
+        if (game.isFowMode()) {
+            others.forEach(other -> askPrivately(game, player, other, commander));
+        } else {
+            askPublicly(game, player, others);
+        }
+    }
+
+    private static void askPublicly(Game game, Player acting, List<Player> others) {
+        List<Button> buttons = others.stream()
+                .flatMap(other -> decisionButtons(game, acting, other, other.getFlexibleDisplayName()).stream())
+                .toList();
         MessageHelper.sendMessageToChannelWithButtons(
-                game.getActionsChannel(),
-                Msg.of("ac.effect.permission")
-                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .build(game),
-                buttons);
+                game.getActionsChannel(), permissionRequest(acting).build(game), buttons);
+    }
+
+    private static void askPrivately(Game game, Player acting, Player other, String commander) {
+        MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
+                other.getCorrectChannel(),
+                permissionRequest(acting).build(game),
+                List.of(allianceEmbed(game, commander)),
+                decisionButtons(game, acting, other, other.getFactionNameOrColor()));
+    }
+
+    private static List<Button> decisionButtons(Game game, Player acting, Player other, String name) {
+        String suffix = "_" + acting.getFaction();
+        return List.of(
+                Buttons.green(
+                        other.factionButtonChecker() + "brokeredAllianceAllow" + suffix,
+                        Msg.of("ac.effect.allow.button").with("name", name),
+                        Lang.of(game)),
+                Buttons.red(
+                        other.factionButtonChecker() + "brokeredAllianceRefuse" + suffix,
+                        Msg.of("ac.effect.refuse.button").with("name", name),
+                        Lang.of(game)));
+    }
+
+    private static Msg permissionRequest(Player acting) {
+        return Msg.of("ac.effect.permission").withPlayer(acting, PlayerForm.ACTOR_OR_ANON);
+    }
+
+    private static Arg.Value anonymousInFog(Player player) {
+        return Arg.playerOrFog(player, Arg.FOG_SOMEONE_CAPITAL);
+    }
+
+    private static MessageEmbed allianceEmbed(Game game, String commander) {
+        return Mapper.getLeader(commander).getRepresentationEmbed(false, true, false, false, false, Lang.of(game));
     }
 
     @ButtonHandler("brokeredAllianceAllow_")
@@ -102,20 +132,27 @@ class BrokeredAllianceAcd2ButtonHandler {
         Player acting = game.getPlayerFromColorOrFaction(buttonID.substring("brokeredAllianceAllow_".length()));
         if (acting == null || acting == player) return;
         String commander = game.getStoredValue(REVEALED_KEY_PREFIX + acting.getFaction());
-        if (commander.isBlank()) return;
+        if (commander.isBlank()) {
+            deletePrivateRequest(game, event);
+            return;
+        }
         clearState(game, acting);
         ButtonHelper.deleteMessage(event);
 
         acting.addLeader(commander);
         game.addFakeCommander(commander);
         acting.getLeader(commander).ifPresent(leader -> leader.setLocked(false));
+        Msg allowed = Msg.of("ac.effect.allowed")
+                .with("player", anonymousInFog(player))
+                .with("leader", Mapper.getLeader(commander).localizedName(Lang.of(game)));
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
-                Msg.of("ac.effect.allowed")
-                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("acting", Arg.player(acting, PlayerForm.REPRESENTATION_NO_PING))
-                        .with("leader", Mapper.getLeader(commander).localizedName(Lang.of(game)))
+                allowed.with("acting", Arg.player(acting, PlayerForm.ACTOR_OR_ANON))
                         .build(game));
+        if (game.isFowMode()) {
+            MessageHelper.sendMessageToCorrectChannel(
+                    acting, allowed.with("acting", Arg.player(acting, PlayerForm.UNFOGGED)));
+        }
     }
 
     @ButtonHandler("brokeredAllianceRefuse_")
@@ -123,7 +160,10 @@ class BrokeredAllianceAcd2ButtonHandler {
         Player acting = game.getPlayerFromColorOrFaction(buttonID.substring("brokeredAllianceRefuse_".length()));
         if (acting == null || acting == player) return;
         String commander = game.getStoredValue(REVEALED_KEY_PREFIX + acting.getFaction());
-        if (commander.isBlank()) return;
+        if (commander.isBlank()) {
+            deletePrivateRequest(game, event);
+            return;
+        }
 
         Set<String> refused = new LinkedHashSet<>(split(game.getStoredValue(REFUSED_KEY_PREFIX + acting.getFaction())));
         refused.add(player.getFaction());
@@ -131,17 +171,22 @@ class BrokeredAllianceAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
                 Msg.of("ac.effect.refused")
-                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("player", anonymousInFog(player))
                         .build(game));
+        deletePrivateRequest(game, event);
 
         boolean everyoneRefused = game.getRealPlayers().stream()
                 .filter(other -> other != acting)
                 .allMatch(other -> refused.contains(other.getFaction()));
         if (everyoneRefused) {
-            ButtonHelper.deleteMessage(event);
+            if (!game.isFowMode()) ButtonHelper.deleteMessage(event);
             clearState(game, acting);
             purgeAndGainTokens(acting, game, commander);
         }
+    }
+
+    private static void deletePrivateRequest(Game game, ButtonInteractionEvent event) {
+        if (game.isFowMode()) ButtonHelper.deleteMessage(event);
     }
 
     private static void purgeAndGainTokens(Player player, Game game, String commander) {
