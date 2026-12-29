@@ -1962,7 +1962,7 @@ public final class ButtonHelperActionCards {
         AgendaHelper.sendTopAgendaToCardsInfoSkipCovert(game, player, 3);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Msg.of("ac.resolve.insiderInformation.sent")
+                Msg.of("common.topAgendaCardsSent")
                         .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                         .build(player));
         ButtonHelper.deleteMessage(event);
@@ -3222,7 +3222,7 @@ public final class ButtonHelperActionCards {
         FoWHelper.notifyActorAndAffectedElsePublic(
                 game,
                 player,
-                Msg.of("ac.resolve.reparations.exhausted")
+                Msg.of("ac.resolve.uprising.exhaustedActor")
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("planet", planetRep)
                         .build(player),
@@ -3231,7 +3231,7 @@ public final class ButtonHelperActionCards {
                         .withPlayer(p2, PlayerForm.UNFOGGED)
                         .with("planet", planetRep)
                         .build(p2),
-                Msg.of("ac.resolve.reparations.exhausted")
+                Msg.of("ac.resolve.uprising.exhaustedActor")
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("planet", planetRep)
                         .build(player));

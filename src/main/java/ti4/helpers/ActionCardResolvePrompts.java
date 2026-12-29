@@ -92,7 +92,7 @@ public final class ActionCardResolvePrompts {
     }
 
     public String strategyCardLabel(int sc, String name) {
-        return text(Msg.of("ac.resolve.strategyCard.button").with("sc", sc).with("name", name));
+        return text(Msg.of("ac.resolve.strategyCard.button").with("number", sc).with("name", name));
     }
 
     public String withPlayerText(Msg msg) {

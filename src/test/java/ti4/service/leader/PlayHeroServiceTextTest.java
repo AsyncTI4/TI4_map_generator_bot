@@ -59,7 +59,7 @@ class PlayHeroServiceTextTest extends BaseTi4Test {
                 .isEqualTo(message + ", you do not need to pay for these units.");
         assertThat(en("leader.playHero.sanction.produce", Map.of("production", 3, "cabalCommander", "yes")))
                 .isEqualTo(message
-                        + "\nYou also have the That Which Molds Flesh, the Vuil'raith commander, which allows you to produce 2 fighters/infantry that don't count towards PRODUCTION limit."
+                        + "\nYou also have That Which Molds Flesh, the Vuil'raith commander, which allows you to produce 2 fighters/infantry that don't count towards PRODUCTION limit."
                         + ", you do not need to pay for these units.");
     }
 

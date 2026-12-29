@@ -3044,8 +3044,7 @@ public final class ButtonHelperModifyUnits {
                         shroadedFleets.add(Buttons.declineDeleteButtons(Lang.of(game)));
                         MessageHelper.sendMessageToChannelWithButtons(
                                 event.getChannel(),
-                                Msg.of("combat.crimsonHero.placeShipLowercaseHero")
-                                        .build(player),
+                                Msg.of("combat.crimsonHero.placeShip").build(player),
                                 shroadedFleets);
                     }
                     if (tile2 != null

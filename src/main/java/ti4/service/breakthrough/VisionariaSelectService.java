@@ -135,7 +135,7 @@ public class VisionariaSelectService {
                     Buttons.green("increase_strategy_cc", Msg.of("common.gain1StrategyToken.button"), Lang.of(game));
             Button doneGainingCC = DoneButtonKind.GAINING_CC.red("spitItOut", Lang.of(game));
             game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
-            String message = Msg.of("common.agenda.currentCommandTokensGainCommandTokens")
+            String message = Msg.of("common.currentCommandTokensGainCommandTokens")
                     .withPlayer(player, PlayerForm.UNFOGGED)
                     .with("tokens", player.getCCRepresentation())
                     .build(player);

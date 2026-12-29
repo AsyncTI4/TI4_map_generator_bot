@@ -253,7 +253,7 @@ public final class Helper {
 
     public static void giveMeBackMyAgendaButtons(Game game) {
         List<Button> proceedButtons = new ArrayList<>();
-        Msg msg = Msg.of("agenda.helpButtons.restored");
+        Msg msg = Msg.of("agenda.reveal.helpButtons");
         proceedButtons.add(Buttons.red("proceedToVoting", Msg.of("common.skipWaiting.button"), Lang.of(game)));
         proceedButtons.add(Buttons.transaction(Lang.of(game)));
         proceedButtons.add(Buttons.eraseMyVote(Lang.of(game)));
@@ -3162,8 +3162,8 @@ public final class Helper {
                 }
                 Button ff1Button = Buttons.green(
                         player.factionButtonChecker() + placePrefix + "_fighter_" + tile.getPosition(),
-                        Msg.of("tactical.production.spaceFighter.button")
-                                .with("tile", tile.getPosition())
+                        Msg.of("common.produce1FighterIn.button")
+                                .with("system", tile.getPosition())
                                 .build(game),
                         FactionEmojis.Saar);
                 unitButtons.add(ff1Button);

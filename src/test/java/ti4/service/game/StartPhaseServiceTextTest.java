@@ -21,8 +21,8 @@ class StartPhaseServiceTextTest extends BaseTi4Test {
     @Test
     void scepterPlayButtonMatches() {
         PromissoryNoteModel scepter = Mapper.getPromissoryNote("scepter");
-        assertThat(Msg.of("transaction.pn.play.button")
-                        .with("pn", scepter.localizedName(SupportedLanguage.EN))
+        assertThat(Msg.of("common.play.button")
+                        .with("card", scepter.localizedName(SupportedLanguage.EN))
                         .build(SupportedLanguage.EN))
                 .isEqualTo("Play " + scepter.getName());
     }

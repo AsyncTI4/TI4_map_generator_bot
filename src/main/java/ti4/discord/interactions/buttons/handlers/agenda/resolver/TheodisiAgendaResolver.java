@@ -164,7 +164,7 @@ public class TheodisiAgendaResolver implements AgendaResolver {
                 .filter(planet -> isEligibleMinisterRelationsPlanet(game, strategyCardOwner, planet))
                 .map(planet -> Buttons.green(
                         player.factionButtonChecker() + MINISTER_RELATIONS_PLACE + planet + "|" + scNum,
-                        Msg.of("agenda.theodisiAgendaResolver.placeInfantryOn.button")
+                        Msg.of("common.placeInfantryOn.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                                 .build(game)))
                 .toList();

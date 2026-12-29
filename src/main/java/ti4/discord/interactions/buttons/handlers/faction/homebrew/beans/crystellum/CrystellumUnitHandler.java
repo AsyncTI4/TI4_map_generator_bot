@@ -100,7 +100,7 @@ public class CrystellumUnitHandler {
                 .map(Planet::getName)
                 .map(planetName -> Buttons.green(
                         player.factionButtonChecker() + PLACE_REFRACTUM_DEPLOY + tile.getPosition() + "|" + planetName,
-                        Msg.of("homebrew.crystellumUnit.placeOn.button")
+                        Msg.of("homebrew.placeOn.button")
                                 .with("planet", Helper.getPlanetRepresentation(planetName, game))
                                 .build(game),
                         UnitEmojis.mech))
@@ -366,8 +366,8 @@ public class CrystellumUnitHandler {
                 .sorted(Comparator.comparing(Tile::getPosition))
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + SHARD_SWARM_SYSTEM + tile.getPosition(),
-                        Msg.of("homebrew.crystellumLeaders.choose.button")
-                                .with("system", tile.getRepresentationForButtons(game, player))
+                        Msg.of("common.choose.button")
+                                .with("name", tile.getRepresentationForButtons(game, player))
                                 .build(game)))
                 .toList();
     }

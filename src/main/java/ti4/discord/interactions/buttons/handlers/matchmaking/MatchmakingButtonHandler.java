@@ -234,7 +234,7 @@ public class MatchmakingButtonHandler {
                 Buttons.green(QUEUE_FOR_GAME_BUTTON_ID, Msg.of("setup.queue.play"), language),
                 Buttons.red(LEAVE_QUEUE_BUTTON_ID, Msg.of("setup.queue.leave"), language),
                 Buttons.blue(VIEW_QUEUE_BUTTON_ID, Msg.of("setup.queue.view"), language),
-                Buttons.green(FORM_GROUP_BUTTON_ID, Msg.of("setup.queue.group"), language),
+                Buttons.green(FORM_GROUP_BUTTON_ID, Msg.of("setup.queue.form"), language),
                 Buttons.gray(ADDITIONAL_SETTINGS_BUTTON_ID, Msg.of("setup.queue.settings"), language));
     }
 

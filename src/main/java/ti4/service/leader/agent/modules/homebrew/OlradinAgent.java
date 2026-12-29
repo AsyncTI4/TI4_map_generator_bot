@@ -35,7 +35,7 @@ public final class OlradinAgent extends TargetedAgent {
                 .map(planet -> Buttons.green(
                         ownedStepId(target, READY_PREFIX + planet, use.viaYssaril()),
                         Msg.of("common.ready.button")
-                                .with("planet", Helper.getPlanetRepresentation(planet, use.game()))
+                                .with("name", Helper.getPlanetRepresentation(planet, use.game()))
                                 .build(target)))
                 .toList();
         return AgentOutcome.offer(

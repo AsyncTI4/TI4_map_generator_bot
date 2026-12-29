@@ -135,7 +135,7 @@ public class JotunnBreakthroughHandler {
                 .filter(planet -> isEligibleSource(game, player, planet))
                 .map(planet -> Buttons.green(
                         player.factionButtonChecker() + SELECT_SOURCE + planet.getName(),
-                        Msg.of("homebrew.jotunnBreakthrough.movePdsFrom.button")
+                        Msg.of("homebrew.movePdsFrom.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                 .build(game),
                         FactionEmojis.jotunn))

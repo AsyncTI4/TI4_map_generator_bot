@@ -193,7 +193,7 @@ public class QuantumEntanglerService {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + buttonPrefix + i,
                         Msg.of("common.choose.button")
-                                .with("card", relic.localizedName(Lang.of(player)))
+                                .with("name", relic.localizedName(Lang.of(player)))
                                 .build(player)));
             }
         }

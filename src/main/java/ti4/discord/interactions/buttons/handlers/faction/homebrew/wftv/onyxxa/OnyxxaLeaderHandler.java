@@ -209,9 +209,9 @@ public class OnyxxaLeaderHandler {
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game),
                 target,
-                Msg.of("homebrew.onyxxaLeader.placed1OfYourCommandTokens")
+                Msg.of("homebrew.placed1OfYourCommandTokens")
                         .withPlayer(target, PlayerForm.UNFOGGED)
-                        .with("foWHelper", FoWHelper.actorOrAnon(game, player, "someone"))
+                        .with("actor", FoWHelper.actorOrAnon(game, player, "someone"))
                         .with("system", tile.getRepresentationForButtons(game, target))
                         .build(game));
         if (firstPlacement) {

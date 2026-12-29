@@ -20,7 +20,7 @@ public class StartTurnMessages {
     }
 
     public static Msg playStrategyCardButton(String strategyCardName) {
-        return Msg.of("turn.startButtons.playStrategyCard.button").with("strategyCard", strategyCardName);
+        return Msg.of("common.play.button").with("card", strategyCardName);
     }
 
     public static Msg playNumberedStrategyCardButton(String strategyCardName, int initiative) {
@@ -102,7 +102,7 @@ public class StartTurnMessages {
     }
 
     public static Msg showMapButton() {
-        return Msg.of("turn.startButtons.showMap.button");
+        return Msg.of("common.showMap.button");
     }
 
     public static Msg showPlayerAreasButton() {
@@ -148,7 +148,7 @@ public class StartTurnMessages {
     }
 
     public static Msg messageLink(String jumpLink) {
-        return Msg.of("turn.start.messageLink").with("link", jumpLink);
+        return Msg.of("common.messageLink").with("link", jumpLink);
     }
 
     public static Msg followReminder(Player pinged, String strategyCardName) {

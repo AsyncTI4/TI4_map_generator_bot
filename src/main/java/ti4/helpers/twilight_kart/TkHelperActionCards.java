@@ -466,7 +466,7 @@ public class TkHelperActionCards {
             if (ButtonHelper.checkForTechSkips(game, planet)) {
                 String id = player.factionButtonChecker() + "ordainReadyPlanet_" + planet;
                 String label = Msg.of("common.ready.button")
-                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .with("name", Helper.getPlanetRepresentation(planet, game))
                         .build(game);
                 buttons.add(Buttons.green(id, label));
             }

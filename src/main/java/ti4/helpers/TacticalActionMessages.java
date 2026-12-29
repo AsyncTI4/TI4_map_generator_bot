@@ -123,9 +123,9 @@ class TacticalActionMessages {
 
     static Msg captureUnitButton(String unit, String system, String holder) {
         boolean inSpace = "space".equals(holder);
-        String key = inSpace ? "tactical.capture.fromSpace.button" : "tactical.capture.fromPlanet.button";
+        String key = inSpace ? "tactical.capture.fromSpace.button" : "tactical.remove.fromPlanet.button";
         Msg msg = Msg.of(key).with("unit", unit).with("system", system);
-        return inSpace ? msg : msg.with("holder", StringUtils.capitalize(holder));
+        return inSpace ? msg : msg.with("planet", StringUtils.capitalize(holder));
     }
 
     static Msg capturedUnit(Player player, String unit, String holder, String system, Player captor) {

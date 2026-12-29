@@ -70,7 +70,7 @@ class StrategyCardFollowMessages {
     }
 
     static Msg currentCommandTokens(Player player) {
-        return Msg.of("common.agenda.currentCommandTokensGainCommandTokens")
+        return Msg.of("common.currentCommandTokensGainCommandTokens")
                 .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("tokens", player.getCCRepresentation());
     }
@@ -211,7 +211,7 @@ class StrategyCardFollowMessages {
     }
 
     static Msg productionPromptUnits(Player player) {
-        return Msg.of("scs.production.promptUnits").withPlayer(player);
+        return Msg.of("common.units.produce").withPlayer(player);
     }
 
     static Msg productionValue(int value) {

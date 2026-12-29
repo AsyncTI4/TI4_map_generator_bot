@@ -80,7 +80,7 @@ class LiberationAcd2ButtonHandler {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 player.factionButtonChecker() + "liberationReady_" + planet,
-                Msg.of("common.ready.button").with("planet", planetName),
+                Msg.of("common.ready.button").with("name", planetName),
                 game));
         buttons.addAll(exploreButtons);
         MessageHelper.sendMessageToChannelWithButtons(

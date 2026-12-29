@@ -64,7 +64,7 @@ class TransactionRussianTextTest {
     // Promissory note names stay English inside Russian guillemets.
     @Test
     void promissoryNotePlayLabelKeepsEnglishName() {
-        assertThat(ru(Msg.of("transaction.pn.play.button").with("pn", Arg.raw("Trade Agreement"))))
+        assertThat(ru(Msg.of("common.play.button").with("card", Arg.raw("Trade Agreement"))))
                 .isEqualTo("Разыграть «Trade Agreement»");
     }
 }

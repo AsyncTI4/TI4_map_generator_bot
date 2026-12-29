@@ -46,7 +46,7 @@ class MakeSecretIntoPO extends GameStateSubcommand {
 
         if (playerWithSO == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("command.playerNotFound").build(game));
+                    event.getChannel(), Msg.of("common.playerNotFound").build(game));
             return;
         }
         if (soName.isEmpty()) {

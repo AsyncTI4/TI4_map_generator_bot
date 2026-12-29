@@ -182,7 +182,7 @@ public class PlanetExhaustAbility extends PlanetAddRemove {
                 buttons = FaunusService.getFaunusButtons(game, player);
             }
             case "emelpar" -> {
-                output = Msg.of("planet.planetAbility.emelpar")
+                output = Msg.of("planet.emelpar.chooseComponent")
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(language);
                 buttons = EmelparService.getReadyComponentButtons(game, player);

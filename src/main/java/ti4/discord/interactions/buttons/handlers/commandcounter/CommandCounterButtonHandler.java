@@ -235,7 +235,7 @@ public class CommandCounterButtonHandler {
     public static void gainCCNoDelete(ButtonInteractionEvent event, Player player, Game game) {
         String message = "";
 
-        String message2 = Msg.of("common.agenda.currentCommandTokensGainCommandTokens")
+        String message2 = Msg.of("common.currentCommandTokensGainCommandTokens")
                 .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("tokens", player.getCCRepresentation())
                 .build(game);

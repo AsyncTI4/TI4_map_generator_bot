@@ -284,7 +284,7 @@ public final class ButtonHelperAgents {
         String pos = buttonID.replace("umbatTile_", "");
         List<Button> buttons;
         buttons = Helper.getPlaceUnitButtons(event, player, game, game.getTileByPosition(pos), "muaatagent", "place");
-        String message = Msg.of("common.muaat.produce").withPlayer(player).build(game);
+        String message = Msg.of("common.units.produce").withPlayer(player).build(game);
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -444,12 +444,10 @@ public final class ButtonHelperAgents {
         PlanetService.refreshPlanet(player, planetName);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("leader.readiedWith")
-                        .withFaction(player)
+                Msg.of("common.readiedWith")
+                        .withPlayer(player, PlayerForm.FACTION_EMOJI)
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .with(
-                                "agentLifecycle",
-                                AgentLifecycle.stepAgentName(game, player, "olradinagent", step.viaYssaril()))
+                        .with("agent", AgentLifecycle.stepAgentName(game, player, "olradinagent", step.viaYssaril()))
                         .build(game));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }

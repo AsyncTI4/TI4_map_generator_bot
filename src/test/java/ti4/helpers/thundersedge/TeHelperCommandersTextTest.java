@@ -37,8 +37,8 @@ class TeHelperCommandersTextTest extends BaseTi4Test {
                 .isEqualTo(
                         P
                                 + ", choose up to 2 ships to retreat as well as anything they may transport using Watchful Ojz, the Ral Nel commander.");
-        assertThat(en(Msg.of("leader.teCommanders.ojz.retreatTo.button").with("tile", "305")))
-                .isEqualTo("Retreat To " + "305");
+        assertThat(en(Msg.of("tactical.retreat.toSystem.button").with("system", "305")))
+                .isEqualTo("Retreat to " + "305");
         assertThat(en(Msg.of("leader.teCommanders.ojz.chooseDestination").with("player", P)))
                 .isEqualTo(P + ", please choose a destination system to send your retreating units to.");
         assertThat(en(Msg.of("leader.teCommanders.ojz.retreated")
@@ -49,10 +49,10 @@ class TeHelperCommandersTextTest extends BaseTi4Test {
         assertThat(en(Msg.of("leader.teCommanders.ojz.pickDestination.button"))).isEqualTo("Pick A Destination");
         Msg space = Msg.of("faction.teAbilities.place").with("where", "space").with("planet", "");
         for (UnitType type : new UnitType[] {UnitType.Carrier, UnitType.Infantry, UnitType.Warsun}) {
-            assertThat(en(Msg.of("leader.teCommanders.ojz.move.button")
+            assertThat(en(Msg.of("common.unitFromPlace.button")
                             .with("unit", TeHelperAbilities.unitName(type))
                             .with("place", space)))
-                    .isEqualTo(type.humanReadableName() + " From " + "Space");
+                    .isEqualTo(type.humanReadableName() + " from " + "Space");
             assertThat(en(Msg.of("common.teAbilities.survival.return.button")
                             .with("unit", TeHelperAbilities.unitName(type))
                             .with("place", space)))

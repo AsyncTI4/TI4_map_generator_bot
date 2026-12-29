@@ -184,7 +184,7 @@ final class FowSetupPanelBasics {
                 + Msg.of("fow.wizard.replace").build(game)));
         List<Button> buttons = List.of(
                 Buttons.blue(MAP_JSON_MODAL, Msg.of("fow.wizard.upload.button"), Lang.of(game)),
-                Buttons.blue(MAP_STRING_MODAL, Msg.of("fow.wizard.importString.button"), Lang.of(game)),
+                Buttons.blue(MAP_STRING_MODAL, Msg.of("fow.wizard.string.button"), Lang.of(game)),
                 Buttons.green(MAP_BUILDER, Msg.of("fow.wizard.editor.button"), Lang.of(game)),
                 Buttons.gray(MAP_DEV_TILES, "Dev: test tiles"));
         return PanelView.of(body, List.of(ActionRow.of(buttons)));
@@ -276,7 +276,7 @@ final class FowSetupPanelBasics {
         Button deal = Buttons.green(DEAL_SO, Msg.of("fow.wizard.secrets.button"), Lang.of(game));
         List<Button> buttons = List.of(
                 anyoneHasSecrets(game) ? deal.asDisabled() : deal,
-                Buttons.green(START, Msg.of("fow.wizard.play.button"), Lang.of(game)));
+                Buttons.green(START, Msg.of("fow.wizard.start.button"), Lang.of(game)));
         return PanelView.of(body, List.of(ActionRow.of(buttons)), checklist.warning());
     }
 

@@ -58,7 +58,7 @@ public class CrystellumLeadersHandler {
 
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + placePrefix + "_fighter_" + tile.getPosition(),
-                    Msg.of("homebrew.crystellumLeaders.produce1FighterIn.button")
+                    Msg.of("common.produce1FighterIn.button")
                             .with("system", tile.getRepresentationForButtons(game, player))
                             .build(game),
                     FactionEmojis.crystellum));
@@ -255,8 +255,8 @@ public class CrystellumLeadersHandler {
                 .sorted(Comparator.comparing(Tile::getPosition))
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + HERO_SYSTEM + tile.getPosition(),
-                        Msg.of("homebrew.crystellumLeaders.choose.button")
-                                .with("system", tile.getRepresentationForButtons(game, player))
+                        Msg.of("common.choose.button")
+                                .with("name", tile.getRepresentationForButtons(game, player))
                                 .build(game)))
                 .toList();
     }

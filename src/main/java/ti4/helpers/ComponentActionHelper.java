@@ -983,8 +983,8 @@ public class ComponentActionHelper {
                     Tile tile = tiles.getFirst();
                     List<Button> buttons = StartTurnService.getStartOfTurnButtons(p1, game, true, event);
                     AddUnitService.addUnits(event, tile, game, p1.getColor(), "cruiser");
-                    successMessage += Msg.of("turn.componentAction.inferno.produced")
-                            .with("cruiser", UnitEmojis.cruiser)
+                    successMessage += Msg.of("common.producedUnitInTile")
+                            .with("unit", UnitEmojis.cruiser)
                             .with("system", tile.getRepresentationForButtons(game, p1))
                             .build(game);
                     MessageHelper.sendMessageToChannel(event.getChannel(), successMessage);
@@ -1749,7 +1749,7 @@ public class ComponentActionHelper {
             case "decrypted_cartoglyph" -> DiscordantStarsHelper.drawBlueBackTiles(event, game, player, 3);
             case "throne_of_the_false_emperor" -> {
                 List<Button> buttons = new ArrayList<>();
-                buttons.add(Buttons.green("drawRelic", Msg.of("turn.actionMenu.draw.button"), Lang.of(game)));
+                buttons.add(Buttons.green("drawRelic", Msg.of("common.drawARelic.button"), Lang.of(game)));
                 buttons.add(Buttons.blue("thronePoint", Msg.of("turn.actionMenu.scoreOther.button"), Lang.of(game)));
                 buttons.add(Buttons.red("deleteButtons", Msg.of("turn.actionMenu.scoreOwn.button"), Lang.of(game)));
                 message = Msg.of("turn.actionMenu.throne").withPlayer(player).build(game);

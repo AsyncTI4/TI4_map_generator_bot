@@ -152,7 +152,7 @@ final class FowSetupPanelPlayers {
         buttons.add(Buttons.blue(DICE_MODAL, Msg.of("fow.roster.dice.button"), Lang.of(game)));
         if (!state.getDiceRolls().isEmpty()) {
             buttons.add(Buttons.green(RESOLVE_LOWEST, Msg.of("fow.roster.low.button"), Lang.of(game)));
-            buttons.add(Buttons.green(RESOLVE_MIDDLE, Msg.of("fow.roster.closest.button"), Lang.of(game)));
+            buttons.add(Buttons.green(RESOLVE_MIDDLE, Msg.of("fow.order.closest.button"), Lang.of(game)));
         }
         rows.add(ActionRow.of(buttons));
         return PanelView.of(List.of(TextDisplay.of(text.toString())), rows);

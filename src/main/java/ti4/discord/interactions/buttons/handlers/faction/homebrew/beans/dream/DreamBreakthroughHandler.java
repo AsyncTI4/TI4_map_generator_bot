@@ -82,8 +82,8 @@ public class DreamBreakthroughHandler {
         List<Button> destinationButtons = getDreamBtNexusDestinations(game, player, fromTile).stream()
                 .map(toTile -> Buttons.green(
                         "dream_bt_move_nexus_" + fromPosition + "_to_" + toTile.getPosition(),
-                        Msg.of("ac.tacticalRetreatLL.moveTo.button")
-                                .with("system", toTile.getRepresentationForButtons(game, player))
+                        Msg.of("ac.moveTo.button")
+                                .with("destination", toTile.getRepresentationForButtons(game, player))
                                 .build(game)))
                 .toList();
         String pagePrefix = "dream_bt_move_nexus_destination_" + fromPosition + "_";
@@ -123,8 +123,8 @@ public class DreamBreakthroughHandler {
         List<Button> destinationButtons = getDreamBtNexusDestinations(game, player, fromTile).stream()
                 .map(toTile -> Buttons.green(
                         "dream_bt_move_nexus_" + fromPosition + "_to_" + toTile.getPosition(),
-                        Msg.of("ac.tacticalRetreatLL.moveTo.button")
-                                .with("system", toTile.getRepresentationForButtons(game, player))
+                        Msg.of("ac.moveTo.button")
+                                .with("destination", toTile.getRepresentationForButtons(game, player))
                                 .build(game)))
                 .toList();
         NewStuffHelper.checkAndHandlePaginationChange(

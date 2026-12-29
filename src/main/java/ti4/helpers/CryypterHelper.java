@@ -51,7 +51,7 @@ import ti4.service.unit.CheckUnitContainmentService;
 public final class CryypterHelper {
     // Revised Politics SC
     public static List<Button> getCryypterSC3Buttons(int sc, SupportedLanguage lang) {
-        Button followButton = Buttons.green("sc_follow_" + sc, Msg.of("scs.follow.spendToken.button"), lang);
+        Button followButton = Buttons.green("sc_follow_" + sc, Msg.of("common.spendStrategyToken.button"), lang);
         Button noFollowButton = Buttons.blue("sc_no_follow_" + sc, Msg.of("scs.follow.notFollowing.button"), lang);
         Button drawCards = Buttons.gray(
                 "cryypterSC3Draw", Msg.of("common.cryypter.drawActionCards.button"), lang, CardEmojis.ActionCard);

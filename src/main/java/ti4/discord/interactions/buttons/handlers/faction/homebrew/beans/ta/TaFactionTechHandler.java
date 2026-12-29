@@ -45,8 +45,8 @@ public class TaFactionTechHandler {
             if (planet != null && TaAbilityHandler.planetHasAnyAttachment(tile, planetName)) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + QR_SELECT_PLANET + tile.getPosition() + "|" + planetName,
-                        Msg.of("homebrew.taFactionTech.choose.button")
-                                .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        Msg.of("common.choose.button")
+                                .with("name", Helper.getPlanetRepresentation(planetName, game))
                                 .build(game)));
             }
         }

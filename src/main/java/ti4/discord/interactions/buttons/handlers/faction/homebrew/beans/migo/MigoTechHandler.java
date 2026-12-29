@@ -33,7 +33,7 @@ public class MigoTechHandler {
         buttons.add(Buttons.green(
                 player.factionButtonChecker() + "readyPlanetWithSFL_" + planet,
                 Msg.of("common.ready.button")
-                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .with("name", Helper.getPlanetRepresentation(planet, game))
                         .build(game)));
         buttons.add(Buttons.red("deleteButtons", "Decline"));
 

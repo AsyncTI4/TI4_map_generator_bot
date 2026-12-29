@@ -93,8 +93,8 @@ public class ZephyrionLeaderHandler {
                 buttons.add(Buttons.red(
                         target.factionButtonChecker() + "zephAgentKill_" + hunterId + "_" + ship.toLowerCase() + "_"
                                 + tile.getPosition(),
-                        Msg.of("homebrew.zephyrionLeader.destroyIn.button")
-                                .with("ship", ship)
+                        Msg.of("homebrew.destroyIn.button")
+                                .with("unit", ship)
                                 .with("system", tile.getRepresentationForButtons(game, target))
                                 .build(game)));
             }
@@ -292,8 +292,8 @@ public class ZephyrionLeaderHandler {
                 destroyButtons.add(Buttons.red(
                         p2.factionButtonChecker() + "zephShipDestroy_" + faction + "_" + unitTypeString + "_"
                                 + tile.getPosition(),
-                        Msg.of("homebrew.zephyrionLeader.in.button")
-                                .with("stringUtils", StringUtils.capitalize(unitTypeString))
+                        Msg.of("common.unitInSystem.button")
+                                .with("unit", StringUtils.capitalize(unitTypeString))
                                 .with("system", tile.getRepresentationForButtons(game, p2))
                                 .build(game)));
             }

@@ -353,7 +353,7 @@ public class ExploreService {
         if (cardID == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("explore.errors.cannotExploreBare").build(player));
+                    Msg.of("explore.errors.cannotExplore").build(player));
             return;
         }
         String position_ = tile == null ? "none" : tile.getPosition();

@@ -32,7 +32,7 @@ class RelicReady extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event, Msg.of("explore.relic.command.readied").with("relic", relicName), getGame());
         } else {
-            MessageHelper.sendMessageToEventChannel(event, Msg.of("explore.relic.command.notOwnedPeriod"), getGame());
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("explore.relic.command.notOwned"), getGame());
         }
     }
 

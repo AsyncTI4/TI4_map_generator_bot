@@ -31,7 +31,7 @@ class RetrofitAcd2ButtonHandler {
                 if (tile.getSpaceUnitHolder().getUnitCount(type, player) > 0) {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "retrofitShip_" + tile.getPosition() + "_" + type.name(),
-                            Msg.of("ac.hijackAcd2.in.button")
+                            Msg.of("common.unitInSystem.button")
                                     .with(
                                             "unit",
                                             Msg.of("common.unitType.name")

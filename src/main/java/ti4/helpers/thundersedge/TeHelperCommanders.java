@@ -141,8 +141,8 @@ public class TeHelperCommanders {
             for (Tile t : tiles) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + "ojzRetreatS3_" + t.getPosition(),
-                        Msg.of("leader.teCommanders.ojz.retreatTo.button")
-                                .with("tile", t.getRepresentationForButtons(game, player)),
+                        Msg.of("tactical.retreat.toSystem.button")
+                                .with("system", t.getRepresentationForButtons(game, player)),
                         Lang.of(game)));
             }
 
@@ -234,7 +234,7 @@ public class TeHelperCommanders {
                 // otherwise, add the button
                 String id = player.factionButtonChecker() + "moveOjzRetreatS1_" + source.getPosition() + "_"
                         + uk.asyncID() + "_" + uh.getName();
-                Msg label = Msg.of("leader.teCommanders.ojz.move.button")
+                Msg label = Msg.of("common.unitFromPlace.button")
                         .with("unit", TeHelperAbilities.unitName(uk.unitType()))
                         .with("place", uhName);
                 buttons.add(Buttons.green(id, label, Lang.of(game), uk.unitEmoji()));

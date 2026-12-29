@@ -641,7 +641,7 @@ public final class ButtonHelperAbilities {
     public static List<Button> getGraceButtons(Game game, Player edyn, int scPlayed) {
         List<Button> scButtons = new ArrayList<>();
         if (!game.isMuaatManiaMode()) {
-            scButtons.add(Buttons.gray("spendAStratCC", Msg.of("faction.spendStrategyToken.button"), Lang.of(game)));
+            scButtons.add(Buttons.gray("spendAStratCC", Msg.of("common.spendStrategyToken.button"), Lang.of(game)));
         }
         if (scPlayed > 1
                 && (game.getScPlayed().get(1) == null || !game.getScPlayed().get(1))) {
@@ -2571,7 +2571,7 @@ public final class ButtonHelperAbilities {
             }
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    Msg.of("faction.addedNeutralInfantryHazardousPlanets").build(game));
+                    Msg.of("common.addedNeutralInfantryHazardousPlanets").build(game));
         }
         for (Player player : game.getRealPlayers()) {
             if (player.hasAbility("divination")) {
@@ -2634,7 +2634,7 @@ public final class ButtonHelperAbilities {
         Msg produced;
         if ("destroyer".equals(unit)) {
             AddUnitService.addUnits(event, tile, game, player.getColor(), "1 destroyer");
-            produced = Msg.of("faction.starForge.destroyerProduced").with("destroyer", UnitEmojis.destroyer);
+            produced = Msg.of("common.producedUnitInTile").with("unit", UnitEmojis.destroyer);
 
         } else {
             AddUnitService.addUnits(event, tile, game, player.getColor(), "2 ff");

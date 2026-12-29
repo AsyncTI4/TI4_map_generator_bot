@@ -110,8 +110,6 @@ class ModifyUnitsTextTest extends BaseTi4Test {
         }
         assertThat(en(Msg.of("combat.crimsonHero.placeShip")))
                 .isEqualTo("You may place this produced ship on Homesick Phantom, the Rebellion Hero.");
-        assertThat(en(Msg.of("combat.crimsonHero.placeShipLowercaseHero")))
-                .isEqualTo("You may place this produced ship on Homesick Phantom, the Rebellion hero.");
         // The rendered text keeps the literal backslash before the asterisk.
         assertThat(en(withPlayer("combat.crimsonHero.captured")
                         .with("unit", Arg.raw(UNIT))

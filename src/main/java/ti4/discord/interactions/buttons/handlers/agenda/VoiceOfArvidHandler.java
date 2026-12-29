@@ -300,7 +300,7 @@ public class VoiceOfArvidHandler {
         if (hasValidTarget(game, agendaId)) {
             return Buttons.green(
                     CHOOSE + agendaId,
-                    Msg.of("agenda.arvid.choose.button").with("agenda", agendaName(agendaId)),
+                    Msg.of("common.choose.button").with("name", agendaName(agendaId)),
                     Lang.of(game));
         }
         return Buttons.gray(

@@ -918,8 +918,8 @@ public class ButtonHelperHeroes {
             String attach = substringAfter(attachment, "_");
             buttons.add(Buttons.green(
                     "florzenHeroStep2_" + attachment,
-                    Msg.of("leader.on.button")
-                            .with("attach", attach)
+                    Msg.of("common.attachmentOnPlanet.button")
+                            .with("attachment", attach)
                             .with("planet", Helper.getPlanetRepresentation(planet, game))
                             .build(game)));
         }
@@ -1482,7 +1482,7 @@ public class ButtonHelperHeroes {
                         tile.getUnitHolders().get("space").getTokenList().contains(frontierTokenId))
                 .map(tile -> Buttons.blue(
                         factionChecker + "exploreFront_" + tile.getPosition(),
-                        Msg.of("common.monumentsDS.explore.button").with("system", systemArg(tile, game, player)),
+                        Msg.of("common.explore.button").with("planet", systemArg(tile, game, player)),
                         Lang.of(game)))
                 .toList();
     }

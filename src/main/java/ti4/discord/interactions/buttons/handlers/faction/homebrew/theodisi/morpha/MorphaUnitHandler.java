@@ -227,8 +227,8 @@ public class MorphaUnitHandler {
                 .map(tile -> Buttons.green(
                         player.factionButtonChecker() + "cytoplasmicMoveTo_" + source.getPosition() + "|"
                                 + tile.getPosition(),
-                        Msg.of("ac.tacticalRetreatLL.moveTo.button")
-                                .with("system", tile.getRepresentationForButtons(game, player))
+                        Msg.of("ac.moveTo.button")
+                                .with("destination", tile.getRepresentationForButtons(game, player))
                                 .build(game)))
                 .toList();
         if (buttons.isEmpty()) {

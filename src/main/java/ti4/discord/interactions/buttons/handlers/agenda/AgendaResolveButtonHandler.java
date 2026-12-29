@@ -332,7 +332,7 @@ public class AgendaResolveButtonHandler {
             }
         }
         if (playerWithSO == null) {
-            AgendaTexts.toChannel(event.getChannel(), game, Msg.of("agenda.resolve.secret.playerNotFound"));
+            AgendaTexts.toChannel(event.getChannel(), game, Msg.of("common.playerNotFound"));
             return;
         }
         if (winner.isEmpty()) {

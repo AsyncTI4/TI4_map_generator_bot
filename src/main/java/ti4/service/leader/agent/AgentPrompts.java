@@ -25,8 +25,7 @@ public class AgentPrompts {
         game.setStoredValue(ORIGINAL_COMMAND_TOKENS_KEY_PREFIX + target.getFaction(), target.getCCRepresentation());
         return Message.addressedTo(
                 target,
-                Msg.of("common.agenda.currentCommandTokensGainCommandTokens")
-                        .with("tokens", target.getCCRepresentation()),
+                Msg.of("common.currentCommandTokensGainCommandTokens").with("tokens", target.getCCRepresentation()),
                 ButtonHelper.getGainCCButtons(target));
     }
 

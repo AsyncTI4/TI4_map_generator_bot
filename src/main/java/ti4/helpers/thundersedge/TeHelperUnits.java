@@ -300,13 +300,13 @@ public final class TeHelperUnits {
 
                 String id = player.factionButtonChecker() + "moveForerunner_" + destination.getPosition() + "_"
                         + source.getPosition() + "_" + uk.asyncID() + "_" + uh.getName();
-                String label = Msg.of("faction.from")
+                String label = Msg.of("common.unitFromSystem")
                         .with(
                                 "unit",
                                 Msg.of("common.unitType.name")
                                         .with("unit", uk.unitType().plainName())
                                         .with("name", uk.unitType().humanReadableName()))
-                        .with("uhName", uhName)
+                        .with("system", uhName)
                         .build(game);
                 buttons.add(Buttons.green(id, label, uk.unitEmoji()));
             }

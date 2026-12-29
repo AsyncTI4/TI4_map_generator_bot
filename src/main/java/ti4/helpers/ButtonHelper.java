@@ -786,8 +786,8 @@ public class ButtonHelper {
                     if (infCount > 1) {
                         buttons.add(Buttons.green(
                                 "statusInfRevival_" + planet + "_" + infCount,
-                                Msg.of("common.placeInfantry.button")
-                                        .with("infCount", infCount)
+                                Msg.of("common.infantry.placeOn.button")
+                                        .with("count", infCount)
                                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                                         .build(game)));
                     }
@@ -934,7 +934,7 @@ public class ButtonHelper {
     }
 
     private static Msg readyLabel(String name) {
-        return Msg.of("common.readyStrategyCardTarget.button").with("name", name);
+        return Msg.of("common.ready.button").with("name", name);
     }
 
     public static List<Player> getPlayersWhoHaveNoSC(Player player, Game game) {
@@ -1337,8 +1337,8 @@ public class ButtonHelper {
                 .with("receiver", Arg.player(p2, PlayerForm.FACTION_EMOJI_OR_COLOR));
         goAgainButtons.add(button);
         goAgainButtons.add(done);
-        goAgainButtons.add(Buttons.green(
-                "demandSomething_" + p2.getColor(), Msg.of("transaction.planet.expectReturn.button"), lang));
+        goAgainButtons.add(
+                Buttons.green("demandSomething_" + p2.getColor(), Msg.of("common.expectSomethingReturn.button"), lang));
         if (!TransactionHelper.useNewTransactionModel(game)) {
             sendToCorrectChannel(p1, message2);
             MessageHelper.sendMessageToPlayerCardsInfoThread(
@@ -2246,7 +2246,7 @@ public class ButtonHelper {
                         Constants.AC_PLAY_FROM_HAND
                                 + counterstrokeValue + "_counterstroke_"
                                 + activeSystem.getPosition(),
-                        Msg.of("tactical.reaction.counterstroke.button")
+                        Msg.of("common.counterstroke.button")
                                 .with("system", activeSystem.getRepresentationForButtons(game, nonActivePlayer)),
                         Lang.of(game)));
                 reverseButtons.add(Buttons.declineDeleteButtons(Lang.of(game)));
@@ -2668,7 +2668,7 @@ public class ButtonHelper {
         for (String planet : player.getExhaustedPlanets()) {
             buttons.add(Buttons.green(
                     "belkoseaYellowTechReady_planet_" + planet,
-                    Msg.of("common.readyStrategyCardTarget.button")
+                    Msg.of("common.ready.button")
                             .with("name", Helper.getPlanetRepresentation(planet, player.getGame()))
                             .build(player)));
         }
@@ -3731,7 +3731,7 @@ public class ButtonHelper {
         Tile tile = game.getTileByPosition(pos);
         String tileRep = tile.getRepresentationForButtons(game, player);
         String ident = game.isFowMode() ? player.getFactionEmojiOrColor() : player.getRepresentationNoPing();
-        String msg = Msg.of("tactical.token.removed")
+        String msg = Msg.of("common.removedCommandToken")
                 .with("player", ident)
                 .with("system", tileRep)
                 .build(game);
@@ -3854,14 +3854,14 @@ public class ButtonHelper {
         conclusionButtons.add(getEndTurnButton(game, target));
         List<Button> buttons = getGainCCButtons(target);
         String trueIdentity = target.getRepresentationUnfogged();
-        String message2 = Msg.of("common.agenda.currentCommandTokensGainCommandTokens")
+        String message2 = Msg.of("common.currentCommandTokensGainCommandTokens")
                 .with("player", trueIdentity)
                 .with("tokens", target.getCCRepresentation())
                 .build(game);
         game.setStoredValue("originalCCsFor" + target.getFaction(), target.getCCRepresentation());
         sendToCorrectChannel(
                 target,
-                Msg.of("common.agenda.currentCommandTokensGainCommandTokens")
+                Msg.of("common.currentCommandTokensGainCommandTokens")
                         .withPlayer(target, Arg.PlayerForm.UNFOGGED)
                         .with("tokens", target.getCCRepresentation()),
                 buttons);
@@ -6852,11 +6852,11 @@ public class ButtonHelper {
             String name2 = card2.localizedName(Lang.of(game));
             Button resolveExplore1 = Buttons.green(
                     "resFrontier_" + cardID1 + "_" + tile.getPosition() + "_" + cardID2,
-                    Msg.of("common.choose.button").with("card", name1),
+                    Msg.of("common.choose.button").with("name", name1),
                     Lang.of(game));
             Button resolveExplore2 = Buttons.green(
                     "resFrontier_" + cardID2 + "_" + tile.getPosition() + "_" + cardID1,
-                    Msg.of("common.choose.button").with("card", name2),
+                    Msg.of("common.choose.button").with("name", name2),
                     Lang.of(game));
             List<Button> buttons = List.of(resolveExplore1, resolveExplore2);
             // code to draw 2 explores and get their names
@@ -7399,7 +7399,8 @@ public class ButtonHelper {
             buttons.add(validTile);
         }
         if (includeDelete) {
-            buttons.add(Buttons.red(factionChecker + "deleteButtons", Msg.of("common.deleteThese.button"), player));
+            buttons.add(
+                    Buttons.red(factionChecker + "deleteButtons", Msg.of("common.deleteTheseButtons.button"), player));
         }
         return buttons;
     }

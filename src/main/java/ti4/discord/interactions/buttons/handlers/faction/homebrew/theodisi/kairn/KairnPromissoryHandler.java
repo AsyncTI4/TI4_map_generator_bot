@@ -148,10 +148,10 @@ public class KairnPromissoryHandler {
                     buttons.add(Buttons.gray(
                             player.factionButtonChecker() + KAIRN_PN_EXPLORE + tile.getPosition() + "|"
                                     + planet.getName() + "|" + trait,
-                            Msg.of("homebrew.kairnPromissory.exploreAs.button")
+                            Msg.of("homebrew.exploreAs.button")
                                     .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                                     .with(
-                                            "detail",
+                                            "trait",
                                             Msg.of("homebrew.planet.traitName.button")
                                                     .with("trait", trait))
                                     .build(game),

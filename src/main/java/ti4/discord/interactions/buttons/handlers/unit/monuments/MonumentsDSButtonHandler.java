@@ -2034,9 +2034,9 @@ public class MonumentsDSButtonHandler {
     public static Button getAiConclaveButton(Game game, Player player) {
         return Buttons.gray(
                 player.factionButtonChecker() + USE_CONCLAVE,
-                Msg.of("common.monumentsDS.explore.button")
+                Msg.of("common.explore.button")
                         .with(
-                                "system",
+                                "planet",
                                 MonumentsService.getMonumentTile(game, player, "augurs_monument")
                                         .getRepresentationForButtons(game, player))
                         .build(game),

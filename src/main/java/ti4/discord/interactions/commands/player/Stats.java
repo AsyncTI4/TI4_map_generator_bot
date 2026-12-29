@@ -216,7 +216,7 @@ class Stats extends GameStateSubcommand {
                     && ButtonHelperAbilities.getBuyableAxisOrders(player, game).size() > 1) {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Msg.of("command.stats.orders")
+                        Msg.of("common.stats.axisOrders")
                                 .withPlayer(player, PlayerForm.UNFOGGED)
                                 .build(game),
                         ButtonHelperAbilities.getBuyableAxisOrders(player, game));

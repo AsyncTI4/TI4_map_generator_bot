@@ -110,7 +110,7 @@ public class DubiousOccultistBRActionCardHandler {
         List<Button> buttons = tile == null ? List.of() : getUnitButtons(player, tile);
         String message = tile == null
                 ? player.getRepresentationNoPing() + ", choose a unit to destroy for _Dubious Occultist_."
-                : Msg.of("ac.dubiousOccultistBRActionCard.chooseAUnitToDestroyIn2")
+                : Msg.of("ac.dubiousOccultistBRActionCard.chooseAUnitToDestroyIn")
                         .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("system", tile.getRepresentationForButtons(game, player))
                         .build(game);

@@ -331,7 +331,7 @@ public class BeansExploreHandler {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + "beansExpeditionPlanet_" + origin.getPosition() + "|"
                                 + remaining + "|" + planet,
-                        Msg.of("ac.archaeologistCoopLL.explore.button")
+                        Msg.of("common.explore.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet, game))
                                 .build(game)));
             }
@@ -482,7 +482,7 @@ public class BeansExploreHandler {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "beansQuantumPick_planet|" + planet,
                     Msg.of("common.ready.button")
-                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .with("name", Helper.getPlanetRepresentation(planet, game))
                             .build(game)));
         for (String tech : player.getExhaustedTechs())
             buttons.add(Buttons.green(

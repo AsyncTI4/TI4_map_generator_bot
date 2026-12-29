@@ -243,8 +243,8 @@ public class PromissoryNoteHelper {
             } else {
                 transact = Buttons.green(
                                 "resolvePNPlay_" + pnShortHand,
-                                Msg.of("transaction.pn.play.button")
-                                        .with("pn", Arg.model(ModelType.PROMISSORY_NOTE, pnShortHand)),
+                                Msg.of("common.play.button")
+                                        .with("card", Arg.model(ModelType.PROMISSORY_NOTE, pnShortHand)),
                                 lang)
                         .withEmoji(Emoji.fromFormatted(owner.getFactionEmoji()));
             }
@@ -1015,7 +1015,7 @@ public class PromissoryNoteHelper {
     private static Msg fogPlayLabel(Player owner, String pnID) {
         Arg.Value name = Arg.model(ModelType.PROMISSORY_NOTE, pnID);
         if (isFactionPromissoryNote(pnID)) {
-            return Msg.of("transaction.pn.play.button").with("pn", name);
+            return Msg.of("common.play.button").with("card", name);
         }
         return Msg.of("transaction.pn.play.colored.button")
                 .with("color", Arg.color(owner.getColor()))

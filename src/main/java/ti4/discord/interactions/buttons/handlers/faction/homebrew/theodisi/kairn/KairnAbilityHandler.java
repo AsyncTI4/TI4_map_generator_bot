@@ -284,9 +284,9 @@ public class KairnAbilityHandler {
             for (String trait : List.of("cultural", "hazardous", "industrial")) {
                 buttons.add(Buttons.gray(
                         player.factionButtonChecker() + "movedNExplored_filler_" + planet.getName() + "_" + trait,
-                        Msg.of("homebrew.kairnAbility.exploreAs.button")
+                        Msg.of("homebrew.exploreAs.button")
                                 .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                                .with("stringUtils", StringUtils.capitalize(trait))
+                                .with("trait", StringUtils.capitalize(trait))
                                 .build(game),
                         ExploreEmojis.getTraitEmoji(trait)));
             }

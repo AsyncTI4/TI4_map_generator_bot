@@ -1136,7 +1136,7 @@ public final class AgendaHelper {
                         }
                         if (specificVote.contains("Leadership Rider")) {
                             List<Button> buttons = ButtonHelper.getGainCCButtons(winningR);
-                            String message = Msg.of("common.agenda.currentCommandTokensGainCommandTokens")
+                            String message = Msg.of("common.currentCommandTokensGainCommandTokens")
                                     .withPlayer(winningR, PlayerForm.UNFOGGED)
                                     .with("tokens", winningR.getCCRepresentation())
                                     .build(winningR);
@@ -1345,7 +1345,7 @@ public final class AgendaHelper {
                             if (!getWinningVoters(winner, game).contains(winningR)
                                     && !getLosingVoters(winner, game).contains(winningR)) {
                                 List<Button> buttons = ButtonHelper.getGainCCButtons(winningR);
-                                String message = Msg.of("common.agenda.currentCommandTokensGainCommandTokens")
+                                String message = Msg.of("common.currentCommandTokensGainCommandTokens")
                                         .withPlayer(winningR, PlayerForm.UNFOGGED)
                                         .with("tokens", winningR.getCCRepresentation())
                                         .build(game);

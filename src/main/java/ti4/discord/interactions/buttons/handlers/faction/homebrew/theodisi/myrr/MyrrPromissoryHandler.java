@@ -104,7 +104,7 @@ public class MyrrPromissoryHandler {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("homebrew.myrrPromissory.attachedTo")
+                Msg.of("common.attachedTo")
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("name", pnModel.localizedName(Lang.of(game)))
                         .with("planet", Helper.getPlanetRepresentation(planetName, game))

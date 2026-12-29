@@ -39,8 +39,8 @@ class SwapTwoSystems extends GameStateSubcommand {
         if (tileFrom == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("command.swapTwoSystems.couldNotFindTile")
-                            .with("from", String.valueOf(from))
+                    Msg.of("common.couldNotFindTile")
+                            .with("tile", String.valueOf(from))
                             .build(game));
             return;
         }
@@ -49,8 +49,8 @@ class SwapTwoSystems extends GameStateSubcommand {
         if (tileTo == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("command.swapTwoSystems.couldNotFindTileByTo")
-                            .with("to", String.valueOf(to))
+                    Msg.of("common.couldNotFindTile")
+                            .with("tile", String.valueOf(to))
                             .build(game));
             return;
         }

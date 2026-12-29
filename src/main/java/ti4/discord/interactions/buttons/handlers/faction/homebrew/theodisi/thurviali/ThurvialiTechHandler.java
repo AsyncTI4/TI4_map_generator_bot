@@ -205,7 +205,7 @@ public class ThurvialiTechHandler {
                     player.factionButtonChecker() + PLACE_MUTUALISM_STRUCTURE
                             + FoWHelper.factionOrColorForButtonId(owner) + "|" + unit.getAsyncId() + "|"
                             + planet.getName(),
-                    Msg.of("homebrew.dreamUnits.placeOn.button")
+                    Msg.of("homebrew.placeOn.button")
                             .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
                             .build(game)));
         }

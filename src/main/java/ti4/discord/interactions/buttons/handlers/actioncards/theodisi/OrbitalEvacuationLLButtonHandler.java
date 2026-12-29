@@ -179,8 +179,8 @@ public class OrbitalEvacuationLLButtonHandler {
             if (!planet.equals(source) && game.getTileFromPlanet(planet) != null) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + DESTINATION + planet,
-                        Msg.of("ac.orbitalEvacuationLL.moveTo.button")
-                                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        Msg.of("ac.moveTo.button")
+                                .with("destination", Helper.getPlanetRepresentation(planet, game))
                                 .build(game)));
             }
         }

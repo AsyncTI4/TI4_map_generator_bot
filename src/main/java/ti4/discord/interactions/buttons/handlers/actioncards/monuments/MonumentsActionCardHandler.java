@@ -62,7 +62,7 @@ public class MonumentsActionCardHandler {
                         buttons.add(Buttons.green(
                                 player.factionButtonChecker() + FESTIVAL_PLANET + planetName,
                                 Msg.of("common.ready.button")
-                                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                                        .with("name", Helper.getPlanetRepresentation(planetName, game))
                                         .build(game)));
                     }
                 }
