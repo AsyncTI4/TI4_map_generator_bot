@@ -440,6 +440,13 @@ public final class ButtonHelperModifyUnits {
                 : Math.min(totalUnits, hits);
     }
 
+    public static boolean canRepairWithDuraniumArmor(Player player, Game game, String planetName) {
+        Planet planet = ButtonHelper.getUnitHolderFromPlanetName(planetName, game);
+        return planet != null
+                && player.hasTech("da")
+                && !getDamagedUnits(player, planet, game).isEmpty();
+    }
+
     public static int autoAssignGroundCombatHits(
             Player player, Game game, String planet, int hits, ButtonInteractionEvent event) {
         Planet unitHolder = ButtonHelper.getUnitHolderFromPlanetName(planet, game);

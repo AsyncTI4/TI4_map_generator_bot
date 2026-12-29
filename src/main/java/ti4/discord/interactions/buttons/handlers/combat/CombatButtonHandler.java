@@ -450,7 +450,7 @@ public class CombatButtonHandler {
     public static void autoAssignGroundHits(ButtonInteractionEvent event, Player player, String buttonID, Game game) {
         AutoAssignGroundHitsButtonIds.Parsed hits = AutoAssignGroundHitsButtonIds.parse(buttonID);
         if (hits.hits() <= 0) {
-            ButtonHelper.deleteMessage(event);
+            repairWithDuraniumArmorOrClearMessage(event, player, game, hits.planetName());
             return;
         }
         Tile tile = game.getTileFromPlanet(hits.planetName());
@@ -468,6 +468,15 @@ public class CombatButtonHandler {
             return;
         }
         ButtonHelperModifyUnits.autoAssignGroundCombatHits(player, game, hits.planetName(), hits.hits(), event);
+    }
+
+    private static void repairWithDuraniumArmorOrClearMessage(
+            ButtonInteractionEvent event, Player player, Game game, String planetName) {
+        if (ButtonHelperModifyUnits.canRepairWithDuraniumArmor(player, game, planetName)) {
+            ButtonHelperModifyUnits.autoAssignGroundCombatHits(player, game, planetName, 0, event);
+            return;
+        }
+        ButtonHelper.deleteMessage(event);
     }
 
     private static String cancellationMessage(Game game, Player player) {
