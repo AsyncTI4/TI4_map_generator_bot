@@ -15,6 +15,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperModifyUnits;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 
@@ -29,7 +31,8 @@ public class VaylerianUnitHandler {
                 || !ButtonHelper.doesPlayerHaveFSHere("vaylerian_flagship", owner, tile)) return;
         buttons.add(Buttons.gray(
                 owner.factionButtonChecker() + "lostCauseStart_" + tile.getPosition() + "|" + opponent.getColor(),
-                "Use Lost Cause",
+                Msg.of("homebrew.lostCause.use.button"),
+                Lang.of(owner),
                 FactionEmojis.vaylerian));
     }
 
@@ -51,14 +54,14 @@ public class VaylerianUnitHandler {
                     destination.getRepresentationForButtons(game, player)));
         }
         if (buttons.isEmpty()) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "There are no eligible adjacent retreat systems.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, Msg.of("homebrew.lostCause.noSystems").build(game));
             return;
         }
-        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        buttons.add(Buttons.declineDeleteButtons(Lang.of(player)));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentation()
-                        + ", choose an adjacent system your opponent cannot retreat to during this combat.",
+                Msg.of("homebrew.lostCause.chooseSystem").withPlayer(player).build(game),
                 buttons);
         ButtonHelper.deleteTheOneButton(event);
     }
@@ -73,22 +76,25 @@ public class VaylerianUnitHandler {
                 || opponent == player
                 || !ButtonHelper.doesPlayerHaveFSHere("vaylerian_flagship", player, tile)
                 || !eligibleSystems(game, player, opponent, tile).contains(parts[2])) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "That retreat system is no longer eligible.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, Msg.of("homebrew.lostCause.systemUnavailable").build(game));
             return;
         }
         game.setStoredValue(key(tile.getPosition(), opponent), player.getColor() + "|" + parts[2]);
         Tile destination = game.getTileByPosition(parts[2]);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation()
-                        + " used the Lost Cause (the Vaylerian flagship); their opponent cannot retreat to "
-                        + destination.getRepresentationForButtons(game, player) + " during this combat.");
+                Msg.of("homebrew.lostCause.used")
+                        .withPlayer(player)
+                        .with("system", destination.getRepresentationForButtons(game, player))
+                        .build(game));
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     opponent.getCorrectChannel(),
-                    opponent.getRepresentation()
-                            + ", your opponent used the Lost Cause. You cannot retreat to "
-                            + destination.getRepresentationForButtons(game, opponent) + " during this combat.");
+                    Msg.of("homebrew.lostCause.usedOnYou")
+                            .withPlayer(opponent)
+                            .with("system", destination.getRepresentationForButtons(game, opponent))
+                            .build(opponent));
         }
         ButtonHelper.deleteMessage(event);
     }

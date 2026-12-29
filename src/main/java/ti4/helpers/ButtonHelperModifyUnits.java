@@ -368,10 +368,10 @@ public final class ButtonHelperModifyUnits {
                 p2SardakkMechHits = autoAssignGroundCombatHits(p2, game, planet, hitP1, event);
             }
             if (p2SardakkMechHits > 0) {
-                autoAssignGroundCombatHits(p1, game, planet, p2SardakkMechHits, event);
+                assignGroundHitsWithoutDuraniumRepair(p1, game, planet, p2SardakkMechHits, event);
             }
             if (p1SardakkMechHits > 0) {
-                autoAssignGroundCombatHits(p2, game, planet, p1SardakkMechHits, event);
+                assignGroundHitsWithoutDuraniumRepair(p2, game, planet, p1SardakkMechHits, event);
             }
 
             if (!doesPlayerHaveGfOnPlanet(unitHolder, p2) || !doesPlayerHaveGfOnPlanet(unitHolder, p1)) {
@@ -440,8 +440,30 @@ public final class ButtonHelperModifyUnits {
                 : Math.min(totalUnits, hits);
     }
 
+    public static boolean canRepairWithDuraniumArmor(Player player, Game game, String planetName) {
+        Planet planet = ButtonHelper.getUnitHolderFromPlanetName(planetName, game);
+        return planet != null
+                && player.hasTech("da")
+                && !getDamagedUnits(player, planet, game).isEmpty();
+    }
+
     public static int autoAssignGroundCombatHits(
             Player player, Game game, String planet, int hits, ButtonInteractionEvent event) {
+        return assignGroundHits(player, game, planet, hits, event, player.hasTech("da"));
+    }
+
+    private static void assignGroundHitsWithoutDuraniumRepair(
+            Player player, Game game, String planet, int hits, ButtonInteractionEvent event) {
+        assignGroundHits(player, game, planet, hits, event, false);
+    }
+
+    private static int assignGroundHits(
+            Player player,
+            Game game,
+            String planet,
+            int hits,
+            ButtonInteractionEvent event,
+            boolean canRepairWithDuranium) {
         Planet unitHolder = ButtonHelper.getUnitHolderFromPlanetName(planet, game);
         if (unitHolder == null) {
             MessageHelper.replyToMessage(
@@ -454,7 +476,7 @@ public final class ButtonHelperModifyUnits {
         int numSustains = getNumberOfSustainableUnits(player, game, unitHolder, false, false);
         Tile tile = game.getTileFromPlanet(planet);
         String duraniumMsg = getDamagedUnits(player, unitHolder, game);
-        boolean usedDuraniumAlready = !player.hasTech("da");
+        boolean usedDuraniumAlready = !canRepairWithDuranium;
         int sardakkMechHits = 0;
         if (hits < 1 && (usedDuraniumAlready || duraniumMsg.isEmpty())) return 0;
         LostLegaciesRelicHandler.beginNeutralReplacementBatch(game);
@@ -3333,7 +3355,11 @@ public final class ButtonHelperModifyUnits {
                 continue;
             }
             String unitName = unit.unitName();
-            Button validTile = Buttons.green("domnaStepTwo_" + pos + "_" + unitName, "Move 1 " + unit.unitName());
+            Button validTile = Buttons.green(
+                    "domnaStepTwo_" + pos + "_" + unitName,
+                    Msg.of("common.moveOneUnit.button")
+                            .with("unit", UnitMessages.withState(UnitState.none, unit.unitType())),
+                    Lang.of(game));
             buttons.add(validTile);
         }
 

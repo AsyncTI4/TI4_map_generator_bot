@@ -19,12 +19,17 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.UnitEmojis;
 import ti4.service.leader.CommanderUnlockCheckService;
+import ti4.service.unit.UnitMessages;
 
 @UtilityClass
 public class TnelisTechHandler {
@@ -35,7 +40,8 @@ public class TnelisTechHandler {
                 || freshMechHolders(player, tile).isEmpty()) return;
         buttons.add(Buttons.gray(
                 player.factionButtonChecker() + "tnelisFlightChooseMech_" + tile.getPosition(),
-                "Use Daedalon Flight System (Round End)",
+                Msg.of("homebrew.daedalonFlightSystem.use.button"),
+                Lang.of(player),
                 FactionEmojis.tnelis));
     }
 
@@ -52,22 +58,26 @@ public class TnelisTechHandler {
         if (tile == null || !player.hasTech("dstnely")) return;
         List<Button> buttons = new ArrayList<>();
         for (UnitHolder holder : freshMechHolders(player, tile)) {
-            String location =
-                    "space".equals(holder.getName()) ? "space" : Helper.getPlanetRepresentation(holder.getName(), game);
+            boolean inSpace = "space".equals(holder.getName());
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "tnelisFlightDamage_" + tile.getPosition() + "|" + holder.getName(),
-                    "Damage 1 Mech on " + location,
+                    Msg.of("homebrew.daedalonFlightSystem.damage.button")
+                            .with("where", Arg.spaceOrPlanet(inSpace))
+                            .with("planet", inSpace ? "" : Helper.getPlanetRepresentation(holder.getName(), game)),
+                    Lang.of(game),
                     UnitEmojis.mech));
         }
         if (buttons.isEmpty()) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "You have no undamaged mechs in this system.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, Msg.of("homebrew.daedalonFlightSystem.noMechs").build(game));
             return;
         }
-        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        buttons.add(Buttons.declineDeleteButtons(Lang.of(player)));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing()
-                        + ", choose 1 undamaged mech to damage using _Daedalon Flight System_.",
+                Msg.of("homebrew.daedalonFlightSystem.chooseMech")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .build(game),
                 buttons);
     }
 
@@ -81,19 +91,24 @@ public class TnelisTechHandler {
         if (holder == null
                 || !player.hasTech("dstnely")
                 || holder.getUnitCount(mech) <= holder.getDamagedUnitCount(mech)) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "That undamaged mech is no longer available.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event,
+                    Msg.of("homebrew.daedalonFlightSystem.mechUnavailable").build(game));
             return;
         }
         holder.addDamagedUnit(mech, 1);
         CommanderUnlockCheckService.checkPlayer(player, "ponthous");
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " damaged 1 " + UnitEmojis.mech
-                        + " using _Daedalon Flight System_.");
+                Msg.of("homebrew.daedalonFlightSystem.damaged")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("mech", UnitEmojis.mech)
+                        .build(game));
         List<Button> buttons = targetButtons(game, player, tile);
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), "There are no eligible ships to assign the hit to.");
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.daedalonFlightSystem.noShips").build(game));
         } else {
             NewStuffHelper.sendPaginated(
                     event.getMessageChannel(),
@@ -118,17 +133,23 @@ public class TnelisTechHandler {
                 if (unit == null || !unit.getIsShip()) continue;
                 for (UnitState state : UnitState.values()) {
                     if (holder.getUnitCountForState(key, state) < 1) continue;
-                    String owner =
-                            game.isFowMode() ? target.getColorIfCanSeeStats(player) : target.getFactionNameOrColor();
-                    String stateName = state.humanDescr().isEmpty() ? "" : state.humanDescr() + " ";
+                    Msg hitLabel = Msg.of("homebrew.daedalonFlightSystem.hit.button")
+                            .with("unit", UnitMessages.withState(state, key.unitType()))
+                            .with("where", Arg.spaceOrPlanet("space".equals(holder.getName())))
+                            .with(
+                                    "planet",
+                                    "space".equals(holder.getName())
+                                            ? ""
+                                            : Helper.getPlanetRepresentation(holder.getName(), game));
+                    hitLabel = game.isFowMode()
+                            ? hitLabel.with("owner", target.getColorIfCanSeeStats(player))
+                            : hitLabel.with("owner", Arg.model(ModelType.FACTION, target.getFaction()));
                     buttons.add(Buttons.red(
                             player.factionButtonChecker() + "tnelisFlightHit_" + tile.getPosition() + "|"
                                     + target.getColor() + "|" + key.asyncID() + "|" + state.name() + "|"
                                     + holder.getName(),
-                            "Hit " + owner + " " + stateName + unit.getName()
-                                    + ("space".equals(holder.getName())
-                                            ? ""
-                                            : " on " + Helper.getPlanetRepresentation(holder.getName(), game)),
+                            hitLabel,
+                            Lang.of(player),
                             unit.getUnitEmoji()));
                 }
             }
@@ -137,7 +158,9 @@ public class TnelisTechHandler {
     }
 
     private static String targetMessage(Player player) {
-        return player.getRepresentationNoPing() + ", choose a cruiser, dreadnought, or destroyer to assign 1 hit.";
+        return Msg.of("homebrew.daedalonFlightSystem.chooseShip")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .build(player);
     }
 
     @ButtonHandler("tnelisFlightHit_")
@@ -166,7 +189,9 @@ public class TnelisTechHandler {
                         && key.unitType() != UnitType.Dreadnought
                         && key.unitType() != UnitType.Destroyer)
                 || holder.getUnitCountForState(key, state) < 1) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "That ship is no longer available.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event,
+                    Msg.of("homebrew.daedalonFlightSystem.shipUnavailable").build(game));
             return;
         }
         UnitModel unit = target.getUnitFromUnitKey(key);
@@ -179,11 +204,13 @@ public class TnelisTechHandler {
             buttons.add(sustain.withCustomId(sustain.getCustomId() + "deleteThisMessage"));
         }
         buttons.add(Buttons.cancelTheHit(Lang.of(target)));
-        String targetMessage =
-                "One of your " + unit.getName() + " units has been assigned a hit by _Daedalon Flight System_.";
+        String targetMessage = Msg.of("homebrew.daedalonFlightSystem.hitAssignedToYou")
+                .withPlayer(target, PlayerForm.REPRESENTATION_NO_PING)
+                .with("unit", unit.localizedName(Lang.of(target)))
+                .build(target);
         String actorMessage = game.isFowMode()
-                ? "A hit was assigned to the selected ship using _Daedalon Flight System_."
-                : target.getRepresentationNoPing() + ", " + targetMessage;
+                ? Msg.of("homebrew.daedalonFlightSystem.hitAssigned").build(game)
+                : targetMessage;
         FoWHelper.sendButtonsToAffected(game, event.getMessageChannel(), target, actorMessage, targetMessage, buttons);
         ButtonHelper.deleteMessage(event);
     }

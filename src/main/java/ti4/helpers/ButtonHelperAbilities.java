@@ -1604,10 +1604,12 @@ public final class ButtonHelperAbilities {
                     List<Button> buttons = new ArrayList<>();
                     buttons.add(Buttons.green(
                             victim.factionButtonChecker() + "autoAssignAFBHits_" + location + "_" + totalHits,
-                            "Auto-assign AFB Hit" + (totalHits == 1 ? "" : "s")));
+                            Msg.of("combat.hits.autoAssignAfb.button").with("count", totalHits),
+                            Lang.of(game)));
                     buttons.add(Buttons.red(
                             "getDamageButtons_" + location + "_afb",
-                            "Manually Assign AFB Hit" + (totalHits == 1 ? "" : "s")));
+                            Msg.of("combat.hits.manualAssignAfb.button").with("count", totalHits),
+                            Lang.of(game)));
                     buttons.add(Buttons.gray(
                             victim.factionButtonChecker() + "cancelAFBHits_" + location + "_" + totalHits,
                             Msg.of("common.cancelHit.button"),
@@ -2119,10 +2121,10 @@ public final class ButtonHelperAbilities {
                 Buttons.gray("startHiredGuns", Msg.of("faction.sellShips.button"), Lang.of(game), FactionEmojis.nokar));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentation() + " you are about to sell ships to  "
-                        + game.getActivePlayer().getRepresentationNoPing()
-                        + ". Please do not do this until they finish moving, or else the buttons will get messy. "
-                        + "Press the button to confirm that you wish to sell to this player and that they have finished moving. ",
+                Msg.of("homebrew.hiredGuns.confirm")
+                        .withPlayer(player)
+                        .with("buyer", Arg.player(game.getActivePlayer(), PlayerForm.REPRESENTATION_NO_PING))
+                        .build(game),
                 buttons);
     }
 
@@ -2135,13 +2137,13 @@ public final class ButtonHelperAbilities {
                 player.getFaction() + "_" + game.getActivePlayer().getFaction());
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing()
-                        + " is using their **Hired Guns** ability to send up to three ships to the active system to fight under the command of "
-                        + game.getActivePlayer().getRepresentation()
-                        + ".\nWhen the tactical action concludes, any of the sold ships in the active system will be converted into the active players ships.");
+                Msg.of("homebrew.hiredGuns.using")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("buyer", Arg.player(game.getActivePlayer(), PlayerForm.REPRESENTATION))
+                        .build(game));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation() + ", please choose up to three ships.",
+                Msg.of("homebrew.hiredGuns.chooseShips").withPlayer(player).build(game),
                 TacticalActionService.getTilesToMoveFrom(player, game, event));
     }
 

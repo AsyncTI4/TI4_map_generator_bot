@@ -11,6 +11,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PromissoryNoteModel;
@@ -30,11 +32,10 @@ public class VeldyrAbilityHandler {
                         player));
             }
         }
-        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        buttons.add(Buttons.declineDeleteButtons(Lang.of(player)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                player.getRepresentation()
-                        + ", you may use **Targeted Acquisition** to give a Branch Office to a neighbor. Choose a player:",
+                Msg.of("homebrew.targetedAcquisition.offer").withPlayer(player).build(player),
                 buttons);
     }
 
@@ -51,17 +52,19 @@ public class VeldyrAbilityHandler {
             if (model != null) {
                 buttons.add(Buttons.green(
                         player.factionButtonChecker() + "targetedAcquisitionNote_" + target.getColor() + "_" + note,
-                        model.getName()));
+                        model.localizedName(Lang.of(player))));
             }
         }
         if (buttons.isEmpty()) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, "You have no Branch Office promissory notes in your hand.");
+                    event, Msg.of("homebrew.targetedAcquisition.noNotes").build(game));
             return;
         }
-        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        buttons.add(Buttons.declineDeleteButtons(Lang.of(player)));
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(), "Choose a Branch Office to give to the selected player:", buttons);
+                player.getCardsInfoThread(),
+                Msg.of("homebrew.targetedAcquisition.chooseNote").build(game),
+                buttons);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -76,7 +79,8 @@ public class VeldyrAbilityHandler {
                 || !player.ownsPromissoryNote(note)
                 || !player.getPromissoryNotes().containsKey(note)
                 || player.getPromissoryNotesInPlayArea().contains(note)) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "That Branch Office is no longer available.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, Msg.of("homebrew.targetedAcquisition.unavailable").build(game));
             return;
         }
         SendPromissoryService.sendPromissoryToPlayer(event, game, player, target, note);

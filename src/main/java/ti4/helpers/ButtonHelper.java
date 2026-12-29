@@ -5573,7 +5573,10 @@ public class ButtonHelper {
 
         if (player.hasUnlockedBreakthrough("veldyrbt") || player.hasTech("tf-harnessedaurora")) {
             passButtons.add(Buttons.green(
-                    factionChecker + "veldyrBTExplore", "Explore Frontier Deck At Home", FactionEmojis.veldyr));
+                    factionChecker + "veldyrBTExplore",
+                    Msg.of("homebrew.auroraResearchBase.explore.button"),
+                    Lang.of(game),
+                    FactionEmojis.veldyr));
         }
 
         passButtons.addAll(getEndOfTurnAbilities(player, game));
@@ -5602,8 +5605,9 @@ public class ButtonHelper {
         String pos = player.getHomeSystemTile().getPosition();
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation()
-                        + " is using _Aurora Research Base_ to explore the frontier deck in their home system.");
+                Msg.of("homebrew.auroraResearchBase.exploring")
+                        .withPlayer(player)
+                        .build(game));
         Tile tile = game.getTileByPosition(pos);
         ExploreService.expFront(event, tile, game, player, true);
         deleteButtonAndDeleteMessageIfEmpty(event);
@@ -6692,9 +6696,10 @@ public class ButtonHelper {
                         AddUnitService.addUnits(event, tile, game, player.getColor(), amt + " " + key.asyncID());
                     }
                 }
-                String msg = player.getRepresentationUnfogged() + ", all of the units sold to you by "
-                        + nokar.fogSafeEmoji()
-                        + " that remained in the active system were converted into your ships.";
+                String msg = Msg.of("homebrew.hiredGuns.converted")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .withFaction(nokar)
+                        .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             }
         }

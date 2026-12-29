@@ -129,3 +129,6 @@ transaction.pn.play.colored.button=30
 turn.actionMenu.leader.button=22
 turn.actionMenu.manualAgent.button=30
 turn.componentAction.tcs.button=20
+homebrew.localContracts.unit.button=30
+homebrew.seidrProject.unit.button=30
+homebrew.daedalonFlightSystem.hit.button=20
