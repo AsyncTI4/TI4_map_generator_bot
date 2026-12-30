@@ -117,7 +117,7 @@ class SlashCommandListener extends ListenerAdapter implements CommandListener {
         var command = SlashCommandManager.getCommand(event.getInteraction().getName());
         String userName = member.getEffectiveName();
         boolean suspicious = command.isSuspicious(event);
-        String commandText = SlashCommandEcho.inGameLanguage(event, userName, suspicious);
+        String commandText = SlashCommandEcho.inAnswerLanguage(event, userName, suspicious);
         String logText = SlashCommandEcho.inEnglish(event, userName, suspicious);
         if (isEchoedInChannel(event)) {
             event.getChannel()
