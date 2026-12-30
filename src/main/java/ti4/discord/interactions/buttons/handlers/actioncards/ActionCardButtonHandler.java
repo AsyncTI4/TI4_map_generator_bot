@@ -194,7 +194,8 @@ class ActionCardButtonHandler {
             }
         } else if (type.startsWith(DunlainRavagerHandler.CANCEL_METHOD)) {
             if (!DunlainRavagerHandler.payCost(game, player, targetPlayer, event, type)) {
-                MessageHelper.sendEphemeralMessageToEventChannel(event, "That Dunlain Ravager is no longer available.");
+                MessageHelper.sendEphemeralMessageToEventChannel(
+                        event, Msg.of("homebrew.dunlainRavager.unavailable").build(player));
                 return;
             }
             message += "a Dunlain Ravager.";
