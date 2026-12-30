@@ -8,16 +8,27 @@ import static org.mockito.Mockito.when;
 import java.util.List;
 import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
+import net.dv8tion.jda.api.interactions.DiscordLocale;
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
+import ti4.discord.interactions.commands.CommandTreeFixture;
 import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
 import ti4.service.game.GameNameService;
 
-/** Discord always sends the English command name, so the echo has to translate it to match the game's language. */
+/**
+ * Discord always sends the English command name, so the echo has to translate it to match the language of the answer:
+ * the game's language, or the user's Discord client for commands that do not load a game.
+ */
 class SlashCommandEchoLanguageTest {
+
+    @BeforeAll
+    static void buildCommandTree() {
+        CommandTreeFixture.slashCommands();
+    }
 
     @Test
     void russianGamesShowTheRussianCommandName() {
@@ -54,6 +65,24 @@ class SlashCommandEchoLanguageTest {
     }
 
     @Test
+    void commandsWithoutAGameFollowTheDiscordClientInARussianGame() {
+        assertThat(echoFor(DiscordLocale.ENGLISH_US, "ru", "search action_cards", text("search", "ghost_ship")))
+                .isEqualTo("```notSus\nKol2ja used /search action_cards search: ghost_ship\n```");
+    }
+
+    @Test
+    void commandsWithoutAGameFollowTheDiscordClientInAnEnglishGame() {
+        assertThat(echoFor(DiscordLocale.RUSSIAN, "en", "search action_cards", text("search", "ghost_ship")))
+                .isEqualTo("```notSus\nKol2ja: /поиск карты_действий поиск: ghost_ship\n```");
+    }
+
+    @Test
+    void commandsThatLoadAGameIgnoreTheDiscordClient() {
+        assertThat(echoFor(DiscordLocale.ENGLISH_US, "ru", "modify_units"))
+                .isEqualTo("```notSus\nKol2ja: /изменить_войска\n```");
+    }
+
+    @Test
     void theLogLineIsAlwaysEnglish() {
         SlashCommandInteractionEvent event = event("player change_color", text("color", "lime"));
 
@@ -62,7 +91,13 @@ class SlashCommandEchoLanguageTest {
     }
 
     private static String echo(String gameLanguage, String fullCommandName, OptionMapping... options) {
+        return echoFor(null, gameLanguage, fullCommandName, options);
+    }
+
+    private static String echoFor(
+            DiscordLocale client, String gameLanguage, String fullCommandName, OptionMapping... options) {
         SlashCommandInteractionEvent event = event(fullCommandName, options);
+        when(event.getUserLocale()).thenReturn(client);
         ManagedGame game = gameLanguage == null ? null : mock(ManagedGame.class);
         if (game != null) {
             when(game.getLanguageTag()).thenReturn(gameLanguage);
@@ -72,7 +107,7 @@ class SlashCommandEchoLanguageTest {
                 MockedStatic<GameManager> games = mockStatic(GameManager.class)) {
             names.when(() -> GameNameService.getGameName(event)).thenReturn("pbd1");
             games.when(() -> GameManager.getManagedGame("pbd1")).thenReturn(game);
-            return SlashCommandEcho.inGameLanguage(event, "Kol2ja", false);
+            return SlashCommandEcho.inAnswerLanguage(event, "Kol2ja", false);
         }
     }
 
