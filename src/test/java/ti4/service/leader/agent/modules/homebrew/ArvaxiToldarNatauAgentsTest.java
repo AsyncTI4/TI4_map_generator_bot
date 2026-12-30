@@ -3,7 +3,10 @@ package ti4.service.leader.agent.modules.homebrew;
 import static org.assertj.core.api.Assertions.assertThat;
 import static ti4.service.leader.agent.modules.AgentModuleFixture.assertOwnedAgentButton;
 
+import java.util.HashMap;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
+import ti4.helpers.ActionCardHelper.ACStatus;
 import ti4.service.leader.LeaderAgents;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.modules.AgentModuleFixture;
@@ -46,6 +49,20 @@ class ArvaxiToldarNatauAgentsTest extends BaseTi4Test {
         assertThat(arvaxi.decode(fixture.game, fixture.user, "x_" + AgentModuleFixture.TARGET_FACTION))
                 .isEmpty();
         assertThat(arvaxi.unusableReason(fixture.game, fixture.user, new ArvaxiAgent.Retrieval(12, fixture.target)))
+                .isPresent();
+    }
+
+    @Test
+    void arvaxiCannotTakeACardThatDataSkimmerHolds() {
+        // Data Skimmer keeps its cards in the discard list with the ralnelbt status; they are not in the discard pile.
+        AgentModuleFixture fixture = new AgentModuleFixture("arvaxi");
+        ArvaxiAgent arvaxi = new ArvaxiAgent();
+        fixture.game.setDiscardActionCards(new HashMap<>(Map.of("amendment", 7, "ancient_trade_routes", 8)));
+        fixture.game.setDiscardActionCardStatus(new HashMap<>(Map.of("ancient_trade_routes", ACStatus.ralnelbt)));
+
+        assertThat(arvaxi.unusableReason(fixture.game, fixture.user, new ArvaxiAgent.Retrieval(7, fixture.target)))
+                .isEmpty();
+        assertThat(arvaxi.unusableReason(fixture.game, fixture.user, new ArvaxiAgent.Retrieval(8, fixture.target)))
                 .isPresent();
     }
 

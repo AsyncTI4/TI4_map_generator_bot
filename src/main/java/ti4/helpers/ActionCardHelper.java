@@ -2737,10 +2737,19 @@ public class ActionCardHelper {
             }
             if (!notInDiscard.isEmpty()) {
                 MessageHelper.sendMessageToPlayerCardsInfoThread(
-                        player,
-                        Msg.of("ac.reverseEngineer.notInDiscard").with("cards", String.join(", ", notInDiscard)));
+                        player, reverseEngineerNotInDiscardNotice(game, player, notInDiscard));
             }
         }
+    }
+
+    private static Msg reverseEngineerNotInDiscardNotice(Game game, Player player, List<String> actionCards) {
+        if (!actionCards.stream().allMatch(acID -> isDiscardVisible(game, player, acID))) {
+            return Msg.of("ac.reverseEngineer.hiddenCardsNotInDiscard").with("count", actionCards.size());
+        }
+        String names = actionCards.stream()
+                .map(acID -> Mapper.getActionCard(acID).localizedName(Lang.of(player)))
+                .collect(Collectors.joining(", "));
+        return Msg.of("ac.reverseEngineer.notInDiscard").with("cards", names);
     }
 
     private static void serveTwinningButtons(Game game, Player discardingPlayer, List<String> actionCards) {
