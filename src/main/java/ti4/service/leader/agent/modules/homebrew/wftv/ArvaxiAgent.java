@@ -11,6 +11,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
+import ti4.helpers.ActionCardHelper.ACStatus;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.i18n.Arg.PlayerForm;
@@ -42,9 +43,14 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
         if (ActionCardHelper.isSabotageOrShatter(acID)) return;
         Integer acIndex = game.getDiscardActionCards().get(acID);
         if (acIndex == null) return;
+        if (isOnDataSkimmer(game, acID)) {
+            explainCardWentOnDataSkimmer(game, discarder, acID);
+            return;
+        }
+        if (!isInDiscardPile(game, acID)) return;
         for (Player p : game.getRealPlayers()) {
             if (!p.hasUnexhaustedLeader(ID)) continue;
-            String acName = Mapper.getActionCard(acID).localizedName(Lang.of(p));
+            String acName = cardNameFor(game, p, acID, Lang.of(p));
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.gray(
                     p.factionButtonChecker() + OFFER + acIndex + "_" + FoWHelper.factionOrColorForButtonId(discarder),
@@ -62,13 +68,42 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
         }
     }
 
+    private static void explainCardWentOnDataSkimmer(Game game, Player discarder, String acID) {
+        Player ralnel = game.getRealPlayers().stream()
+                .filter(p -> p != discarder && p.hasUnlockedBreakthrough("ralnelbt"))
+                .findFirst()
+                .orElse(null);
+        if (ralnel == null) return;
+        for (Player p : game.getRealPlayers()) {
+            if (!p.hasUnexhaustedLeader(ID) || p == ralnel) continue;
+            MessageHelper.sendMessageToChannel(
+                    p.getCardsInfoThread(),
+                    dataSkimmerNotice(game, p, discarder, ralnel, acID).build(p));
+        }
+    }
+
+    private static Msg dataSkimmerNotice(Game game, Player arvaxi, Player discarder, Player ralnel, String acID) {
+        SupportedLanguage lang = Lang.of(arvaxi);
+        if (game.isFowMode()) {
+            return Msg.of("homebrew.arvaxi.notInDiscardPile")
+                    .withPlayer(arvaxi, PlayerForm.UNFOGGED_NO_PING)
+                    .with("card", cardNameFor(game, arvaxi, acID, lang));
+        }
+        return Msg.of("homebrew.arvaxi.onDataSkimmer")
+                .withPlayer(arvaxi, PlayerForm.UNFOGGED_NO_PING)
+                .with("discarder", discarder.getFactionNameOrColor())
+                .with("card", Mapper.getActionCard(acID).localizedName(lang))
+                .with("skimmer", Mapper.getBreakthrough("ralnelbt").localizedName(lang))
+                .with("ralnel", ralnel.getFactionNameOrColor());
+    }
+
     @ButtonHandler(OFFER)
     static void chooseTarget(ButtonInteractionEvent event, Player player, String buttonID, Game game) {
         String stripped = buttonID.replace(OFFER, "");
         int acIndex = Integer.parseInt(StringUtils.substringBefore(stripped, "_"));
         Player discarder = game.getPlayerFromColorOrFaction(StringUtils.substringAfter(stripped, "_"));
 
-        String acID = ActionCardHelper.getDiscardedAcID(game, acIndex);
+        String acID = cardInDiscardPile(game, acIndex);
         if (acID == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
@@ -76,7 +111,7 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
             ButtonHelper.deleteMessage(event);
             return;
         }
-        String acName = Mapper.getActionCard(acID).localizedName(Lang.of(player));
+        String acName = cardNameFor(game, player, acID, Lang.of(player));
         List<Button> buttons = new ArrayList<>();
         for (Player target : game.getRealPlayers()) {
             if (target == discarder) continue;
@@ -120,7 +155,7 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
 
     @Override
     public Optional<String> unusableReason(Game game, Player user, Retrieval retrieval) {
-        if (ActionCardHelper.getDiscardedAcID(game, retrieval.actionCardIndex()) == null) {
+        if (cardInDiscardPile(game, retrieval.actionCardIndex()) == null) {
             return Optional.of("That action card is no longer in the discard pile");
         }
         return Optional.empty();
@@ -131,7 +166,7 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
         return Msg.of("homebrew.arvaxi.exhausted")
                 .with("agent", use.agentName())
                 .with("target", use.payload().target().getRepresentationNoPing())
-                .with("card", cardName(use.game(), use.payload(), Lang.of(use.game())))
+                .with("card", cardName(use.game(), null, use.payload(), Lang.of(use.game())))
                 .with("emoji", CardEmojis.getACEmoji(use.game()));
     }
 
@@ -139,7 +174,9 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
     public AgentOutcome resolve(AgentUse<Retrieval> use) {
         Game game = use.game();
         Player target = use.payload().target();
-        String acName = cardName(game, use.payload(), Lang.of(target));
+        String acID = ActionCardHelper.getDiscardedAcID(game, use.payload().actionCardIndex());
+        String acName =
+                acID != null ? Mapper.getActionCard(acID).localizedName(Lang.of(target)) : unnamedCard(Lang.of(target));
 
         game.pickActionCard(target.getUserID(), use.payload().actionCardIndex());
         ActionCardHelper.sendActionCardInfo(game, target);
@@ -157,10 +194,30 @@ public final class ArvaxiAgent extends AgentModule<ArvaxiAgent.Retrieval> {
         return AgentOutcome.none().deletingPressedMessage();
     }
 
-    private static String cardName(Game game, Retrieval retrieval, SupportedLanguage language) {
+    private static String cardInDiscardPile(Game game, int acIndex) {
+        String acID = ActionCardHelper.getDiscardedAcID(game, acIndex);
+        return acID != null && isInDiscardPile(game, acID) ? acID : null;
+    }
+
+    private static boolean isOnDataSkimmer(Game game, String acID) {
+        return game.getDiscardACStatus().get(acID) == ACStatus.ralnelbt;
+    }
+
+    private static boolean isInDiscardPile(Game game, String acID) {
+        return game.getDiscardACStatus().get(acID) == null;
+    }
+
+    private static String cardName(Game game, Player viewer, Retrieval retrieval, SupportedLanguage language) {
         String acID = ActionCardHelper.getDiscardedAcID(game, retrieval.actionCardIndex());
-        return acID != null
-                ? Mapper.getActionCard(acID).localizedName(language)
-                : Msg.of("homebrew.arvaxi.card").build(language);
+        return acID != null ? cardNameFor(game, viewer, acID, language) : unnamedCard(language);
+    }
+
+    private static String cardNameFor(Game game, Player viewer, String acID, SupportedLanguage language) {
+        if (!ActionCardHelper.isDiscardVisible(game, viewer, acID)) return unnamedCard(language);
+        return Mapper.getActionCard(acID).localizedName(language);
+    }
+
+    private static String unnamedCard(SupportedLanguage language) {
+        return Msg.of("homebrew.arvaxi.card").build(language);
     }
 }
