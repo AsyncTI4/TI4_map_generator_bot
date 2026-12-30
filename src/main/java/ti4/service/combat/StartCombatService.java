@@ -2862,11 +2862,17 @@ public class StartCombatService {
         }
         if (p2.hasAbility("necrophage") && !game.isFowMode()) {
             String factionChecker = "FFCC_" + p2.getFaction() + "_";
-            buttons.add(Buttons.gray(factionChecker + "offerNecrophage", "Necrophage", FactionEmojis.mykomentori));
+            buttons.add(Buttons.gray(
+                    factionChecker + "offerNecrophage",
+                    Mapper.getAbility("necrophage").localizedName(lang),
+                    FactionEmojis.mykomentori));
         }
         if (p1.hasAbility("necrophage")) {
             String factionChecker = "FFCC_" + p1.getFaction() + "_";
-            buttons.add(Buttons.gray(factionChecker + "offerNecrophage", "Necrophage", FactionEmojis.mykomentori));
+            buttons.add(Buttons.gray(
+                    factionChecker + "offerNecrophage",
+                    Mapper.getAbility("necrophage").localizedName(lang),
+                    FactionEmojis.mykomentori));
         }
 
         if (p2.getPromissoryNotesInPlayArea().contains("dspntold")

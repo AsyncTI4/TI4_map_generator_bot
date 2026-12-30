@@ -1392,8 +1392,7 @@ public final class ButtonHelperSCs {
                 String message = StrategyCardFollowMessages.constructionChoosePlanet(player, unitKey.unitName())
                         .build(lang);
                 if ("pds".equalsIgnoreCase(unit) && KeeperCarapaceHandler.hasKeeper(player)) {
-                    message +=
-                            "\nYou may instead place the PDS into coexistence on another player's planet; that player must allow it.";
+                    message += "\n" + Msg.of("homebrew.keeperCarapace.coexist").build(lang);
                 }
                 if (!player.getSCs().contains(4)
                         && !"te4construction".equals(scModel.getBotSCAutomationID())
