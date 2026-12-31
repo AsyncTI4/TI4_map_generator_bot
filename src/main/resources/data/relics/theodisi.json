@@ -129,7 +129,7 @@
     {
         "alias": "volatile_mutagenics",
         "name": "Volatile Mutagenics",
-        "text": "ACTION: Purge this card to reveal 1 random unused non-unit upgrade faction technology, 1 random unused agent, and 1 random unused commander. Choose 2 of those components to gain, readied and unlocked, and return the remaining component.",
+        "text": "ACTION: Purge this card and draw 1 random unused faction reference card. Gain 2 components from that faction's unused non-unit upgrade faction technologies, agents, or its alliance card.",
         "flavorText": "*Test 341738: The new line of stabilized mutagenics proves to be the most potent yet. The High Evolutionary will be most pleased with these results.*",
         "source": "theodisi"
     },

@@ -913,9 +913,11 @@ public class LostLegaciesRelicHandler {
                         .noneMatch(holder -> holder.getUnitCount(UnitType.Spacedock, player) > 0)
                 || !spendBoonTokens(game, player, "economicboon", amount)) return;
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 " + unit.getAsyncId());
-        MessageHelper.sendMessageToChannel(
+        MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " produced 1 " + unit.getName() + " with _Economic Boon_.");
+                player.getRepresentationNoPing() + " produced 1 " + unit.getName()
+                        + " with _Economic Boon_. Pay using the buttons below.",
+                ButtonHelper.getExhaustButtonsWithTG(game, player, "res"));
         ButtonHelper.deleteMessage(event);
     }
 
