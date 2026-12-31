@@ -15,6 +15,7 @@ import net.dv8tion.jda.api.entities.emoji.UnicodeEmoji;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.image.draw.ImageText;
 import ti4.image.draw.OutlinedText;
 import ti4.image.draw.PaImage;
@@ -33,6 +34,7 @@ final class DebtPools {
 
     private static final String DEFAULT_BANK_IMAGE = "pa_debtaccount.png";
     private static final int TOKEN_ROWS = 5;
+    private static final int NAME_COLUMN_WIDTH = 24;
 
     private DebtPools() {}
 
@@ -69,9 +71,8 @@ final class DebtPools {
             g2.drawImage(bankImage(bankSource), x + 20, y + 15, null);
         }
 
-        int deltaX = 24;
-        g2.setFont(Fonts.ti(18));
-        VerticalText.drawWrappedColumns(g2, pool.getKey().toUpperCase(Locale.ROOT), x - 4, y + 148, 146);
+        int deltaX = NAME_COLUMN_WIDTH;
+        drawPoolName(ctx, pool.getKey(), x, y);
 
         int tokenDeltaY = 0;
         int playerCount = 0;
@@ -98,6 +99,19 @@ final class DebtPools {
         deltaX = Math.max(deltaX + maxTokenDeltaX, 152);
         g2.drawRect(x - 2, y - 2, deltaX, 152);
         return x + deltaX + 4;
+    }
+
+    private static void drawPoolName(PlayerAreaContext ctx, String pool, int x, int y) {
+        Graphics2D g2 = ctx.g2();
+        String name = Constants.DEBT_DEFAULT_POOL.equalsIgnoreCase(pool)
+                ? Msg.of("command.debtPool.default").build(ctx.language())
+                : pool;
+        if (name.equalsIgnoreCase(pool)) {
+            g2.setFont(Fonts.ti(18));
+            VerticalText.drawWrappedColumns(g2, pool.toUpperCase(Locale.ROOT), x - 4, y + 148, 146);
+        } else {
+            VerticalText.drawFitted(g2, name, x, y + 148, 146, NAME_COLUMN_WIDTH, Fonts.ti(18));
+        }
     }
 
     private static int drawTokenRow(

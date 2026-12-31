@@ -6211,9 +6211,12 @@ public class ButtonHelper {
     public static void healCoatl(ButtonInteractionEvent event, Game game, Player player) {
         deleteButtonAndDeleteMessageIfEmpty(event);
         MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(), "# " + player.getRepresentation() + " healed the Coatl!");
-        String message2 = player.getRepresentationUnfogged()
-                + ", please choose the planets you wish to exhaust to spend " + MiscEmojis.Resources_6 + ".";
+                player.getCorrectChannel(),
+                Msg.of("tactical.coatl.healed").withPlayer(player).build(game));
+        String message2 = Msg.of("tactical.production.choosePlanetsToPay")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .with("cost", MiscEmojis.Resources_6)
+                .build(game);
         List<Button> buttons = getExhaustButtonsWithTG(game, player, "res");
         Button doneExhausting = Buttons.doneExhaustingPlanets(Lang.of(game));
         buttons.add(doneExhausting);
@@ -6555,8 +6558,9 @@ public class ButtonHelper {
                 buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        player.getRepresentation()
-                                + ", you may use _Professional Intrigue_ to move 1 infantry on the game board into coexistence on one of the planets in the active system.",
+                        Msg.of("homebrew.professionalIntrigue.move")
+                                .withPlayer(player)
+                                .build(game),
                         buttons);
             }
         }
@@ -6572,8 +6576,10 @@ public class ButtonHelper {
                     if (scored) {
                         MessageHelper.sendMessageToChannel(
                                 p2.getCorrectChannel(),
-                                p2.getRepresentation()
-                                        + " has gained 1 victory point for having the Coatl in their home system.");
+                                Msg.of("tactical.coatl.home")
+                                        .withPlayer(p2)
+                                        .with("gained", Arg.yesNo(true))
+                                        .build(game));
                         Helper.checkEndGame(game, p2);
                     }
                 } else {
@@ -6581,8 +6587,10 @@ public class ButtonHelper {
                     if (scored) {
                         MessageHelper.sendMessageToChannel(
                                 p2.getCorrectChannel(),
-                                p2.getRepresentation()
-                                        + " has lost 1 victory point for no longer having the Coatl in their home system.");
+                                Msg.of("tactical.coatl.home")
+                                        .withPlayer(p2)
+                                        .with("gained", Arg.yesNo(false))
+                                        .build(game));
                     }
                 }
                 if (isCoatlHealed(game)) {
@@ -6591,8 +6599,10 @@ public class ButtonHelper {
                         if (scored) {
                             MessageHelper.sendMessageToChannel(
                                     p2.getCorrectChannel(),
-                                    p2.getRepresentation()
-                                            + " has gained 1 victory point for controlling the healed Coatl.");
+                                    Msg.of("tactical.coatl.control")
+                                            .withPlayer(p2)
+                                            .with("gained", Arg.yesNo(true))
+                                            .build(game));
                             Helper.checkEndGame(game, p2);
                         }
                     } else {
@@ -6600,8 +6610,10 @@ public class ButtonHelper {
                         if (scored) {
                             MessageHelper.sendMessageToChannel(
                                     p2.getCorrectChannel(),
-                                    p2.getRepresentation()
-                                            + " has lost 1 victory point for no longer controlling the healed Coatl.");
+                                    Msg.of("tactical.coatl.control")
+                                            .withPlayer(p2)
+                                            .with("gained", Arg.yesNo(false))
+                                            .build(game));
                         }
                     }
                 }
@@ -6675,8 +6687,8 @@ public class ButtonHelper {
             }
         }
         if (player.hasAbility("secret_maps")) {
-            String msg = player.getRepresentation()
-                    + ", you may use your **Secret Maps** ability to explore a planet with a PRODUCTION unit that you did not explore this turn.";
+            String msg =
+                    Msg.of("homebrew.secretMaps.explore").withPlayer(player).build(game);
             List<Button> buttons = new ArrayList<>();
             for (Planet planetUnit : tile.getPlanetUnitHolders()) {
                 Planet planetReal = planetUnit;

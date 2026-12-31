@@ -7,6 +7,8 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 public final class LizhoBreakthroughService {
@@ -20,17 +22,23 @@ public final class LizhoBreakthroughService {
     private static void offerDiscard(Player target) {
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
-                target.getRepresentation()
-                        + ", if you ended coexistence against the player with **Professional Intrigue**, you must discard one action card, if able.",
+                Msg.of("homebrew.professionalIntrigue.discard")
+                        .withPlayer(target)
+                        .build(target),
                 List.of(
-                        Buttons.red(target.factionButtonChecker() + "lizhoBtDiscard", "Discard AC"),
-                        Buttons.gray("deleteButtons", "Cancel")));
+                        Buttons.red(
+                                target.factionButtonChecker() + "lizhoBtDiscard",
+                                Msg.of("common.discardActionCard.button"),
+                                target),
+                        Buttons.cancel(Lang.of(target))));
     }
 
     @ButtonHandler("lizhoBtDiscard")
     public static void discard(ButtonInteractionEvent event, Player player) {
         if (player.getActionCards().isEmpty()) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "You have no action cards to discard.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Msg.of("homebrew.professionalIntrigue.noCards").build(player));
         } else {
             ActionCardHelper.sendACDiscardButtons(player);
         }

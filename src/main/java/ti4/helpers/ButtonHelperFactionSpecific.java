@@ -3485,8 +3485,10 @@ public final class ButtonHelperFactionSpecific {
     }
 
     @ButtonHandler("offerNecrophage")
-    public static void offerNekrophageButtons(Player player, ButtonInteractionEvent event) {
-        String message = player.getRepresentationUnfogged() + ", please resolve **Necrophage** ability using buttons. ";
+    public static void offerNekrophageButtons(Player player, Game game, ButtonInteractionEvent event) {
+        String message = Msg.of("homebrew.necrophage.resolve")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .build(game);
         List<Button> buttons = gainOrConvertCommButtons(player, true);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);

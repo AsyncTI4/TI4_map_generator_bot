@@ -133,8 +133,10 @@ class RussianReturnedTextTest extends BaseTi4Test {
         assertThat(set.build(EN)).isEqualTo("Set __tg__ to 1500 (was 3, a change of 1497).");
         assertThat(decreased.build(EN)).isEqualTo("Decreased __tg__ by 2 (was 3, now 1) for the reason of: a deal.");
         assertThat(changed.build(EN)).isEqualTo("Changed __tg__ by 0 (was 3, now 3).");
-        assertThat(set.build(RU)).isEqualTo("Значение __tg__ теперь 1500 (было 3, изменение: 1497).");
-        assertThat(changed.build(RU)).isEqualTo("Изменено __tg__ на 0 (было 3, стало 3).");
+        assertThat(set.build(RU)).isEqualTo("__tg__: теперь 1500 (было 3, изменение: 1497).");
+        assertThat(changed.build(RU)).isEqualTo("__tg__: изменено на 0 (было 3, стало 3).");
+        assertThat(PlayerStatsService.valueChanged("trade_goods", 2, 7, 9, "").build(RU))
+                .isEqualTo("__Товары__: увеличено на 2 (было 7, стало 9).");
     }
 
     @Test

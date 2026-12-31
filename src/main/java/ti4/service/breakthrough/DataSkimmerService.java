@@ -31,6 +31,7 @@ import ti4.model.Mapper;
 import ti4.service.decks.ShowActionCardsService;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.emoji.FactionEmojis;
+import ti4.service.leader.agent.modules.homebrew.wftv.ArvaxiAgent;
 
 @UtilityClass
 public class DataSkimmerService {
@@ -142,6 +143,7 @@ public class DataSkimmerService {
             }
         }
         ActionCardHelper.serveReverseEngineerButtons(game, ralnel, discarded);
+        discarded.forEach(acID -> ArvaxiAgent.postAgentOfferButtons(game, ralnel, acID));
     }
 
     @ButtonHandler(value = "peekDataSkimmer", save = false)

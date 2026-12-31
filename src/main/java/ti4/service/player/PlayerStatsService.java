@@ -341,14 +341,14 @@ public class PlayerStatsService {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Msg.of("common.couldNotParseNumber")
-                            .with("option", String.valueOf(optionName))
+                            .with("option", statName(optionName))
                             .build(game));
         }
     }
 
     public static Msg valueSet(String optionName, int setToNumber, int existingNumber, String explanation) {
         return withExplanation(Msg.of("common.playerStats.set"), explanation)
-                .with("stat", optionName)
+                .with("stat", statName(optionName))
                 .with("number", setToNumber)
                 .with("old", existingNumber)
                 .with("change", setToNumber - existingNumber);
@@ -358,10 +358,14 @@ public class PlayerStatsService {
             String optionName, int changeNumber, int existingNumber, int newNumber, String explanation) {
         return withExplanation(Msg.of("common.playerStats.changed"), explanation)
                 .with("direction", changeDirection(changeNumber))
-                .with("stat", optionName)
+                .with("stat", statName(optionName))
                 .with("change", Math.abs(changeNumber))
                 .with("old", existingNumber)
                 .with("number", newNumber);
+    }
+
+    public static Msg statName(String optionName) {
+        return Msg.of("common.playerStats.name").with("stat", optionName);
     }
 
     private static String changeDirection(int changeNumber) {

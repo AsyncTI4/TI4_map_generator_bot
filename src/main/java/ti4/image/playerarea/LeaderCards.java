@@ -18,6 +18,7 @@ import ti4.image.draw.PaImage;
 import ti4.image.draw.Strokes;
 import ti4.image.draw.VerticalText;
 import ti4.image.io.Fonts;
+import ti4.model.AbilityModel;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
 import ti4.service.VeiledHeartService.VeiledCardType;
@@ -176,7 +177,8 @@ final class LeaderCards {
             }
             Leader commander = other.unsafeGetLeader(Constants.COMMANDER);
             if (commander != null) {
-                drawBorrowedCommander(ctx, player, other, commander, "pa_leaders_imperia", x + deltaX, y);
+                drawBorrowedCommander(ctx, player, other, commander, x + deltaX, y);
+                drawImperiaLabel(ctx, commander, x + deltaX, y);
                 deltaX += CARD_STEP;
             }
         }
@@ -191,7 +193,8 @@ final class LeaderCards {
             }
             Leader commander = game.getRevenantLichCommander(lichPoolOwner, other);
             if (commander != null) {
-                drawBorrowedCommander(ctx, lichPoolOwner, other, commander, "pa_leaders_lich", x + deltaX, y);
+                drawBorrowedCommander(ctx, lichPoolOwner, other, commander, x + deltaX, y);
+                PaImage.draw(ctx.g2(), x + deltaX, y, "pa_leaders_lich" + statusSuffix(commander));
                 deltaX += CARD_STEP;
             }
         }
@@ -199,22 +202,30 @@ final class LeaderCards {
     }
 
     private static void drawBorrowedCommander(
-            PlayerAreaContext ctx,
-            Player areaOwner,
-            Player owner,
-            Leader commander,
-            String overlayPrefix,
-            int x,
-            int y) {
+            PlayerAreaContext ctx, Player areaOwner, Player owner, Leader commander, int x, int y) {
         Graphics2D g2 = ctx.g2();
-        String status = commander.isLocked() ? "_exh" : "_rdy";
         if (ctx.hidesStatsInArea(areaOwner, owner)) {
             CardRect.draw(ctx, x - 2, y - 2, CardRect.WIDTH, CardRect.HEIGHT, "Commander", HIDDEN_COMMANDER_TEXT);
         } else {
             CardRect.draw(ctx, x - 2, y - 2, CardRect.WIDTH, CardRect.HEIGHT, Mapper.getLeader(commander.getId()));
             FactionIcons.draw(g2, owner, x - 1, y + 108, 42, 42);
         }
-        PaImage.draw(g2, x, y, overlayPrefix + status + ".png");
-        PaImage.draw(g2, x, y, "pa_leaders_pips_ii" + status + ".png");
+        PaImage.draw(g2, x, y, "pa_leaders_pips_ii" + statusSuffix(commander));
+    }
+
+    private static String statusSuffix(Leader commander) {
+        return commander.isLocked() ? "_exh.png" : "_rdy.png";
+    }
+
+    private static void drawImperiaLabel(PlayerAreaContext ctx, Leader commander, int x, int y) {
+        Graphics2D g2 = ctx.g2();
+        AbilityModel imperia = Mapper.getAbility("imperia");
+        String name = AbilityCards.localizedShortName(ctx, imperia);
+        if (imperia.getShortName().equals(name)) {
+            PaImage.draw(g2, x, y, "pa_leaders_imperia" + statusSuffix(commander));
+            return;
+        }
+        g2.setColor(commander.isLocked() ? Color.GRAY : Color.WHITE);
+        VerticalText.drawFitted(g2, name, x + 8, y + 30, 82, 30, Fonts.ti(18), true);
     }
 }

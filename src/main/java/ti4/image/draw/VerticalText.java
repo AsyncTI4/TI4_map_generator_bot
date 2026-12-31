@@ -17,6 +17,7 @@ public final class VerticalText {
     private static final int MAX_WRAPPED_COLUMNS = 9;
     private static final int MIN_FITTED_FONT_SIZE = 11;
     private static final String ELLIPSIS = "…";
+    private static final String HYPHEN = "-";
 
     private VerticalText() {}
 
@@ -109,31 +110,48 @@ public final class VerticalText {
                 return new FittedLabel(g2.getFont(), upper, null);
             }
             if (fitsTwoColumns(g2, thickness)) {
-                FittedLabel split = splitLabel(g2, upper, availableLength);
+                FittedLabel split = splitBetweenWords(g2, upper, availableLength);
+                if (split != null) return split;
+            }
+        }
+        for (int size = font.getSize(); size >= minimumSize; size--) {
+            g2.setFont(font.deriveFont((float) size));
+            if (fitsTwoColumns(g2, thickness)) {
+                FittedLabel split = splitInsideWord(g2, upper, availableLength, HYPHEN);
                 if (split != null) return split;
             }
         }
         if (!fitsTwoColumns(g2, thickness)) {
             return new FittedLabel(g2.getFont(), abbreviate(g2, upper, availableLength), null);
         }
+        FittedLabel withoutHyphen = splitInsideWord(g2, upper, availableLength, "");
+        if (withoutHyphen != null) return withoutHyphen;
         String first = ImageText.trimToWidth(g2, upper, availableLength);
         String remainder = upper.substring(first.length()).stripLeading();
         return new FittedLabel(g2.getFont(), first.stripTrailing(), abbreviate(g2, remainder, availableLength));
     }
 
     @Nullable
-    private static FittedLabel splitLabel(Graphics2D g2, String upper, int length) {
+    private static FittedLabel splitBetweenWords(Graphics2D g2, String upper, int length) {
         String prefix = ImageText.trimToWidth(g2, upper, length);
         int space = upper.lastIndexOf(' ', prefix.length());
-        if (space > 0) {
-            String second = upper.substring(space + 1);
-            if (ImageText.stringWidth(g2, second) <= length) {
-                return new FittedLabel(g2.getFont(), upper.substring(0, space), second);
-            }
-        }
-        String remainder = upper.substring(prefix.length()).stripLeading();
-        if (ImageText.stringWidth(g2, remainder) > length || prefix.isEmpty()) return null;
-        return new FittedLabel(g2.getFont(), prefix.stripTrailing(), remainder);
+        int hyphen = prefix.lastIndexOf('-');
+        int secondStart = Math.max(space, hyphen) + 1;
+        if (secondStart <= 1 || secondStart >= upper.length()) return null;
+        String second = upper.substring(secondStart);
+        if (ImageText.stringWidth(g2, second) > length) return null;
+        return new FittedLabel(g2.getFont(), upper.substring(0, secondStart).stripTrailing(), second);
+    }
+
+    @Nullable
+    private static FittedLabel splitInsideWord(Graphics2D g2, String upper, int length, String joiner) {
+        String prefix = ImageText.trimToWidth(g2, upper, length - ImageText.stringWidth(g2, joiner));
+        String remainder = upper.substring(prefix.length());
+        if (prefix.isEmpty() || ImageText.stringWidth(g2, remainder) > length) return null;
+        boolean insideWord = Character.isLetter(prefix.codePointBefore(prefix.length()))
+                && Character.isLetter(remainder.codePointAt(0));
+        String first = insideWord ? prefix + joiner : prefix.stripTrailing();
+        return new FittedLabel(g2.getFont(), first, remainder.stripLeading());
     }
 
     private static boolean fitsTwoColumns(Graphics2D g2, int thickness) {

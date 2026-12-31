@@ -24,6 +24,7 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperCommanders;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -31,6 +32,7 @@ import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.SusSlashCommandService;
 import ti4.service.emoji.CardEmojis;
+import ti4.service.emoji.TI4Emoji;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.player.PlayerStatsService;
 import ti4.service.player.StatusTokenGainService;
@@ -127,7 +129,7 @@ class Stats extends GameStateSubcommand {
                                 event,
                                 game,
                                 player,
-                                "Tactic Token",
+                                Constants.TACTICAL,
                                 player::setTacticalCC,
                                 player::getTacticalCC,
                                 tokenizer.nextToken(),
@@ -136,7 +138,7 @@ class Stats extends GameStateSubcommand {
                                 event,
                                 game,
                                 player,
-                                "Fleet Token",
+                                Constants.FLEET,
                                 player::setFleetCC,
                                 player::getFleetCC,
                                 tokenizer.nextToken(),
@@ -145,7 +147,7 @@ class Stats extends GameStateSubcommand {
                                 event,
                                 game,
                                 player,
-                                "Strategy Token",
+                                Constants.STRATEGY,
                                 player::setStrategicCC,
                                 player::getStrategicCC,
                                 tokenizer.nextToken(),
@@ -251,31 +253,29 @@ class Stats extends GameStateSubcommand {
 
         OptionMapping optionSpeaker = event.getOption(Constants.SPEAKER);
         if (optionSpeaker != null) {
-            StringBuilder message = new StringBuilder(getGeneralMessage(optionSpeaker));
             String value = optionSpeaker.getAsString().toLowerCase();
-            if ("y".equals(value) || "yes".equals(value)) {
+            boolean accepted = "y".equals(value) || "yes".equals(value);
+            if (accepted) {
                 game.setSpeakerUserID(player.getUserID());
-            } else {
-                message.append(", which is not a valid input. Please use one of `y` or `yes`.");
             }
-            MessageHelper.sendMessageToEventChannel(event, message.toString());
+            MessageHelper.sendMessageToEventChannel(
+                    event, optionSet(optionSpeaker, accepted).build(game));
         }
 
         OptionMapping optionTyrant = event.getOption(Constants.TYRANT);
         if (optionTyrant != null) {
-            StringBuilder message = new StringBuilder(getGeneralMessage(optionTyrant));
             String value = optionTyrant.getAsString().toLowerCase();
-            if ("y".equals(value) || "yes".equals(value)) {
+            boolean accepted = "y".equals(value) || "yes".equals(value);
+            if (accepted) {
                 game.setTyrantUserID(player.getUserID());
-            } else {
-                message.append(", which is not a valid input. Please use one of `y` or `yes`.");
             }
-            MessageHelper.sendMessageToEventChannel(event, message.toString());
+            MessageHelper.sendMessageToEventChannel(
+                    event, optionSet(optionTyrant, accepted).build(game));
         }
 
         OptionMapping optionPassed = event.getOption(Constants.PASSED);
         if (optionPassed != null) {
-            StringBuilder message = new StringBuilder(getGeneralMessage(optionPassed));
+            boolean accepted = true;
             String value = optionPassed.getAsString().toLowerCase();
             if ("y".equals(value) || "yes".equals(value)) {
                 player.setPassed(true);
@@ -285,26 +285,24 @@ class Stats extends GameStateSubcommand {
             } else if ("n".equals(value) || "no".equals(value)) {
                 player.setPassed(false);
             } else {
-                message.append(", which is not a valid input. Please use one of `y` `yes` `n` or `no`.");
+                accepted = false;
             }
-            MessageHelper.sendMessageToEventChannel(event, message.toString());
+            MessageHelper.sendMessageToEventChannel(
+                    event, optionSet(optionPassed, accepted).build(game));
         }
 
         PlayerStatsService.pickSC(event, game, player, event.getOption(Constants.STRATEGY_CARD));
 
         OptionMapping optionSCPlayed = event.getOption(Constants.SC_PLAYED);
         if (optionSCPlayed != null) {
-            StringBuilder message = new StringBuilder();
+            Msg message;
             int sc = optionSCPlayed.getAsInt();
             if (sc > 0) {
                 Boolean scIsPlayed = game.getScPlayed().get(sc);
                 if (scIsPlayed == null || !scIsPlayed) {
                     game.setSCPlayed(sc, Boolean.TRUE);
-                    message.append("> flipped ")
-                            .append(CardEmojis.getSCFrontFromInteger(sc))
-                            .append(" to ")
-                            .append(CardEmojis.getSCBackFromInteger(sc))
-                            .append(" (played)");
+                    message = strategyCardFlipped(
+                            CardEmojis.getSCFrontFromInteger(sc), CardEmojis.getSCBackFromInteger(sc), true);
                 } else {
                     game.setSCPlayed(sc, Boolean.FALSE);
                     for (Player player_ : game.getPlayers().values()) {
@@ -315,24 +313,21 @@ class Stats extends GameStateSubcommand {
                         if (faction == null || faction.isEmpty() || "null".equals(faction)) continue;
                         player_.addFollowedSC(sc);
                     }
-                    message.append("> flipped ")
-                            .append(CardEmojis.getSCBackFromInteger(sc))
-                            .append(" to ")
-                            .append(CardEmojis.getSCFrontFromInteger(sc))
-                            .append(" (unplayed)");
+                    message = strategyCardFlipped(
+                            CardEmojis.getSCBackFromInteger(sc), CardEmojis.getSCFrontFromInteger(sc), false);
                 }
             } else {
-                message.append("> attempted to change " + Constants.SC_PLAYED
-                        + ", but player has not picked an strategy card (SC = 0).");
+                message = Msg.of("command.stats.noStrategyCard");
             }
-            MessageHelper.sendMessageToEventChannel(event, message.toString());
+            MessageHelper.sendMessageToEventChannel(event, message.build(game));
         }
 
         OptionMapping optionDummy = event.getOption(Constants.DUMMY);
         if (optionDummy != null) {
             boolean value = optionDummy.getAsBoolean();
             player.setDummy(value);
-            MessageHelper.sendMessageToEventChannel(event, getGeneralMessage(optionDummy));
+            MessageHelper.sendMessageToEventChannel(
+                    event, optionSet(optionDummy, true).build(game));
         }
 
         OptionMapping optionNPC = event.getOption(Constants.NPC);
@@ -344,7 +339,8 @@ class Stats extends GameStateSubcommand {
                 return;
             }
             player.setNpc(value);
-            MessageHelper.sendMessageToEventChannel(event, getGeneralMessage(optionNPC));
+            MessageHelper.sendMessageToEventChannel(
+                    event, optionSet(optionNPC, true).build(game));
             if (value) {
                 if (!game.isFowMode()) {
                     Helper.addMapPlayerPermissionsToGameChannels(event.getGuild(), game.getName());
@@ -375,7 +371,8 @@ class Stats extends GameStateSubcommand {
                 List<Button> buttons = new ArrayList<>();
                 buttons.add(Buttons.gray(
                         player.factionButtonChecker() + "removePlayerPermissions_" + player.getFaction(),
-                        "Remove View Permissions For " + player.getUserName()));
+                        Msg.of("common.removeViewPermissions.button").with("name", player.getUserName()),
+                        Lang.of(game)));
                 buttons.add(Buttons.red("deleteButtons", Msg.of("common.stayChannels.button"), Lang.of(game)));
                 String msg = Msg.of("command.stats.leave").withPlayer(player).build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
@@ -396,8 +393,18 @@ class Stats extends GameStateSubcommand {
         }
     }
 
-    private static String getGeneralMessage(OptionMapping option) {
-        return ">  set **" + option.getName() + "** to " + option.getAsString();
+    private static Msg optionSet(OptionMapping option, boolean accepted) {
+        return Msg.of("command.stats.optionSet")
+                .with("option", option.getName())
+                .with("value", option.getAsString())
+                .with("accepted", Arg.yesNo(accepted));
+    }
+
+    private static Msg strategyCardFlipped(TI4Emoji from, TI4Emoji to, boolean played) {
+        return Msg.of("command.stats.strategyCardFlipped")
+                .with("from", from)
+                .with("to", to)
+                .with("played", Arg.yesNo(played));
     }
 
     @Override
