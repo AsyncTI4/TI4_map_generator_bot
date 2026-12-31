@@ -48,12 +48,32 @@ class VerticalTextFittingTest extends BaseTi4Test {
     }
 
     // The trailing omegas tell card versions apart, so they matter more than the hyphen.
+    // Text widths differ between machines, so this tries many texts and lengths instead of relying on one.
     @Test
     void hyphenIsDroppedBeforeAnyLetterIsLost() {
         var graphics = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB).createGraphics();
         try {
-            var label = VerticalText.fitLabel(graphics, "Бактериологическое Оружие X-89 ΩΩ", 116, 46, Fonts.ti(18));
-            assertThat(label.second()).endsWith("ΩΩ");
+            String longestWord = "БАКТЕРИОЛОГИЧЕСКОЕОРУЖИЕΩΩ";
+            Font smallest = ImageText.fallbackFor(Fonts.ti(18)).deriveFont(11f);
+            int labelsWithoutHyphen = 0;
+            for (int start = 0; start <= 12; start++) {
+                String word = longestWord.substring(start);
+                for (int length = 40; length <= 130; length++) {
+                    graphics.setFont(smallest);
+                    String firstColumn = ImageText.trimToWidth(graphics, word, length - 2);
+                    String secondColumn = word.substring(firstColumn.length());
+                    if (ImageText.stringWidth(graphics, secondColumn) > length - 2) continue;
+
+                    var label = VerticalText.fitLabel(graphics, word, length, 46, Fonts.ti(18));
+
+                    String second = label.second() == null ? "" : label.second();
+                    assertThat(label.first().replace("-", "") + second)
+                            .as("%s at length %d", word, length)
+                            .isEqualTo(word);
+                    if (!second.isEmpty() && !label.first().endsWith("-")) labelsWithoutHyphen++;
+                }
+            }
+            assertThat(labelsWithoutHyphen).isPositive();
         } finally {
             graphics.dispose();
         }
