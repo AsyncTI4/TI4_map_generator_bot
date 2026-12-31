@@ -37,6 +37,7 @@ import ti4.draft.items.FactionDraftItem;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -143,9 +144,7 @@ public class FrankenDraftBagService {
                 embeds.add(Mapper.getTech("wavelength").getRepresentationEmbed(false, false, Lang.of(game)));
                 embeds.add(Mapper.getTech("antimatter").getRepresentationEmbed(false, false, Lang.of(game)));
 
-                String msg = Msg.of("setup.bag.keep")
-                        .with("player", player.getRepresentation())
-                        .build(game);
+                String msg = Msg.of("setup.bag.keep").withPlayer(player).build(game);
                 MessageHelper.sendMessageToChannelWithEmbeds(cardsInfoThread, msg, embeds);
                 buttons.add(Buttons.green(
                         "getTech_wavelength__noPay__comp", Msg.of("setup.bag.wavelength.button"), Lang.of(game)));
@@ -215,7 +214,7 @@ public class FrankenDraftBagService {
             MessageHelper.sendMessageToChannel(
                     draft.findExistingBagChannel(player),
                     Msg.of("setup.bag.waiting")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .build(game));
             return;
         }
@@ -292,7 +291,7 @@ public class FrankenDraftBagService {
                 MessageHelper.sendMessageToChannel(
                         bagChannel,
                         Msg.of("setup.bag.confirm")
-                                .with("player", player.getRepresentationUnfogged())
+                                .withPlayer(player, PlayerForm.UNFOGGED)
                                 .build(game));
             }
         }
@@ -540,12 +539,13 @@ public class FrankenDraftBagService {
         if (!game.getStoredValue("frankenLimitLATERPICK").isEmpty()) {
             next = Integer.parseInt(game.getStoredValue("frankenLimitLATERPICK"));
         }
-        String draftName = "Franken Draft";
+        String draftCode = "franken";
         if (draft instanceof InauguralSpliceFrankenDraft) {
-            draftName = "Inaugural Splice";
+            draftCode = "splice";
         } else if (draft instanceof FrankenDrazDraft) {
-            draftName = "FrankenDraz";
+            draftCode = "draz";
         }
+        Msg draftName = Msg.of("setup.bag.draftName").with("draft", draftCode);
 
         String message;
         if (first == next) {
@@ -582,7 +582,7 @@ public class FrankenDraftBagService {
         for (Player player : players) {
             if (player.isRealPlayer() && !force) {
                 sb.append(Msg.of("setup.bag.already")
-                        .with("player", player.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .build(game));
                 skipped = true;
                 continue;

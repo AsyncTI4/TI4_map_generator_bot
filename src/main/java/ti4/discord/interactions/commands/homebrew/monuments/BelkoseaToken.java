@@ -45,7 +45,7 @@ class BelkoseaToken extends GameStateSubcommand {
         if (!game.isMonumentsMode() || !player.hasUnit("belkosea_monument")) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.belkoseaToken.doNotOwnArmageddonProject").build(game));
+                    Msg.of("homebrew.belkoseaToken.doNotOwnArmageddonProject").build(game));
             return;
         }
         String relic = event.getOption(Constants.RELIC, null, OptionMapping::getAsString);
@@ -54,7 +54,7 @@ class BelkoseaToken extends GameStateSubcommand {
         if (!validRelic || (action == Action.MOVE && !isSuperweaponInPlay(game, replacement))) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.belkoseaToken.chooseValidSuperweaponAdditionsAnd")
+                    Msg.of("homebrew.belkoseaToken.chooseValidSuperweaponAdditionsAnd")
                             .build(game));
             return;
         }
@@ -63,7 +63,7 @@ class BelkoseaToken extends GameStateSubcommand {
             if (!superweapons.add(relic)) {
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Msg.of("common.belkoseaToken.superweaponAlreadyHasControlToken")
+                        Msg.of("homebrew.belkoseaToken.superweaponAlreadyHasControlToken")
                                 .build(game));
                 return;
             }
@@ -77,7 +77,7 @@ class BelkoseaToken extends GameStateSubcommand {
         if (action == Action.REMOVE) {
             if (!superweapons.remove(relic)) {
                 MessageHelper.sendMessageToEventChannel(
-                        event, Msg.of("common.game.superweaponControl").build(game));
+                        event, Msg.of("homebrew.superweaponDoesNotControlToken").build(game));
                 return;
             }
             MonumentsBRButtonHandler.setArmageddonProjectSuperweapons(game, player, superweapons);
@@ -89,7 +89,7 @@ class BelkoseaToken extends GameStateSubcommand {
         }
         if (!superweapons.remove(relic)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.superweaponControl").build(game));
+                    event, Msg.of("homebrew.superweaponDoesNotControlToken").build(game));
             return;
         }
         superweapons.add(replacement);

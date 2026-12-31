@@ -9,7 +9,10 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.PromissoryNoteHelper;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
+import ti4.service.game.SeatNoticeService;
+import ti4.service.game.SeatNoticeService.HandCards;
 
 class ShowAllPN extends GameStateSubcommand {
 
@@ -28,10 +31,13 @@ class ShowAllPN extends GameStateSubcommand {
         Game game = getGame();
         Player targetPlayer = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (targetPlayer == null) {
-            MessageHelper.replyToMessage(event, "Unable to determine who the target player is.");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
 
-        PromissoryNoteHelper.showAll(getPlayer(), targetPlayer, game);
+        if (PromissoryNoteHelper.showAll(getPlayer(), targetPlayer, game)) {
+            SeatNoticeService.notifyHandShownByOther(event, getPlayer(), targetPlayer, HandCards.PROMISSORY_NOTES);
+        }
     }
 }

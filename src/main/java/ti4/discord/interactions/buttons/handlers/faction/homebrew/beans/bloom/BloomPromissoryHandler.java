@@ -18,6 +18,9 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.fow.PlanetTargetService;
 import ti4.service.fow.PlanetTargetService.PlanetTargetSpec;
@@ -178,10 +181,10 @@ public class BloomPromissoryHandler {
         addInfantryIntoCoexistence(event, game, holder, target.planetId());
         MessageHelper.sendMessageToChannelWithButtons(
                 partner.getCorrectChannel(),
-                partner.getRepresentationUnfogged() + ", another player placed 1 infantry into coexistence on "
-                        + Helper.getPlanetRepresentation(target.planetId(), game)
-                        + " with _Starter Culture_. Choose a planet controlled by that player"
-                        + " that contains their ground forces.",
+                Msg.of("homebrew.bloomPromissory.anotherPlayerPlaced1InfantryInto")
+                        .withPlayer(partner, PlayerForm.UNFOGGED)
+                        .with("planet", Helper.getPlanetRepresentation(target.planetId(), game))
+                        .build(game),
                 PlanetTargetService.targetButtons(
                         game, partner, targetSpec(game, partner, holder, FINAL_TARGET), List.of()));
         ButtonHelper.deleteMessage(event);
@@ -238,10 +241,11 @@ public class BloomPromissoryHandler {
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     holder.getCorrectChannel(),
-                    holder.getRepresentationUnfogged() + ", " + partner.getRepresentationNoPing()
-                            + " placed 1 infantry into"
-                            + " coexistence on " + Helper.getPlanetRepresentation(holderPlanet, game)
-                            + " with _Starter Culture_.");
+                    Msg.of("homebrew.bloomPromissory.placed1InfantryIntoCoexistenceOn")
+                            .withPlayer(holder, PlayerForm.UNFOGGED)
+                            .with("player2", Arg.player(partner, PlayerForm.REPRESENTATION_NO_PING))
+                            .with("planet", Helper.getPlanetRepresentation(holderPlanet, game))
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
     }

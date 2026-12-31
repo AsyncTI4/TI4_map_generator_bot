@@ -73,10 +73,11 @@ public class ThronesUnitHandler {
         CommodityConversionService.convertAllComm(event, player, game);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " exhausted " + Helper.getPlanetRepresentation(AURELION_STATION, game)
-                        + ", washing their commodit"
-                        + (commodities == 1 ? "y" : "ies")
-                        + ".");
+                Msg.of("homebrew.thronesUnit.washCommodities")
+                        .withPlayer(player)
+                        .with("planet", Helper.getPlanetRepresentation(AURELION_STATION, game))
+                        .with("count", commodities)
+                        .build(game));
     }
 
     public static void syncAurelionStation(Game game, Player player) {
@@ -350,7 +351,7 @@ public class ThronesUnitHandler {
         } else if (Boolean.parseBoolean(pending[4])) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.thronesUnit.resolve1AdditionalHitFrom").build(game));
+                    Msg.of("homebrew.thronesUnit.resolve1AdditionalHitFrom").build(game));
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -510,7 +511,7 @@ public class ThronesUnitHandler {
         String result = RiftUnitsHelper.resolveFailedRiftUnit(
                 event, game, player, tile, unitKey, Boolean.parseBoolean(payload[3]), cabal);
         game.removeStoredValue(PENDING_GHOLA_RIFT + pendingId);
-        MessageHelper.sendMessageToChannel(event.getMessageChannel(), unitKey.unitEmoji() + result);
+        MessageHelper.sendMessageToChannel(event.getMessageChannel(), result);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -539,8 +540,7 @@ public class ThronesUnitHandler {
                 String result = RiftUnitsHelper.resolveFailedRiftUnit(
                         null, game, player, tile, unitKey, Boolean.parseBoolean(payload[3]), cabal);
                 MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(),
-                        unitKey.unitEmoji() + result + " The unresolved Ghola decision was closed.");
+                        player.getCorrectChannel(), result + " The unresolved Ghola decision was closed.");
             }
             game.removeStoredValue(key);
         }

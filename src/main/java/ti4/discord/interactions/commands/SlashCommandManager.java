@@ -3,6 +3,7 @@ package ti4.discord.interactions.commands;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
@@ -63,6 +64,7 @@ import ti4.discord.interactions.commands.tournament.TournamentCommand;
 import ti4.discord.interactions.commands.transaction.TransactionCommand;
 import ti4.discord.interactions.commands.uncategorized.AllInfoCommand;
 import ti4.discord.interactions.commands.uncategorized.CardsInfoCommand;
+import ti4.discord.interactions.commands.uncategorized.RollForFaction;
 import ti4.discord.interactions.commands.uncategorized.ShowDistancesCommand;
 import ti4.discord.interactions.commands.uncategorized.ShowGameCommand;
 import ti4.discord.interactions.commands.units.AddUnitDamage;
@@ -87,6 +89,7 @@ public class SlashCommandManager {
                     new RemoveAllUnits(),
                     new AllInfoCommand(),
                     new CardsInfoCommand(),
+                    new RollForFaction(),
                     new ShowGameCommand(),
                     new ShowDistancesCommand(),
                     new AddCCCommand(),
@@ -152,6 +155,30 @@ public class SlashCommandManager {
                     new DraftCommand(),
                     new SpinCommand())
             .collect(Collectors.toMap(ParentCommand::getName, command -> command));
+
+    private static final Set<String> namesOfCommandsWithoutGame = commands.values().stream()
+            .flatMap(SlashCommandManager::commandsWithoutGame)
+            .collect(Collectors.toSet());
+
+    private static Stream<String> commandsWithoutGame(ParentCommand parent) {
+        if (parent.getSubcommands().isEmpty() && parent.getSubcommandGroups().isEmpty()) {
+            return parent instanceof GameStateContainer ? Stream.empty() : Stream.of(parent.getName());
+        }
+        Stream<String> grouped = parent.getSubcommandGroups().values().stream()
+                .flatMap(group ->
+                        commandsWithoutGame(parent.getName() + " " + group.getName(), group.getGroupSubcommands()));
+        return Stream.concat(commandsWithoutGame(parent.getName(), parent.getSubcommands()), grouped);
+    }
+
+    private static Stream<String> commandsWithoutGame(String prefix, Map<String, Subcommand> subcommands) {
+        return subcommands.entrySet().stream()
+                .filter(subcommand -> !(subcommand.getValue() instanceof GameStateContainer))
+                .map(subcommand -> prefix + " " + subcommand.getKey());
+    }
+
+    public static boolean isWithoutGame(String fullCommandName) {
+        return namesOfCommandsWithoutGame.contains(fullCommandName);
+    }
 
     public static ParentCommand getCommand(String name) {
         return commands.get(name);

@@ -19,8 +19,8 @@ public class PlayerStatisticsService {
         if (statType == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.playerStatistics.unknownStatistic")
-                            .with("statisticToShow", String.valueOf(statisticToShow))
+                    Msg.of("stats.unknownStatistic")
+                            .with("statistic", String.valueOf(statisticToShow))
                             .build(Lang.of(event, null)));
             return;
         }
@@ -37,8 +37,8 @@ public class PlayerStatisticsService {
             default ->
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        Msg.of("common.gameStatistics.unknownStatistic")
-                                .with("statType", String.valueOf(statType))
+                        Msg.of("stats.unknownStatistic")
+                                .with("statistic", String.valueOf(statType))
                                 .build(Lang.of(event, null)));
         }
     }

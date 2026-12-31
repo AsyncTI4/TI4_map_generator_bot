@@ -27,7 +27,7 @@ class RemoveFragmentumToken extends GameStateSubcommand {
         if (!StonebornAbilityHandler.removeFragmentumToken(game, player, trait)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.removeFragmentumToken.playerDoesNotFragmentumToken")
+                    Msg.of("homebrew.removeFragmentumToken.playerDoesNotFragmentumToken")
                             .build(game));
             return;
         }

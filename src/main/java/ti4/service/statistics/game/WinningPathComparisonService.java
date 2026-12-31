@@ -22,7 +22,7 @@ public class WinningPathComparisonService {
             int winningPathCount = winningPathCounts.getOrDefault(winningPath, 1);
             double winningPathPercent = winningPathCount / (double) gamesWithWinnerCount;
             int rank = getWinningPathCommonality(winningPathCounts, winningPathCount);
-            sb.append(Msg.of("common.conclusion.stats")
+            sb.append(Msg.of("game.conclusion.stats")
                             .with("games", Integer.toString(gamesWithWinnerCount))
                             .with("vp", victoryPointTotal)
                             .with("players", playerCount)
@@ -37,11 +37,11 @@ public class WinningPathComparisonService {
                             .build(game))
                     .append('\n');
             if (winningPathCount == 1) {
-                sb.append(Msg.of("common.conclusion.first").build(game)).append('\n');
+                sb.append(Msg.of("game.conclusion.first").build(game)).append('\n');
             } else if (winningPathPercent <= 0.005) {
-                sb.append(Msg.of("common.conclusion.rare").build(game)).append('\n');
+                sb.append(Msg.of("game.conclusion.rare").build(game)).append('\n');
             } else if (winningPathPercent <= 0.01) {
-                sb.append(Msg.of("common.conclusion.unusual").build(game)).append('\n');
+                sb.append(Msg.of("game.conclusion.unusual").build(game)).append('\n');
             }
         }
         return sb.toString();

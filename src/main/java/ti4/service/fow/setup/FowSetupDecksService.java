@@ -81,7 +81,7 @@ final class FowSetupDecksService {
         for (DeckSlot slot : DECK_SLOTS) {
             buttons.add(Buttons.gray("fowSetupDeckPick_" + slot.constantKey(), "Set " + slot.label() + " Deck"));
         }
-        buttons.add(Buttons.gray("fowSetupDeckPickSC", Msg.of("common.game.strategySet.button"), Lang.of(game)));
+        buttons.add(Buttons.gray("fowSetupDeckPickSC", Msg.of("fow.setStrategyCardSet.button"), Lang.of(game)));
         buttons.add(Buttons.blue(
                 "fowSetupDeckConfigImportExplain",
                 Msg.of("fow.fowSetupDecks.importDeckEditorConfigUrl.button"),
@@ -122,7 +122,7 @@ final class FowSetupDecksService {
         List<SelectOption> selectOptions = deckOptions(game, slot);
         if (selectOptions.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.deckType").build(game));
+                    event.getMessageChannel(), Msg.of("fow.noDecksTypeDefined").build(game));
             return;
         }
         MessageHelper.sendPagedSelectMenus(
@@ -200,7 +200,7 @@ final class FowSetupDecksService {
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.strategyUnknown").build(game));
+                    Msg.of("fow.unknownStrategyCardSet").build(game));
             return;
         }
         MessageHelper.sendMessageToChannel(

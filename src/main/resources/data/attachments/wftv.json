@@ -45,5 +45,13 @@
         "isFakeAttachment": true,
         "resourcesModifier": 5,
         "source": "wftv"
+    },
+    {
+        "id": "ultimate_authority_inf",
+        "name": "Ultimate Authority",
+        "imagePath": "attachment_ultimate_authority_inf.png",
+        "influenceModifier": 1,
+        "isFakeAttachment": true,
+        "source": "wftv"
     }
 ]

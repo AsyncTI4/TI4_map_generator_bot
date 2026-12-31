@@ -50,12 +50,12 @@ public class VeylorBreakthroughHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.veylorBreakthrough.allPlayersMayReady1").build(game));
+                Msg.of("homebrew.veylorBreakthrough.allPlayersMayReady1").build(game));
 
         for (Player p : game.getRealPlayers()) {
             List<Button> buttons = Helper.getPlanetRefreshButtons(p, game);
             buttons.add(
-                    Buttons.red("deleteButtons_spitItOut", Msg.of("common.game.planetsDone.button"), Lang.of(game)));
+                    Buttons.red("deleteButtons_spitItOut", Msg.of("common.doneReadyingPlanets.button"), Lang.of(game)));
             MessageHelper.sendMessageToChannelWithButtons(
                     p.getCorrectChannel(), p.getRepresentation() + ", please choose a planet to ready.", buttons);
         }

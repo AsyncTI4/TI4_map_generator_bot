@@ -17,6 +17,6 @@ class SOInfo extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         SecretObjectiveInfoService.sendSecretObjectiveInfo(getGame(), getPlayer(), event);
         MessageHelper.sendMessageToEventChannel(
-                event, Msg.of("common.game.secretSent").build(getGame()));
+                event, Msg.of("command.secretObjectiveInfoSent").build(getGame()));
     }
 }

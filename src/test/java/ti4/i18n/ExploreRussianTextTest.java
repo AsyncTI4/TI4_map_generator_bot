@@ -25,7 +25,7 @@ class ExploreRussianTextTest {
         assertThat(ru(Msg.of("explore.commandTokens.gain")
                         .with("player", Arg.raw("@Ann"))
                         .with("tokens", Arg.raw("3/3/2"))
-                        .with("count", Arg.count(count))))
+                        .with("count", count)))
                 .isEqualTo("@Ann, сейчас в ваших резервах 3/3/2. С помощью кнопок получите " + expected + ".");
     }
 
@@ -43,15 +43,15 @@ class ExploreRussianTextTest {
                         .with("receiver", Arg.raw("@Bob"))
                         .with("trait", Arg.raw("cultural"))
                         .with("emoji", Arg.raw("C"))
-                        .with("count", Arg.count(count))))
+                        .with("count", count)))
                 .isEqualTo("@Ann передаёт @Bob: " + expected + " (cultural C)");
     }
 
     @Test
     void convertButtonAgreesWithTheCount() {
-        assertThat(ru(Msg.of("explore.abandonedWarehouses.convert.button").with("count", Arg.count(1))))
+        assertThat(ru(Msg.of("explore.abandonedWarehouses.convert.button").with("count", 1)))
                 .isEqualTo("Сконвертировать 1 продукцию в товар");
-        assertThat(ru(Msg.of("explore.abandonedWarehouses.convert.button").with("count", Arg.count(2))))
+        assertThat(ru(Msg.of("explore.abandonedWarehouses.convert.button").with("count", 2)))
                 .isEqualTo("Сконвертировать 2 продукции в товары");
     }
 
@@ -103,8 +103,8 @@ class ExploreRussianTextTest {
         assertThat(ru(Msg.of("cardsinfo.header")
                         .with("player", Arg.raw("@Ann"))
                         .with("kind", Arg.raw("slash"))
-                        .with("command", Arg.raw("/cards_info"))))
-                .isEqualTo("@Ann: информация о картах обновлена командой `/cards_info`");
+                        .with("command", Arg.command("/cards_info"))))
+                .isEqualTo("@Ann: информация о картах обновлена командой `/мои_карты`");
         assertThat(ru(Msg.of("cardsinfo.header")
                         .with("player", Arg.raw("@Ann"))
                         .with("kind", Arg.raw("none"))

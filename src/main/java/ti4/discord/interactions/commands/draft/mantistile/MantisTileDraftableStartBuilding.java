@@ -19,7 +19,8 @@ class MantisTileDraftableStartBuilding extends GameStateSubcommand {
         MantisTileDraftable draftable = MantisTileDraftableGroup.getDraftable(getGame());
         if (draftable == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.mantisRequired").build(getGame()));
+                    event.getChannel(),
+                    Msg.of("setup.mantisTileIsntDraftableNeed").build(getGame()));
             return;
         }
 

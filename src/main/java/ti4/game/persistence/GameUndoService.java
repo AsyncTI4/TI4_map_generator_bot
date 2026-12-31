@@ -25,6 +25,7 @@ import ti4.logging.LogOrigin;
 import ti4.message.GameMessageManager;
 import ti4.message.MessageHelper;
 import ti4.service.draft.DraftManager;
+import ti4.service.game.GameThreadNames;
 import ti4.service.game.GameUndoNameService;
 import ti4.service.info.CardsInfoService;
 import ti4.spring.websocket.GameWebStatePipeline;
@@ -160,11 +161,11 @@ class GameUndoService {
                         .getStoredValue(player.getUserID() + "queuedMiltyPick")
                         .isEmpty()) {
                     List<Button> buttons = new ArrayList<>();
-                    buttons.add(Buttons.gray(
-                            "restartAllMiltyQueue", Msg.of("common.game.queuesClear.button"), Lang.of(game)));
+                    buttons.add(
+                            Buttons.gray("restartAllMiltyQueue", Msg.of("game.removeAllQueues.button"), Lang.of(game)));
                     MessageHelper.sendMessageToChannelWithButtons(
                             loadedGame.getMainGameChannel(),
-                            Msg.of("common.gameUndo.ifQueueCausingIssuesUse").build(game),
+                            Msg.of("game.gameUndo.ifQueueCausingIssuesUse").build(game),
                             buttons);
                     break;
                 }
@@ -198,11 +199,11 @@ class GameUndoService {
 
     private static void sendUndoConfirmationMessage(
             Game game, int undoIndex, int latestUndoIndex, List<String> undoCommands) {
-        StringBuilder sb = new StringBuilder("Rolled back to save `")
-                .append(undoIndex)
-                .append("` from `")
-                .append(latestUndoIndex)
-                .append("`:\n");
+        StringBuilder sb = new StringBuilder(Msg.of("game.undo.rolledBack")
+                        .with("save", String.valueOf(undoIndex))
+                        .with("latest", String.valueOf(latestUndoIndex))
+                        .build(game))
+                .append('\n');
 
         String gameName = game.getName();
         for (int i = 0; i < undoCommands.size(); i++) {
@@ -212,7 +213,7 @@ class GameUndoService {
                     .append(undoCommands.get(i))
                     .append('\n');
         }
-        ButtonHelper.findOrCreateThreadWithMessage(game, gameName + "-undo-log", sb.toString());
+        ButtonHelper.findOrCreateThreadWithMessage(game, GameThreadNames.undoLog(game), sb.toString());
     }
 
     private static void generateSavedButtons(Game game) {

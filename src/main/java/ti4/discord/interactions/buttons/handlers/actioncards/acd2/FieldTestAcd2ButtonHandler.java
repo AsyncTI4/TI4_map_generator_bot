@@ -10,6 +10,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -37,7 +38,7 @@ class FieldTestAcd2ButtonHandler {
         for (TechnologyType type : TYPES) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "fieldTestType_" + type.name(),
-                    Msg.of("ac.effect.type.button").with("type", type),
+                    Msg.of("ac.effect.type.button").with("type", type.toString()),
                     Lang.of(game)));
         }
         buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
@@ -45,7 +46,7 @@ class FieldTestAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("ac.effect.fieldType")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game),
                 buttons);
     }
@@ -65,8 +66,8 @@ class FieldTestAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("ac.effect.noField")
-                            .with("player", player.getRepresentationUnfogged())
-                            .with("type", type)
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .with("type", type.toString())
                             .build(game));
             return;
         }
@@ -79,7 +80,7 @@ class FieldTestAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("ac.effect.temporary")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game),
                 buttons);
     }
@@ -98,8 +99,8 @@ class FieldTestAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("ac.effect.owned")
-                            .with("player", player.getRepresentationUnfogged())
-                            .with("tech", tech.getName())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .with("tech", tech.localizedName(Lang.of(game)))
                             .build(game));
             return;
         }
@@ -109,8 +110,8 @@ class FieldTestAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("ac.effect.gained")
-                        .with("player", player.getRepresentationNoPing())
-                        .with("tech", tech.getName())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("tech", tech.localizedName(Lang.of(game)))
                         .build(game));
     }
 }

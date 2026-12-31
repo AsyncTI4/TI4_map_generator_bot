@@ -11,9 +11,13 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelperModifyUnits;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.fow.GMService;
+import ti4.service.unit.UnitMessages;
 
 public final class PlayerAreaWarningService {
 
@@ -26,7 +30,7 @@ public final class PlayerAreaWarningService {
 
     private PlayerAreaWarningService() {}
 
-    public record AffectedSystems(String description, List<String> positions) {}
+    public record AffectedSystems(Msg description, List<String> positions) {}
 
     private record Warning(
             String message, String showSystemsId, @Nullable Supplier<List<Button>> extraButtons, boolean logToGm) {}
@@ -55,19 +59,22 @@ public final class PlayerAreaWarningService {
         if (player == null) {
             return null;
         }
-        return switch (parts[1]) {
-            case PLASTIC -> parts.length < 3 ? null : plasticSystems(game, player, parts[2]);
-            case BREACH -> new AffectedSystems("Breach tokens", PlayerAreaSupplies.breachPositions(game));
-            case SEVER -> new AffectedSystems("Sever tokens", PlayerAreaSupplies.severPositions(game));
-            case GALVANIZE -> new AffectedSystems("Galvanized units", PlayerAreaSupplies.galvanizedPositions(game));
-            default -> null;
-        };
+        if (PLASTIC.equals(parts[1])) return parts.length < 3 ? null : plasticSystems(game, player, parts[2]);
+        if (BREACH.equals(parts[1]))
+            return new AffectedSystems(Msg.of("map.areaWarning.breach"), PlayerAreaSupplies.breachPositions(game));
+        if (SEVER.equals(parts[1]))
+            return new AffectedSystems(Msg.of("map.areaWarning.sever"), PlayerAreaSupplies.severPositions(game));
+        if (GALVANIZE.equals(parts[1]))
+            return new AffectedSystems(
+                    Msg.of("map.areaWarning.galvanized"), PlayerAreaSupplies.galvanizedPositions(game));
+        return null;
     }
 
     private static AffectedSystems plasticSystems(Game game, Player player, String unitID) {
         UnitKey unitKey = Mapper.getUnitKey(unitID, player.getColor());
         return new AffectedSystems(
-                unitKey.unitType().humanReadableName() + " units", PlayerAreaSupplies.positionsWithUnit(game, unitKey));
+                Msg.of("map.areaWarning.units").with("unit", UnitMessages.name(unitKey.unitType())),
+                PlayerAreaSupplies.positionsWithUnit(game, unitKey));
     }
 
     private static Map<UnitKey, Integer> unitsOnBoardIfPlasticIsLimited(Game game) {
@@ -103,10 +110,14 @@ public final class PlayerAreaWarningService {
 
     private static Warning plasticWarning(Game game, Player player, ReinforcementStock stock) {
         String asyncID = stock.unitKey().asyncID();
-        String message = player.getRepresentationUnfogged()
-                + " is exceeding unit plastic or cardboard limits for "
-                + stock.unitKey().unitType().humanReadableName()
-                + ". Use buttons to remove (note that you cannot remove plastic pieces from systems with your command token in them).";
+        var lang = Lang.of(game);
+        String unit = lang.isEnglish() || stock.model() == null
+                ? stock.unitKey().unitType().humanReadableName()
+                : stock.model().localizedName(lang);
+        String message = Msg.of("map.limits.plastic")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .with("unit", unit)
+                .build(lang);
         return new Warning(
                 message,
                 showSystemsId(player, PLASTIC + "_" + asyncID),
@@ -116,25 +127,28 @@ public final class PlayerAreaWarningService {
 
     private static void addCrimsonRebellionWarnings(List<Warning> warnings, Game game, Player player) {
         if (player.hasAbility("incursion") && PlayerAreaSupplies.breachCount(game) > PlayerAreaSupplies.BREACH_TOKENS) {
-            warnings.add(tooManyTokens(player, BREACH, "Breach tokens"));
+            warnings.add(tooManyTokens(player, BREACH));
         }
         if (player.ownsPromissoryNote("sever")
                 && PlayerAreaSupplies.severCount(game) > PlayerAreaSupplies.SEVER_TOKENS) {
-            warnings.add(tooManyTokens(player, SEVER, "Sever tokens"));
+            warnings.add(tooManyTokens(player, SEVER));
         }
     }
 
-    private static Warning tooManyTokens(Player player, String kind, String tokens) {
-        String message = player.getRepresentationUnfogged() + ", there are too many " + tokens
-                + " on the board. Please review and resolve manually.";
+    private static Warning tooManyTokens(Player player, String kind) {
+        String message = Msg.of("map.limits.tokens")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .with("kind", kind)
+                .build(player);
         return new Warning(message, showSystemsId(player, kind), null, false);
     }
 
     private static void addGalvanizeWarning(List<Warning> warnings, Game game, Player player) {
         if (player.hasAbility("galvanize")
                 && PlayerAreaSupplies.galvanizeOverLimit(game, PlayerAreaSupplies.galvanizedCount(game))) {
-            String message = player.getRepresentationUnfogged()
-                    + ", there are too many Galvanized units on the board. Please review and resolve manually.";
+            String message = Msg.of("map.limits.galvanize")
+                    .withPlayer(player, PlayerForm.UNFOGGED)
+                    .build(game);
             warnings.add(new Warning(message, showSystemsId(player, GALVANIZE), null, false));
         }
     }
@@ -160,7 +174,7 @@ public final class PlayerAreaWarningService {
     private static List<Button> buttonsOf(Game game, Warning warning) {
         List<Button> buttons = new ArrayList<>();
         if (!game.isFowMode()) {
-            buttons.add(Buttons.gray(warning.showSystemsId(), "Show Systems"));
+            buttons.add(Buttons.gray(warning.showSystemsId(), Msg.of("map.limits.show.button"), Lang.of(game)));
         }
         if (warning.extraButtons() != null) {
             buttons.addAll(warning.extraButtons().get());

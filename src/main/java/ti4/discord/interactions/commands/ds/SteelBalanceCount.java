@@ -26,8 +26,8 @@ class SteelBalanceCount extends GameStateSubcommand {
         BlueReverieHelper.checkXinHarmony(getGame());
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Msg.of("common.steelBalanceCount.setSteelBalanceCount")
-                        .with("count", String.valueOf(count))
+                Msg.of("homebrew.steelBalanceCount.setSteelBalanceCount")
+                        .with("count", count)
                         .build(getGame()));
     }
 }

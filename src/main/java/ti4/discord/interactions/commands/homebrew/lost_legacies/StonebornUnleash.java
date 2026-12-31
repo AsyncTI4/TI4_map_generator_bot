@@ -25,7 +25,7 @@ class StonebornUnleash extends GameStateSubcommand {
         if (!StonebornAbilityHandler.offerAdaptiveComponentButtons(game, player, player.getCorrectChannel())) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.stonebornUnleash.playerHasNoStonebornComponent")
+                    Msg.of("homebrew.stonebornUnleash.playerHasNoStonebornComponent")
                             .build(game));
         }
     }

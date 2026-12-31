@@ -250,6 +250,7 @@ visible now and adds Blind Target. (`filterForBlindPlanetSelection` is the older
 resolves.
 
 **Another player:** `FoWHelper.fogSafeTargetButton(id, style, target)` labels by color with a color chip in fog.
+For a longer label, such as "Choose <player>", use `FoWHelper.fogSafeTargetName(target)` with `target.fogSafeEmoji()`.
 Use the `(…, target, viewer)` overload when the label must respect what that viewer can see. Put a player into a
 button id with `FoWHelper.factionOrColorForButtonId(player)` (the color in fog, the faction otherwise, so non-fog
 ids stay as they were) and resolve it with `game.getPlayerFromColorOrFaction`, because custom_ids are readable.

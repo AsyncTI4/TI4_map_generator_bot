@@ -156,13 +156,14 @@ public final class DreamAgent extends AgentModule<Player> {
                         .map(leader -> !leader.isExhausted())
                         .orElse(true)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.dreamAgent.onlyChosenActivePlayerMay").build(game));
+                    event,
+                    Msg.of("homebrew.dreamAgent.onlyChosenActivePlayerMay").build(game));
             return;
         }
         Tile tile = game.getTileByPosition(parts[1]);
         if (tile == null || tile.isHomeSystem(game) || !tile.isAnomaly(game, player)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.anomaly").build(game));
+                    event, Msg.of("homebrew.notValidNonHomeAnomaly").build(game));
             return;
         }
         game.setStoredValue(IGNORED_ANOMALY_TILE_KEY, tile.getPosition());
@@ -172,8 +173,10 @@ public final class DreamAgent extends AgentModule<Player> {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToEventChannel(
                 event,
-                player.getRepresentation() + ", will ignore the movement effects of "
-                        + tile.getRepresentationForButtons(game, player) + " during this tactical action.");
+                Msg.of("homebrew.dreamAgent.willIgnoreTheMovementEffectsOf")
+                        .withPlayer(player)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 
     @ButtonHandler(DECLINE)

@@ -24,13 +24,13 @@ class SCAddToGame extends GameStateSubcommand {
         if (game.addSC(sc)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("status.sCAddToGame.addedStrategyCard")
+                    Msg.of("status.scAddToGame.addedStrategyCard")
                             .with("sc", String.valueOf(sc))
                             .build(game));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("status.sCAddToGame.strategyCardAlreadyExists")
+                    Msg.of("status.scAddToGame.strategyCardAlreadyExists")
                             .with("sc", String.valueOf(sc))
                             .build(game));
         }

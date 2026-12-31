@@ -269,7 +269,7 @@ public class DraftSystemSettings extends SettingsMenu {
                 MahactKingDraftable.class.getSimpleName()));
         draftOrchestrator.setChosenKey(PublicSnakeDraftOrchestrator.class.getSimpleName());
         sliceSettings.getMapGenerationMode().setChosenKey("Milty");
-        sourceSettings.getTeDemo().setVal(true);
+        sourceSettings.getThundersEdge().setVal(true);
         preset = "Twilights Fall (Andcat Draft)";
     }
 
@@ -281,7 +281,7 @@ public class DraftSystemSettings extends SettingsMenu {
                 MahactKingDraftable.class.getSimpleName()));
         draftOrchestrator.setChosenKey(PublicSnakeDraftOrchestrator.class.getSimpleName());
         sliceSettings.getMapGenerationMode().setChosenKey("Nucleus");
-        sourceSettings.getTeDemo().setVal(true);
+        sourceSettings.getThundersEdge().setVal(true);
         preset = "Twilights Fall (Andcat Draft)";
     }
 }

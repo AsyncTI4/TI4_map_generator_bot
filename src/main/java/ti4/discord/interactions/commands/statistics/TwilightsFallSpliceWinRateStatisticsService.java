@@ -48,7 +48,7 @@ class TwilightsFallSpliceWinRateStatisticsService {
         String report = buildReport(gameCount.get(), stats);
         MessageHelper.sendMessageToThread(
                 event.getChannel(),
-                Msg.of("common.twilightsFallSpliceWinRateStatistics.twilightSFallSpliceWin"),
+                Msg.of("stats.twilightsFallSpliceWinRateStatistics.twilightSFallSpliceWin"),
                 Lang.of(event, null),
                 report);
     }

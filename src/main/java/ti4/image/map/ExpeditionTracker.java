@@ -5,6 +5,7 @@ import java.util.List;
 import ti4.game.Expeditions;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
 import ti4.image.draw.PaImage;
 import ti4.image.draw.PlayerTokens;
 import ti4.service.game.ArtificialGodsService;
@@ -34,7 +35,7 @@ final class ExpeditionTracker {
         }
         Expeditions exp = game.getExpeditions();
 
-        PaImage.drawGeneral(g2, x, y, "Expeditions.png");
+        PaImage.drawGeneral(g2, x, y, "Expeditions.png", Lang.of(game));
         List<Claim> claims = List.of(
                 new Claim(exp.getTradeGoods(), 47, 101),
                 new Claim(exp.getFiveRes(), 114, 5),
@@ -57,7 +58,7 @@ final class ExpeditionTracker {
     }
 
     private static void drawArtificialGods(RenderContext ctx, Graphics2D g2, int x, int y) {
-        List<String> planets = List.of("minerva", "apollo", "terminus");
+        List<String> planets = ArtificialGodsService.getPlanetNames();
         int[][] offsets = {{120, 25}, {35, 175}, {205, 175}};
         for (int index = 0; index < planets.size(); index++) {
             String planet = planets.get(index);
@@ -66,7 +67,9 @@ final class ExpeditionTracker {
             copy.translate(x + (index == 2 ? 112 : index * 225), y + (index == 2 ? 225 : 0));
             copy.scale(0.75, 0.75);
             PaImage.drawGeneral(copy, 0, 0, "theodisi_" + planet + "_expeditions.png");
-            for (int cost = 0; cost < 3; cost++) {
+            for (int cost = 0;
+                    cost < ArtificialGodsService.getExpeditionCosts(planet).size();
+                    cost++) {
                 String faction = ArtificialGodsService.claimant(ctx.game(), planet, cost);
                 if (faction.isBlank()) continue;
                 Player claimant = ctx.game().getPlayerFromColorOrFaction(faction);

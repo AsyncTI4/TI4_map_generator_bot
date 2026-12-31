@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -28,9 +29,7 @@ class FreedomFightersAcd2ButtonHandler {
         if (activeSystem == null || activeSystem.getPlanetUnitHolders().isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("ac.effect.planets")
-                            .with("player", player.getRepresentation())
-                            .build(game));
+                    Msg.of("ac.effect.planets").withPlayer(player).build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -45,9 +44,7 @@ class FreedomFightersAcd2ButtonHandler {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("ac.effect.fighters")
-                        .with("player", player.getRepresentation())
-                        .build(game),
+                Msg.of("ac.effect.fighters").withPlayer(player).build(game),
                 buttons);
     }
 
@@ -67,7 +64,7 @@ class FreedomFightersAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("ac.effect.placed")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game));
     }

@@ -37,9 +37,6 @@ public class EndedGameScoringGuardService {
     static List<Button> getButtons(Game game) {
         return List.of(
                 Buttons.green(CONTINUE_PLAYING_BUTTON_ID, Msg.of("setup.endedGame.continue.button"), Lang.of(game)),
-                Buttons.gray(
-                        "deleteButtons",
-                        Msg.of("setup.endedGameScoringGuard.deleteTheseButtons.button"),
-                        Lang.of(game)));
+                Buttons.gray("deleteButtons", Msg.of("common.deleteTheseButtons.button"), Lang.of(game)));
     }
 }

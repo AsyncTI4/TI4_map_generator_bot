@@ -58,6 +58,9 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.Mig
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.SarcosaHeroHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixBreakthroughHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.AsynchronousLeviesHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.ImperialHeritageHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.RelayContingenciesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kryxos.KryxosUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.ponthous.PonthousAbilityHandler;
@@ -71,7 +74,6 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonument
 import ti4.discord.interactions.routing.ComponentIdEnvelope;
 import ti4.discord.utility.DiscordChannelUtility;
 import ti4.discord.utility.DiscordErrorUtility;
-import ti4.discord.utility.DiscordThreadUtility;
 import ti4.draft.DraftBag;
 import ti4.draft.DraftItem;
 import ti4.game.helper.StoredValueHelper;
@@ -92,7 +94,9 @@ import ti4.helpers.TIGLHelper.TIGLRank;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKRelicHooks;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.GameMessage;
@@ -100,12 +104,14 @@ import ti4.message.GameMessageManager;
 import ti4.message.GameMessageType;
 import ti4.message.MessageHelper;
 import ti4.model.AbilityModel;
+import ti4.model.ActionCardModel;
 import ti4.model.BreakthroughModel;
 import ti4.model.ColorModel;
 import ti4.model.EmbeddableModel;
 import ti4.model.FactionModel;
 import ti4.model.GenericCardModel;
 import ti4.model.LeaderModel;
+import ti4.model.LegacyComponents;
 import ti4.model.MapPositionMapper;
 import ti4.model.Mapper;
 import ti4.model.PlanetModel;
@@ -120,6 +126,7 @@ import ti4.model.UnitModel;
 import ti4.service.agenda.IsPlayerElectedService;
 import ti4.service.agenda.MonumentsAgendaService;
 import ti4.service.breakthrough.DeepgloomService;
+import ti4.service.breakthrough.RohdhnaBreakthroughService;
 import ti4.service.breakthrough.ValefarZService;
 import ti4.service.emoji.ApplicationEmojiService;
 import ti4.service.emoji.ColorEmojis;
@@ -130,6 +137,7 @@ import ti4.service.fow.FOWPlusService;
 import ti4.service.fow.GMService;
 import ti4.service.fow.LoreService;
 import ti4.service.franken.FrankenUnitService;
+import ti4.service.game.GameThreadNames;
 import ti4.service.info.KnownCardsService;
 import ti4.service.info.KnownCardsService.KnownCardType;
 import ti4.service.leader.CommanderUnlockCheckService;
@@ -137,6 +145,7 @@ import ti4.service.leader.agent.modules.homebrew.theodisi.RevenantAgent;
 import ti4.service.map.FractureService;
 import ti4.service.megagame.MegagameFactionRoles;
 import ti4.service.strategycard.PlayStrategyCardService;
+import ti4.service.strategycard.StrategyCardCompletionService;
 import ti4.service.turn.EndTurnService;
 import ti4.service.turn.StartTurnService;
 import ti4.service.unit.CheckUnitContainmentService;
@@ -244,9 +253,10 @@ public class Player extends PlayerProperties implements StoredValueHelper {
             if (!game.getPlanetsInfo().containsKey(planet)) {
                 MessageHelper.sendMessageToChannel(
                         getCorrectChannel(),
-                        getRepresentationNoPing()
-                                + " seems to have planets that don't exist. Try removing them with `/planet remove`. The planet ID is `"
-                                + planet + "`.");
+                        Msg.of("common.player.unknownPlanet")
+                                .with("player", getRepresentationNoPing())
+                                .with("planet", planet)
+                                .build(game));
             } else {
                 if (game.getPlanetsInfo().get(planet).isSpaceStation(game)) {
                     return true;
@@ -806,10 +816,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
     private String getCardsInfoThreadName() {
         String userName = getUserName().replace("/", "");
-        return DiscordThreadUtility.fitThreadName(
-                game.isFowMode()
-                        ? String.format("%s-cards-info-%s-private", game.getName(), userName)
-                        : String.format("%s%s-%s", Constants.CARDS_INFO_THREAD_PREFIX, game.getName(), userName));
+        return GameThreadNames.cardsInfo(game, userName);
     }
 
     @Nullable
@@ -982,6 +989,15 @@ public class Player extends PlayerProperties implements StoredValueHelper {
         List<String> cards = new ArrayList<>(actionCards.keySet());
         cards.addAll(getGarboziableActionCards());
         return cards;
+    }
+
+    public Optional<String> findPlayableActionCard(String automationID) {
+        return getPlayableActionCards().stream()
+                .filter(alias -> {
+                    ActionCardModel card = Mapper.getActionCard(alias);
+                    return card != null && automationID.equals(card.getAutomationID());
+                })
+                .findFirst();
     }
 
     @NotNull
@@ -1756,15 +1772,6 @@ public class Player extends PlayerProperties implements StoredValueHelper {
                                     && game.getUnitHolderFromPlanet(planet).isSpaceStation(game)))) {
                 bonus++;
             }
-            if (hasUnlockedBreakthrough("gledgebt")) {
-                Planet planetObj = game.getUnitHolderFromPlanet(planet);
-                if (planetObj != null && planetObj.getTokenList().contains(Constants.GLEDGE_CORE_PNG)) {
-                    bonus++;
-                }
-            }
-        }
-        if (ownsUnit("rohdhna_warsun3")) {
-            bonus += ButtonHelper.getNumberOfUnitsOnTheBoard(game, this, "warsun", false);
         }
         if (hasTech("thkairng")) {
             Set<String> controlledTraits = new HashSet<>();
@@ -1935,7 +1942,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
         Game game = this.game;
         boolean privateGame = FoWHelper.isPrivateGame(game);
         if (privateGame && !overrideFow) {
-            return ColorEmojis.getColorEmojiWithName(getColor());
+            return getColorEmojiWithName();
         }
 
         if (game != null && game.isCommunityMode()) {
@@ -1955,19 +1962,19 @@ public class Player extends PlayerProperties implements StoredValueHelper {
                     }
                 }
                 if (getColor() != null && !"null".equals(getColor()) && !noColor) {
-                    sb.append(' ').append(ColorEmojis.getColorEmojiWithName(getColor()));
+                    sb.append(' ').append(getColorEmojiWithName());
                 }
                 return sb.toString();
             } else if (roleForCommunity != null) {
                 if (ping) {
                     return (noFactionIcon ? "" : getFactionEmoji() + " ") + roleForCommunity.getAsMention() + " "
-                            + ColorEmojis.getColorEmojiWithName(getColor());
+                            + getColorEmojiWithName();
                 } else {
                     return (noFactionIcon ? "" : getFactionEmoji() + " ") + roleForCommunity.getName() + " "
-                            + ColorEmojis.getColorEmojiWithName(getColor());
+                            + getColorEmojiWithName();
                 }
             } else {
-                return (noFactionIcon ? "" : getFactionEmoji() + " ") + ColorEmojis.getColorEmojiWithName(getColor());
+                return (noFactionIcon ? "" : getFactionEmoji() + " ") + getColorEmojiWithName();
             }
         }
 
@@ -1986,7 +1993,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
             }
         }
         if (getColor() != null && !"null".equals(getColor()) && !noColor) {
-            sb.append(' ').append(ColorEmojis.getColorEmojiWithName(getColor()));
+            sb.append(' ').append(getColorEmojiWithName());
         }
         return sb.toString();
     }
@@ -2073,14 +2080,14 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
     public String getFactionEmojiOrColor() {
         if (game.isFowMode() || FoWHelper.isPrivateGame(game)) {
-            return ColorEmojis.getColorEmojiWithName(getColor());
+            return getColorEmojiWithName();
         }
         return getFactionEmoji();
     }
 
     public String getFactionNameOrColor() {
         if (game.isFowMode() || FoWHelper.isPrivateGame(game)) {
-            return StringUtils.capitalize(getColor());
+            return StringUtils.capitalize(getLocalizedColorName());
         }
         return Mapper.getFaction(getFaction()).getFactionName();
     }
@@ -2089,7 +2096,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
         if (game.isFowMode() && !FoWHelper.canSeeStatsOfPlayer(game, this, viewingPlayer)) {
             return "???";
         }
-        return getColor();
+        return getLocalizedColorName();
     }
 
     public String getFactionEmojiRaw() {
@@ -2156,7 +2163,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
     public List<Leader> getLeadersIncludingPurged() {
         List<Leader> originalLeaders = new ArrayList<>();
+        List<String> heldLeaderIDs = getLeaderIDs();
         for (String leaderID : getFactionStartingLeaders()) {
+            if (LegacyComponents.isReworkedComponent(leaderID, heldLeaderIDs)) continue;
             originalLeaders.add(new Leader(leaderID));
         }
         for (String leaderID : getLeaderIDs()) {
@@ -2378,8 +2387,17 @@ public class Player extends PlayerProperties implements StoredValueHelper {
     }
 
     public String getColorDisplayName() {
-        String color = getColor();
-        return (color != null && !"null".equals(color)) ? Mapper.getColorDisplayName(color) : "null";
+        ColorModel color = Mapper.getColor(getColor());
+        return color == null ? "null" : color.localizedDisplayName(Lang.of(this));
+    }
+
+    public String getLocalizedColorName() {
+        ColorModel color = Mapper.getColor(getColor());
+        return color == null ? getColor() : color.localizedName(Lang.of(this));
+    }
+
+    public String getColorEmojiWithName() {
+        return ColorEmojis.getColorEmojiWithName(getColor(), Lang.of(this));
     }
 
     public void addAllianceMember(String color) {
@@ -2580,6 +2598,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
                 }
             }
         }
+        if (game != null) {
+            StrategyCardCompletionService.completeIfEveryoneFollowed(game, sc);
+        }
         if (game != null && game.getActivePlayer() != null) {
 
             if (game.isTwilightsFallMode() && (sc == 2 || sc == 6 || sc == 7)) {
@@ -2594,8 +2615,10 @@ public class Player extends PlayerProperties implements StoredValueHelper {
                 }
                 MessageHelper.sendMessageToChannel(
                         holder.getCorrectChannel(),
-                        holder.getRepresentation() + ", everyone has reacted to the **" + Helper.getSCName(sc, game)
-                                + "** splice.");
+                        Msg.of("common.twilightsFall.splice.allReacted")
+                                .withPlayer(holder)
+                                .with("card", Helper.getSCName(sc, game))
+                                .build(game));
                 if (holder.isNpc()) {
                     ButtonHelperTwilightsFall.startSplice(game, holder, "startSplice_" + sc, null);
                 }
@@ -2620,7 +2643,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
                 }
                 game.setStoredValue("fleetLogWhenSCFinished", "");
                 Player p2 = game.getActivePlayer();
-                String message = p2.getRepresentation() + ", please end turn or do another action.";
+                String message = Msg.of("faction.visionariaSelect.endOrAct")
+                        .withPlayer(p2)
+                        .build(game);
                 List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(p2, game, true, event);
                 MessageHelper.sendMessageToChannelWithButtons(p2.getCorrectChannel(), message, systemButtons);
             }
@@ -2942,12 +2967,15 @@ public class Player extends PlayerProperties implements StoredValueHelper {
     }
 
     public void clearExhaustedTechs() {
+        boolean readyRelay = getExhaustedTechs().contains("ressaay");
         getExhaustedTechs().clear();
+        if (readyRelay) RelayContingenciesHandler.offerPlacement(game, this);
     }
 
     public void clearExhaustedPlanets(boolean cleanAbilities) {
         List<String> readied = new ArrayList<>(getExhaustedPlanets());
         getExhaustedPlanets().clear();
+        readied.forEach(planet -> RohdhnaBreakthroughService.setStationDamage(game, this, planet, false));
         readied.forEach(planet -> IxthLegendaryButtonHandler.onPlanetReadied(game, this, planet));
         if (cleanAbilities) {
             getExhaustedPlanetsAbilities().clear();
@@ -3145,6 +3173,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
         getExhaustedTechs().add(tech);
 
         TheodisiMonumentsHandler.readyMagiciansRest(game, this, tech);
+        AsynchronousLeviesHandler.offer(game, this);
 
         if (game != null && hasUnexhaustedLeader("revenantagent")) {
             RevenantAgent.offerAfterExhaustingTech(this, tech);
@@ -3157,7 +3186,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
     }
 
     public void refreshTech(String tech) {
+        boolean wasExhausted = getExhaustedTechs().contains(tech);
         getExhaustedTechs().removeAll(Collections.singleton(tech));
+        if (wasExhausted && "ressaay".equals(tech)) RelayContingenciesHandler.offerPlacement(game, this);
     }
 
     public void removeTech(String tech) {
@@ -3205,6 +3236,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
     public void exhaustPlanet(String planet, boolean offerSynapticGrafting) {
         if (getPlanets().contains(planet) && !getExhaustedPlanets().contains(planet)) {
             getExhaustedPlanets().add(planet);
+            RohdhnaBreakthroughService.setStationDamage(game, this, planet, true);
             TheodisiMonumentsHandler.recordStabilizationBeacon(game, this, planet, offerSynapticGrafting);
             TheodisiOutpostActionCardHandler.offerOutpostEffects(game, this, planet);
             TaBreakthroughHandler.offerSafeHavensInfantry(game, this, planet);
@@ -3239,12 +3271,19 @@ public class Player extends PlayerProperties implements StoredValueHelper {
                         .contains("attachment_nanoforge.png")
                 && !getExhaustedPlanetsAbilities().contains(planet)) {
             List<Button> buttons = new ArrayList<>();
-            buttons.add(Buttons.green("planetAbilityExhaust_" + planet, "Use Nano-Forge Ability"));
-            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            SupportedLanguage lang = Lang.of(game);
+            String nanoForge = Mapper.getRelic("nanoforge").localizedName(lang);
+            buttons.add(Buttons.green(
+                    "planetAbilityExhaust_" + planet,
+                    Msg.of("common.player.nanoForge.button").with("relic", nanoForge),
+                    lang));
+            buttons.add(Buttons.declineDeleteButtons(lang));
             MessageHelper.sendMessageToChannelWithButtons(
                     getCorrectChannel(),
-                    getRepresentation()
-                            + ", you may choose to exhaust the _Nano-Forge_ legendary ability to ready the planet it's attached to.",
+                    Msg.of("common.player.nanoForge.offer")
+                            .with("player", getRepresentation())
+                            .with("relic", nanoForge)
+                            .build(lang),
                     buttons);
         }
         if ("ponthous".equalsIgnoreCase(planet)
@@ -3259,11 +3298,13 @@ public class Player extends PlayerProperties implements StoredValueHelper {
     public void exhaustPlanetAbility(String planet) {
         if (getPlanets().contains(planet) && !getExhaustedPlanetsAbilities().contains(planet)) {
             getExhaustedPlanetsAbilities().add(planet);
+            ImperialHeritageHandler.offer(this, planet);
         }
     }
 
     public void refreshPlanet(String planet) {
         if (getExhaustedPlanets().removeIf(planet::equals)) {
+            RohdhnaBreakthroughService.setStationDamage(game, this, planet, false);
             IxthLegendaryButtonHandler.onPlanetReadied(game, this, planet);
             if ("mobilemountain".equals(planet)) {
                 StonebornUnitHandler.repairMobileMountain(game, this);
@@ -3836,7 +3877,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
         String name = !"null".equals(displayName) ? displayName + " " + faction : faction;
 
         String emoji = getFactionEmoji();
-        String color = ColorEmojis.getColorEmojiWithName(getColor());
+        String color = getColorEmojiWithName();
         int commoditiesTotal = getCommoditiesTotal();
         String commods = commoditiesTotal + " Commodities " + MiscEmojis.comm(commoditiesTotal);
 
@@ -3849,8 +3890,12 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
         // TITLE SECTION
         String title = getContainerTitle();
-        Thumbnail thumbnail = Thumbnail.fromUrl(getUser().getEffectiveAvatarUrl());
-        components.add(Section.of(thumbnail, TextDisplay.of(title)));
+        User user = getUser();
+        if (user == null) {
+            components.add(TextDisplay.of(title));
+        } else {
+            components.add(Section.of(Thumbnail.fromUrl(user.getEffectiveAvatarUrl()), TextDisplay.of(title)));
+        }
 
         if (getFactionModel() == null) {
             return Container.of(components).withAccentColor(accent);
@@ -3930,8 +3975,9 @@ public class Player extends PlayerProperties implements StoredValueHelper {
             return CheckUnitContainmentService.getTilesContainingPlayersUnits(game, this, UnitType.Flagship)
                     .getFirst();
         }
-        if (!getFaction().contains("franken") && game.getTile(AliasHandler.resolveTile(getFaction())) != null) {
-            return game.getTile(AliasHandler.resolveTile(getFaction()));
+        if (!getFaction().contains("franken")) {
+            Tile factionHome = game.getTile(AliasHandler.resolveTile(getFaction()));
+            if (factionHome != null) return factionHome;
         }
         for (Tile tile : game.getTileMap().values()) {
             if (tile.getPosition().equalsIgnoreCase(getPlayerStatsAnchorPosition()) && tile.isHomeSystem()) {

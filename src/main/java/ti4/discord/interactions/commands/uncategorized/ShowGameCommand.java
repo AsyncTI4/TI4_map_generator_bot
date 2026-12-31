@@ -9,6 +9,7 @@ import ti4.discord.interactions.commands.GameStateCommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.DisplayType;
+import ti4.i18n.Msg;
 import ti4.image.map.MapRenderPipeline;
 import ti4.message.MessageHelper;
 import ti4.service.ShowGameService;
@@ -80,9 +81,7 @@ public class ShowGameCommand extends GameStateCommand {
         }
         if (isEphemeral(event)) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event,
-                    "`show_as_distance` and `show_as_whole_map` only work together with `show_as`."
-                            + " Pick a faction or colour in `show_as`.");
+                    event, Msg.of("fow.showAs.missingPlayer").build(game));
             return;
         }
         String segment = event.getOption(Constants.MAP_SEGMENT, null, OptionMapping::getAsString);
@@ -120,7 +119,7 @@ public class ShowGameCommand extends GameStateCommand {
                 .orElse(null);
         if (displayType == null) {
             MessageHelper.sendEphemeralMessageToEventChannel(
-                    event, "With `show_as`, `display_type` can only be all, map or stats.");
+                    event, Msg.of("fow.showAs.displayType").build(game));
             return;
         }
         MegagameShowAsService.show(event, game, factionOrColor, distance, wholeMap, displayType);

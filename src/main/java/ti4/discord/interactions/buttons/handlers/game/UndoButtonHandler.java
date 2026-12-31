@@ -18,11 +18,14 @@ import ti4.game.persistence.GameManager;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Storage;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
+import ti4.service.game.GameThreadNames;
 import ti4.service.game.MegagameUndoService;
+import ti4.service.game.SavedCommandText;
 
 @UtilityClass
 class UndoButtonHandler {
@@ -40,8 +43,8 @@ class UndoButtonHandler {
             if (p != null && player != p && !"null".equals(colorOrFaction)) {
                 // if the last button was pressed by a non-faction player, allow anyone to undo
                 // it
-                String msg = Msg.of("common.undo.other")
-                        .with("command", game.getLatestCommand())
+                String msg = Msg.of("game.undo.other")
+                        .with("command", SavedCommandText.display(game.getLatestCommand(), Lang.of(game)))
                         .build(game);
                 MessageHelper.sendMessageToChannel(event.getChannel(), msg);
                 return;
@@ -78,16 +81,16 @@ class UndoButtonHandler {
         Game undo = GameManager.undo(game);
         if (undo == null) {
             event.getHook()
-                    .sendMessage(Msg.of("common.undo.failed").build(game))
+                    .sendMessage(Msg.of("game.undo.failed").build(game))
                     .setEphemeral(true)
                     .queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
 
-        StringBuilder msg = new StringBuilder(Msg.of("common.undo.success").build(game));
+        StringBuilder msg = new StringBuilder(Msg.of("game.undo.success").build(game));
         List<ThreadChannel> threadChannels = game.getMainGameChannel().getThreadChannels();
         for (ThreadChannel threadChannel_ : threadChannels) {
-            if (threadChannel_.getName().equals(game.getName() + "-undo-log")) {
+            if (threadChannel_.getName().equals(GameThreadNames.undoLog(game))) {
                 msg.append(": ").append(threadChannel_.getJumpUrl());
                 break;
             }

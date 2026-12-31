@@ -32,9 +32,7 @@ class AgendaDocketButtonHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                Msg.of("agenda.ballot.offer")
-                        .with("player", player.getRepresentation())
-                        .build(game),
+                Msg.of("agenda.ballot.offer").withPlayer(player).build(game),
                 buttons);
     }
 
@@ -67,7 +65,7 @@ class AgendaDocketButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
                 Msg.of("agenda.ballot.bid")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player)
                         .with("amount", influence)
                         .build(game),
                 buttons);
@@ -90,7 +88,7 @@ class AgendaDocketButtonHandler {
                                 player2.getDisplayName()));
                     }
                     String msg = Msg.of("agenda.ballot.second")
-                            .with("speaker", game.getSpeaker())
+                            .withPlayer(game.getSpeaker())
                             .build(game);
                     MessageHelper.sendMessageToChannelWithButtons(
                             game.getSpeaker().getCorrectChannel(), msg, buttons);
@@ -105,7 +103,7 @@ class AgendaDocketButtonHandler {
                             player2.getDisplayName()));
                 }
                 String msg = Msg.of("agenda.ballot.first")
-                        .with("speaker", game.getSpeaker())
+                        .withPlayer(game.getSpeaker())
                         .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(game.getSpeaker().getCorrectChannel(), msg, buttons);
                 buttons = new ArrayList<>();
@@ -115,7 +113,7 @@ class AgendaDocketButtonHandler {
                             player2.getDisplayName()));
                 }
                 msg = Msg.of("agenda.ballot.second")
-                        .with("speaker", game.getSpeaker())
+                        .withPlayer(game.getSpeaker())
                         .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(game.getSpeaker().getCorrectChannel(), msg, buttons);
             }

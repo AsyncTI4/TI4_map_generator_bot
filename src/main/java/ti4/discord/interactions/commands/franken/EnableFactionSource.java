@@ -25,7 +25,7 @@ public class EnableFactionSource extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         if (getGame().getActiveBagDraft() != null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.sourcesLocked").build(getGame()));
+                    event, Msg.of("setup.factionSourcesCannotChangedAfter").build(getGame()));
             return;
         }
 
@@ -33,7 +33,7 @@ public class EnableFactionSource extends GameStateSubcommand {
                 ComponentSource.fromString(event.getOption(Constants.SOURCE, OptionMapping::getAsString));
         if (source == null || Mapper.getFactionsValues().stream().noneMatch(faction -> faction.getSource() == source)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.frankenEmpty").build(getGame()));
+                    event, Msg.of("setup.sourceNoFactionsAvailableFranken").build(getGame()));
             return;
         }
 

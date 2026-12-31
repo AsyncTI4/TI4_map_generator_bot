@@ -1,0 +1,242 @@
+{
+  "abyssus": {
+    "name": "Абисс",
+    "shortName": "Абисс"
+  },
+  "aldra": {
+    "name": "Альдра",
+    "shortName": "Альдра"
+  },
+  "alesna": {
+    "name": "Алесна",
+    "shortName": "Алесна"
+  },
+  "arche": {
+    "name": "Архе",
+    "shortName": "Архе"
+  },
+  "auldane": {
+    "name": "Олдейн",
+    "shortName": "Олдейн"
+  },
+  "avicenna": {
+    "name": "Авиценна",
+    "shortName": "Авиценна"
+  },
+  "axis": {
+    "name": "Ось",
+    "shortName": "Ось"
+  },
+  "aysisrest": {
+    "name": "Приют Айсис",
+    "shortName": "Приют Айсис"
+  },
+  "azle": {
+    "name": "Азле",
+    "shortName": "Азле"
+  },
+  "bannerhall1": {
+    "name": "Зал Славы",
+    "shortName": "Зал Славы"
+  },
+  "bannerhall2": {
+    "name": "Зал Славы",
+    "shortName": "Зал Славы"
+  },
+  "bannerhall3": {
+    "name": "Зал Славы",
+    "shortName": "Зал Славы"
+  },
+  "beata": {
+    "name": "Беата",
+    "shortName": "Беата"
+  },
+  "benc": {
+    "name": "Бенк",
+    "shortName": "Бенк"
+  },
+  "biaheo": {
+    "name": "Биахео",
+    "shortName": "Биахео"
+  },
+  "bohldhur": {
+    "name": "Боул-Дхур",
+    "shortName": "Боул-Дхур"
+  },
+  "brthkul": {
+    "name": "Бртхкул",
+    "shortName": "Бртхкул"
+  },
+  "chrion": {
+    "name": "Хрион",
+    "shortName": "Хрион"
+  },
+  "cymiae": {
+    "name": "Цимия",
+    "shortName": "Цимия"
+  },
+  "cyrra": {
+    "name": "Цирра",
+    "shortName": "Цирра"
+  },
+  "delmor": {
+    "name": "Делмор",
+    "shortName": "Делмор"
+  },
+  "demis": {
+    "name": "Демис",
+    "shortName": "Демис"
+  },
+  "discordia": {
+    "name": "Дискордия",
+    "shortName": "Дискордия"
+  },
+  "drah": {
+    "name": "Дра",
+    "shortName": "Дра"
+  },
+  "edyn": {
+    "name": "Эдин",
+    "shortName": "Эдин"
+  },
+  "ekko": {
+    "name": "Экко",
+    "shortName": "Экко"
+  },
+  "ellas": {
+    "name": "Эллас",
+    "shortName": "Эллас"
+  },
+  "empero": {
+    "name": "Эмперо",
+    "shortName": "Эмперо"
+  },
+  "gen": {
+    "name": "Ген",
+    "shortName": "Ген"
+  },
+  "gghurntheta": {
+    "name": "Гхурн Тета",
+    "shortName": "Гхурн Тета"
+  },
+  "ghoti": {
+    "name": "Готи",
+    "shortName": "Готи"
+  },
+  "grove": {
+    "name": "Роща",
+    "shortName": "Роща"
+  },
+  "hau": {
+    "name": "Хау",
+    "shortName": "Хау"
+  },
+  "hulgade": {
+    "name": "Хулгад",
+    "shortName": "Хулгад"
+  },
+  "idyn": {
+    "name": "Идин",
+    "shortName": "Идин"
+  },
+  "kjalengard": {
+    "name": "Кьяленгард",
+    "shortName": "Кьяленгард"
+  },
+  "kroll": {
+    "name": "Кролл",
+    "shortName": "Кролл"
+  },
+  "kyd": {
+    "name": "Кид",
+    "shortName": "Кид"
+  },
+  "kyr": {
+    "name": "Кир",
+    "shortName": "Кир"
+  },
+  "laststop": {
+    "name": "Рубеж",
+    "shortName": "Рубеж"
+  },
+  "louk": {
+    "name": "Лоук",
+    "shortName": "Лоук"
+  },
+  "nokk": {
+    "name": "Нокк",
+    "shortName": "Нокк"
+  },
+  "norvus": {
+    "name": "Норвус",
+    "shortName": "Норвус"
+  },
+  "ogdun": {
+    "name": "Огдун",
+    "shortName": "Огдун"
+  },
+  "okke": {
+    "name": "Окке",
+    "shortName": "Окке"
+  },
+  "orad": {
+    "name": "Орад",
+    "shortName": "Орад"
+  },
+  "pax": {
+    "name": "Пакс",
+    "shortName": "Пакс"
+  },
+  "poh": {
+    "name": "По",
+    "shortName": "По"
+  },
+  "prind": {
+    "name": "Принд",
+    "shortName": "Принд"
+  },
+  "rhune": {
+    "name": "Рун",
+    "shortName": "Рун"
+  },
+  "sanctuary": {
+    "name": "Убежище",
+    "shortName": "Убежище"
+  },
+  "shihalaum": {
+    "name": "Ши-Халаум",
+    "shortName": "Ши-Халаум"
+  },
+  "solitude": {
+    "name": "Одиночество",
+    "shortName": "Одиночество"
+  },
+  "susuros": {
+    "name": "Сусурос",
+    "shortName": "Сусурос"
+  },
+  "trykk": {
+    "name": "Трайкк",
+    "shortName": "Трайкк"
+  },
+  "vadarian": {
+    "name": "Вадариан",
+    "shortName": "Вадариан"
+  },
+  "vaylar": {
+    "name": "Вайлар",
+    "shortName": "Вайлар"
+  },
+  "vess": {
+    "name": "Весс",
+    "shortName": "Весс"
+  },
+  "zarr": {
+    "name": "Зарр",
+    "shortName": "Зарр"
+  },
+  "zelian": {
+    "name": "Зелиан",
+    "shortName": "Зелиан"
+  }
+}

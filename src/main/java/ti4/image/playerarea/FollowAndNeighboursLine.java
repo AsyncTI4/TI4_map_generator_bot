@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.util.Set;
 import ti4.game.Player;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.ColorUtil;
 import ti4.image.draw.FactionIcons;
@@ -21,7 +22,6 @@ final class FollowAndNeighboursLine {
     private static final int LABEL_WIDTH = 115;
     private static final int LABEL_GAP = 4;
     private static final int FOLLOW_LABEL_WIDTH = 165;
-    private static final String FOLLOW_LABEL = "Needs to Follow: ";
 
     private FollowAndNeighboursLine() {}
 
@@ -44,8 +44,8 @@ final class FollowAndNeighboursLine {
         g2.setFont(Fonts.ti(20));
         int drawX = x + TEXT_INDENT;
         int drawY = y + BASELINE;
-        int xSpacer = followLabelWidth(ctx.language(), g2);
-        drawLabel(g2, FOLLOW_LABEL, drawX, drawY, Color.red);
+        int xSpacer = followLabelWidth(ctx.language(), g2, followLabel(ctx.language()));
+        drawLabel(g2, followLabel(ctx.language()), drawX, drawY, Color.red);
         for (int sc : player.getUnfollowedSCs()) {
             String drawText = String.valueOf(sc);
             int len = g2.getFontMetrics().stringWidth(drawText);
@@ -62,7 +62,7 @@ final class FollowAndNeighboursLine {
         int drawY = y + BASELINE;
         Set<Player> neighbours = ctx.neighbours().withEquivalents(player);
         Set<Player> guildShips = GuildShipPartners.of(ctx.game(), player, neighbours);
-        String label = neighbourLabel(neighbours);
+        String label = neighbourLabel(ctx.language(), neighbours);
         drawLabel(g2, label, drawX + xSpacer, drawY, Color.red);
         xSpacer += neighbourLabelWidth(ctx.language(), g2, label);
         xSpacer = drawIcons(g2, neighbours, x + xSpacer, y) - x;
@@ -77,16 +77,21 @@ final class FollowAndNeighboursLine {
         drawLabel(g2, ")", drawX + xSpacer - 8, drawY + 2, Color.red);
     }
 
-    static String neighbourLabel(Set<Player> neighbours) {
-        return neighbours.isEmpty() ? "No Neighbors" : "Neighbors: ";
+    static String neighbourLabel(SupportedLanguage language, Set<Player> neighbours) {
+        return (neighbours.isEmpty() ? Msg.of("image.neighbours.none") : Msg.of("image.neighbours.some"))
+                .build(language);
+    }
+
+    private static String followLabel(SupportedLanguage language) {
+        return Msg.of("image.neighbours.needsToFollow").build(language);
     }
 
     static int neighbourLabelWidth(SupportedLanguage language, Graphics2D g2, String label) {
         return ImageLayout.atLeast(language, LABEL_WIDTH, g2, Fonts.ti(20), label, LABEL_GAP);
     }
 
-    static int followLabelWidth(SupportedLanguage language, Graphics2D g2) {
-        return ImageLayout.atLeast(language, FOLLOW_LABEL_WIDTH, g2, Fonts.ti(20), FOLLOW_LABEL, 0);
+    static int followLabelWidth(SupportedLanguage language, Graphics2D g2, String label) {
+        return ImageLayout.atLeast(language, FOLLOW_LABEL_WIDTH, g2, Fonts.ti(20), label, 0);
     }
 
     private static int drawIcons(Graphics2D g2, Set<Player> players, int x, int y) {

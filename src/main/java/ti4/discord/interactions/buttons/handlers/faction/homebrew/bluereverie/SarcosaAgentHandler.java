@@ -14,6 +14,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.combat.StartCombatService;
 import ti4.service.emoji.FactionEmojis;
@@ -73,18 +75,19 @@ public class SarcosaAgentHandler {
             MessageHelper.sendEphemeralMessageToEventChannel(event, "That system is no longer eligible.");
             return;
         }
-        String units = switch (values[1]) {
-            case "1dd" -> "1 dd";
-            case "2dd" -> "2 dd";
-            case "ca" -> "1 ca";
-            default -> "";
-        };
+        String units;
+        if ("1dd".equals(values[1])) units = "1 dd";
+        else if ("2dd".equals(values[1])) units = "2 dd";
+        else if ("ca".equals(values[1])) units = "1 ca";
+        else units = "";
         if (units.isEmpty()) return;
         AddUnitService.addUnits(event, tile, game, game.getNeutralColor(), units);
         MessageHelper.sendMessageToChannel(
                 target.getCorrectChannel(),
-                target.getRepresentationNoPing() + " placed neutral ships in "
-                        + tile.getRepresentationForButtons(game, target) + " with Drift-Yol Khas.");
+                Msg.of("homebrew.sarcosaAgent.placedNeutralShipsInWithDrift")
+                        .withPlayer(target, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("system", tile.getRepresentationForButtons(game, target))
+                        .build(game));
         StartCombatService.combatCheck(game, event, tile);
         ButtonHelper.deleteMessage(event);
     }

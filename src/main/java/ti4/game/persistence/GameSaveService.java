@@ -94,7 +94,7 @@ class GameSaveService {
             BotLogger.critical(new LogOrigin(game), "Could not save map: " + game.getName(), e);
             MessageHelper.sendMessageToChannel(
                     game.getActionsChannel(),
-                    Msg.of("common.gameSave.failedSaveGameDuringLast").build(game));
+                    Msg.of("game.gameSave.failedSaveGameDuringLast").build(game));
             return false;
         } finally {
             deleteTemporaryFileIfNeeded(temporarySavePath);
@@ -624,6 +624,8 @@ class GameSaveService {
         writer.write(System.lineSeparator());
         writer.write(Constants.ARTIFICIAL_GODS_MODE + " " + game.isArtificialGodsMode());
         writer.write(System.lineSeparator());
+        writer.write(Constants.RESTRATEGISING_MODE + " " + game.isRestrategisingMode());
+        writer.write(System.lineSeparator());
         writer.write(Constants.ORDINIAN_C1_MODE + " " + game.isOrdinianC1Mode());
         writer.write(System.lineSeparator());
         writer.write(Constants.LIBERATION_C4_MODE + " " + game.isLiberationC4Mode());
@@ -901,6 +903,12 @@ class GameSaveService {
             writer.write(System.lineSeparator());
 
             writer.write(Constants.GHOST_COMMANDER_COUNT + " " + player.getGhostCommanderCounter());
+            writer.write(System.lineSeparator());
+
+            writer.write(Constants.AHK_SIEVER_GAINED_COUNT + " " + player.getAhkSieverCommoditiesGained());
+            writer.write(System.lineSeparator());
+
+            writer.write(Constants.AHK_SIEVER_CONVERTED_COUNT + " " + player.getAhkSieverCommoditiesConverted());
             writer.write(System.lineSeparator());
 
             writer.write(Constants.MAGEN_INFANTRY_COUNT + " " + player.getMagenInfantryCounter());

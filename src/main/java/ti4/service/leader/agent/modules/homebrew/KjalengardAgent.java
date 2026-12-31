@@ -9,6 +9,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Msg;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentOutcome.Message;
@@ -36,8 +37,8 @@ public final class KjalengardAgent extends UntargetedAgent {
     }
 
     @Override
-    public String exhaustAnnouncementAfterName(AgentUse<Player> use) {
-        return " has exhausted " + use.agentName() + ", to potentially move a **Glory** token into the active system.";
+    public Msg exhaustAnnouncement(AgentUse<Player> use) {
+        return Msg.of("homebrew.kjalengard.exhausted").with("agent", use.agentName());
     }
 
     @Override
@@ -71,7 +72,7 @@ public final class KjalengardAgent extends UntargetedAgent {
         if (gloryTiles.isEmpty()) {
             return Message.plain(
                     kjalengard,
-                    kjalengard.getFactionEmoji()
+                    kjalengard.fogSafeEmoji()
                             + " there were no **Glory** tokens on the game board to move. Go win some battles and earn"
                             + " some, or your ancestors will laugh at ya when "
                             + (RandomHelper.current().nextInt(20) == 0 ? "(if) " : "") + "you reach Valhalla.");

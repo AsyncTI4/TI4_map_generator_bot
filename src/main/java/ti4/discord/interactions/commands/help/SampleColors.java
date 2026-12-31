@@ -94,7 +94,7 @@ class SampleColors extends Subcommand {
         if (left == right) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.sampleColors.noColoursFoundSomethingHas").build(Lang.of(event, null)));
+                    Msg.of("command.sampleColors.noColoursFoundSomethingHas").build(Lang.of(event, null)));
             return;
         }
 
@@ -104,10 +104,10 @@ class SampleColors extends Subcommand {
         try (var fileUpload = ImageUploads.createFileUpload(coloursImage, fileNamePrefix)) {
             fileUpload.setDescription(
                     hues.size() == 1
-                            ? Msg.of("common.colorSamples.hue")
+                            ? Msg.of("command.colorSamples.hue")
                                     .with("hue", hues.getFirst())
                                     .build(Lang.of(event, null))
-                            : Msg.of("common.colorSamples.all").build(Lang.of(event, null)));
+                            : Msg.of("command.colorSamples.all").build(Lang.of(event, null)));
             MessageHelper.sendFileUploadToChannel(event.getChannel(), fileUpload);
         } catch (IOException e) {
             BotLogger.error(new LogOrigin(event), "Exception when closing FileUpload.", e);

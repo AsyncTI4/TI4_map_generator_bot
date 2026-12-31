@@ -7,10 +7,11 @@ import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import software.amazon.awssdk.utils.StringUtils;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MentionGuard;
 import ti4.message.MessageHelper;
-import ti4.service.emoji.ColorEmojis;
 
 @UtilityClass
 public class WhisperService {
@@ -29,14 +30,12 @@ public class WhisperService {
         }
 
         String realIdentity = player_.getRepresentationUnfogged();
-        String player1 = ColorEmojis.getColorEmojiWithName(player.getColor());
+        String player1 = player.getColorEmojiWithName();
         if (!game.isFowMode() && !(feedbackChannel instanceof ThreadChannel)) {
             feedbackChannel = player.getCardsInfoThread();
             MessageHelper.sendMessageToChannel(
                     feedbackChannel,
-                    Msg.of("fow.whisper.hint")
-                            .with("player", player.getRepresentation())
-                            .build(game));
+                    Msg.of("fow.whisper.hint").withPlayer(player).build(game));
         }
         if (!game.isFowMode()) {
             player1 = player.getFactionEmoji() + "(" + StringUtils.capitalize(player.getFaction()) + ") " + player1;
@@ -52,7 +51,7 @@ public class WhisperService {
         boolean anonymous = "y".equalsIgnoreCase(anonY);
         String message = received(game, realIdentity, player1, anonymous, msg);
         String fail = Msg.of("fow.whisper.failed").build(game);
-        String player2 = ColorEmojis.getColorEmojiWithName(player_.getColor());
+        String player2 = player_.getColorEmojiWithName();
         if (!game.isFowMode()) {
             player2 = player_.getFactionEmoji() + "(" + StringUtils.capitalize(player_.getFaction()) + ") " + player2;
             String key = player.getFaction() + "whisperHistoryTo" + player_.getFaction();
@@ -62,8 +61,8 @@ public class WhisperService {
                     MessageHelper.sendMessageToChannel(
                             player.getCorrectChannel(),
                             Msg.of("fow.whisper.first")
-                                    .with("sender", player.getFactionEmoji())
-                                    .with("target", player_.getFactionEmoji())
+                                    .with("sender", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                                    .with("target", Arg.player(player_, PlayerForm.FACTION_EMOJI))
                                     .build(game));
                     game.setStoredValue(key, "1");
                 } else {
@@ -74,8 +73,8 @@ public class WhisperService {
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
                                 Msg.of("fow.whisper.count")
-                                        .with("sender", player.getFactionEmoji())
-                                        .with("target", player_.getFactionEmoji())
+                                        .with("sender", Arg.player(player, PlayerForm.FACTION_EMOJI))
+                                        .with("target", Arg.player(player_, PlayerForm.FACTION_EMOJI))
                                         .with("count", num)
                                         .build(game));
                     }
@@ -102,7 +101,7 @@ public class WhisperService {
     static String confirmation(Game game, String sender, String target, boolean anonymous, String body) {
         String success = Msg.of("fow.whisper.sent")
                 .with("sender", sender)
-                .with("anonymous", anonymous ? "yes" : "no")
+                .with("anonymous", Arg.yesNo(anonymous))
                 .with("target", target)
                 .with("body", body)
                 .build(game);

@@ -16,6 +16,7 @@ import net.dv8tion.jda.api.exceptions.ErrorHandler;
 import net.dv8tion.jda.api.requests.ErrorResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ti4.discord.DiscordLanguageConstants;
 import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.handlers.game.CreateGameButtonHandler;
 import ti4.game.persistence.DatabasePersistenceGate;
@@ -33,9 +34,10 @@ public class MatchmakingQueueSearchService {
     }
 
     @Transactional
-    public void register(String threadId, String messageId, PlayerSearchCriteria criteria) {
+    public void register(String threadId, String messageId, PlayerSearchCriteria criteria, MatchmakingPool pool) {
         if (DatabasePersistenceGate.isDisabled()) return;
         MatchmakingQueueSearch search = repository.findByThreadId(threadId).orElseGet(MatchmakingQueueSearch::new);
+        search.setPool(pool);
         search.setThreadId(threadId);
         search.setMessageId(messageId);
         search.setPlayerCounts(join(criteria.playerCounts()));
@@ -84,11 +86,11 @@ public class MatchmakingQueueSearchService {
 
     public Optional<JoinBlocker> findMemberAddBlocker(
             String threadId, String joiningUserId, List<String> existingMemberIds) {
-        Optional<MatchmakingQueueSearch> search =
-                DatabasePersistenceGate.isDisabled() ? Optional.empty() : repository.findByThreadId(threadId);
-        return search.map(found -> QueuedGameJoinValidator.findMemberAddBlocker(
-                        toCriteria(found), joiningUserId, existingMemberIds))
-                .orElseGet(() -> QueuedGameJoinValidator.findAvoidListBlocker(joiningUserId, existingMemberIds));
+        if (DatabasePersistenceGate.isDisabled()) return Optional.empty();
+        return repository
+                .findByThreadId(threadId)
+                .flatMap(found -> QueuedGameJoinValidator.findMemberAddBlocker(
+                        toCriteria(found), joiningUserId, existingMemberIds));
     }
 
     @Transactional
@@ -145,10 +147,9 @@ public class MatchmakingQueueSearchService {
 
     public void search() {
         if (DatabasePersistenceGate.isDisabled()) return;
-        Guild guild = JdaService.guildPrimary;
-        if (guild == null) return;
-
         for (MatchmakingQueueSearch search : repository.findAll()) {
+            Guild guild = search.getPool().guild();
+            if (guild == null) continue;
             String threadId = search.getThreadId();
             ThreadChannel thread = guild.getThreadChannelById(threadId);
             if (thread == null || thread.isArchived() || thread.isLocked()) {
@@ -156,6 +157,9 @@ public class MatchmakingQueueSearchService {
                 repository.deleteByThreadId(threadId);
                 continue;
             }
+            if (search.getPool() != MatchmakingPool.of(thread)
+                    || (search.getPool() == MatchmakingPool.RU && !DiscordLanguageConstants.RUSSIAN.isForum(thread)))
+                continue;
             PlayerSearchCriteria criteria = toCriteria(search);
             Set<String> exemptUserIds = exemptUserIds(search);
             thread.retrieveMessageById(search.getMessageId())

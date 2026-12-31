@@ -121,7 +121,8 @@ public class ThronesLeadersHandler {
         }
 
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(), Msg.of("common.game.homeReady").build(game));
+                event.getMessageChannel(),
+                Msg.of("homebrew.readiedAllPlanetsHomeSystem").build(game));
 
         ButtonHelper.deleteMessage(event);
     }

@@ -32,7 +32,7 @@ class SpendToWinCorrelationStatisticsService {
                 .append(num);
         MessageHelper.sendMessageToThread(
                 (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.spendToWinCorrelationStatistics.gameExpenses"),
+                Msg.of("stats.spendToWinCorrelationStatistics.gameExpenses"),
                 Lang.of(event, null),
                 names.toString());
     }

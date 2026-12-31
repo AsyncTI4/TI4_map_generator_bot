@@ -19,7 +19,7 @@ public class SpaceCannonDefenceHitButtons {
         buttons.add(CombatHitButtons.cancelHit(
                 target.factionButtonChecker()
                         + CancelSpaceCannonDefenceHitsButtonId.of(tile.getPosition(), hits, planet),
-                Lang.forCorrectChannel(target)));
+                Lang.of(target)));
         return buttons;
     }
 
@@ -28,7 +28,7 @@ public class SpaceCannonDefenceHitButtons {
     }
 
     private static List<Button> assignment(Player target, Tile tile, String planet, int hits, String manualSuffix) {
-        SupportedLanguage lang = Lang.forCorrectChannel(target);
+        SupportedLanguage lang = Lang.of(target);
         List<Button> buttons = new ArrayList<>();
         buttons.add(CombatHitButtons.autoAssign(
                 target.factionButtonChecker() + AutoAssignGroundHitsButtonIds.format(planet, hits), hits, lang));

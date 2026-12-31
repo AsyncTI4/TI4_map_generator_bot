@@ -13,6 +13,8 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -77,9 +79,11 @@ class PrisonersOfWarAcd2ButtonHandler {
         CommandCounterHelper.addCC(event, target, destTile);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed " + target.getRepresentationNoPing()
-                        + "'s command token in " + destTile.getRepresentationForButtons(game, player)
-                        + " for _Prisoners of War_.");
+                Msg.of("ac.prisonersOfWarAcd2.placedSCommandTokenInFor")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("player2", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
+                        .with("system", destTile.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 
     private static void sendCommandTokenButtons(Player player, Game game, Player target) {

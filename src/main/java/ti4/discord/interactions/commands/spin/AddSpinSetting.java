@@ -10,6 +10,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.FracturePositions;
 import ti4.message.MessageHelper;
 import ti4.model.MapPositionMapper;
 import ti4.service.map.SpinService;
@@ -60,7 +61,8 @@ class AddSpinSetting extends GameStateSubcommand {
             return;
         }
         Set<String> stepsInput = Helper.getSetFromCSV(event.getOption(STEPS).getAsString());
-        String position = event.getOption(Constants.POSITION, "000", OptionMapping::getAsString);
+        String position =
+                FracturePositions.canonical(event.getOption(Constants.POSITION, "000", OptionMapping::getAsString));
         if (MapPositionMapper.getPositionsInRing("corners", game).contains(position)
                 || !MapPositionMapper.isTilePositionValid(getGame(), position)) {
             MessageHelper.replyToMessage(event, "Invalid position");

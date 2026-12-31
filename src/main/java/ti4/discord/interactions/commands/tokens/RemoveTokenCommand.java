@@ -14,6 +14,7 @@ import ti4.game.Game;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.AliasHandler;
+import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.Constants;
 import ti4.image.io.ImageResources;
 import ti4.message.MessageHelper;
@@ -63,6 +64,9 @@ public class RemoveTokenCommand extends AddRemoveTokenCommand {
                         tile,
                         tokenID,
                         Mapper.getSpecialCaseValues(Constants.PLANET).contains(tokenName));
+                if (tokenID.startsWith("token_ds_glory")) {
+                    ButtonHelperAbilities.oceanBoundCheck(game);
+                }
                 TokenPlanetService.removeTokenPlanetFromTile(game, Mapper.getTokenKey(tokenID));
                 game.clearPlanetsCache();
             }

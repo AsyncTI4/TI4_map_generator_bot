@@ -7,6 +7,8 @@ import java.util.Set;
 import lombok.Data;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
 import org.apache.commons.lang3.StringUtils;
+import ti4.i18n.ModelType;
+import ti4.i18n.SupportedLanguage;
 import ti4.service.emoji.ColorEmojis;
 
 @Data
@@ -34,6 +36,14 @@ public class ColorModel implements ModelInterface {
 
     public String getDisplayName() {
         return displayName == null ? StringUtils.capitalize(name) : displayName;
+    }
+
+    public String localizedName(SupportedLanguage language) {
+        return Mapper.getLocalizedText().name(ModelType.COLOR, alias, language);
+    }
+
+    public String localizedDisplayName(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.COLOR, alias, "name", getDisplayName(), language);
     }
 
     public Color getPrimaryColor() {

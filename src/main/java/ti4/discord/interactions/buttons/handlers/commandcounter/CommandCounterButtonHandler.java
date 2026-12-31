@@ -10,7 +10,6 @@ import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.DoneButtonKind;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumAbilityHandler;
-import ti4.discord.interactions.buttons.handlers.faction.thundersedge.firmament.ObsidianPromissoryHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -21,11 +20,13 @@ import ti4.helpers.ButtonHelperCommanders;
 import ti4.helpers.ButtonHelperSCs;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.button.ReactionService;
+import ti4.service.player.StatusTokenGainService;
 
 @UtilityClass
 public class CommandCounterButtonHandler {
@@ -69,8 +70,8 @@ public class CommandCounterButtonHandler {
         CommandTokenChangeMessage.remember(game, player, event.getMessageId(), originalCCs);
         event.getMessage().editMessage(editedMessage).queue(Consumers.nop(), BotLogger::catchRestError);
         if (ButtonHelper.isLawInPlay(game, "regulations") && player.getEffectiveFleetCC() > 4) {
-            String msg = Msg.of("common.tokens.regulations")
-                    .with("player", player.getRepresentation())
+            String msg = Msg.of("common.reminderFleetRegulationsLawPlayLimiting")
+                    .withPlayer(player)
                     .build(game);
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
         }
@@ -108,7 +109,7 @@ public class CommandCounterButtonHandler {
     @ButtonHandler("lose1CC")
     public static void lose1CC(ButtonInteractionEvent event, Player player, Game game) {
         String message = Msg.of("common.tokens.current")
-                .with("player", player.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("tokens", player.getCCRepresentation())
                 .build(game);
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
@@ -116,28 +117,26 @@ public class CommandCounterButtonHandler {
         List<Button> buttons = ButtonHelper.getLoseCCButtons(player);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                Msg.of("common.tokens.lost")
-                        .with("player", player.getRepresentation())
-                        .build(game));
+                Msg.of("common.tokens.lost").withPlayer(player).build(game));
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
 
     @ButtonHandler("redistributeCCButtons") // Buttons.REDISTRIBUTE_CCs
     public static void redistributeCCButtons(ButtonInteractionEvent event, Player player, Game game) {
-        String message = Msg.of("common.tokens.redistribute")
-                .with("player", player.getRepresentationUnfogged())
+        String message = Msg.of("common.currentCommandTokensGainCommandTokens")
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("tokens", player.getCCRepresentation())
                 .build(game);
-        game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
+        StatusTokenGainService.openRedistribution(game, player);
 
         String factionChecker = player.factionButtonChecker();
         Button getTactic = Buttons.green(
-                factionChecker + "increase_tactic_cc", Msg.of("common.tokens.gainTactic.button"), Lang.of(game));
+                factionChecker + "increase_tactic_cc", Msg.of("common.gain1TacticToken.button"), Lang.of(game));
         Button getFleet = Buttons.green(
-                factionChecker + "increase_fleet_cc", Msg.of("common.tokens.gainFleet.button"), Lang.of(game));
+                factionChecker + "increase_fleet_cc", Msg.of("common.gain1FleetToken.button"), Lang.of(game));
         Button getStrat = Buttons.green(
-                factionChecker + "increase_strategy_cc", Msg.of("common.tokens.gainStrategy.button"), Lang.of(game));
+                factionChecker + "increase_strategy_cc", Msg.of("common.gain1StrategyToken.button"), Lang.of(game));
         Button loseTactic = Buttons.red(
                 factionChecker + "decrease_tactic_cc", Msg.of("common.tokens.loseTactic.button"), Lang.of(game));
         Button loseFleet = Buttons.red(
@@ -146,7 +145,7 @@ public class CommandCounterButtonHandler {
                 factionChecker + "decrease_strategy_cc", Msg.of("common.tokens.loseStrategy.button"), Lang.of(game));
         Button doneGainingCC = DoneButtonKind.REDISTRIBUTING_CC.bareBlue(factionChecker, Lang.of(game));
         Button resetCC =
-                Buttons.gray(factionChecker + "resetCCs", Msg.of("common.tokens.restore.button"), Lang.of(game));
+                Buttons.gray(factionChecker + "resetCCs", Msg.of("common.resetCommandTokens.button"), Lang.of(game));
 
         List<Button> buttons =
                 Arrays.asList(getTactic, getFleet, getStrat, loseTactic, loseFleet, loseStrat, doneGainingCC, resetCC);
@@ -174,62 +173,8 @@ public class CommandCounterButtonHandler {
             }
         }
 
+        StatusTokenGainService.sendGainSummary(game, player);
         if ("statusHomework".equalsIgnoreCase(game.getPhaseOfGame())) {
-            boolean cyber = false;
-            boolean malevolency = ObsidianPromissoryHandler.losesFleetTokenToMalevolency(player);
-            boolean mahactMalev = false;
-            for (String pn : player.getPromissoryNotes().keySet()) {
-                if (!player.ownsPromissoryNote("ce") && "ce".equalsIgnoreCase(pn)) {
-                    cyber = true;
-                }
-            }
-            if (malevolency && !player.getMahactCC().isEmpty()) {
-                malevolency = false;
-                mahactMalev = true;
-            }
-            if (player.hasAbility("versatile")
-                    || player.hasTech("hm")
-                    || cyber
-                    || malevolency
-                    || player.hasTech("tf-inheritancesystems")) {
-                int properGain = 2;
-                String reasons = "";
-                if (player.hasAbility("versatile")) {
-                    properGain += 1;
-                    reasons = "**Versatile** ";
-                }
-                if (player.hasTech("hm")) {
-                    properGain += 1;
-                    reasons += (properGain == 3 ? "" : ", ") + "_Hyper Metabolism_";
-                }
-                if (player.hasTech("tf-inheritancesystems")) {
-                    properGain += 1;
-                    reasons += (properGain == 3 ? "" : ", ") + "_Inheritance Systems_";
-                }
-                if (game.playerHasLeaderUnlockedOrAlliance(player, "ardentiacommander")) {
-                    properGain += 1;
-                    reasons += (properGain == 3 ? "" : ", ")
-                            + Msg.of("common.tokens.commander").build(game);
-                }
-                if (cyber) {
-                    properGain += 1;
-                    reasons += (properGain == 3 ? "" : ", ") + "_Cybernetic Enhancements_";
-                }
-                if (malevolency) {
-                    properGain -= 1;
-                    reasons += (properGain == 1 ? "" : ", ") + "_Malevolency_";
-                }
-                MessageHelper.sendMessageToChannel(
-                        player.getCardsInfoThread(),
-                        Msg.of("common.tokens.expected")
-                                .with("player", player.getRepresentationUnfogged())
-                                .with("count", properGain)
-                                .with("reasons", reasons)
-                                .build(game));
-                if (!player.getMahactCC().isEmpty() && mahactMalev) {
-                    ObsidianPromissoryHandler.sendMahactFleetTokenReminder(player);
-                }
-            }
             if (game.isCcNPlasticLimit()) {
                 MessageHelper.sendMessageToChannel(
                         player.getCardsInfoThread(),
@@ -269,8 +214,8 @@ public class CommandCounterButtonHandler {
             return;
         }
         CommandCounterHelper.addCC(event, player, tile);
-        String message = Msg.of("common.tokens.placed")
-                .with("player", player.getFactionEmojiOrColor())
+        String message = Msg.of("common.commandCounter.placed1CommandTokenReinforcementsSystem")
+                .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                 .with("system", Helper.getPlanetRepresentation(planet, game))
                 .build(game);
         if (!game.isFowMode()) {
@@ -290,8 +235,8 @@ public class CommandCounterButtonHandler {
     public static void gainCCNoDelete(ButtonInteractionEvent event, Player player, Game game) {
         String message = "";
 
-        String message2 = Msg.of("scs.commandTokens.current")
-                .with("player", player.getRepresentationUnfogged())
+        String message2 = Msg.of("common.currentCommandTokensGainCommandTokens")
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("tokens", player.getCCRepresentation())
                 .build(game);
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
@@ -327,7 +272,7 @@ public class CommandCounterButtonHandler {
     public static void placeCCBack(ButtonInteractionEvent event, Player player, Game game, String buttonID) {
         String position = buttonID.split("_")[1];
         String message = Msg.of("common.tokens.errant")
-                .with("player", player.getRepresentationUnfogged())
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("position", position)
                 .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);

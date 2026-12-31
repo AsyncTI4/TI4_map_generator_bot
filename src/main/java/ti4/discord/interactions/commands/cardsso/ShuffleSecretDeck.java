@@ -17,6 +17,6 @@ class ShuffleSecretDeck extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         Collections.shuffle(getGame().getSecretObjectives(), RandomHelper.current());
         MessageHelper.sendMessageToEventChannel(
-                event, Msg.of("common.game.secretShuffle").build(getGame()));
+                event, Msg.of("command.shuffledSecretObjectiveDeck").build(getGame()));
     }
 }

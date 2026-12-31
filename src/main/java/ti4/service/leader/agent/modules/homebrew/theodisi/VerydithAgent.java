@@ -54,7 +54,7 @@ public final class VerydithAgent extends AgentModule<VerydithAgent.NoteExchange>
                 .toList();
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.verydithAgent.choosePersonReturningPromissoryNote")
+                Msg.of("homebrew.verydithAgent.choosePersonReturningPromissoryNote")
                         .build(game),
                 buttons);
         ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
@@ -69,13 +69,13 @@ public final class VerydithAgent extends AgentModule<VerydithAgent.NoteExchange>
         if (sender == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.playerMissing").build(game));
+                    Msg.of("homebrew.couldNotFindPlayer").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.verydithAgent.choosePersonReceivingPromissoryNote")
+                Msg.of("homebrew.verydithAgent.choosePersonReceivingPromissoryNote")
                         .build(game),
                 receiverButtons(game, holder, sender));
         ButtonHelper.deleteMessage(event);

@@ -78,7 +78,7 @@ public class MatchmakingRatingEventService {
         if (history.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.matchmakingRatingEvent.noCompletedNonAllianceGames")
+                    Msg.of("stats.matchmakingRatingEvent.noCompletedNonAllianceGames")
                             .with("username", String.valueOf(username))
                             .build(Lang.of(event, null)));
             return;
@@ -86,7 +86,7 @@ public class MatchmakingRatingEventService {
 
         MessageHelper.sendMessageToThread(
                 (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.matchmakingRatingEvent.mmrHistory").with("username", String.valueOf(username)),
+                Msg.of("stats.matchmakingRatingEvent.mmrHistory").with("username", String.valueOf(username)),
                 Lang.of(event, null),
                 ratingHistoryBlocks(username, history));
     }
@@ -343,7 +343,7 @@ public class MatchmakingRatingEventService {
 
         MessageHelper.sendMessageToThread(
                 (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.matchmakingRatingEvent.playerMatchmakingRatings"),
+                Msg.of("stats.matchmakingRatingEvent.playerMatchmakingRatings"),
                 Lang.of(event, null),
                 stringBuilder.toString());
     }

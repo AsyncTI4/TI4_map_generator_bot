@@ -24,7 +24,7 @@ class TransactionRussianTextTest {
     void sentTradeGoodsUseRussianPluralForms(long count, String expected) {
         assertThat(ru(Msg.of("transaction.sent.tradeGoods")
                         .with("player", Arg.raw("@Ann"))
-                        .with("count", Arg.count(count))
+                        .with("count", count)
                         .with("target", Arg.raw("@Bob"))))
                 .isEqualTo("@Ann: " + expected + " игроку @Bob.");
     }
@@ -41,7 +41,7 @@ class TransactionRussianTextTest {
     void sentCommoditiesUseRussianPluralForms(long count, String expected) {
         assertThat(ru(Msg.of("transaction.sent.commodities")
                         .with("player", Arg.raw("@Ann"))
-                        .with("count", Arg.count(count))
+                        .with("count", count)
                         .with("target", Arg.raw("@Bob"))))
                 .isEqualTo("@Ann: " + expected + " игроку @Bob.");
     }
@@ -64,7 +64,7 @@ class TransactionRussianTextTest {
     // Promissory note names stay English inside Russian guillemets.
     @Test
     void promissoryNotePlayLabelKeepsEnglishName() {
-        assertThat(ru(Msg.of("transaction.pn.play.button").with("pn", Arg.raw("Trade Agreement"))))
+        assertThat(ru(Msg.of("common.play.button").with("card", Arg.raw("Trade Agreement"))))
                 .isEqualTo("Разыграть «Trade Agreement»");
     }
 }

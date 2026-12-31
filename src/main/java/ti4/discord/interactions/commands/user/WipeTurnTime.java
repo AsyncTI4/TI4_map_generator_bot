@@ -35,7 +35,7 @@ class WipeTurnTime extends Subcommand {
 
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Msg.of("common.wipeTurnTime.wipedAllTurnTimes").build(Lang.of(event, null)));
+                Msg.of("command.wipeTurnTime.wipedAllTurnTimes").build(Lang.of(event, null)));
     }
 
     private static void wipeTurnTime(Game game, String playerId) {

@@ -21,10 +21,12 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
-import ti4.model.PromissoryNoteModel;
 import ti4.model.TechnologyModel;
 import ti4.model.UnitModel;
 import ti4.service.regex.RegexService;
@@ -51,8 +53,7 @@ public final class TeHelperPromissories {
         List<Button> buttons = ListTechService.getTechButtons(techsToAdd, player, "shareKnowledge");
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.teHelperPromissories.chooseTechnologyWishCopyUntil")
-                        .build(game),
+                Msg.of("faction.chooseTechnologyWishCopyUntil").build(game),
                 buttons);
     }
 
@@ -63,9 +64,11 @@ public final class TeHelperPromissories {
         if (matcher.matches()) {
             String destination = matcher.group("pos");
             List<Button> buttons = getCourierTransportButtons(game, player, destination);
-            buttons.add(Buttons.DONE_DELETE_BUTTONS);
+            buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
 
-            String msg = player.getRepresentation() + ", please choose which structures you wish to move.";
+            String msg = Msg.of("faction.courierTransport.chooseStructures")
+                    .withPlayer(player)
+                    .build(game);
             MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
         }
     }
@@ -95,16 +98,22 @@ public final class TeHelperPromissories {
             String srcStr = Helper.getUnitHolderRepresentation(source, matcher.group("sourcePlanet"), game, player);
             String destStr = Helper.getUnitHolderRepresentation(destination, matcher.group("destPlanet"), game, player);
 
-            PromissoryNoteModel courier = Mapper.getPromissoryNote("nanolink");
-            String name = courier.getNameRepresentation();
-            if (game.isTwilightsFallMode()) {
-                name = "_Courier Transport_";
-            } else {
+            Arg.Value card = Arg.model(ModelType.TECHNOLOGY, "tf-couriertransport");
+            if (!game.isTwilightsFallMode()) {
+                card = Arg.model(ModelType.PROMISSORY_NOTE, "nanolink");
                 PromissoryNoteHelper.resolvePNPlay("nanolink", player, game, event);
             }
-            String msg = String.format(
-                    "%s moved %s from %s to %s using %s.",
-                    player.getRepresentation(), unit.humanReadableName(), srcStr, destStr, name);
+            String msg = Msg.of("faction.courierTransport.moved")
+                    .withPlayer(player)
+                    .with(
+                            "unit",
+                            Msg.of("common.unitType.name")
+                                    .with("unit", unit.plainName())
+                                    .with("name", unit.humanReadableName()))
+                    .with("source", srcStr)
+                    .with("destination", destStr)
+                    .with("card", card)
+                    .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
         });

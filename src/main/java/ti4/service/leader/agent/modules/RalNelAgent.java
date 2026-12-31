@@ -6,6 +6,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.thundersedge.TeHelperAgents;
+import ti4.i18n.Arg;
+import ti4.i18n.Msg;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentOutcome.Message;
 import ti4.service.leader.agent.AgentUse;
@@ -24,10 +26,8 @@ public final class RalNelAgent extends UntargetedAgent {
         Game game = use.game();
         Player user = use.user();
         List<Button> drawnCards = TeHelperAgents.drawRalNelAgentCards(game, user);
-        String prompt = ", please choose the action card you wish to send to another player.";
-        if (user.getActionCards().size() > ButtonHelper.getACLimit(game, user)) {
-            prompt += "\nNB: This happens __before__ discarding down to hand limit.";
-        }
+        Msg prompt = Msg.of("leader.ralnel.choose")
+                .with("over", Arg.yesNo(user.getActionCards().size() > ButtonHelper.getACLimit(game, user)));
         return AgentOutcome.of(Message.addressedTo(user, prompt, drawnCards).inCardsInfoThread());
     }
 }

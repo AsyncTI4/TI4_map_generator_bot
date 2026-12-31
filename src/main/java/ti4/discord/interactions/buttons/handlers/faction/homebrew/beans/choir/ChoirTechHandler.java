@@ -113,7 +113,7 @@ public class ChoirTechHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.choirTech.thereNoEligibleShipsOblivion").build(game));
+                    Msg.of("homebrew.choirTech.thereNoEligibleShipsOblivion").build(game));
             ButtonHelper.deleteTheOneButton(event);
             return;
         }

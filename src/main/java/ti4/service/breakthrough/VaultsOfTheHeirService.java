@@ -13,6 +13,8 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperHeroes;
 import ti4.helpers.RelicHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -20,19 +22,17 @@ import ti4.model.TechnologyModel;
 @UtilityClass
 public class VaultsOfTheHeirService {
 
-    private String vaultsRep() {
-        return Mapper.getBreakthrough("mahactbt").getNameRepresentation();
-    }
-
     public void postInitialButtons(GenericInteractionCreateEvent event, Game game, Player player) {
-        String message =
-                player.getRepresentation() + ", please choose a technology to purge using " + vaultsRep() + ".";
+        String message = Msg.of("faction.vaultsOfTheHeir.chooseTechnology")
+                .withPlayer(player)
+                .with("breakthrough", Mapper.getBreakthrough("mahactbt").getNameRepresentation(Lang.of(game)))
+                .build(game);
         List<Button> buttons = new ArrayList<>();
         for (String tech : player.getTechs()) {
             TechnologyModel model = Mapper.getTech(tech);
             buttons.add(Buttons.red(
                     player.factionButtonChecker() + "purgeTechVaults_" + tech,
-                    model.getName(),
+                    model.localizedName(Lang.of(game)),
                     model.getCondensedReqsEmojis(true)));
         }
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);

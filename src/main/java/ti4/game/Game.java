@@ -43,6 +43,7 @@ import net.dv8tion.jda.internal.utils.tuple.Pair;
 import org.apache.commons.collections4.ListUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
+import ti4.discord.DiscordLanguageConstants.ThreadNames;
 import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.AncientMapsLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.ExtensionRefitLLButtonHandler;
@@ -95,6 +96,11 @@ import ti4.helpers.settingsFramework.menus.GameSettings;
 import ti4.helpers.settingsFramework.menus.GameSetupSettings;
 import ti4.helpers.settingsFramework.menus.MiltySettings;
 import ti4.helpers.settingsFramework.menus.SourceSettings;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.FracturePositions;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.json.JsonMapperManager;
@@ -123,6 +129,8 @@ import ti4.service.draft.DraftManager;
 import ti4.service.draft.DraftTileManager;
 import ti4.service.emoji.MiscEmojis;
 import ti4.service.emoji.SourceEmojis;
+import ti4.service.game.ActionsChannelNames;
+import ti4.service.game.GameThreadNames;
 import ti4.service.game.MonumentsService;
 import ti4.service.info.KnownCardsService;
 import ti4.service.info.KnownCardsService.KnownCardType;
@@ -131,6 +139,7 @@ import ti4.service.milty.MiltyDraftManager;
 import ti4.service.objectives.CustomObjective;
 import ti4.service.objectives.SecretObjectiveDeckService;
 import ti4.service.option.FOWOptionService.FOWOption;
+import ti4.service.strategycard.StrategyCardCompletionService;
 import ti4.spring.service.gameevent.GameEventService;
 import ti4.spring.service.gameevent.GameEventType;
 import tools.jackson.databind.JsonNode;
@@ -1137,6 +1146,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         gameModes.put("FoW", isFowMode());
 
         gameModes.put("Homebrew", isHomebrew());
+        gameModes.put(SourceEmojis.Restrategising + "Restrategising", isRestrategisingMode());
         gameModes.put(SourceEmojis.MiltyMod + "MiltyMod", isMiltyModMode());
         gameModes.put("Franken", isFrankenGame());
         gameModes.put(SourceEmojis.Absol + "Absol", isAbsolMode());
@@ -1244,18 +1254,20 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         try {
             return JdaService.jda.getTextChannelById(getTableTalkChannelID());
         } catch (Exception e) {
-            TextChannel tableTalkChannel;
-            List<TextChannel> gameChannels = JdaService.jda.getTextChannels().stream()
-                    .filter(c -> c.getName().startsWith(getName()))
-                    .filter(not(c -> c.getName().contains(Constants.ACTIONS_CHANNEL_SUFFIX)))
-                    .toList();
-            if (gameChannels.size() == 1) {
-                tableTalkChannel = gameChannels.getFirst();
-                setTableTalkChannelID(tableTalkChannel.getId());
-                return tableTalkChannel;
-            }
+            return findTableTalkChannelByName();
         }
-        return null;
+    }
+
+    @Nullable
+    private TextChannel findTableTalkChannelByName() {
+        List<TextChannel> gameChannels = JdaService.jda.getTextChannels().stream()
+                .filter(c -> c.getName().startsWith(getName() + "-"))
+                .filter(not(c -> ActionsChannelNames.isActionsChannel(c.getName())))
+                .toList();
+        if (gameChannels.size() != 1) return null;
+        TextChannel tableTalkChannel = gameChannels.getFirst();
+        setTableTalkChannelID(tableTalkChannel.getId());
+        return tableTalkChannel;
     }
 
     public TextChannel getMainGameChannel() {
@@ -1263,15 +1275,19 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         try {
             return JdaService.jda.getTextChannelById(getMainChannelID());
         } catch (Exception e) {
-            List<TextChannel> gameChannels =
-                    JdaService.jda.getTextChannelsByName(getName() + Constants.ACTIONS_CHANNEL_SUFFIX, true);
-            if (gameChannels.size() == 1) {
-                TextChannel mainGameChannel = gameChannels.getFirst();
-                setMainChannelID(mainGameChannel.getId());
-                return mainGameChannel;
-            }
+            return findMainGameChannelByName();
         }
-        return null;
+    }
+
+    @Nullable
+    private TextChannel findMainGameChannelByName() {
+        List<TextChannel> gameChannels = ActionsChannelNames.inAnyLanguage(getName()).stream()
+                .flatMap(name -> JdaService.jda.getTextChannelsByName(name, true).stream())
+                .toList();
+        if (gameChannels.size() != 1) return null;
+        TextChannel mainGameChannel = gameChannels.getFirst();
+        setMainChannelID(mainGameChannel.getId());
+        return mainGameChannel;
     }
 
     public MessageChannel getSavedChannel() {
@@ -1308,8 +1324,9 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         }
 
         // FIND BY NAME
-        List<ThreadChannel> botChannels =
-                JdaService.jda.getThreadChannelsByName(getName() + Constants.BOT_CHANNEL_SUFFIX, true);
+        List<ThreadChannel> botChannels = GameThreadNames.inAnyLanguage(ThreadNames::botMapSuffix)
+                .flatMap(suffix -> JdaService.jda.getThreadChannelsByName(getName() + suffix, true).stream())
+                .toList();
         if (botChannels.size() == 1) {
             return botChannels.getFirst();
         } else if (botChannels.size() > 1) {
@@ -1328,7 +1345,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         }
         for (ThreadChannel archivedChannel : getActionsChannel().retrieveArchivedPublicThreadChannels()) {
             if (archivedChannel.getId().equals(getBotMapUpdatesThreadID())
-                    || archivedChannel.getName().equals(getName() + Constants.BOT_CHANNEL_SUFFIX)) {
+                    || GameThreadNames.isBotMapOf(getName(), archivedChannel.getName())) {
                 setBotMapUpdatesThreadID(archivedChannel.getId());
                 return archivedChannel;
             }
@@ -1408,7 +1425,15 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         return getStoredValueMap().remove(key);
     }
 
+    public void recordPublicSupport(String outcome, String factionOrColor) {
+        setStoredValue("publicSupportOutcome", outcome);
+        setStoredValue("publicSupportPlayer", factionOrColor);
+    }
+
     public void resetCurrentAgendaVotes() {
+        removeStoredValue("publicSupportOutcome");
+        removeStoredValue("publicSupportPlayer");
+        removeStoredValue("publicSupportDrawn");
         currentAgendaVotes = new HashMap<>();
     }
 
@@ -1649,6 +1674,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         BeansRelicHandler.clearAshenHourglassTargets(this);
         setStoredValue("factionsInCombat", "");
         setTemporaryPingDisable(false);
+        StrategyCardCompletionService.forgetPausedPings(this);
         // reset timers for ping and stats
         setActivePlayerID(player == null ? null : player.getUserID());
         lastActivePlayerChange = newTime;
@@ -2503,8 +2529,9 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
                     if (p.getSecretsUnscored().containsKey("dp")) {
                         MessageHelper.sendMessageToChannel(
                                 p.getCardsInfoThread(),
-                                p.getRepresentationUnfogged()
-                                        + ", a reminder that you have _Dictate Policy_, and a 3rd law just got put into play.");
+                                Msg.of("common.reminderDictatePolicy3rdLaw")
+                                        .withPlayer(p, PlayerForm.UNFOGGED)
+                                        .build(p));
                     }
                 }
             }
@@ -3407,11 +3434,12 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if (player.getSecretsCountedTowardLimit() > player.getMaxSOCount()
                 && !player.getSecretsUnscored().isEmpty()) {
             String msg = Msg.of("common.deck.limit")
-                    .with("player", player.getRepresentationUnfogged())
+                    .withPlayer(player, PlayerForm.UNFOGGED)
                     .with("limit", player.getMaxSOCount())
                     .build(player.getGame());
             MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg);
-            String secretScoreMsg = Msg.of("common.deck.discardSecret").build(player.getGame());
+            String secretScoreMsg =
+                    Msg.of("common.clickBelowDiscardSecretObjective").build(player.getGame());
             List<Button> soButtons = SecretObjectiveHelper.getUnscoredSecretObjectiveDiscardButtons(player);
             if (!soButtons.isEmpty()) {
                 MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), secretScoreMsg, soButtons);
@@ -3962,7 +3990,9 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
                         Msg.of("common.deck.omega")
-                                .with("command", "/homebrew omegaphase " + Constants.RESET_OMEGA_PHASE_OBJECTIVES)
+                                .with(
+                                        "command",
+                                        Arg.command("/homebrew omegaphase " + Constants.RESET_OMEGA_PHASE_OBJECTIVES))
                                 .build(this));
             } else {
                 setUpPeekableObjectives(stage1Count, 1);
@@ -4354,6 +4384,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
     }
 
     public Tile getTileFromPositionOrAlias(String positionOrAlias) {
+        positionOrAlias = FracturePositions.canonical(positionOrAlias);
         if (getTileByPosition(positionOrAlias) != null) return getTileByPosition(positionOrAlias);
         return getTile(AliasHandler.resolveTile(positionOrAlias));
     }
@@ -4554,7 +4585,10 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
             String marrow = "A Song Like Marrow";
             for (Player p : players.values()) {
                 if (unscorePublicObjective(p.getUserID(), marrow)) {
-                    String msg = p.getRepresentation() + " lost 1 victory point because Styx is gone.";
+                    String msg = Msg.of("planet.styx.lost")
+                            .withPlayer(p)
+                            .with("planet", Arg.model(ModelType.PLANET, "styx"))
+                            .build(this);
                     MessageHelper.sendMessageToChannel(p.getCorrectChannel(), msg);
                 }
             }
@@ -4618,6 +4652,8 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         planets.put("triad", new Planet("triad", new Point(0, 0)));
         planets.put("grove", new Planet("grove", new Point(0, 0)));
         planets.put("aurelionstation", new Planet("aurelionstation", new Point(0, 0)));
+        planets.put("terrafactorystation1", new Planet("terrafactorystation1", new Point(0, 0)));
+        planets.put("terrafactorystation2", new Planet("terrafactorystation2", new Point(0, 0)));
         planets.put("innersanctum", new Planet("innersanctum", new Point(0, 0)));
         planets.put("fabricatestation", new Planet("fabricatestation", new Point(0, 0)));
         planets.put("seraphdatacenter", new Planet("seraphdatacenter", new Point(0, 0)));
@@ -5026,7 +5062,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
 
     public String getSCEmojiWordRepresentation(int scInitiative) {
         if (getStrategyCardModelByInitiative(scInitiative).isPresent()) {
-            return getStrategyCardModelByInitiative(scInitiative).get().getEmojiWordRepresentation();
+            return getStrategyCardModelByInitiative(scInitiative).get().getEmojiWordRepresentation(Lang.of(this));
         }
         return "SC#" + scInitiative;
     }
@@ -5209,18 +5245,26 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
         if (isLiberationC4Mode()) {
             return getTileFromPlanet("ordinianc4");
         }
-        for (String mr : Constants.MECATOL_SYSTEMS) {
-            Tile tile = getTile(mr);
+        return firstTileAmong(Constants.MECATOL_SYSTEMS);
+    }
+
+    private Tile firstTileAmong(List<String> tileIds) {
+        Tile[] firstById = new Tile[tileIds.size()];
+        for (Tile tile : tileMap.values()) {
+            int rank = tileIds.indexOf(tile.getTileID());
+            if (rank >= 0 && firstById[rank] == null) firstById[rank] = tile;
+        }
+        for (Tile tile : firstById) {
             if (tile != null) return tile;
         }
         return null;
     }
 
     public List<String> mecatols() {
-        if (getMecatolTile() == null) return Constants.MECATOLS;
-        List<String> mecs = getMecatolTile().getPlanetUnitHolders().stream()
-                .map(UnitHolder::getName)
-                .toList();
+        Tile mecatol = getMecatolTile();
+        if (mecatol == null) return Constants.MECATOLS;
+        List<String> mecs =
+                mecatol.getPlanetUnitHolders().stream().map(UnitHolder::getName).toList();
         return new ArrayList<>(ListUtils.intersection(mecs, Constants.MECATOLS));
     }
 
@@ -5442,6 +5486,7 @@ public class Game extends GameProperties implements StoredValueHelper, TwilightF
 
     public boolean hasHomebrew() {
         return isHomebrew()
+                || isRestrategisingMode()
                 || isExtraSecretMode()
                 || isFowMode()
                 || isFacilitiesMode()

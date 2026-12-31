@@ -251,7 +251,8 @@
         "name": "Nivyn Guidance",
         "faction": "nivyn",
         "color": "",
-        "playArea": false,
+        "playArea": true,
+        "playImmediately": false,
         "source": "ds",
         "text": "After you activate a system: During this activation, you may ignore the effects of each anomaly.\nReturn this card to the Nivyn player at the end of this activation."
     },

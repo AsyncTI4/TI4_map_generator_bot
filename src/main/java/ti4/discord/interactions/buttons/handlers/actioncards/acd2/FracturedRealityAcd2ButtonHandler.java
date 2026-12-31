@@ -1,6 +1,7 @@
 package ti4.discord.interactions.buttons.handlers.actioncards.acd2;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
@@ -11,8 +12,13 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.DiceHelper;
+import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.unit.AddUnitService;
@@ -23,8 +29,14 @@ class FracturedRealityAcd2ButtonHandler {
 
     @ButtonHandler("resolveFracturedReality")
     public static void resolveFracturedReality(Player player, Game game, ButtonInteractionEvent event) {
+        game.removeStoredValue(pendingReplacementKey(player));
+        game.removeStoredValue(resolvedKey(player));
         List<Button> buttons = new ArrayList<>();
-        for (Tile tile : game.getTileMap().values()) {
+        // Usually the active system, but the ship may have retreated or been moved by an ability.
+        List<Tile> tiles = game.getTileMap().values().stream()
+                .sorted(Comparator.comparing(tile -> !tile.getPosition().equals(game.getActiveSystem())))
+                .toList();
+        for (Tile tile : tiles) {
             for (var key :
                     tile.getSpaceUnitHolder().getUnitsByStateForPlayer(player).keySet()) {
                 UnitModel unit = player.getPriorityUnitByAsyncID(key.asyncID(), tile.getSpaceUnitHolder());
@@ -32,7 +44,10 @@ class FracturedRealityAcd2ButtonHandler {
                     buttons.add(Buttons.green(
                             player.factionButtonChecker() + "fracturedRealityShip_" + tile.getPosition() + "_"
                                     + key.unitType().name(),
-                            unit.getName() + " in " + tile.getRepresentationForButtons(game, player)));
+                            Msg.of("common.unitInSystem.button")
+                                    .with("unit", unit.localizedName(Lang.of(game)))
+                                    .with("system", tile.getRepresentationForButtons(game, player))
+                                    .build(game)));
                 }
             }
         }
@@ -65,7 +80,12 @@ class FracturedRealityAcd2ButtonHandler {
         if (tile == null || tile.getSpaceUnitHolder().getUnitCount(type, player) < 1) return;
         UnitModel unit = player.getPriorityUnitByAsyncID(type.getValue(), tile.getSpaceUnitHolder());
         if (unit == null || !unit.getIsShip()) return;
-        if (!game.getStoredValue(pendingReplacementKey(player)).isEmpty()) return;
+        // More than 25 ship buttons are split over several messages, so others may outlive the first choice.
+        if (!game.getStoredValue(pendingReplacementKey(player)).isEmpty()
+                || !game.getStoredValue(resolvedKey(player)).isEmpty()) {
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
         List<DiceHelper.Die> dice = DiceHelper.rollDice(10, 1);
         int result = dice.getFirst().getResult();
         RemoveUnitService.removeUnit(event, tile, game, player, tile.getSpaceUnitHolder(), type, 1);
@@ -74,18 +94,15 @@ class FracturedRealityAcd2ButtonHandler {
         List<Button> buttons = getReplacementShips(player, tile, result).stream()
                 .map(replacement -> Buttons.green(
                         player.factionButtonChecker() + "fracturedRealityPlace_" + replacement.getAsyncId(),
-                        replacement.getName()))
+                        replacement.localizedName(Lang.of(game))))
                 .toList();
-        StringBuilder message = new StringBuilder(player.getRepresentationUnfogged())
-                .append(" rolled ")
-                .append(DiceHelper.formatDiceOutput(dice))
-                .append(" for _Fractured Reality_ and removed their ")
-                .append(unit.getName())
-                .append(" in ")
-                .append(tile.getRepresentationForButtons(game, player))
-                .append(". Choose 1 replacement ship with a cost of ")
-                .append(result)
-                .append(" or less.");
+        StringBuilder message = new StringBuilder(Msg.of("ac.fracturedReality.replacement")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .with("dice", DiceHelper.formatDiceOutput(dice))
+                .with("unit", unit.localizedName(Lang.of(game)))
+                .with("system", tile.getRepresentationForButtons(game, player))
+                .with("cost", result)
+                .build(game));
         String loreQuip = getFracturedRealityLoreQuip(result);
         if (loreQuip != null) {
             message.append("\n").append(loreQuip);
@@ -109,6 +126,7 @@ class FracturedRealityAcd2ButtonHandler {
                 .orElse(null);
         if (unit == null) return;
         game.removeStoredValue(pendingReplacementKey(player));
+        game.setStoredValue(resolvedKey(player), "y");
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 " + asyncId);
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
@@ -119,7 +137,16 @@ class FracturedRealityAcd2ButtonHandler {
     static List<UnitModel> getReplacementShips(Player player, Tile tile, int result) {
         return Acd2UnitHelper.getUnitsWithCostAtMost(player, tile, result).stream()
                 .filter(UnitModel::getIsShip)
+                .filter(unit -> isInReinforcements(player, unit.getUnitType()))
                 .toList();
+    }
+
+    private static boolean isInReinforcements(Player player, UnitType type) {
+        // Fighters can always be placed as tokens.
+        return type == UnitType.Fighter
+                || ButtonHelperFactionSpecific.remainingUnitsOfType(
+                                player.getGame(), Units.getUnitKey(type, player.getColorID()))
+                        > 0;
     }
 
     private static String getFracturedRealityLoreQuip(int result) {
@@ -134,5 +161,9 @@ class FracturedRealityAcd2ButtonHandler {
 
     private static String pendingReplacementKey(Player player) {
         return "fracturedRealityPending_" + player.getUserID();
+    }
+
+    private static String resolvedKey(Player player) {
+        return "fracturedRealityResolved_" + player.getUserID();
     }
 }

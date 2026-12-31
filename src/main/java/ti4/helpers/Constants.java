@@ -79,7 +79,6 @@ public final class Constants {
     }
 
     // Standard Thread Names
-    public static final String NEW_PLAYER_THREAD_NAME = "Info for Players new to AsyncTI4";
 
     // Other People IDs
     public static final String cagesId = "203608548440014848";
@@ -1163,10 +1162,6 @@ public final class Constants {
     public static final String LIST_SLASH_COMMANDS_USED = "list_slash_commands_used";
     public static final String LIST_TITLES_GIVEN = "list_titles_given";
     public static final String LIST_OLD_THREADS = "list_old_threads";
-    public static final String ACTIONS_CHANNEL_SUFFIX = "-actions";
-    public static final String CARDS_INFO_THREAD_PREFIX = "Cards Info-";
-    public static final String BAG_INFO_THREAD_PREFIX = "Draft Bag-";
-    public static final String BOT_CHANNEL_SUFFIX = "-bot-map-updates";
     public static final String PING = "ping";
     public static final String PING_ACTIVE_PLAYER = "active_player";
     public static final String WHISPER = "whisper";
@@ -1398,6 +1393,7 @@ public final class Constants {
     public static final String HIDDEN_AGENDA_MODE = "hidden_agenda_mode";
     public static final String AGE_OF_COMMERCE_MODE = "age_of_commerce_mode";
     public static final String ARTIFICIAL_GODS_MODE = "artificial_gods_mode";
+    public static final String RESTRATEGISING_MODE = "restrategising_mode";
     public static final String TOTAL_WAR_MODE = "total_war_mode";
     public static final String DANGEROUS_WILDS_MODE = "dangerous_wilds_mode";
     public static final String CIVILIZED_SOCIETY_MODE = "civilized_society_mode";
@@ -1455,6 +1451,8 @@ public final class Constants {
     public static final String PILLAGE_COUNT = "pillage_count";
     public static final String SARWEEN_COUNT = "sarween_count";
     public static final String GHOST_COMMANDER_COUNT = "ghost_commander_count";
+    public static final String AHK_SIEVER_GAINED_COUNT = "ahk_siever_gained_count";
+    public static final String AHK_SIEVER_CONVERTED_COUNT = "ahk_siever_converted_count";
     public static final String MAGEN_INFANTRY_COUNT = "magen_infantry_count";
     public static final String DACXIVE_COUNT = "dacxive_count";
     public static final String YIN_SPINNER_COUNT = "yin_spinner_count";
@@ -1612,6 +1610,7 @@ public final class Constants {
 
     public static final String OLRADIN_MECH_RES_PNG = "attachment_olradin_mech_res.png";
     public static final String OLRADIN_MECH_INF_PNG = "attachment_olradin_mech_inf.png";
+    public static final String ULTIMATE_AUTHORITY_INF_PNG = "attachment_ultimate_authority_inf.png";
     public static final String VOX_SENTINELS_PNG = "attachment_vox_sentinels.png";
     public static final String VERYDITH_ATTACHMENT_PNG = "attachment_verydithposresinf.png";
     public static final String EXAMPLES_ONLY = "examples_only";
@@ -1663,7 +1662,8 @@ public final class Constants {
     public static final String FACTION_TECH = "faction_tech";
     public static final String FACTION_TECH_ADD = "faction_tech_add";
     public static final String FACTION_TECH_REMOVE = "faction_tech_remove";
-    public static final Object MOD_TEMP_ONE_ROUND = "ONE_ROUND";
+    public static final String MOD_TEMP_ONE_ROUND = "ONE_ROUND";
+    public static final String MOD_TEMP_ONE_UNIT_ABILITY_ROLL = "ONE_UNIT_ABILITY_ROLL";
     public static final String MOD_TEMP_ONE_TACTICAL_ACTION = "ONE_TACTICAL_ACTION";
     public static final String MOD_TEMP_ONE_COMBAT = "ONE_COMBAT";
     public static final String PLAYER_TEMP_MODS = "PLAYER_TEMP_MODS";

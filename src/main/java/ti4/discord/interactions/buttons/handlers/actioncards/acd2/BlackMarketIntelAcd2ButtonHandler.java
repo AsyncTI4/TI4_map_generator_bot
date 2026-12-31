@@ -2,7 +2,10 @@ package ti4.discord.interactions.buttons.handlers.actioncards.acd2;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
@@ -48,25 +51,69 @@ class BlackMarketIntelAcd2ButtonHandler {
             return;
         }
 
-        List<Button> buttons = new ArrayList<>();
-        for (String soID : List.of(so1 != null ? so1 : "", so2 != null ? so2 : "")) {
-            if (soID.isEmpty()) continue;
-            SecretObjectiveModel soModel = Mapper.getSecretObjective(soID);
-            String soName = soModel != null ? soModel.getName() : soID;
-            for (Player target : eligiblePlayers) {
-                String label = "Give '" + soName + "' to " + target.getColorIfCanSeeStats(player);
-                String buttonId =
-                        player.factionButtonChecker() + "blackMarketIntelGive_" + soID + "_" + target.getFaction();
-                buttons.add(Buttons.blue(buttonId, label));
-            }
-        }
+        List<String> drawnSecrets = Stream.of(so1, so2).filter(Objects::nonNull).toList();
+        List<Button> buttons = getTargetButtons(player, eligiblePlayers, drawnSecrets);
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
                 player.getRepresentationUnfogged()
-                        + ", choose which secret objective to give to another player with fewer than 3 scored secret objectives.",
+                        + ", choose a player with fewer than 3 scored secret objectives to give one of the drawn secret objectives to.",
                 buttons);
         ButtonHelper.deleteMessage(event);
+    }
+
+    @ButtonHandler("blackMarketIntelTarget_")
+    public static void blackMarketIntelTarget(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
+        List<String> targetAndSecrets =
+                List.of(buttonID.replace("blackMarketIntelTarget_", "").split("_"));
+        Player target = game.getPlayerFromColorOrFaction(targetAndSecrets.getFirst());
+        if (target == null) {
+            MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), Msg.of("ac.effect.noRecipient"), game);
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
+
+        List<Button> buttons = getSecretButtons(player, target, targetAndSecrets.subList(1, targetAndSecrets.size()));
+        if (buttons.isEmpty()) {
+            MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), Msg.of("ac.effect.noSecret"), game);
+            ButtonHelper.deleteMessage(event);
+            return;
+        }
+
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCardsInfoThread(),
+                player.getRepresentationUnfogged() + ", choose which secret objective to give to "
+                        + FoWHelper.identityOrColorIfCanSeeStats(game, target, player, target.getRepresentationNoPing())
+                        + ".",
+                buttons);
+        ButtonHelper.deleteMessage(event);
+    }
+
+    static List<Button> getTargetButtons(Player player, List<Player> targets, List<String> drawnSecrets) {
+        String drawnSecretNumbers = drawnSecrets.stream()
+                .map(soID -> String.valueOf(player.getSecretsUnscored().get(soID)))
+                .collect(Collectors.joining("_"));
+        List<Button> buttons = new ArrayList<>();
+        for (Player target : targets) {
+            String buttonId = player.factionButtonChecker() + "blackMarketIntelTarget_" + target.getFaction() + "_"
+                    + drawnSecretNumbers;
+            buttons.add(FoWHelper.fogSafeTargetButton(buttonId, "blue", target, player));
+        }
+        return buttons;
+    }
+
+    static List<Button> getSecretButtons(Player player, Player target, List<String> drawnSecretNumbers) {
+        List<Button> buttons = new ArrayList<>();
+        for (Map.Entry<String, Integer> secret : player.getSecretsUnscored().entrySet()) {
+            if (!drawnSecretNumbers.contains(String.valueOf(secret.getValue()))) continue;
+            String soID = secret.getKey();
+            SecretObjectiveModel soModel = Mapper.getSecretObjective(soID);
+            String soName = soModel != null ? soModel.getName() : soID;
+            String buttonId =
+                    player.factionButtonChecker() + "blackMarketIntelGive_" + soID + "_" + target.getFaction();
+            buttons.add(Buttons.blue(buttonId, soName));
+        }
+        return buttons;
     }
 
     private static String secretName(String soID) {
@@ -120,7 +167,8 @@ class BlackMarketIntelAcd2ButtonHandler {
                     target.getCardsInfoThread(),
                     target.getRepresentationUnfogged()
                             + ", you received a secret objective from "
-                            + player.getColorIfCanSeeStats(target)
+                            + FoWHelper.identityOrColorIfCanSeeStats(
+                                    game, player, target, player.getRepresentationNoPing())
                             + " via _Black Market Intel_.");
         }
 

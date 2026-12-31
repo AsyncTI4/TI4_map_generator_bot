@@ -27,12 +27,14 @@ import ti4.helpers.ThreadGetter;
 import ti4.helpers.async.JimboHandlers;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.json.JsonMapperManager;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.fow.FogPreset;
 import ti4.service.fow.FogPresetService;
 import ti4.service.fow.GMService;
+import ti4.service.game.GameThreadNames;
 import ti4.service.game.StartPhaseService;
 import ti4.service.map.AddTileListService;
 import ti4.service.objectives.DrawSecretService;
@@ -231,7 +233,7 @@ public final class FowSetupWizardService {
             case FACTIONS -> Msg.of("fow.wizard.factions").build(game);
             case TABLE_ORDER -> Msg.of("fow.wizard.seating").build(game);
             case FOG_TYPE -> Msg.of("fow.wizard.fog").build(game);
-            case DECKS -> Msg.of("fow.wizard.decks").build(game);
+            case DECKS -> Msg.of("game.summary.decks").build(game);
             case NEUTRAL_PLAYER -> Msg.of("fow.wizard.neutral").build(game);
             case DEAL_SO -> Msg.of("fow.wizard.start").build(game);
             case DONE -> Msg.of("fow.wizard.done").build(game);
@@ -251,7 +253,7 @@ public final class FowSetupWizardService {
                     "fowSetupGoto_" + steps[idx + 1], Msg.of("fow.wizard.nextStep.button"), Lang.of(game)));
         }
         navButtons.add(Buttons.gray("fowSetupRefresh", Msg.of("fow.wizard.refresh.button"), Lang.of(game)));
-        if (stepInfo(state.getStep()) != null) {
+        if (hasStepInfo(state.getStep())) {
             navButtons.add(Buttons.gray("fowSetupShowInfo", Msg.of("fow.wizard.infoThread.button"), Lang.of(game)));
         }
         return navButtons;
@@ -267,7 +269,7 @@ public final class FowSetupWizardService {
     public static void showInfoThread(ButtonInteractionEvent event, Game game) {
         if (!requireGM(event, game)) return;
         FowSetupWizardState state = loadState(game);
-        String info = stepInfo(state.getStep());
+        String info = stepInfo(state.getStep(), Lang.of(game));
         if (info == null) return;
         postInfoToThread(game, state.getStep(), info);
         state.getInfoThreadsPosted().add(state.getStep());
@@ -275,15 +277,21 @@ public final class FowSetupWizardService {
     }
 
     static boolean hasStepInfo(FowSetupStep step) {
-        return stepInfo(step) != null;
+        return stepInfo(step, SupportedLanguage.EN) != null;
     }
 
     static void postStepInfoThreadOnce(Game game, FowSetupWizardState state) {
-        String info = stepInfo(state.getStep());
+        String info = stepInfo(state.getStep(), Lang.of(game));
         if (info == null || state.getInfoThreadsPosted().contains(state.getStep())) return;
         postInfoToThread(game, state.getStep(), info);
         state.getInfoThreadsPosted().add(state.getStep());
         saveState(game, state);
+    }
+
+    private static String infoThreadName(Game game, FowSetupStep step) {
+        return game.getName()
+                + GameThreadNames.in(Lang.of(game)).fogSetupInfix()
+                + (Lang.of(game).isEnglish() ? step.name().toLowerCase() : stepTitle(game, step));
     }
 
     private static void postInfoToThread(Game game, FowSetupStep step, String info) {
@@ -291,13 +299,17 @@ public final class FowSetupWizardService {
         String message = (pinged.isEmpty() ? "" : pinged + "\n") + info;
         ThreadGetter.getThreadInChannel(
                 GMService.getGMChannel(game),
-                game.getName() + "-setup-" + step.name().toLowerCase(),
+                infoThreadName(game, step),
                 true,
                 false,
                 thread -> MessageHelper.sendMessageToChannel(thread, message));
     }
 
-    private static String stepInfo(FowSetupStep step) {
+    private static String deckEditorLink(SupportedLanguage language) {
+        return language.isEnglish() ? ": https://stabar-ti.github.io/Ti-Async-Deckcard-tool/" : "";
+    }
+
+    private static String stepInfo(FowSetupStep step, SupportedLanguage language) {
         return switch (step) {
             case GAME_TYPE -> """
                 ### Picking an expansion / game mode
@@ -445,11 +457,10 @@ public final class FowSetupWizardService {
 
                 ### Importing from the Deck-editor tool
                 The "Import Deck-editor Config (URL)" button above applies a deck-set config exported from \
-                the companion Ti-Async-Deckcard-tool Deck-editor: \
-                https://stabar-ti.github.io/Ti-Async-Deckcard-tool/ - it can set multiple deck slots at \
+                the companion Ti-Async-Deckcard-tool Deck-editor%s - it can set multiple deck slots at \
                 once and apply per-card exclusions in one go (same underlying command as \
                 `/special2 import_deck_config`, which also accepts a `file` attachment instead of a URL).
-                """;
+                """.formatted(deckEditorLink(language));
             case NEUTRAL_PLAYER -> """
                 ### Adding units for the neutral player
                 Once the neutral player has a color (button above), add their units the normal way, \
@@ -536,7 +547,10 @@ public final class FowSetupWizardService {
                 event.getMessageChannel(),
                 Msg.of("fow.wizard.warning").build(game),
                 List.of(
-                        Buttons.red("fowSetupBaseGameOnlyConfirm", Msg.of("fow.wizard.continue.button"), Lang.of(game)),
+                        Buttons.red(
+                                "fowSetupBaseGameOnlyConfirm",
+                                Msg.of("common.continueBaseGameSetup.button"),
+                                Lang.of(game)),
                         Buttons.cancel(Lang.of(game))));
     }
 
@@ -729,7 +743,7 @@ public final class FowSetupWizardService {
         for (FowSetupStep step : state.getInfoThreadsPosted()) {
             ThreadGetter.getThreadInChannel(
                     gmChannel,
-                    game.getName() + "-setup-" + step.name().toLowerCase(),
+                    infoThreadName(game, step),
                     false,
                     false,
                     thread -> thread.getManager().setArchived(true).queue(Consumers.nop(), BotLogger::catchRestError));

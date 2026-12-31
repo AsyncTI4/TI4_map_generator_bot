@@ -31,17 +31,17 @@ class PutDiscardBackIntoDeckEvents extends GameStateSubcommand {
             success = game.shuffleEventBackIntoDeck(
                     event.getOption(Constants.EVENT_ID).getAsInt());
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.eventShuffle").build(game));
+                    event.getChannel(), Msg.of("homebrew.eventShuffledIntoDeck").build(game));
         } else {
             success = game.putEventBackIntoDeckOnTop(
                     event.getOption(Constants.EVENT_ID).getAsInt());
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.eventPlaced").build(game));
+                    event.getChannel(), Msg.of("homebrew.eventPlacedTopDeck").build(game));
         }
 
         if (!success) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.eventMissing").build(game));
+                    event.getChannel(), Msg.of("homebrew.noEventFound").build(game));
         }
     }
 }

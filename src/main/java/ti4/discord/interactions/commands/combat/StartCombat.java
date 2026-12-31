@@ -8,6 +8,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Tile;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.TileHelper;
 import ti4.service.combat.StartCombatService;
@@ -28,7 +29,11 @@ class StartCombat extends GameStateSubcommand {
 
         Tile tile = TileHelper.getTile(event, tileID, game);
         if (tile == null) {
-            MessageHelper.replyToMessage(event, "Could not resolve tileID:  `" + tileID + "`. Tile not found");
+            MessageHelper.replyToMessage(
+                    event,
+                    Msg.of("common.tokens.tile")
+                            .with("tile", String.valueOf(tileID))
+                            .build(game));
             return;
         }
 

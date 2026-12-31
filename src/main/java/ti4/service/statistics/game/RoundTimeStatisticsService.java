@@ -39,7 +39,7 @@ class RoundTimeStatisticsService {
                 .append('\n'));
         MessageHelper.sendMessageToThread(
                 (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.roundTimeStatistics.timePerPhase"),
+                Msg.of("stats.roundTimeStatistics.timePerPhase"),
                 Lang.of(event, null),
                 sb.toString());
     }

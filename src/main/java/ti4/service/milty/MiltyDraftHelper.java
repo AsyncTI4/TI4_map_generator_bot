@@ -17,6 +17,7 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.EronousTiles;
 import ti4.helpers.MapTemplateHelper;
+import ti4.i18n.Lang;
 import ti4.image.draft.SliceSheet;
 import ti4.image.io.ImageUploads;
 import ti4.message.MessageHelper;
@@ -48,8 +49,8 @@ public class MiltyDraftHelper {
         List<SliceSheet.Card> cards =
                 slices.stream().map(slice -> card(game, manager, slice)).toList();
 
-        FileUpload fileUpload =
-                ImageUploads.createFileUpload(SliceSheet.render(mapTemplate, cards), game.getName() + "_miltydraft");
+        FileUpload fileUpload = ImageUploads.createFileUpload(
+                SliceSheet.render(mapTemplate, cards, Lang.of(game)), game.getName() + "_miltydraft");
         fileUpload.setDescription(
                 slices.stream().map(MiltyDraftSlice::ttsString).collect(Collectors.joining(";\n")));
         return fileUpload;

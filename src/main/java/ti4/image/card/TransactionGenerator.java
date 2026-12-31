@@ -17,6 +17,8 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.TransactionHelper;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.FactionIcons;
 import ti4.image.draw.HorizontalAlign;
 import ti4.image.draw.OutlinedText;
@@ -282,6 +284,7 @@ public final class TransactionGenerator {
                     sharesEmojiRow = true;
                 }
             }
+            SupportedLanguage language = Lang.of(game);
             int lineStep = sharesEmojiRow ? 0 : MEME_LINE_STEP;
             switch (item.kind()) {
                 case "TGs" -> {
@@ -306,18 +309,41 @@ public final class TransactionGenerator {
                     drawEmojiWithCenteredInt(g2, fragment, item.countUnlessSingle(), emojiX, emojiRowY);
                     y += lineStep;
                 }
-                case "SendDebt" -> y += drawMemeText(g2, Integer.parseInt(item.detail()) + " debt tokens", x, y, align);
+                case "SendDebt" ->
+                    y += drawMemeText(
+                            g2,
+                            Msg.of("image.offer.sendDebt")
+                                    .with("count", Integer.parseInt(item.detail()))
+                                    .build(language),
+                            x,
+                            y,
+                            align);
                 case "ClearDebt" ->
-                    y += drawMemeText(g2, "Clear " + Integer.parseInt(item.detail()) + " debt", x, y, align);
+                    y += drawMemeText(
+                            g2,
+                            Msg.of("image.offer.clearDebt")
+                                    .with("count", Integer.parseInt(item.detail()))
+                                    .build(language),
+                            x,
+                            y,
+                            align);
                 case "shipOrders", "starCharts" ->
-                    y += drawMemeText(g2, Mapper.getRelic(item.detail()).getName(), x, y, align);
+                    y += drawMemeText(g2, Mapper.getRelic(item.detail()).localizedName(language), x, y, align);
                 case "Planets", "AlliancePlanets", "dmz" -> {
                     drawEmojiWithCenteredInt(g2, PlanetEmojis.getPlanetEmoji(item.detail()), null, emojiX, y);
                     String planet = Helper.getPlanetRepresentationNoResInf(item.detail(), game);
                     int textX = x + (align == HorizontalAlign.Left ? 55 : -55);
                     y += drawMemeText(g2, planet, textX, y, align);
                 }
-                case "action" -> y += drawMemeText(g2, "In-game " + item.detail() + " action", x, y, align);
+                case "action" ->
+                    y += drawMemeText(
+                            g2,
+                            Msg.of("image.offer.action")
+                                    .with("name", item.detail())
+                                    .build(language),
+                            x,
+                            y,
+                            align);
                 case "details" -> y += drawMemeText(g2, item.detail().replace("fin777", " "), x, y, align);
                 default -> y += drawMemeText(g2, "\"" + item.raw() + "\"", x, y, align);
             }

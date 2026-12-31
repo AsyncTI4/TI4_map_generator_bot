@@ -13,13 +13,14 @@ import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
-import ti4.helpers.Constants;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 import ti4.message.MessageHelper;
 import ti4.service.franken.FrankenDraftBagService;
+import ti4.service.game.GameThreadNames;
 
 public abstract class BagDraft {
     private static final Pattern FORWARD_SLASH_PATTERN = Pattern.compile("/");
@@ -108,7 +109,7 @@ public abstract class BagDraft {
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCardsInfoThread(),
                 Msg.of("setup.bag.received")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(player.getGame()),
                 Buttons.gray(
                         FrankenDraftBagService.ACTION_NAME + "show_bag",
@@ -240,11 +241,7 @@ public abstract class BagDraft {
 
     private String getBagChannelThreadName(Player player) {
         String fowardSlash = FORWARD_SLASH_PATTERN.matcher(player.getUserName()).replaceAll("");
-        String threadName = Constants.BAG_INFO_THREAD_PREFIX + owner.getName() + "-" + fowardSlash;
-        if (owner.isFowMode()) {
-            threadName = owner.getName() + "-" + "bag-info-" + fowardSlash + "-private";
-        }
-        return threadName;
+        return GameThreadNames.draftBag(owner, fowardSlash);
     }
 
     public ThreadChannel findExistingBagChannel(Player player) {
@@ -360,7 +357,7 @@ public abstract class BagDraft {
                 sb.append("❌");
             }
             if (owner.getRealPlayers().size() > 10) {
-                sb.append(player.getFactionEmoji());
+                sb.append(player.fogSafeEmoji());
             } else {
                 sb.append(player.getRepresentationNoPing());
             }
@@ -391,7 +388,7 @@ public abstract class BagDraft {
 
             String finished = "n".equals(player.getStoredValue(key)) ? "❌" : "✅";
             String ident =
-                    owner.getRealPlayers().size() > 10 ? player.getFactionEmoji() : player.getRepresentationNoPing();
+                    owner.getRealPlayers().size() > 10 ? player.fogSafeEmoji() : player.getRepresentationNoPing();
 
             sb.append("> ").append(finished).append(' ').append(ident).append('\n');
         }

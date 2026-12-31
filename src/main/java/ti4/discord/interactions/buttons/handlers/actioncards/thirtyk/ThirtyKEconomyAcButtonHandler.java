@@ -184,7 +184,7 @@ public class ThirtyKEconomyAcButtonHandler {
                     player.getCorrectChannel(),
                     player.getRepresentationUnfogged() + ", "
                             + (game.isFowMode()
-                                    ? PlanetTargetService.fizzleMessage()
+                                    ? PlanetTargetService.fizzleMessage(game)
                                     : target.getRepresentationNoPing()
                                             + " cannot spend 2 trade goods, so the forged deeds go nowhere;"
                                             + " _Unverified Forgeries_ has no effect."));

@@ -4,8 +4,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
@@ -22,13 +20,13 @@ import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.CombatMessageHelper;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
+import ti4.service.combat.CombatThreadNames;
 import ti4.service.testbed.TestBedService;
 
 @UtilityClass
@@ -61,44 +59,31 @@ public class FOWCombatThreadMirroring {
         Msg said = spokenLine("combat.mirror.said", player, messageText);
 
         boolean messageMirrored =
-                mirrorMessage((ThreadChannel) event.getChannel(), player, game, recipient -> build(said, recipient));
+                mirrorMessage((ThreadChannel) event.getChannel(), player, game, recipient -> said.build(recipient));
         if (messageMirrored) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), build(spokenLine("combat.mirror.youSaid", player, messageText), player));
+                    event.getChannel(),
+                    spokenLine("combat.mirror.youSaid", player, messageText).build(player));
             event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         }
     }
 
     private static Msg spokenLine(String key, Player player, String messageText) {
-        return Msg.of(key)
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
-                .with("text", Arg.raw(messageText));
-    }
-
-    private static String build(Msg msg, Player recipient) {
-        return msg.build(Lang.forCorrectChannel(recipient));
+        return Msg.of(key).withPlayer(player, PlayerForm.REPRESENTATION_NO_PING).with("text", messageText);
     }
 
     public static String combatRollResult(Player player, String rollSubject, int hits, SupportedLanguage lang) {
         Msg msg = Msg.of("combat.mirror.rolledFor")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
-                .with("subject", Arg.raw(rollSubject))
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .with("subject", rollSubject)
                 .with(
                         "hitResults",
-                        Arg.raw(CombatMessageHelper.displayHitResults(hits, lang)
-                                .replace("\n", "")));
+                        CombatMessageHelper.displayHitResults(hits, lang).replace("\n", ""));
         return msg.build(lang);
     }
 
     private static boolean isFowCombatThread(Channel eventChannel) {
-        String threadName = eventChannel.getName();
-        return eventChannel instanceof ThreadChannel && threadName.contains("vs") && threadName.contains("private");
-    }
-
-    private static String matchPattern(String input, String regex) {
-        Pattern pattern = Pattern.compile(regex);
-        Matcher matcher = pattern.matcher(input);
-        return matcher.find() ? matcher.group(1).trim() : null;
+        return eventChannel instanceof ThreadChannel && CombatThreadNames.isFogCombatThread(eventChannel.getName());
     }
 
     private static Player getCommunityModePlayer(Member member, Channel channel, Game game) {
@@ -117,11 +102,12 @@ public class FOWCombatThreadMirroring {
 
     private static Set<Player> getCombatParticipants(ThreadChannel combatChannel, Game game) {
         String threadName = combatChannel.getName();
-        String systemPos = threadName.split("-")[4];
+        String systemPos = CombatThreadNames.systemPosition(threadName);
         Tile tile = game.getTileByPosition(systemPos);
 
-        Player p1 = game.getPlayerFromColorOrFaction(matchPattern(threadName, "(?<=-)([^-]+)(?=-vs-)"));
-        Player p2 = game.getPlayerFromColorOrFaction(matchPattern(threadName, "(?<=-vs-)([^-]+)(?=-)"));
+        CombatThreadNames.Opponents opponents = CombatThreadNames.opponents(threadName);
+        Player p1 = opponents == null ? null : game.getPlayerFromColorOrFaction(opponents.first());
+        Player p2 = opponents == null ? null : game.getPlayerFromColorOrFaction(opponents.second());
         List<Player> playersWithUnits = ButtonHelper.getPlayersWithUnitsInTheSystem(game, tile);
         Set<Player> combatParticipants = new HashSet<>(playersWithUnits);
         if (p1 != null) combatParticipants.add(p1);
@@ -152,7 +138,7 @@ public class FOWCombatThreadMirroring {
                 (ThreadChannel) event.getChannel(),
                 actualPlayer,
                 game,
-                recipient -> combatRollResult(combatPlayer, rollSubject, hits, Lang.forCorrectChannel(recipient)));
+                recipient -> combatRollResult(combatPlayer, rollSubject, hits, Lang.of(recipient)));
     }
 
     public static boolean mirrorMessage(GenericInteractionCreateEvent event, Game game, String message) {
@@ -160,7 +146,7 @@ public class FOWCombatThreadMirroring {
     }
 
     public static boolean mirrorMessage(GenericInteractionCreateEvent event, Game game, Msg message) {
-        return mirrorMessage(event, game, recipient -> build(message, recipient));
+        return mirrorMessage(event, game, recipient -> message.build(recipient));
     }
 
     public static boolean mirrorMessage(

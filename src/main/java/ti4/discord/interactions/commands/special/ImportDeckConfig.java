@@ -43,7 +43,7 @@ class ImportDeckConfig extends GameStateSubcommand {
             if (!"json".equalsIgnoreCase(attachment.getFileExtension())) {
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Msg.of("common.importDeckConfig.deckConfigMustBeJson").build(game));
+                        Msg.of("command.importDeckConfig.deckConfigMustBeJson").build(game));
                 return;
             }
             url = attachment.getUrl();
@@ -52,7 +52,7 @@ class ImportDeckConfig extends GameStateSubcommand {
         } else {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.importDeckConfig.provideEitherFileAttachmentOr")
+                    Msg.of("command.importDeckConfig.provideEitherFileAttachmentOr")
                             .build(game));
             return;
         }

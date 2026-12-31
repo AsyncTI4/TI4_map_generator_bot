@@ -29,6 +29,9 @@ import java.util.stream.Stream;
 final class BundleChecks {
 
     /** A letter, one apostrophe, a letter: in ICU a lone ' starts quoting, so write '' instead. */
+    // The bot misspells the Scepter of Emelpar as a joke in English only; translations write its real name.
+    private static final Set<String> ARGUMENTS_TRANSLATIONS_MAY_OMIT = Set.of("scrambledScepter");
+
     private static final Pattern LONE_APOSTROPHE = Pattern.compile("(?<!')[\\p{L}]'(?!')[\\p{L}]");
 
     /** "key=  value" loses its leading whitespace when loaded; the value must use   instead. */
@@ -53,6 +56,23 @@ final class BundleChecks {
     }
 
     record Result(List<BundleFile> files, List<String> problems) {
+
+        List<String> translationProblems() {
+            return problems.stream().filter(this::isInTranslation).toList();
+        }
+
+        /** Everything a developer can fix without touching a translated file. */
+        List<String> englishProblems() {
+            return problems.stream()
+                    .filter(problem -> !isInTranslation(problem))
+                    .toList();
+        }
+
+        private boolean isInTranslation(String problem) {
+            return files.stream()
+                    .filter(file -> !file.isBase())
+                    .anyMatch(file -> problem.startsWith(file.basename() + "_" + file.tag() + ".properties"));
+        }
 
         Map<String, BundleFile> baseFiles() {
             Map<String, BundleFile> bases = new LinkedHashMap<>();
@@ -204,6 +224,12 @@ final class BundleChecks {
         }
     }
 
+    private static boolean argumentsMatch(Set<String> localizedArgs, Set<String> baseArgs) {
+        Set<String> required = new TreeSet<>(baseArgs);
+        required.removeAll(ARGUMENTS_TRANSLATIONS_MAY_OMIT);
+        return baseArgs.containsAll(localizedArgs) && localizedArgs.containsAll(required);
+    }
+
     private static void checkAgainstBase(String name, BundleFile file, BundleFile base, List<String> problems) {
         if (base == null) {
             return;
@@ -217,7 +243,7 @@ final class BundleChecks {
             }
             Set<String> localizedArgs = argumentNames(entry.getValue());
             Set<String> baseArgs = argumentNames(baseValue);
-            if (localizedArgs != null && baseArgs != null && !localizedArgs.equals(baseArgs)) {
+            if (localizedArgs != null && baseArgs != null && !argumentsMatch(localizedArgs, baseArgs)) {
                 problems.add(name + " " + key + ": argument names " + localizedArgs + " differ from base " + baseArgs);
             }
         }

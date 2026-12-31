@@ -34,6 +34,8 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.RelicHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -88,11 +90,16 @@ public class IxthLegendaryButtonHandler {
     public static List<Button> getComponentActionButtons(Game game, Player player) {
         List<Button> buttons = new ArrayList<>();
         if (player.hasPlanet(DESMOND) && !isAbilityPurged(game, DESMOND)) {
-            buttons.add(
-                    Buttons.green(player.factionButtonChecker() + "useDesmondLegendary", "Use Ancient Gashlai Ruins"));
+            buttons.add(Buttons.green(
+                    player.factionButtonChecker() + "useDesmondLegendary",
+                    Msg.of("common.actionMenu.use.button").with("name", "Ancient Gashlai Ruins"),
+                    player));
         }
         if (player.hasPlanet(WIDMORE) && !isBackFace(game, WIDMORE)) {
-            buttons.add(Buttons.green(player.factionButtonChecker() + "useWidmoreFront", "Use Tyrrel Syndicate"));
+            buttons.add(Buttons.green(
+                    player.factionButtonChecker() + "useWidmoreFront",
+                    Msg.of("common.actionMenu.use.button").with("name", "Tyrrel Syndicate"),
+                    player));
         }
         return buttons;
     }
@@ -171,9 +178,11 @@ public class IxthLegendaryButtonHandler {
                 String activator = game.isFowMode() ? "A player" : activePlayer.getRepresentationNoPing();
                 MessageHelper.sendMessageToChannelWithButtons(
                         owner.getCorrectChannel(),
-                        owner.getRepresentationUnfogged() + ", " + activator + " activated the system of "
-                                + Helper.getPlanetRepresentation(planet.getName(), game)
-                                + ". _Interplanetary Hub_: you may gain 1 action card.",
+                        Msg.of("planet.ixthLegendary.activatedTheSystemOfInterplanetaryHub")
+                                .withPlayer(owner, PlayerForm.UNFOGGED)
+                                .with("activator", activator)
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .build(game),
                         List.of(
                                 Buttons.green(
                                         owner.factionButtonChecker() + GIFT_ACCEPT_PREFIX + "ac", "Gain 1 Action Card"),
@@ -240,8 +249,10 @@ public class IxthLegendaryButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed a frontier token in "
-                        + tile.getRepresentationForButtons(game, player) + " using _Temporal Anomaly_.");
+                Msg.of("planet.ixthLegendary.placedAFrontierTokenInUsing")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 
     public static void offerHoraceAnomalies(Game game, Player player) {
@@ -280,9 +291,10 @@ public class IxthLegendaryButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " ignores the anomaly effects of "
-                        + tile.getRepresentationForButtons(game, player)
-                        + " for this tactical action using _Transgravity Conduit_.");
+                Msg.of("planet.ixthLegendary.ignoresTheAnomalyEffectsOfFor")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
     }
 
     public static void offerLapidusExplore(Game game, Player player) {
@@ -361,8 +373,11 @@ public class IxthLegendaryButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithEmbed(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " attached _" + initiative.getName() + "_ to "
-                        + Helper.getPlanetRepresentation(LLOYD, game) + " using _New Elysium_.",
+                Msg.of("planet.ixthLegendary.attachedToUsingNewElysium")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("name", initiative.localizedName(Lang.of(game)))
+                        .with("planet", Helper.getPlanetRepresentation(LLOYD, game))
+                        .build(game),
                 initiative.getRepresentationEmbed());
     }
 
@@ -614,7 +629,7 @@ public class IxthLegendaryButtonHandler {
         if (commanders.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.ixthLegendary.noUnchosenFactionCommanderAvailable")
+                    Msg.of("planet.ixthLegendary.noUnchosenFactionCommanderAvailable")
                             .build(game));
             return;
         }

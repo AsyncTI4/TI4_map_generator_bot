@@ -18,6 +18,8 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.CombatRollService;
@@ -71,12 +73,14 @@ public class KaloraLeaderHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 controller.getCorrectChannel(),
-                controller.getRepresentationUnfogged() + ", "
-                        + FoWHelper.identityOrColorIfCanSeeStats(
-                                game, invader, controller, invader.getRepresentationNoPing())
-                        + " just committed units to " + Helper.getPlanetRepresentation(planetName, game)
-                        + ". You may purge Dreathos, the Kalora hero, to return all of those units to space and"
-                        + " place 5 infantry there.",
+                Msg.of("homebrew.kaloraLeader.justCommittedUnitsToYouMay")
+                        .withPlayer(controller, PlayerForm.UNFOGGED)
+                        .with(
+                                "player2",
+                                FoWHelper.identityOrColorIfCanSeeStats(
+                                        game, invader, controller, invader.getRepresentationNoPing()))
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game),
                 List.of(
                         Buttons.red(
                                 controller.factionButtonChecker() + "kaloraFlashpoint_" + invader.getColorID() + "_"
@@ -116,16 +120,23 @@ public class KaloraLeaderHandler {
         FoWHelper.notifyPlayerAndAffectedInFog(
                 game,
                 player,
-                player.getRepresentationUnfogged() + " purged Dreathos, returning "
-                        + FoWHelper.identityOrColorIfCanSeeStats(
-                                game, invader, player, invader.getRepresentationNoPing())
-                        + "'s committed units to space and placing 5 infantry on " + planetRepresentation + ".",
+                Msg.of("homebrew.kaloraLeader.purgedDreathosReturningSCommittedUnits")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with(
+                                "player2",
+                                FoWHelper.identityOrColorIfCanSeeStats(
+                                        game, invader, player, invader.getRepresentationNoPing()))
+                        .with("planetRepresentation", planetRepresentation)
+                        .build(game),
                 invader,
-                invader.getRepresentationUnfogged() + ", "
-                        + FoWHelper.identityOrColorIfCanSeeStats(
-                                game, player, invader, player.getRepresentationNoPing())
-                        + " purged Dreathos, returning your committed units on " + planetRepresentation
-                        + " to space and placing 5 infantry there.");
+                Msg.of("homebrew.kaloraLeader.purgedDreathosReturningYourCommittedUnits")
+                        .withPlayer(invader, PlayerForm.UNFOGGED)
+                        .with(
+                                "player2",
+                                FoWHelper.identityOrColorIfCanSeeStats(
+                                        game, player, invader, player.getRepresentationNoPing()))
+                        .with("planetRepresentation", planetRepresentation)
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 }

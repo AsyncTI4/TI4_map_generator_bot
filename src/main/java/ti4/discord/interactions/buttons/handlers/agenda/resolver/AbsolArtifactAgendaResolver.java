@@ -55,9 +55,8 @@ public class AbsolArtifactAgendaResolver implements ForAgainstAgendaResolver {
         for (Player playerWL : game.getRealPlayers()) {
             if (playerWL.getPlanets().contains("mr")) {
                 game.scorePublicObjective(playerWL.getUserID(), poIndex);
-                message.append(Msg.of("agenda.ballot.scored")
-                        .with("player", playerWL.getRepresentation())
-                        .build(game));
+                message.append(
+                        Msg.of("agenda.ballot.scored").withPlayer(playerWL).build(game));
                 Helper.checkEndGame(game, playerWL);
             }
         }

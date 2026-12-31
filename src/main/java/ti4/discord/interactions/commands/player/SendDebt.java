@@ -9,7 +9,8 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.helpers.StringHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.leader.CommanderUnlockCheckService;
@@ -39,7 +40,7 @@ class SendDebt extends GameStateSubcommand {
         int debtCountToSend = event.getOption(Constants.DEBT_COUNT).getAsInt();
         if (debtCountToSend <= 0) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.clearDebt.debtCountMustBePositive").build(getGame()));
+                    event, Msg.of("command.clearDebt.debtCountMustBePositive").build(getGame()));
             return;
         }
 
@@ -47,15 +48,20 @@ class SendDebt extends GameStateSubcommand {
         Player sendingPlayer = getPlayer();
         Player receivingPlayer = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (receivingPlayer == null) {
-            MessageHelper.replyToMessage(event, "Unable to determine who the target player is.");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
         String pool = event.getOption(Constants.DEBT_POOL, Constants.DEBT_DEFAULT_POOL, OptionMapping::getAsString);
         SendDebtService.sendDebt(sendingPlayer, receivingPlayer, debtCountToSend, pool);
         CommanderUnlockCheckService.checkPlayer(receivingPlayer, "vaden");
-        String debtMsg =
-                sendingPlayer.getRepresentation() + " sent " + StringHelper.pluralize(debtCountToSend, "debt token")
-                        + " to " + receivingPlayer.getRepresentation() + ", for their \"" + pool + "\" pool.";
+        String debtMsg = SendDebtService.withPool(
+                        Msg.of("command.sendDebt.sent")
+                                .withPlayer(sendingPlayer)
+                                .with("count", debtCountToSend)
+                                .with("recipient", Arg.player(receivingPlayer, PlayerForm.REPRESENTATION)),
+                        pool)
+                .build(game);
         MessageHelper.sendMessageToChannel(sendingPlayer.getCorrectChannel(), debtMsg);
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(receivingPlayer.getPrivateChannel(), debtMsg);

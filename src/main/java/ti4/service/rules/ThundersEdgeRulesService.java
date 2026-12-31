@@ -8,9 +8,11 @@ import java.util.Objects;
 import java.util.Set;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import ti4.game.Game;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
-import ti4.model.RuleModel;
 
 /**
  * There are a lot of new rules. I think compiling all of the new rules into embeds that we can post into tabletalk when they become relevant
@@ -19,18 +21,18 @@ import ti4.model.RuleModel;
  */
 public final class ThundersEdgeRulesService {
 
-    private static List<MessageEmbed> getRuleEmbeds(String... rules) {
+    private static List<MessageEmbed> getRuleEmbeds(SupportedLanguage language, String... rules) {
         return Arrays.stream(rules)
                 .map(Mapper::getRule)
                 .filter(Objects::nonNull)
-                .map(RuleModel::getRepresentationEmbed)
+                .map(rule -> rule.getRepresentationEmbed(language))
                 .filter(Objects::nonNull)
                 .toList();
     }
 
     public static List<MessageEmbed> startOfDraftRules(Game game) {
         List<MessageEmbed> relevantRules =
-                new ArrayList<>(getRuleEmbeds("expeditions", "breakthroughAndSynergy", "coexist"));
+                new ArrayList<>(getRuleEmbeds(Lang.of(game), "expeditions", "breakthroughAndSynergy", "coexist"));
 
         Set<String> extraRules = new HashSet<>();
         for (var slice : game.getMiltyDraftManager().getSlices()) {
@@ -43,18 +45,19 @@ public final class ThundersEdgeRulesService {
                 }
             }
         }
-        for (String rule : extraRules) relevantRules.addAll(getRuleEmbeds(rule));
+        for (String rule : extraRules) relevantRules.addAll(getRuleEmbeds(Lang.of(game), rule));
         return relevantRules;
     }
 
-    public static List<MessageEmbed> fractureSpawnedRuleEmbeds() {
-        return getRuleEmbeds("fractureOverview", "ingressPlacement", "otherFractureRules", "neutralUnits");
+    public static List<MessageEmbed> fractureSpawnedRuleEmbeds(Game game) {
+        return getRuleEmbeds(
+                Lang.of(game), "fractureOverview", "ingressPlacement", "otherFractureRules", "neutralUnits");
     }
 
     public static void alertTabletalkWithRulesAtStartOfDraft(Game game) {
-        String msg = "Hello " + game.getPing() + "!\n";
-        msg +=
-                "It looks like you are playing with Thunder's Edge. Since it's new, you might like some of the rules posted here for your convenience:";
+        String msg = Msg.of("setup.thundersEdge.draftRules")
+                .with("ping", game.getPing())
+                .build(game);
         if (game.getTableTalkChannel() != null) {
             List<MessageEmbed> embeds = startOfDraftRules(game);
             MessageHelper.sendMessageToChannelWithEmbeds(game.getTableTalkChannel(), msg, embeds);
@@ -62,11 +65,11 @@ public final class ThundersEdgeRulesService {
     }
 
     public static void alertTabletalkWithFractureRules(Game game) {
-        String msg = "Hello " + game.getPing() + "!\n";
-        msg +=
-                "It looks like The Fracture has spawned, and since it's a new feature you might like some of the rules posted here for your convenience:";
+        String msg = Msg.of("setup.thundersEdge.fractureRules")
+                .with("ping", game.getPing())
+                .build(game);
         if (game.getTableTalkChannel() != null) {
-            List<MessageEmbed> fractureEmbeds = fractureSpawnedRuleEmbeds();
+            List<MessageEmbed> fractureEmbeds = fractureSpawnedRuleEmbeds(game);
             MessageHelper.sendMessageToChannelWithEmbeds(game.getTableTalkChannel(), msg, fractureEmbeds);
         }
     }

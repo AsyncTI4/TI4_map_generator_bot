@@ -144,7 +144,7 @@ public class SenateGridlockLLButtonHandler {
                 buttons.add(Buttons.blue("agendaResolution_" + leader.getKey(), "Resolve " + leader.getKey()));
             }
         }
-        buttons.add(Buttons.red("autoresolve_manual", Msg.of("ac.effect.manual.button"), Lang.of(game)));
+        buttons.add(Buttons.red("autoresolve_manual", Msg.of("common.resolveManually.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 game.getMainGameChannel(),
                 "_Senate Gridlock_ changed the vote result. Use these updated resolution buttons.",

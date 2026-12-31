@@ -37,7 +37,8 @@ public class SelectFaction implements Selection {
         Game game = context.getGame();
         if (game == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.gameMissing").build(Lang.of(event, game)));
+                    event.getMessageChannel(),
+                    Msg.of("common.gameCouldNotFound").build(Lang.of(event, game)));
             return;
         }
 

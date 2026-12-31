@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
+import ti4.discord.DiscordLanguageConstants;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -191,19 +192,18 @@ public class AutoPingCron {
         if (gameChannel == null) {
             return;
         }
-        MessageHelper.sendMessageToChannel(gameChannel, pingMessage, Lang.forCorrectChannel(player), game);
+        MessageHelper.sendMessageToChannel(gameChannel, pingMessage, Lang.of(player));
         if (pingNumber == 2 && offerPingDisable) {
             offerTemporaryPingDisable(player, gameChannel);
         }
     }
 
     private static void offerTemporaryPingDisable(Player player, MessageChannel channel) {
-        SupportedLanguage lang = Lang.forCorrectChannel(player);
+        SupportedLanguage lang = Lang.of(player);
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.red("temporaryPingDisable", CronMessages.disablePingButton(), lang));
         buttons.add(Buttons.gray("deleteButtons", CronMessages.deleteTheseButtons(), lang));
-        MessageHelper.sendMessageToChannelWithButtons(
-                channel, CronMessages.disablePingOffer(player), lang, player.getGame(), buttons);
+        MessageHelper.sendMessageToChannelWithButtons(channel, CronMessages.disablePingOffer(player), lang, buttons);
     }
 
     private static Msg getPingMessage(Player player, long milliSinceLastPing, int pingNumber, boolean quickPing) {
@@ -219,7 +219,14 @@ public class AutoPingCron {
                 && ((long) hoursBetweenPings * (pingNumber - 1)) < REPLACEMENT_REMINDER_AFTER_HOURS;
         if (!shouldSendReminder) return;
         MessageHelper.sendMessageToChannel(
-                game.getMainGameChannel(), CronMessages.replacementReminder(game.getPing()), game);
+                game.getMainGameChannel(),
+                DiscordLanguageConstants.RUSSIAN.supports(game)
+                        ? Msg.of("cron.autoping.localReplacement")
+                                .with("gamePing", game.getPing())
+                                .with("role", DiscordLanguageConstants.RUSSIAN.helperLabel(game.getGuild()))
+                                .with("channel", DiscordLanguageConstants.RUSSIAN.replacementLink())
+                        : CronMessages.replacementReminder(game.getPing()),
+                game);
     }
 
     private static void agendaPhasePing(Game game, long milliSinceLastPing) {
@@ -354,7 +361,7 @@ public class AutoPingCron {
                 buttons.add(Buttons.gray("queueAWhen", CronMessages.playWhenButton(), lang));
                 buttons.add(Buttons.passOnWhens(lang));
                 MessageHelper.sendMessageToChannelWithButtons(
-                        p2.getCardsInfoThread(), CronMessages.whensReminder(p2), lang, game, buttons);
+                        p2.getCardsInfoThread(), CronMessages.whensReminder(p2), lang, buttons);
                 continue;
             }
             if (!game.getStoredValue("queuedAfters").contains(p2.getFaction())
@@ -365,7 +372,7 @@ public class AutoPingCron {
                 buttons.add(Buttons.gray("queueAnAfter", CronMessages.playAfterButton(), lang));
                 buttons.add(Buttons.passOnAfters(lang));
                 MessageHelper.sendMessageToChannelWithButtons(
-                        p2.getCardsInfoThread(), CronMessages.aftersReminder(p2), lang, game, buttons);
+                        p2.getCardsInfoThread(), CronMessages.aftersReminder(p2), lang, buttons);
             }
             if (game.isHiddenAgendaMode() || game.isOmegaPhaseMode()) {
                 if (AgendaHelper.getPlayersWhoNeedToPreVoted(game).contains(p2)) {
@@ -374,7 +381,7 @@ public class AutoPingCron {
                     buttons.add(Buttons.preAbstain(lang));
                     buttons.add(Buttons.dontDoAnything(lang));
                     MessageHelper.sendMessageToChannelWithButtons(
-                            p2.getCardsInfoThread(), CronMessages.voteReminder(p2), lang, game, buttons);
+                            p2.getCardsInfoThread(), CronMessages.voteReminder(p2), lang, buttons);
                 }
             }
         }

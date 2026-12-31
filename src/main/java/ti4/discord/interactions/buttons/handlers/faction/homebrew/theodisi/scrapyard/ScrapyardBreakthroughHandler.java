@@ -73,7 +73,7 @@ public class ScrapyardBreakthroughHandler {
         if (!hasCapturedUnits(player) || !player.hasReadyBreakthrough(SCRAPYARD_BT)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.scrapyardBreakthrough.thereNoCapturedUnitsReturn")
+                    Msg.of("homebrew.scrapyardBreakthrough.thereNoCapturedUnitsReturn")
                             .build(game));
             return;
         }

@@ -17,6 +17,9 @@ import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.RemoveCommandCounterService;
@@ -66,9 +69,10 @@ public class NatauBreakthroughHandler {
         if (sourceTiles.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationNoPing() + " removed their command token from "
-                            + activeTile.getRepresentationForButtons(game, player)
-                            + " with _Tether_. There are no eligible anomaly ships to move.");
+                    Msg.of("homebrew.natauBreakthrough.removedTheirCommandTokenFromWith")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("system", activeTile.getRepresentationForButtons(game, player))
+                            .build(game));
             return;
         }
         List<Button> buttons = new ArrayList<>(sourceTiles.stream()
@@ -80,10 +84,10 @@ public class NatauBreakthroughHandler {
         buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing()
-                        + " removed their command token from "
-                        + activeTile.getRepresentationForButtons(game, player)
-                        + " with _Tether_. Please choose an anomaly from which to move a non-fighter ship into the active system.",
+                Msg.of("homebrew.natauBreakthrough.removedTheirCommandTokenFromWith2")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("system", activeTile.getRepresentationForButtons(game, player))
+                        .build(game),
                 buttons);
     }
 
@@ -126,9 +130,12 @@ public class NatauBreakthroughHandler {
         activeTile.getSpaceUnitHolder().addUnitsWithStates(unitKey, states);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " removed 1 " + unit.getName() + " from "
-                        + sourceTile.getRepresentationForButtons(game, player) + " and placed it in "
-                        + activeTile.getRepresentationForButtons(game, player) + " with _Tether_.");
+                Msg.of("homebrew.natauBreakthrough.removed1FromAndPlacedIt")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("name", unit.localizedName(Lang.of(game)))
+                        .with("system", sourceTile.getRepresentationForButtons(game, player))
+                        .with("system2", activeTile.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 

@@ -317,7 +317,7 @@ class TurnMessagesTest extends BaseTi4Test {
         // The Msg overload must hand the rendered English text to the String overload, which tags the message TURN.
         try (MockedStatic<MessageHelper> helper = mockStatic(MessageHelper.class, CALLS_REAL_METHODS)) {
             MessageHelper.sendTurnButtonsToChannel(
-                    channel, TurnMessages.turnButtonsPrompt(null), SupportedLanguage.EN, game, buttons);
+                    channel, TurnMessages.turnButtonsPrompt(null), SupportedLanguage.EN, buttons);
             helper.verify(
                     () -> MessageHelper.sendTurnButtonsToChannel(channel, "Use buttons to do your turn. ", buttons));
         }

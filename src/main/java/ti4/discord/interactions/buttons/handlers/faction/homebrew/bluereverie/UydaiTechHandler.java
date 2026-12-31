@@ -7,6 +7,7 @@ import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.YinMonasteryHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Planet;
@@ -14,6 +15,8 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.UnitEmojis;
 import ti4.service.tech.PlayerTechService;
@@ -28,6 +31,7 @@ public class UydaiTechHandler {
         PlayerTechService.deleteTheOneButtonIfButtonEvent(event);
 
         List<Button> paymentButtons = new ArrayList<>(Helper.getPlanetExhaustButtons(player, game, "inf"));
+        paymentButtons.addAll(YinMonasteryHandler.paymentButtons(game, player, "inf"));
         paymentButtons.add(Buttons.DONE_EXHAUSTING_PLANETS_SPIT_IT_OUT);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
@@ -81,8 +85,11 @@ public class UydaiTechHandler {
         ButtonHelper.deleteTheOneButton(event);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " placed 1 " + UnitEmojis.infantry + " on "
-                        + Helper.getPlanetRepresentation(planetName, game) + " with _Messiah Protocols_.");
+                Msg.of("homebrew.uydaiTech.placed1OnWithMessiahProtocols")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("emoji", UnitEmojis.infantry)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
     }
 
     private static List<Button> getMessiahInfantryButtons(Game game, Player player) {

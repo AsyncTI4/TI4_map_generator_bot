@@ -73,7 +73,7 @@ public class VerydithAbilitiesHandler {
         }
 
         List<Button> buttons = new ArrayList<>(Helper.getPlanetRefreshButtons(player, game));
-        buttons.add(Buttons.red("deleteButtons", Msg.of("common.game.planetsDone.button"), Lang.of(game)));
+        buttons.add(Buttons.red("deleteButtons", Msg.of("common.doneReadyingPlanets.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 player.getRepresentation() + ", please choose up to 2 planets to ready.",

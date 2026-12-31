@@ -1,6 +1,7 @@
 package ti4.service.leader.agent;
 
 import ti4.game.Player;
+import ti4.i18n.Msg;
 
 public abstract class SpendAgent extends TargetedAgent {
 
@@ -9,8 +10,9 @@ public abstract class SpendAgent extends TargetedAgent {
     }
 
     @Override
-    public String exhaustAnnouncementAfterName(AgentUse<Player> use) {
-        return " has exhausted " + use.agentName() + " for use on "
-                + use.payload().getRepresentationNoPing() + ".";
+    public Msg exhaustAnnouncement(AgentUse<Player> use) {
+        return Msg.of("leader.spendAgent.exhausted")
+                .with("agent", use.agentName())
+                .with("target", use.payload().getRepresentationNoPing());
     }
 }

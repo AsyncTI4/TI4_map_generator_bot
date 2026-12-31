@@ -9,11 +9,16 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import javax.annotation.Nullable;
+import ti4.helpers.Constants;
 import ti4.helpers.Storage;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.io.ImageHelper;
+import ti4.image.io.ImageResources;
+import ti4.model.Mapper;
 
 final class EmojiImages {
 
+    private static final String SPEAKER_TOKEN = "SpeakerToken";
     private static final float DIMMED = 0.35f;
 
     private EmojiImages() {}
@@ -61,11 +66,32 @@ final class EmojiImages {
 
     @Nullable
     static BufferedImage getWithHeight(String name, int height) {
-        String path = Index.PATHS.get(name.toLowerCase(Locale.ROOT));
+        return withHeight(Index.PATHS.get(name.toLowerCase(Locale.ROOT)), height);
+    }
+
+    @Nullable
+    private static BufferedImage withHeight(@Nullable String path, int height) {
         BufferedImage original = path == null ? null : ImageHelper.read(path);
         if (original == null) return null;
         int width = Math.max(1, Math.round((float) height * original.getWidth() / original.getHeight()));
         return ImageHelper.readScaled(path, width, height);
+    }
+
+    @Nullable
+    static BufferedImage speakerToken(SupportedLanguage language, int size) {
+        if (language.isEnglish()) return get(SPEAKER_TOKEN, size);
+        return ImageHelper.readScaled(localizedSpeakerPath(language), size, size);
+    }
+
+    @Nullable
+    static BufferedImage speakerTokenWithHeight(SupportedLanguage language, int height) {
+        if (language.isEnglish()) return getWithHeight(SPEAKER_TOKEN, height);
+        return withHeight(localizedSpeakerPath(language), height);
+    }
+
+    @Nullable
+    private static String localizedSpeakerPath(SupportedLanguage language) {
+        return ImageResources.token(Mapper.getTokenID(Constants.SPEAKER), language);
     }
 
     static boolean exists(@Nullable String name) {

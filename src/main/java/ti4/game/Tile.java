@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import lombok.Getter;
 import lombok.Setter;
@@ -29,10 +30,14 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
-import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.FracturePositions;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.model.MapPositionMapper;
 import ti4.model.Mapper;
@@ -444,8 +449,15 @@ public class Tile {
 
     @JsonIgnore
     public String getRepresentation() {
-        String representation = Mapper.getTileRepresentation(tileID);
-        return representation == null ? tileID + "(" + getPosition() + ")" : representation;
+        return getRepresentation(SupportedLanguage.EN);
+    }
+
+    @JsonIgnore
+    public String getRepresentation(SupportedLanguage language) {
+        String representation = Mapper.getTileRepresentation(tileID, language);
+        return representation == null
+                ? tileID + "(" + FracturePositions.localized(getPosition(), language) + ")"
+                : representation;
     }
 
     @JsonIgnore
@@ -454,19 +466,26 @@ public class Tile {
     }
 
     @JsonIgnore
+    public String getRepresentationForButtons(SupportedLanguage language) {
+        return getAutoCompleteName(language);
+    }
+
+    @JsonIgnore
     public String getRepresentationForButtons(Game game, Player player) {
         try {
             if (game != null && game.isFowMode()) {
-                if (player == null) return getPosition();
+                SupportedLanguage language = Lang.of(game);
+                String label = FracturePositions.localized(getPosition(), language);
+                if (player == null) return label;
 
                 Set<String> tilesToShow = FoWHelper.getTilePositionsToShow(game, player);
                 if (tilesToShow.contains(getPosition()) && !StringUtils.isEmpty(getRepresentation())) {
-                    return getPosition() + " (" + getRepresentation() + ")";
+                    return label + " (" + getRepresentation(language) + ")";
                 } else {
-                    return getPosition();
+                    return label;
                 }
             } else {
-                return getPosition() + " (" + getRepresentation() + ")";
+                return getAutoCompleteName(Lang.of(game));
             }
 
         } catch (Exception e) {
@@ -476,8 +495,13 @@ public class Tile {
 
     @JsonIgnore
     public String getAutoCompleteName() {
+        return getAutoCompleteName(SupportedLanguage.EN);
+    }
+
+    @JsonIgnore
+    public String getAutoCompleteName(SupportedLanguage language) {
         try {
-            return getPosition() + " (" + getRepresentation() + ")";
+            return FracturePositions.localized(getPosition(), language) + " (" + getRepresentation(language) + ")";
         } catch (Exception e) {
             return tileID;
         }
@@ -946,23 +970,19 @@ public class Tile {
      * present (using display names when available). Used for UI strings and logs.
      */
     @JsonIgnore
-    public String getDetailedDescription() {
+    public Msg getDetailedDescription(SupportedLanguage language) {
         var model = getTileModel();
-        var sb = new StringBuilder();
-        sb.append(getPosition());
-        sb.append(" (");
-        sb.append(model.getName());
-
-        if (model.getNumPlanets() == 0 && unitHolders.size() > 1) {
-            sb.append(" with ");
-            var planetDisplayNames = unitHolders.keySet().stream()
-                    .filter(key -> !"space".equals(key))
-                    .map(Helper::getPlanetName)
-                    .filter(Objects::nonNull)
-                    .toList();
-            sb.append(String.join(", ", planetDisplayNames));
-        }
-        sb.append(")");
-        return sb.toString();
+        boolean hasAddedPlanets = model.getNumPlanets() == 0 && unitHolders.size() > 1;
+        String planets = unitHolders.keySet().stream()
+                .filter(key -> !"space".equals(key))
+                .map(Mapper::getPlanet)
+                .filter(Objects::nonNull)
+                .map(planet -> planet.localizedNameNullSafe(language))
+                .collect(Collectors.joining(", "));
+        return Msg.of("map.tile.detailed")
+                .with("position", getPosition())
+                .with("name", model.localizedNameNullSafe(language))
+                .with("addedPlanets", Arg.yesNo(hasAddedPlanets))
+                .with("planets", planets);
     }
 }

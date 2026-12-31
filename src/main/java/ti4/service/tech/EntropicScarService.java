@@ -22,6 +22,7 @@ public class EntropicScarService {
         }
         technologies.remove("vax");
         technologies.remove("vay");
+        technologies.remove("resnekro");
         player.getTechs().forEach(technologies::remove);
         return technologies;
     }

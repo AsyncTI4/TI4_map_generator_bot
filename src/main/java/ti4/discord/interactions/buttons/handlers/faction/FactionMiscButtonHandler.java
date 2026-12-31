@@ -16,6 +16,10 @@ import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.ButtonHelperHeroes;
 import ti4.helpers.Helper;
 import ti4.helpers.PromissoryNoteHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.leader.CommanderUnlockCheckService;
 
@@ -24,21 +28,30 @@ class FactionMiscButtonHandler {
 
     @ButtonHandler("declareUse_")
     public static void declareUse(ButtonInteractionEvent event, Player player, String buttonID, Game game) {
-        String msg = player.getFactionEmojiOrColor() + " is using " + buttonID.split("_")[1];
+        String used = buttonID.split("_")[1];
+        String msg = "Aetherstream".equals(used)
+                ? Msg.of("tech.aetherstream.using")
+                        .withFaction(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                        .with("tech", Arg.model(ModelType.TECHNOLOGY, "as"))
+                        .build(game)
+                : player.getFactionEmojiOrColor() + " is using " + used;
         if (msg.contains("Vaylerian")) {
-            msg = player.getFactionEmojiOrColor()
-                    + " is using Pyndil Gonsuul, the Vaylerian commander, to add +2 capacity to a ship with capacity.";
+            msg = Msg.of("leader.vaylerianCommander.using")
+                    .withFaction(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                    .build(game);
         }
         if (msg.contains("Tnelis")) {
-            msg = player.getFactionEmojiOrColor() + " is using Fillipo Rois, the Tnelis commander,"
-                    + " producing a hit against 1 of their __non-fighter__ ships in the system to give __one__ of their ships a +1 move boost."
-                    + "\n-# This ability may only be used once per activation.";
+            msg = Msg.of("leader.tnelisCommander.using")
+                    .withFaction(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                    .build(game);
             String pos = buttonID.split("_")[2];
             List<Button> buttons =
                     ButtonHelper.getButtonsForRemovingAllUnitsInSystem(player, game, game.getTileByPosition(pos));
             MessageHelper.sendMessageToChannelWithButtons(
                     event.getMessageChannel(),
-                    player.getRepresentationUnfogged() + ", use buttons to assign 1 hit.",
+                    Msg.of("leader.tnelisCommander.assignHit")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game),
                     buttons);
             game.setStoredValue("tnelisCommanderTracker", player.getFaction());
         }
@@ -95,7 +108,9 @@ class FactionMiscButtonHandler {
         List<Button> buttons = ButtonHelper.getButtonsForAgentSelection(game, buttonID.split("_")[1]);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentationUnfogged() + ", please choose the target of your agent.",
+                Msg.of("faction.chooseTargetAgent")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 

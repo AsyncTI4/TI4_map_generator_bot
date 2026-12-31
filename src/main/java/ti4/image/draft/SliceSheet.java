@@ -7,12 +7,15 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
+import ti4.i18n.ModelType;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.io.Fonts;
 import ti4.image.io.ImageHelper;
 import ti4.image.io.ImageResources;
 import ti4.image.io.RemoteImages;
 import ti4.model.FactionModel;
 import ti4.model.MapTemplateModel;
+import ti4.model.Mapper;
 import ti4.service.milty.MiltyDraftSlice;
 
 public final class SliceSheet {
@@ -42,7 +45,7 @@ public final class SliceSheet {
         }
     }
 
-    public static BufferedImage render(MapTemplateModel template, List<Card> cards) {
+    public static BufferedImage render(MapTemplateModel template, List<Card> cards, SupportedLanguage language) {
         int cardCount = cards.size();
         int columns = (int) Math.ceil(Math.sqrt(cardCount));
         int rows = (cardCount + columns - 1) / columns;
@@ -54,7 +57,7 @@ public final class SliceSheet {
         int deltaX = 0;
         int deltaY = 0;
         for (Card card : cards) {
-            BufferedImage resizedCard = ImageHelper.scale(cardImage(template, card), SCALE);
+            BufferedImage resizedCard = ImageHelper.scale(cardImage(template, card, language), SCALE);
             sheetGraphics.drawImage(resizedCard, deltaX, deltaY, null);
             index++;
 
@@ -67,15 +70,16 @@ public final class SliceSheet {
         return sheet;
     }
 
-    private static BufferedImage cardImage(MapTemplateModel template, Card card) {
-        BufferedImage image = sliceImage(card.slice(), template, card.taken());
+    private static BufferedImage cardImage(MapTemplateModel template, Card card, SupportedLanguage language) {
+        BufferedImage image = sliceImage(card.slice(), template, card.taken(), language);
         if (card.revealed()) {
-            drawIdentity(image, template.tileDisplayCoords().getFirst(), card);
+            drawIdentity(image, template.tileDisplayCoords().getFirst(), card, language);
         }
         return image;
     }
 
-    private static BufferedImage sliceImage(MiltyDraftSlice slice, MapTemplateModel template, boolean taken) {
+    private static BufferedImage sliceImage(
+            MiltyDraftSlice slice, MapTemplateModel template, boolean taken, SupportedLanguage language) {
         List<Point> tilePositions = template.tileDisplayCoords();
         Point home = tilePositions.getFirst();
         int imageSize = template.squareSliceImageSize();
@@ -83,7 +87,7 @@ public final class SliceSheet {
         List<String> tilePaths = new ArrayList<>();
         tilePaths.add(ImageResources.tile("00_green.png"));
         tilePaths.addAll(slice.getTiles().stream()
-                .map(tile -> ImageResources.tilePath(tile.getTile()))
+                .map(tile -> ImageResources.tilePath(tile.getTile(), language))
                 .toList());
 
         String fogPath = ImageResources.fogTilePath(slice.getTiles().getFirst().getTile(), null);
@@ -103,7 +107,7 @@ public final class SliceSheet {
         return image;
     }
 
-    private static void drawIdentity(BufferedImage image, Point home, Card card) {
+    private static void drawIdentity(BufferedImage image, Point home, Card card, SupportedLanguage language) {
         Graphics2D graphics = image.createGraphics();
         SliceStats.drawName(graphics, card.slice().getName(), home);
         if (!card.taken()) return;
@@ -114,13 +118,21 @@ public final class SliceSheet {
 
         FactionModel faction = card.faction();
         if (faction == null) return;
-        String factionName =
-                faction.getAlias().startsWith("keleres") ? "The Council Keleres" : faction.getFactionName();
+        String factionName = factionName(faction, language);
         graphics.setFont(Fonts.ti(35));
         SliceStats.drawCenteredLabel(graphics, factionName, Color.orange, home, FACTION_NAME_Y);
         BufferedImage emoji = RemoteImages.emoji(faction.getFactionEmoji(), EMOJI_SIZE);
         int offset = graphics.getFontMetrics().stringWidth(factionName) / 2 + 10;
         graphics.drawImage(emoji, home.x + 172 - offset - EMOJI_SIZE, home.y + FACTION_EMOJI_Y, null);
         graphics.drawImage(emoji, home.x + 172 + offset, home.y + FACTION_EMOJI_Y, null);
+    }
+
+    private static String factionName(FactionModel faction, SupportedLanguage language) {
+        if (faction.getAlias().startsWith("keleres")) {
+            return Mapper.getLocalizedText()
+                    .shortName(ModelType.FACTION, faction.getAlias(), "The Council Keleres", language);
+        }
+        return Mapper.getLocalizedText()
+                .field(ModelType.FACTION, faction.getAlias(), "name", faction.getFactionName(), language);
     }
 }

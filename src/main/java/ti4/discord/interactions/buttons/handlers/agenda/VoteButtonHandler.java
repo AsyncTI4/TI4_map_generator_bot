@@ -22,11 +22,11 @@ import ti4.helpers.AgendaRiderHelper;
 import ti4.helpers.AgendaSummaryHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
+import ti4.service.agenda.LingeringAgendaEffects;
 import ti4.service.emoji.PlanetEmojis;
 import ti4.service.emoji.TI4Emoji;
 import ti4.service.fow.PlanetTargetService;
@@ -49,7 +49,7 @@ class VoteButtonHandler {
         buttons.add(Buttons.preAbstain(Lang.of(player)));
         buttons.add(Buttons.dontDoAnything(Lang.of(player)));
         MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(), Msg.of("agenda.vote.preVoteErased"), Lang.of(player), game, buttons);
+                player.getCardsInfoThread(), Msg.of("agenda.vote.preVoteErased"), Lang.of(player), buttons);
     }
 
     @ButtonHandler("preVote")
@@ -101,12 +101,11 @@ class VoteButtonHandler {
             // agenda info to read. Same guard AgendaHelper.autoResolve uses for the same reason.
             if (game.getCurrentAgendaInfo().split("_").length < 2) {
                 MessageHelper.sendMessageToChannel(
-                        event.getChannel(), Msg.of("agenda.vote.windowClosed"), AgendaTexts.lang(player), game);
+                        event.getChannel(), Msg.of("agenda.vote.windowClosed"), Lang.of(player));
                 ButtonHelper.deleteMessage(event);
                 return;
             }
-            Msg voteMessage =
-                    AgendaTexts.withPlayer(Msg.of("agenda.vote.upToVote.prompt"), player, PlayerForm.REPRESENTATION);
+            Msg voteMessage = Msg.of("agenda.vote.upToVote.prompt").withPlayer(player);
             String agendaDetails = game.getCurrentAgendaInfo().split("_")[1];
             List<Button> outcomeActionRow;
             if (agendaDetails.contains("For") || agendaDetails.contains("for")) {
@@ -119,12 +118,10 @@ class VoteButtonHandler {
                     // Picking a player and then being shown their entire planet list is the leak. Offer the
                     // planets this voter already knows about, plus anything already voted for (those are
                     // public in the vote summary and must stay selectable), plus Blind Target.
-                    voteMessage = AgendaTexts.withPlayer(
-                            Msg.of("agenda.vote.upToVote.fogPlanet"), player, PlayerForm.REPRESENTATION);
+                    voteMessage = Msg.of("agenda.vote.upToVote.fogPlanet").withPlayer(player);
                     outcomeActionRow = fogPlanetOutcomeButtons(game, player, "outcome");
                 } else {
-                    voteMessage = AgendaTexts.withPlayer(
-                            Msg.of("agenda.vote.upToVote.planetOwner"), player, PlayerForm.REPRESENTATION);
+                    voteMessage = Msg.of("agenda.vote.upToVote.planetOwner").withPlayer(player);
                     outcomeActionRow = AgendaRiderHelper.getPlayerOutcomeButtons(game, null, "planetOutcomes", null);
                 }
             } else if (agendaDetails.contains("System") || agendaDetails.contains("system")) {
@@ -153,13 +150,12 @@ class VoteButtonHandler {
             } else {
                 outcomeActionRow = AgendaRiderHelper.getLawOutcomeButtons(game, null, "outcome");
             }
-            if (!game.getStoredValue("agendaChecksNBalancesAgainst").isEmpty()) {
-                MessageHelper.sendEphemeralMessageToEventChannel(
-                        event, Msg.of("agenda.vote.checksAndBalancesReminder"), game);
+            String lingeringEffects = LingeringAgendaEffects.voteReminder(player, game);
+            if (!lingeringEffects.isEmpty()) {
+                MessageHelper.sendEphemeralMessageToEventChannel(event, lingeringEffects);
             }
             ButtonHelper.deleteMessage(event);
-            String votePrompt =
-                    AgendaSummaryHelper.getSummaryOfVotes(game, true) + "\n\n" + AgendaTexts.text(voteMessage, player);
+            String votePrompt = AgendaSummaryHelper.getSummaryOfVotes(game, true) + "\n\n" + voteMessage.build(player);
             MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), votePrompt, outcomeActionRow);
         }
     }
@@ -177,10 +173,9 @@ class VoteButtonHandler {
             AgendaTexts.toChannel(event.getMessageChannel(), game, Msg.of("agenda.vote.playerNotFound"));
             return;
         }
-        Msg voteMessage = AgendaTexts.withRaw(Msg.of("agenda.vote.planetOwnerChosen"), "owner", factionOrColor);
+        Msg voteMessage = Msg.of("agenda.vote.planetOwnerChosen").with("owner", factionOrColor);
         List<Button> outcomeActionRow = getPlanetOutcomeButtons(planetOwner, game, "outcome", null);
-        MessageHelper.sendMessageToChannelWithButtons(
-                event.getChannel(), voteMessage, Lang.of(game), game, outcomeActionRow);
+        MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), voteMessage, game, outcomeActionRow);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -191,7 +186,7 @@ class VoteButtonHandler {
         buttonID = buttonID.replace("agendaResolution_", "");
         String factionOrColor = buttonID;
         Player planetOwner = game.getPlayerFromColorOrFaction(factionOrColor);
-        Msg voteMessage = AgendaTexts.withRaw(Msg.of("agenda.vote.tiedPlanetOwnerChosen"), "owner", factionOrColor);
+        Msg voteMessage = Msg.of("agenda.vote.tiedPlanetOwnerChosen").with("owner", factionOrColor);
 
         List<Button> outcomeActionRow;
         if (game.isFowMode()) {
@@ -211,8 +206,7 @@ class VoteButtonHandler {
         } else {
             outcomeActionRow = getPlanetOutcomeButtons(planetOwner, game, "resolveAgendaVote_outcomeTie*", null);
         }
-        MessageHelper.sendMessageToChannelWithButtons(
-                event.getChannel(), voteMessage, AgendaTexts.lang(game, player), game, outcomeActionRow);
+        MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), voteMessage, game, outcomeActionRow);
         ButtonHelper.deleteMessage(event);
     }
 

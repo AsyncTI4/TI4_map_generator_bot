@@ -1,0 +1,17 @@
+[
+    {
+        "alias": "augers_flagship_bonus",
+        "type": "extrarolls",
+        "value": "1",
+        "valueScalingType": "scored_secrets",
+        "persistenceType": "ALWAYS",
+        "scope": "fs",
+        "forCombatAbility": "combatround",
+        "related": [
+            {
+                "type": "unit",
+                "alias": "augers_flagship"
+            }
+        ]
+    }
+]

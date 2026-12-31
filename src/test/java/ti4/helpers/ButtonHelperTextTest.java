@@ -62,7 +62,7 @@ class ButtonHelperTextTest extends BaseTi4Test {
                         INF + INF + " died. Rolling for resurrection.\n" + dice + "\n" + "All " + INF + INF + revived);
         assertThat(many(INF + INF, dice, "some", INF))
                 .isEqualTo(INF + INF + " died. Rolling for resurrection.\n" + dice + "\n" + "" + INF + revived);
-        assertThat(en(Msg.of("combat.infantry.placeRevived.button")
+        assertThat(en(Msg.of("common.infantry.placeOn.button")
                         .with("count", Arg.raw("3"))
                         .with("planet", Arg.raw(PLANET))))
                 .isEqualTo("Place " + 3 + " Infantry on " + PLANET);

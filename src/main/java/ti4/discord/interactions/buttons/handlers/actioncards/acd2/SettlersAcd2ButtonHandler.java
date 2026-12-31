@@ -18,6 +18,8 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -103,9 +105,11 @@ class SettlersAcd2ButtonHandler {
                 "Refuse (Exhaust & Destroy up to 2)"));
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
-                target.getRepresentationUnfogged() + ", " + player.getRepresentationNoPing()
-                        + " played _Settlers_ targeting your units on " + Helper.getPlanetRepresentation(planet, game)
-                        + ". Will you allow them to place 2 infantry into coexistence?",
+                Msg.of("ac.settlersAcd2.playedSettlersTargetingYourUnitsOn")
+                        .withPlayer(target, PlayerForm.UNFOGGED)
+                        .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game),
                 buttons);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
@@ -138,9 +142,11 @@ class SettlersAcd2ButtonHandler {
             ButtonHelperAbilities.oceanBoundCheck(game);
             MessageHelper.sendMessageToChannel(
                     acting.getCorrectChannel(),
-                    player.getRepresentationNoPing() + " allowed _Settlers_: " + acting.getRepresentationNoPing()
-                            + " placed 2 infantry into coexistence on " + Helper.getPlanetRepresentation(planet, game)
-                            + ".");
+                    Msg.of("ac.settlersAcd2.allowedSettlersPlaced2InfantryInto")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("player2", Arg.player(acting, PlayerForm.REPRESENTATION_NO_PING))
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(game));
             return;
         }
 
@@ -150,8 +156,10 @@ class SettlersAcd2ButtonHandler {
         }
         MessageHelper.sendMessageToChannel(
                 acting.getCorrectChannel(),
-                player.getRepresentationNoPing() + " refused _Settlers_ and exhausted "
-                        + Helper.getPlanetRepresentation(planet, game) + ".");
+                Msg.of("ac.settlersAcd2.refusedSettlersAndExhausted")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
         sendSettlersDestroyButtons(acting, game, player, planet, 2);
     }
 
@@ -184,9 +192,16 @@ class SettlersAcd2ButtonHandler {
         RemoveUnitService.removeUnit(event, tile, game, target, uH, type, 1);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " destroyed 1 " + type.humanReadableName() + " belonging to "
-                        + target.getRepresentationNoPing() + " on " + Helper.getPlanetRepresentation(planet, game)
-                        + " for _Settlers_.");
+                Msg.of("ac.settlersAcd2.destroyed1BelongingToOnFor")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with("unit", type.plainName())
+                                        .with("name", type.humanReadableName()))
+                        .with("player2", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
 
         if (remaining > 1) {
             sendSettlersDestroyButtons(player, game, target, planet, remaining - 1);
@@ -212,17 +227,22 @@ class SettlersAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     acting.getCorrectChannel(),
-                    target.getRepresentationNoPing() + " has no units left to destroy on "
-                            + Helper.getPlanetRepresentation(planet, game) + " for _Settlers_.");
+                    Msg.of("ac.settlersAcd2.hasNoUnitsLeftToDestroy")
+                            .withPlayer(target, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("planet", Helper.getPlanetRepresentation(planet, game))
+                            .build(game));
             return;
         }
         buttons.add(Buttons.gray("deleteButtons", Msg.of("ac.effect.done.button"), Lang.of(game)));
         String remainingText = remaining == 1 ? "1 unit" : "up to " + remaining + " units";
         MessageHelper.sendMessageToChannelWithButtons(
                 acting.getCorrectChannel(),
-                acting.getRepresentationUnfogged() + ", choose " + remainingText + " of "
-                        + target.getRepresentationNoPing() + "'s units to destroy on "
-                        + Helper.getPlanetRepresentation(planet, game) + " for _Settlers_.",
+                Msg.of("ac.settlersAcd2.chooseOfSUnitsToDestroy")
+                        .withPlayer(acting, PlayerForm.UNFOGGED)
+                        .with("remainingText", remainingText)
+                        .with("player2", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game),
                 buttons);
     }
 

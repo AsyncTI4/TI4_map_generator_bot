@@ -689,6 +689,7 @@ class GameLoadService {
                 case Constants.HIDDEN_AGENDA_MODE -> game.setHiddenAgendaMode(parseBooleanOrDefault(info, false));
                 case Constants.AGE_OF_COMMERCE_MODE -> game.setAgeOfCommerceMode(parseBooleanOrDefault(info, false));
                 case Constants.ARTIFICIAL_GODS_MODE -> game.setArtificialGodsMode(parseBooleanOrDefault(info, false));
+                case Constants.RESTRATEGISING_MODE -> game.setRestrategisingMode(parseBooleanOrDefault(info, false));
                 case Constants.TOTAL_WAR_MODE -> game.setTotalWarMode(parseBooleanOrDefault(info, false));
                 case Constants.STELLAR_ATOMICS_MODE -> game.setStellarAtomicsMode(parseBooleanOrDefault(info, false));
                 case Constants.PLAYERS_CHOICE_MODE -> game.setPlayersChoiceMode(parseBooleanOrDefault(info, false));
@@ -1270,6 +1271,10 @@ class GameLoadService {
                 case Constants.SARWEEN_COUNT -> player.setSarweenCounter(Integer.parseInt(tokenizer.nextToken()));
                 case Constants.GHOST_COMMANDER_COUNT ->
                     player.setGhostCommanderCounter(Integer.parseInt(tokenizer.nextToken()));
+                case Constants.AHK_SIEVER_GAINED_COUNT ->
+                    player.setAhkSieverCommoditiesGained(Integer.parseInt(tokenizer.nextToken()));
+                case Constants.AHK_SIEVER_CONVERTED_COUNT ->
+                    player.setAhkSieverCommoditiesConverted(Integer.parseInt(tokenizer.nextToken()));
                 case Constants.MAGEN_INFANTRY_COUNT ->
                     player.setMagenInfantryCounter(Integer.parseInt(tokenizer.nextToken()));
                 case Constants.DACXIVE_COUNT -> player.setDacxiveCounter(Integer.parseInt(tokenizer.nextToken()));

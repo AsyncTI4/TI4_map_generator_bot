@@ -43,9 +43,9 @@ class TeActionCardTextTest extends BaseTi4Test {
                             + OTHER + ", and showed their "
                             + StringHelper.pluralize(so, "unscored secret objective") + " to them as well.";
                     assertThat(en(player("ac.resolve.te.extremeDuress.conceded")
-                                    .with("acs", Arg.count(ac))
-                                    .with("tgs", Arg.count(tg))
-                                    .with("secrets", Arg.count(so))
+                                    .with("acs", ac)
+                                    .with("tgs", tg)
+                                    .with("secrets", so)
                                     .with("target", Arg.raw(OTHER))))
                             .isEqualTo(old);
                 }
@@ -83,9 +83,8 @@ class TeActionCardTextTest extends BaseTi4Test {
                         .with("ownerPing", "yes")
                         .with("owner", Arg.raw(OTHER))))
                 .isEqualTo(base + OTHER + " since this is your planet, you are getting a ping here to let you know.");
-        // The partner's prompt keeps its old "reaching and agreement" typo.
-        assertThat(en(player("ac.resolve.te.exchangeProgram.choosePlanetPartner")))
-                .isEqualTo(REP + ", after reaching and agreement, please choose the planet that you will coexist on.");
+        assertThat(en(player("ac.resolve.te.exchangeProgram.choosePlanet")))
+                .isEqualTo(REP + ", after reaching an agreement, please choose the planet that you will coexist on.");
     }
 
     @Test
@@ -129,18 +128,18 @@ class TeActionCardTextTest extends BaseTi4Test {
                 .isEqualTo("Unlock Valefar");
         for (int count : new int[] {2, 3}) {
             assertThat(en(Msg.of("ac.resolve.te.brilliance.unlockMany.button")
-                            .with("count", Arg.count(count))
+                            .with("count", count)
                             .with("name", Arg.raw("Sol"))))
                     .isEqualTo("Unlock " + count + " Sol Breakthroughs");
         }
-        assertThat(en(Msg.of("ac.resolve.te.brilliance.ready.button").with("planet", Arg.raw(PLANET))))
+        assertThat(en(Msg.of("common.ready.button").with("name", Arg.raw(PLANET))))
                 .isEqualTo("Ready " + PLANET);
     }
 
     private static Msg pirates(String note, int cost, int tg) {
         return player("ac.resolve.te.pirates.chooseSystem")
                 .with("note", note)
-                .with("cost", Arg.count(cost))
+                .with("cost", cost)
                 .with("old", Arg.raw(String.valueOf(tg)))
                 .with("new", Arg.raw(String.valueOf(tg - cost)));
     }

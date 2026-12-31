@@ -97,7 +97,11 @@ public class PlanetModel implements ModelInterface, EmbeddableModel {
 
     @JsonIgnore
     public String getLegendaryNameRepresentation() {
-        return MiscEmojis.LegendaryPlanet + " _" + legendaryAbilityName + "_";
+        return getLegendaryNameRepresentation(SupportedLanguage.EN);
+    }
+
+    public String getLegendaryNameRepresentation(SupportedLanguage language) {
+        return MiscEmojis.LegendaryPlanet + " _" + localizedLegendaryAbilityName(language) + "_";
     }
 
     public boolean getShrinkNamePNAttach() {
@@ -166,9 +170,22 @@ public class PlanetModel implements ModelInterface, EmbeddableModel {
         return Mapper.getLocalizedText().field(ModelType.PLANET, id, "name", name, language);
     }
 
+    public String localizedNameNullSafe(SupportedLanguage language) {
+        return Optional.ofNullable(localizedName(language)).orElse("");
+    }
+
     public String localizedLegendaryAbilityName(SupportedLanguage language) {
         return Mapper.getLocalizedText()
                 .field(ModelType.PLANET, id, "legendaryAbilityName", legendaryAbilityName, language);
+    }
+
+    public String localizedLegendaryAbilityText(SupportedLanguage language) {
+        return Mapper.getLocalizedText()
+                .field(ModelType.PLANET, id, "legendaryAbilityText", legendaryAbilityText, language);
+    }
+
+    private String localizedFlavorText(String field, String english, SupportedLanguage language) {
+        return Mapper.getLocalizedText().flavorText(ModelType.PLANET, id, field, "name", english, language);
     }
 
     public MessageEmbed getRepresentationEmbed(boolean includeAliases) {
@@ -211,20 +228,22 @@ public class PlanetModel implements ModelInterface, EmbeddableModel {
             String label =
                     StringUtils.abbreviate(MiscEmojis.LegendaryPlanet + legendaryTitle, MessageEmbed.TITLE_MAX_LENGTH);
             String ability = legendaryNotes == null
-                    ? legendaryAbilityText
-                    : legendaryAbilityText + "\n-# [" + legendaryNotes + "]";
+                    ? localizedLegendaryAbilityText(language)
+                    : localizedLegendaryAbilityText(language) + "\n-# [" + legendaryNotes + "]";
             eb.addField(label, ability, false);
         }
-        if (legendaryAbilityFlavourText != null) eb.addField("", legendaryAbilityFlavourText, false);
-        if (flavourText != null) eb.addField("", flavourText, false);
+        String legendaryFlavor =
+                localizedFlavorText("legendaryAbilityFlavorText", legendaryAbilityFlavourText, language);
+        if (legendaryFlavor != null) eb.addField("", legendaryFlavor, false);
+        String flavor = localizedFlavorText("flavorText", flavourText, language);
+        if (flavor != null) eb.addField("", flavor, false);
 
         sb = new StringBuilder();
-        sb.append("ID: ").append(id);
+        if (language.isEnglish()) sb.append("ID: ").append(id).append('\n');
         if (includeAliases)
-            sb.append('\n')
-                    .append(texts.format(
-                            "data_vocab.component.aliases", Map.of("aliases", String.valueOf(aliases)), language));
-        eb.setFooter(sb.toString());
+            sb.append(
+                    texts.format("data_vocab.component.aliases", Map.of("aliases", String.valueOf(aliases)), language));
+        eb.setFooter(sb.toString().stripTrailing());
 
         if (getStickerOrEmojiURL() != null) eb.setThumbnail(getStickerOrEmojiURL(), getImageAltText());
 
@@ -247,9 +266,9 @@ public class PlanetModel implements ModelInterface, EmbeddableModel {
         eb.setTitle(prefix + StringUtils.abbreviate(title, titleLimit) + "__");
         eb.setColor(Color.black);
 
-        eb.setDescription(legendaryAbilityText);
+        eb.setDescription(localizedLegendaryAbilityText(language));
         if (legendaryNotes != null) {
-            eb.setDescription(legendaryAbilityText + "\n-# [" + legendaryNotes + "]");
+            eb.setDescription(localizedLegendaryAbilityText(language) + "\n-# [" + legendaryNotes + "]");
         }
         if (getStickerOrEmojiURL() != null) eb.setThumbnail(getStickerOrEmojiURL(), getImageAltText());
         return eb.build();

@@ -22,7 +22,7 @@ class RelicLookAtTop extends GameStateSubcommand {
         Player player = getPlayer();
         List<String> relicDeck = game.getAllRelics();
         if (relicDeck.isEmpty()) {
-            MessageHelper.sendMessageToEventChannel(event, Msg.of("explore.relic.deckEmpty"), getGame());
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("common.relicDeckEmpty"), getGame());
             return;
         }
         String relicID = relicDeck.getFirst();
@@ -30,5 +30,10 @@ class RelicLookAtTop extends GameStateSubcommand {
         String sb =
                 "**Relic - Look at Top**\n" + player.getRepresentation() + "\n" + relicModel.getSimpleRepresentation();
         MessageHelper.sendMessageToPlayerCardsInfoThread(player, sb);
+    }
+
+    @Override
+    public boolean isSuspicious(SlashCommandInteractionEvent event) {
+        return true;
     }
 }

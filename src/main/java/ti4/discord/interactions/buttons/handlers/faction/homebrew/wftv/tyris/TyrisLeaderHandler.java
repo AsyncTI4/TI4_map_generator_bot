@@ -20,7 +20,7 @@ import ti4.service.emoji.UnitEmojis;
 public class TyrisLeaderHandler {
 
     public static void resolveMechAction(Player player, Game game, ButtonInteractionEvent event) {
-        String successMessage = player.getFactionEmoji()
+        String successMessage = player.fogSafeEmoji()
                 + " spent 1 strategy token using Chrono-Tactician Xelthar, the Tyris Commander ("
                 + player.getStrategicCC() + "->" + (player.getStrategicCC() - 1) + ").";
         if (!player.hasRelicReady("emelpar")) {
@@ -29,7 +29,7 @@ public class TyrisLeaderHandler {
                     player, game, event, FactionEmojis.tyris + " **Tyris Commander**");
         } else {
             player.addExhaustedRelic("emelpar");
-            successMessage = player.getFactionEmoji() + " used the _" + RelicHelper.sillySpelling()
+            successMessage = player.fogSafeEmoji() + " used the _" + RelicHelper.sillySpelling()
                     + "_ to use Chrono-Tactician Xelthar, the Tyris Commander.";
         }
         MessageHelper.sendMessageToChannel(event.getMessageChannel(), successMessage);
@@ -37,8 +37,8 @@ public class TyrisLeaderHandler {
                 Helper.getPlanetPlaceUnitButtons(player, game, "mech", "placeOneNDone_skipbuildcomponent"));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.tyrisLeader.choosePlanetWishPlace1")
-                        .with("unitEmojis", String.valueOf(UnitEmojis.mech))
+                Msg.of("homebrew.tyrisLeader.choosePlanetWishPlace1")
+                        .with("unitEmojis", UnitEmojis.mech)
                         .build(game),
                 buttons);
     }
@@ -47,7 +47,10 @@ public class TyrisLeaderHandler {
             Player p1, String factionChecker, String prefix, List<Button> compButtons) {
         if (p1.getStrategicCC() <= 0 && !p1.hasRelicReady("emelpar")) return;
         compButtons.add(Buttons.green(
-                factionChecker + prefix + "ability_tyrisCommanderMech", "Place Mech for 1 Token", FactionEmojis.tyris));
+                factionChecker + prefix + "ability_tyrisCommanderMech",
+                Msg.of("homebrew.tyrisLeader.placeMech.button"),
+                p1,
+                FactionEmojis.tyris));
     }
 
     public static void offerInfantry(Game game, Player player) {

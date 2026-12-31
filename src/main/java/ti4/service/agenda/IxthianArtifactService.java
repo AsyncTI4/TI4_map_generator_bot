@@ -23,7 +23,6 @@ import ti4.helpers.DiceHelper.Die;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -62,11 +61,11 @@ public class IxthianArtifactService {
         if (game.getSpeakerUserID().equals(player.getUserID()) || "rollIxthianIgnoreSpeaker".equals(buttonID)) {
             rollIxthian(game, !game.isFowMode());
         } else {
-            SupportedLanguage lang = Lang.forCorrectChannel(player);
+            SupportedLanguage lang = Lang.of(player);
             Button ixthianButton = Buttons.green(
-                    "rollIxthianIgnoreSpeaker", Msg.of("agenda.ixthian.roll.button"), lang, PlanetEmojis.Mecatol);
+                    "rollIxthianIgnoreSpeaker", Msg.of("agenda.ballot.roll.button"), lang, PlanetEmojis.Mecatol);
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getChannel(), Msg.of("agenda.ixthian.rollAnyway"), lang, game, List.of(ixthianButton));
+                    event.getChannel(), Msg.of("agenda.ixthian.rollAnyway"), lang, List.of(ixthianButton));
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -91,9 +90,9 @@ public class IxthianArtifactService {
 
         int sec = drumrollSeconds();
         if (publish && !game.isFowMode()) {
-            DrumrollService.doDrumrollMirrored(chan, gameMsg, sec, onCompletion, partyChan, watchMsg);
+            DrumrollService.doDrumrollMirrored(chan, gameMsg, Lang.of(game), sec, onCompletion, partyChan, watchMsg);
         } else {
-            DrumrollService.doDrumroll(chan, gameMsg, sec, onCompletion);
+            DrumrollService.doDrumroll(chan, gameMsg, Lang.of(game), sec, onCompletion);
         }
     }
 
@@ -104,17 +103,17 @@ public class IxthianArtifactService {
     private String resultMessage(Game game, Die result, boolean heartUsed, SupportedLanguage lang) {
         String icons = result.isSuccess() ^ heartUsed ? techs : booms;
         Msg msg = Msg.of("agenda.ixthian.result")
-                .with("heart", heartUsed ? "yes" : "no")
-                .with("die", Arg.raw(result.getGreenDieIfSuccessOrRedDieIfFailure()))
-                .with("legacy", game.isTwilightsFallMode() ? "yes" : "no")
-                .with("icons", Arg.raw(icons));
+                .with("heart", Arg.yesNo(heartUsed))
+                .with("die", result.getGreenDieIfSuccessOrRedDieIfFailure())
+                .with("legacy", Arg.yesNo(game.isTwilightsFallMode()))
+                .with("icons", icons);
         return msg.build(lang);
     }
 
     private String watchPartyMessage(Game game, Die result, boolean heartUsed) {
         Msg msg = Msg.of("agenda.ixthian.watchParty")
-                .with("game", Arg.raw(game.getName()))
-                .with("result", Arg.raw(resultMessage(game, result, heartUsed, SupportedLanguage.EN)));
+                .with("game", game.getName())
+                .with("result", resultMessage(game, result, heartUsed, SupportedLanguage.EN));
         return msg.build(SupportedLanguage.EN);
     }
 
@@ -137,7 +136,7 @@ public class IxthianArtifactService {
             Player heartPlayer = HeartOfIxthService.getHeartOfIxthPlayer(game, true);
             String buttonID = heartPlayer.factionButtonChecker() + "resolveIxthian_" + result.getResult();
             buttonID += publish ? "_publish" : "";
-            SupportedLanguage lang = Lang.forCorrectChannel(heartPlayer);
+            SupportedLanguage lang = Lang.of(heartPlayer);
             Button good = Buttons.green(
                     buttonID, Msg.of("agenda.ixthian.getTechnology.button"), lang, TechEmojis.PropulsionTech);
             Button bad = Buttons.red(buttonID, Msg.of("agenda.ixthian.explode.button"), lang, MiscEmojis.DoubleBoom);
@@ -146,9 +145,7 @@ public class IxthianArtifactService {
             String rolled = HEADING_PREFIX_PATTERN
                     .matcher(resultMessage(game, result, false, lang))
                     .replaceFirst("");
-            Msg msg = Msg.of("agenda.ixthian.heartOffer")
-                    .with("result", Arg.raw(rolled))
-                    .with("player", Arg.player(heartPlayer, PlayerForm.REPRESENTATION));
+            Msg msg = Msg.of("agenda.ixthian.heartOffer").with("result", rolled).withPlayer(heartPlayer);
             MessageHelper.sendMessageToCorrectChannelWithButtons(heartPlayer, msg, buttons);
 
             if (game.isFowMode()) {
@@ -156,9 +153,8 @@ public class IxthianArtifactService {
             } else if (publish && partyChan != null) {
                 MessageHelper.sendMessageToChannel(
                         partyChan,
-                        Msg.of("agenda.ixthian.decidingWatchParty").with("game", Arg.raw(game.getName())),
-                        SupportedLanguage.EN,
-                        game);
+                        Msg.of("agenda.ixthian.decidingWatchParty").with("game", game.getName()),
+                        SupportedLanguage.EN);
             }
         }
     }
@@ -188,7 +184,7 @@ public class IxthianArtifactService {
                 } else {
                     MessageHelper.sendMessageToChannelWithButton(
                             p.getCorrectChannel(),
-                            Msg.of("agenda.ixthian.getTechnologies").build(Lang.forCorrectChannel(p)),
+                            Msg.of("agenda.ixthian.getTechnologies").build(Lang.of(p)),
                             Buttons.GET_A_TECH);
                 }
             }
@@ -208,9 +204,7 @@ public class IxthianArtifactService {
         List<Button> buttons = ButtonHelper.getGainCCButtons(player);
         MessageHelper.sendMessageToCorrectChannelWithButtons(
                 player,
-                Msg.of("agenda.ixthian.propagation")
-                        .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
-                        .with("tokens", Arg.raw(player.getCCRepresentation())),
+                Msg.of("agenda.ixthian.propagation").withPlayer(player).with("tokens", player.getCCRepresentation()),
                 buttons);
         game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
     }

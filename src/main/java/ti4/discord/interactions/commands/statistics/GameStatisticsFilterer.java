@@ -198,7 +198,7 @@ public class GameStatisticsFilterer {
         } catch (Exception e) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.gameStatisticsFilterer.unableParseDateUseFormat")
+                    Msg.of("stats.gameStatisticsFilterer.unableParseDateUseFormat")
                             .with("startedAfterDate", String.valueOf(startedAfterDate))
                             .build(Lang.of(event, null)));
             return null;

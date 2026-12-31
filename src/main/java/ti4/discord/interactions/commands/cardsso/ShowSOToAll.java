@@ -54,7 +54,7 @@ class ShowSOToAll extends GameStateSubcommand {
                 && event.getOption(Constants.ONLY_PHASE).getAsBoolean();
         if (soID == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.secretRetry").build(player.getGame()));
+                    event, Msg.of("common.noSuchSecretObjectiveId").build(player.getGame()));
             return;
         }
 

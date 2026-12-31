@@ -22,6 +22,7 @@ import ti4.helpers.settingsFramework.menus.DraftSystemSettings;
 import ti4.helpers.settingsFramework.menus.FactionDraftableSettings;
 import ti4.helpers.settingsFramework.menus.SettingsMenu;
 import ti4.helpers.settingsFramework.menus.SourceSettings;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -34,6 +35,7 @@ import ti4.model.Source.ComponentSource;
 import ti4.service.draft.DraftButtonService;
 import ti4.service.draft.DraftChoice;
 import ti4.service.draft.DraftManager;
+import ti4.service.draft.DraftMessages;
 import ti4.service.draft.DraftableType;
 import ti4.service.draft.PlayerSetupState;
 import ti4.service.emoji.MiscEmojis;
@@ -255,7 +257,7 @@ public class FactionDraftable extends SinglePickDraftable {
 
             return DraftButtonService.DELETE_MESSAGE;
         } else {
-            return "Unknown button action: " + buttonId;
+            return DraftMessages.unknownButton(draftManager, buttonId);
         }
 
         return null;
@@ -308,7 +310,9 @@ public class FactionDraftable extends SinglePickDraftable {
         List<String> keleresPlayers = draftManager.getPlayersWithChoiceKey(TYPE, "keleresm");
         if (!keleresPlayers.isEmpty() && keleresFlavor == null) {
             Player player = draftManager.getGame().getPlayer(keleresPlayers.getFirst());
-            return "Waiting for " + player.getPing() + " to choose a Keleres flavor.";
+            return Msg.of("setup.draft.problem.waitingKeleres")
+                    .with("player", player.getPing())
+                    .build(player);
         }
         return null;
     }
@@ -358,8 +362,10 @@ public class FactionDraftable extends SinglePickDraftable {
     public String validateState(DraftManager draftManager) {
         int numPlayers = draftManager.getPlayerStates().size();
         if (draftFactions.size() < numPlayers) {
-            return "Number of factions (" + draftFactions.size() + ") is less than number of players (" + numPlayers
-                    + "). Add more factions with `/draft faction add`.";
+            return Msg.of("setup.draft.problem.fewFactions")
+                    .with("count", draftFactions.size())
+                    .with("players", numPlayers)
+                    .build(draftManager.getGame());
         }
 
         // Ensure all factions in draftFactions are valid
@@ -367,8 +373,9 @@ public class FactionDraftable extends SinglePickDraftable {
         for (String factionAlias : draftFactions) {
             FactionModel faction = Mapper.getFaction(factionAlias);
             if (faction == null) {
-                return "Unknown faction in draftFactions: " + factionAlias
-                        + ". Remove it with `/draft faction remove`.";
+                return Msg.of("setup.draft.problem.unknownFaction")
+                        .with("faction", factionAlias)
+                        .build(draftManager.getGame());
             }
 
             if (factionAlias.contains("keleres")) {
@@ -376,16 +383,18 @@ public class FactionDraftable extends SinglePickDraftable {
             }
 
             if (distinctFactions.contains(factionAlias)) {
-                return "Duplicate faction alias in draftFactions: " + factionAlias
-                        + ". Remove it with `/draft faction remove`.";
+                return Msg.of("setup.draft.problem.duplicateFaction")
+                        .with("faction", factionAlias)
+                        .build(draftManager.getGame());
             }
             distinctFactions.add(factionAlias);
         }
 
         if (keleresFlavor != null) {
             if (!keleresFlavors.contains(keleresFlavor)) {
-                return "Unknown keleres flavor: " + keleresFlavor
-                        + ". Fix it with `/draft faction set_keleres_flavor`.";
+                return Msg.of("setup.draft.problem.unknownKeleres")
+                        .with("flavor", keleresFlavor)
+                        .build(draftManager.getGame());
             }
         }
 
@@ -395,11 +404,11 @@ public class FactionDraftable extends SinglePickDraftable {
     @Override
     public String applySetupMenuChoices(GenericInteractionCreateEvent event, SettingsMenu menu) {
         if (!(menu instanceof DraftSystemSettings draftSystemSettings)) {
-            return "Error: Could not find parent draft system settings.";
+            return DraftMessages.missingSettings(event);
         }
         Game game = draftSystemSettings.getGame();
         if (game == null) {
-            return "Error: Could not find game instance.";
+            return DraftMessages.missingGame(event);
         }
         FactionDraftableSettings factionSettings = draftSystemSettings.getFactionSettings();
         SourceSettings sourceSettings = draftSystemSettings.getSourceSettings();
@@ -451,10 +460,14 @@ public class FactionDraftable extends SinglePickDraftable {
                 buttons.add(button);
                 summarizeFlavors.add(getKeleresSummaryString(flavorFaction));
             }
-            message = "*Hrrnnggh*\n" + player.getPing() + " "
-                    + Msg.of("setup.draft.keleres.any").build(draftManager.getGame());
+            message = Msg.of("setup.draft.keleres.prompt")
+                    .with("player", player.getPing())
+                    .with("choice", Msg.of("setup.draft.keleres.any"))
+                    .build(draftManager.getGame());
         } else {
-            message = player.getPing() + Msg.of("setup.draft.keleres.choose").build(draftManager.getGame());
+            message = Msg.of("setup.draft.keleres.choose")
+                    .with("player", player.getPing())
+                    .build(draftManager.getGame());
         }
 
         message += "\n\n" + String.join("\n\n", summarizeFlavors);
@@ -507,8 +520,9 @@ public class FactionDraftable extends SinglePickDraftable {
                     .toList();
             MessageHelper.sendMessageToChannelWithEmbeds(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged() + " "
-                            + Msg.of("setup.milty.queue.factions").build(player),
+                    Msg.of("setup.milty.queue.factions")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(player),
                     embeds);
             Game game = player.getGame();
             if (!game.isTwilightsFallMode() && game.isThundersEdge()) {
@@ -526,8 +540,9 @@ public class FactionDraftable extends SinglePickDraftable {
                 if (!teEmbeds.isEmpty()) {
                     MessageHelper.sendMessageToChannelWithEmbeds(
                             player.getCardsInfoThread(),
-                            player.getRepresentationUnfogged()
-                                    + Msg.of("setup.milty.queue.breakthroughs").build(game),
+                            Msg.of("setup.milty.queue.breakthroughs")
+                                    .withPlayer(player, PlayerForm.UNFOGGED)
+                                    .build(game),
                             teEmbeds);
                 }
             }

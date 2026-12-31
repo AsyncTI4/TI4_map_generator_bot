@@ -97,7 +97,7 @@ class SearchWinningPath extends Subcommand {
         List<Criterion> searchedPath = getSearchedPath(event);
         if (searchedPath.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.searchWinningPath.setAtLeastOnePart").build(Lang.of(event, null)));
+                    event, Msg.of("command.searchWinningPath.setAtLeastOnePart").build(Lang.of(event, null)));
             return;
         }
 
@@ -132,7 +132,7 @@ class SearchWinningPath extends Subcommand {
 
         MessageHelper.sendMessageToThread(
                 event.getChannel(),
-                Msg.of("common.searchWinningPath.winningPathGames"),
+                Msg.of("command.searchWinningPath.winningPathGames"),
                 Lang.of(event, null),
                 sb.toString());
     }

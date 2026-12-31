@@ -23,7 +23,7 @@ public class SpawnFracture extends GameStateSubcommand {
         Player player = CommandHelper.getPlayerFromEvent(game, event);
         if (player == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.playerLookup").build(game));
+                    event, Msg.of("common.playerCouldNotFound").build(game));
             return;
         }
 

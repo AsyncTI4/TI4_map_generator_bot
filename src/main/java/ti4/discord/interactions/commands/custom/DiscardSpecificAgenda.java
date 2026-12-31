@@ -25,10 +25,10 @@ class DiscardSpecificAgenda extends GameStateSubcommand {
                 game.discardSpecificAgenda(event.getOption(Constants.AGENDA_ID).getAsString());
         if (removed) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.agendaDiscard").build(game));
+                    event.getChannel(), Msg.of("game.agendaDiscardedGameDeck").build(game));
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.agendaMissing").build(game));
+                    event.getChannel(), Msg.of("game.agendaNotFoundGameDeck").build(game));
         }
     }
 

@@ -330,7 +330,8 @@ public class MiltyDraftManager {
                         .queue(Consumers.nop(), BotLogger::catchRestError);
             } else {
                 event.getMessageChannel()
-                        .sendMessage(Msg.of("setup.draft.fail").build(game))
+                        .sendMessage(Msg.of("common.revealSpecificEvent.somethingWentWrong")
+                                .build(game))
                         .queue(Consumers.nop(), BotLogger::catchRestError);
             }
             return false;
@@ -350,7 +351,10 @@ public class MiltyDraftManager {
             case "slice" -> draftSlice(Lang.of(game), userId, item);
             case "faction" -> draftFaction(Lang.of(game), userId, item);
             case "order" -> draftSpeakerOrder(Lang.of(game), userId, item);
-            default -> "Error parsing milty button press: " + buttonID;
+            default ->
+                Msg.of("setup.draft.problem.miltyButton")
+                        .with("button", buttonID)
+                        .build(game);
         };
 
         // Oopsiedoops
@@ -369,34 +373,32 @@ public class MiltyDraftManager {
         MiltyDraftEventRecorder.recordPick(game, player, category, item, pickSource(auto, force, queue));
 
         // Send success message
-        String middle = " " + Msg.of("setup.draft.pick").build(game) + " ";
-        if (auto) middle = " " + Msg.of("setup.draft.auto").build(game) + " ";
-        if (force) middle = " " + Msg.of("setup.draft.force").build(game) + " ";
-        if (queue) middle = " " + Msg.of("setup.draft.queue").build(game) + " ";
+        Msg announcement = Msg.of("setup.draft.announcePick")
+                .with("player", player.getPing())
+                .with("how", queue ? "queue" : force ? "force" : auto ? "auto" : "other");
         try {
-            String drafted = player.getPing() + middle
-                    + switch (category) {
-                        case "slice" ->
-                            Msg.of("setup.draft.slice").with("id", item).build(game);
-                        case "faction" ->
-                            DraftMessages.factionName(
-                                    item,
-                                    Mapper.getFaction(item).getFactionTitle().replace("Keleres - Mentak", "Keleres"),
-                                    Lang.of(game));
-                        case "order" ->
-                            Lang.of(game).isEnglish()
-                                    ? StringHelper.ordinal(Integer.parseInt(item)) + " pick"
-                                    : Msg.of("setup.draft.order")
-                                            .with("id", item)
-                                            .build(game);
-                        default -> "Error parsing milty button press: " + buttonID;
-                    }
-                    + "!";
-            MessageHelper.sendMessageToChannel(mainGameChannel, drafted);
+            String pick = switch (category) {
+                case "slice" -> Msg.of("setup.draft.slice").with("id", item).build(game);
+                case "faction" ->
+                    DraftMessages.factionName(
+                            item,
+                            Mapper.getFaction(item).getFactionTitle().replace("Keleres - Mentak", "Keleres"),
+                            Lang.of(game));
+                case "order" ->
+                    Lang.of(game).isEnglish()
+                            ? StringHelper.ordinal(Integer.parseInt(item)) + " pick"
+                            : Msg.of("setup.draft.order").with("id", item).build(game);
+                default ->
+                    Msg.of("setup.draft.problem.miltyButton")
+                            .with("button", buttonID)
+                            .build(game);
+            };
+            MessageHelper.sendMessageToChannel(
+                    mainGameChannel, announcement.with("pick", pick).build(game));
         } catch (Exception e) {
             // Shouldn't get errors here, but fallback to a boring message
-            String drafted = player.getPing() + middle + item;
-            MessageHelper.sendMessageToChannel(mainGameChannel, drafted);
+            MessageHelper.sendMessageToChannel(
+                    mainGameChannel, announcement.with("pick", item).build(game));
         }
 
         if ("faction".equals(category) && item.contains("keleres")) {
@@ -441,14 +443,15 @@ public class MiltyDraftManager {
                     && player != nextDrafter) {
                 MessageHelper.sendMessageToChannel(
                         player.getCardsInfoThread(),
-                        player.getRepresentation() + " "
-                                + Msg.of("setup.draft.offer").build(game),
+                        Msg.of("setup.draft.offer").withPlayer(player).build(game),
                         getQueueButtons(player, game));
             }
         } else {
             MessageHelper.sendMessageToChannel(
                     mainGameChannel,
-                    game.getPing() + " " + Msg.of("setup.draft.finished").build(game));
+                    Msg.of("setup.draft.finished")
+                            .with("players", game.getPing())
+                            .build(game));
             mapChanged |= FinishDraftService.finishDraft(event, this, game);
             game.updateActivePlayer(null);
         }

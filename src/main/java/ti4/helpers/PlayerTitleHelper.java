@@ -9,7 +9,9 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.service.statistics.StatisticsOptInOutService;
 import ti4.settings.users.UserSettingsManager;
@@ -19,9 +21,8 @@ public class PlayerTitleHelper {
 
     public static void offerEveryoneTitlePossibilities(Game game) {
         for (Player player : game.getRealAndEliminatedPlayers()) {
-            String msg = Msg.of("common.playerTitle.invitation")
-                    .with("player", player.getRepresentation())
-                    .build(game);
+            String msg =
+                    Msg.of("common.playerTitle.invitation").withPlayer(player).build(game);
             List<Button> buttons = new ArrayList<>();
             // buttons.add(Buttons.green("bestowTitleStep1_Life Of The Table", "Life Of The Table"));
             buttons.add(Buttons.green("bestowTitleStep1_Fun To Be Around", titleLabel(game, "Fun To Be Around")));
@@ -48,7 +49,7 @@ public class PlayerTitleHelper {
             buttons.add(Buttons.blue("bestowTitleStep1_Shard Fumbler", titleLabel(game, "Shard Fumbler")));
             buttons.add(Buttons.blue("bestowTitleStep1_Rules Master", titleLabel(game, "Rules Master")));
             buttons.add(Buttons.blue("bestowTitleStep1_Loose Cannon", titleLabel(game, "Loose Cannon")));
-            buttons.add(Buttons.gray("bestowTitleStep1_Observer", "Observer"));
+            buttons.add(Buttons.gray("bestowTitleStep1_Observer", titleLabel(game, "Observer")));
 
             buttons.add(Buttons.red("bestowTitleStep1_A Sneaky One", titleLabel(game, "A Sneaky One")));
             buttons.add(Buttons.red("bestowTitleStep1_You Made Me Mad", titleLabel(game, "You Made Me Mad")));
@@ -69,15 +70,13 @@ public class PlayerTitleHelper {
             var userSettings = UserSettingsManager.get(player.getUserID());
             if (!userSettings.isHasIndicatedStatPreferences()) {
                 buttons = StatisticsOptInOutService.getOptInButtons(game, player);
-                msg = Msg.of("common.playerTitle.permission")
-                        .with("player", player.getRepresentation())
-                        .build(game);
+                msg = Msg.of("common.playerTitle.permission").withPlayer(player).build(game);
                 MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg);
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
                         Msg.of("common.playerTitle.submitDecisionTheseButtons").build(game),
                         buttons);
-            } else {
+            } else if (Lang.of(game).isEnglish()) {
                 msg = Msg.of("common.playerTitle.statistics").build(game);
                 MessageHelper.sendMessageToChannel(player.getCardsInfoThread(), msg);
             }
@@ -89,7 +88,7 @@ public class PlayerTitleHelper {
             Game game, Player player, ButtonInteractionEvent event, String buttonID) {
         String title = buttonID.split("_")[1];
         String msg = Msg.of("common.playerTitle.recipient")
-                .with("player", player.getRepresentation())
+                .withPlayer(player)
                 .with("title", titleLabel(game, title))
                 .build(game);
         List<Button> buttons = new ArrayList<>();
@@ -112,7 +111,7 @@ public class PlayerTitleHelper {
         String faction = buttonID.split("_")[2];
         Player p2 = game.getPlayerFromColorOrFaction(faction);
         String msg = Msg.of("common.playerTitle.received")
-                .with("player", p2.getRepresentation())
+                .withPlayer(p2)
                 .with("title", titleLabel(game, title))
                 .build(game);
         String titles = game.getStoredValue("TitlesFor" + p2.getUserID());
@@ -129,6 +128,10 @@ public class PlayerTitleHelper {
     }
 
     static String titleLabel(Game game, String title) {
+        return titleLabel(Lang.of(game), title);
+    }
+
+    static String titleLabel(SupportedLanguage language, String title) {
         Msg label = switch (title) {
             case "Fun To Be Around" -> Msg.of("common.playerTitle.funBeAround.button");
             case "Trustworthy To A Fault" -> Msg.of("common.playerTitle.trustworthyFault.button");
@@ -152,8 +155,14 @@ public class PlayerTitleHelper {
             case "A Warlord" -> Msg.of("common.playerTitle.warlord.button");
             case "Word Breaker" -> Msg.of("common.playerTitle.wordBreaker.button");
             case "One To Be Feared" -> Msg.of("common.playerTitle.oneBeFeared.button");
+            case "Observer" -> Msg.of("common.playerTitle.observer.button");
+            case "Life Of The Table" -> Msg.of("common.playerTitle.lifeOfTable");
+            case "Lightning Fast" -> Msg.of("common.playerTitle.lightningFast");
+            case "A Master Diplomat" -> Msg.of("common.playerTitle.masterDiplomat");
+            case "Space Risker" -> Msg.of("common.playerTitle.spaceRisker");
+            case "Spice Bringer" -> Msg.of("common.playerTitle.spiceBringer");
             default -> null;
         };
-        return label == null ? title : label.build(game);
+        return label == null ? title : label.build(language);
     }
 }

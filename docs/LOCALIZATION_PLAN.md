@@ -20,12 +20,12 @@ Sources: six read-only surveys of `master` (message pipeline, components, slash 
 - Search and autocomplete that accept Cyrillic input.
 
 **Out of v1, possibly for good:**
-- All homebrew content: about 6,460 of about 8,062 data entries (about 80%), and about 1.07M characters of rules text. Homebrew authors can opt in later with their own overlay files.
-- Faction lore, quotes and flavour text (about 239k official characters). It adds nothing to play and has the highest copyright exposure.
+- All other homebrew content: about 6,460 of about 8,062 data entries (about 80%), and about 1.07M characters of rules text. Homebrew authors can opt in later with their own overlay files. Exception (2026-12-26): Discordant Stars, Uncharted Space and Absol's agendas have published Russian print files. Their names and rules text live in `homebrew_*.json` overlays next to the official `component-names.json`. A Russian name shared with an official component always resolves to the official one. Where the printed Russian card has different rules than the bot's component, only the name is translated. Absol's relics, technologies and units have no Russian print file: they reuse the official Russian name and keep English rules text. Homebrew message flows stay English.
+- Our own translations of lore, quotes and flavour text (about 239k official characters). It adds nothing to play. The official Russian lore is included since 2026-12-28: the translator gave the project the official translations, and they come from the Russian reference workbook. Card, planet and event texts are in the overlays' `flavorText` fields, faction lore and quotes in `lore` and `quotes`. The workbook has no Russian lore for the Council Keleres, Last Bastion, Deepwrought Scholarate, Firmament and Ral Nel, and only a short one for the Crimson Rebellion. Nothing displays faction lore, quotes or event flavour text yet, so the website export leaves them out.
 - Channel and thread names (§3.9).
 - Admin, bothelper, developer and testbed output, `BotLogger` output and bot presence strings.
 - Pre-rendered art with English baked in: tiles, `strat_cards`, `hover_images`, `quick_reference`, and the 1,208 `imageURL` card scans.
-- Localized website (asyncti4.com) payloads. New exports carry ids, not names, so the site can localize later.
+- Localized website (asyncti4.com) payloads. The web data carries ids and the game's language, and the site translates itself from `translationsRu.ts` ([WEBSITE_INTEGRATION.md](../WEBSITE_INTEGRATION.md#translated-game-data)).
 - Games with AI seats. These stay English until the AI branch stops matching English labels.
 - Typed text commands (whisper `to<color> `, `endofround`, `[DELETE]`). These stay English and `/help` says so (§3.9).
 
@@ -112,7 +112,7 @@ Rules:
 - **Works without a Spring context.** Plain JUnit tests, static initializers and early startup run before the context exists (`SpringContext.getBean` throws `ApplicationContext not initialized`). `Texts.getBean()` returns the Spring `Texts` bean when `SpringContext.isInitialized()`. Otherwise it returns a single lazily built `Texts` around a source from `IcuMessageSources.create()`, the same factory the bean uses, so the two cannot drift apart. `TextsFallbackParityTest` checks that both render the same text. Tests need no Spring.
 - **The ICU4J jar is about 14 MB** (icu4j 74.2 is 14.3 MB; open question 9).
 - **Bundle files.** All are UTF-8 `.properties` files. Spring reads the message bundles with `setDefaultEncoding("UTF-8")`; JDA reads `commands*.properties` through `java.util.ResourceBundle`, which is UTF-8 by default on Java 9+.
-  - `src/main/resources/i18n/messages/<area>.properties` and `<area>_ru.properties`, one pair per area: `common`, `turn`, `scs`, `tactical`, `combat`, `ac`, `explore`, `status`, `agenda`, `transaction`, `setup`, `fow`, `cron`, `button`. Each area is one basename (`i18n/messages/ac`, ...).
+  - `src/main/resources/i18n/messages/<area>.properties` and `<area>_ru.properties`, one pair per area: `common`, `turn`, `scs`, `tactical`, `combat`, `ac`, `explore`, `status`, `agenda`, `transaction`, `setup`, `fow`, `cron`, `cardsinfo`, `faction`, `leader`, `tech`, `planet`, `map`, `game`, `tf`, `homebrew`, `stats`, `command`. Each area is one basename (`i18n/messages/ac`, ...).
   - `src/main/resources/i18n/image.properties` and `image_ru.properties` hold drawn labels (basename `i18n/image`).
   - `src/main/resources/i18n/data_vocab.properties` and `data_vocab_ru.properties` hold the phase, window, target and type vocabulary (basename `i18n/data_vocab`).
   - `src/main/resources/i18n/commands.properties` and `commands_ru.properties` hold slash-command metadata. JDA reads them directly (§3.8). They are **not** a `MessageSource` basename.
@@ -160,9 +160,9 @@ Rules:
 - Localized display goes through `LocalizedText.name(model, lang)`, `shortName(...)` and `field(model, "text", lang)`, each falling back to English per field. The models' `getRepresentation*` and `getRepresentationEmbed` methods get `Lang` overloads.
 - English text hard-coded in model Java moves to bundle keys: the Starflare override at `ActionCardModel.java:75`, and the `**Type:** *Target*` format in `AgendaModel`.
 - Semi-enum values (`phase`, `window`, `target`, `type`) have only a few dozen distinct values (`For/Against` 284 times, `Elect Player` 139), so `data_vocab` translates each once.
-- Order: names and short names first, then rules text, then vocab. Lore is excluded.
+- Order: names and short names first, then rules text, then vocab. Lore comes last, and only from the official translation.
 - Full translated names come directly from the overlays when they identify a single component. Russian nicknames go in a new `alias/ru/*.properties`, never in the English alias files.
-- **Faction names** get a localized display name in messages and images, like any other component. They stay English wherever they are part of a channel or thread name, a colour, a stats key or a ping lookup (open question 15).
+- **Faction names** get a localized display name in messages and images, like any other component. They stay English wherever they are part of a channel name, a colour, a stats key or a ping lookup (open question 15).
 
 ### 3.7 Rendering and fonts
 
@@ -196,10 +196,11 @@ Several Discord object names are lookup keys today. Localizing them would break 
 - Embed titles: `RevealPublicObjectiveService.java:59-69` unpins by matching `embed.getTitle().contains("__**"+englishName+"**__")`.
 
 Decision for v1:
-- All channel and thread names stay English, built from ids and English names only. This includes titles players see ("Cards Info-", "Draft Bag-", "Drafted Components", "Stack Trace").
-- The SC and combat thread builders take the English model name explicitly, never a localized one.
+- The first version kept all channel and thread names English. Since 2026-12-27 the actions channel (`<game>-действия`) and the game threads follow the game's language: bot map, cards info, draft bag, drafted components, undo log, new players, strategy cards, combat and the fog threads. Their words live in `DiscordLanguageConstants`.
+- `GameThreadNames`, `CombatThreadNames`, `StrategyCardThreads` and `ActionsChannelNames` are the only places that build or recognise these names. Lookups for one game use its language. Checks that only see a name accept every language, because games in different languages share the bot.
+- Still English: other channels, the `-private` ending (the fog checks read it), colors in fog thread names, homebrew names without a translation, and staff threads such as "Stack Trace".
+- Callers still pass an English strategy card key; `StrategyCardThreads` finds the card and uses its localized name.
 - The objective unpin matches on a stored message id (or a footer id) instead of the title. This is in Phase 0A.
-- Localized thread display names with id-based lookup are a later option (open question 13).
 
 Other fixed text that stays language-neutral:
 - Markers embedded in message content and read back later: the reaction marker `LAZAX_MINIGAME_SUBSCRIPTION_MARKER` (`LazaxMinigameReactionListener.java:54`, one of about 120 reaction-related call sites), `USER_SUMMARY_PREFIX` (`AndcatReferenceCardsMessageHelper.java:233`), and `CONTENT_PREFIX` (`MegagameTradablesPanel.java:316`). These move into a language-neutral marker or into stored message ids.
@@ -301,7 +302,7 @@ ac.played={player}: сыграна карта действия «{card}».
 // before
 Buttons.red("sabotage_ac_" + actionCardTitle + "_" + faction, "Cancel Action Card With Sabotage", MiscEmojis.Sabotage);
 // after: the id carries the model id, never the title; the label is a key
-Buttons.red("sabotage_ac_" + acId + "_" + faction, Msg.of("button.ac.cancelWithSabotage"), Lang.of(game), MiscEmojis.Sabotage);
+Buttons.red("sabotage_ac_" + acId + "_" + faction, Msg.of("ac.sabotage.cancelWithSabotage.button"), game, MiscEmojis.Sabotage);
 ```
 
 Static constants become factory methods: `Buttons.DONE_DELETE_BUTTONS` becomes `Buttons.doneDeleteButtons(lang)`. The old constant is `@Deprecated` until nothing uses it. When `makeButton` truncates, it logs the key and the language.
@@ -312,7 +313,7 @@ Static constants become factory methods: `Buttons.DONE_DELETE_BUTTONS` becomes `
 // before
 player.getRepresentationUnfogged() + ", you drew " + StringHelper.pluralize(n, "card")
 // after
-Msg.of("ac.drew").with("player", Arg.player(player)).with("count", Arg.count(n))
+Msg.of("ac.drew").with("player", Arg.player(player)).with("count", n)
 // ac.drew={player}, you drew {count, plural, one{# card} other{# cards}}.
 // ac.drew (ru)={player}: взято {count, plural, one{# карта} few{# карты} many{# карт} other{# карты}}.
 ```
@@ -552,9 +553,9 @@ Tasks:
    8. status phase and scoring;
    9. agenda voting (За/Против, Elect Player);
    10. transactions (`TransactionHelper`);
-   11. cards-info thread headers (the thread names stay English, §3.9).
+   11. cards-info thread headers (for the thread names see §3.9).
 2. Start with the files that build the most buttons: `ButtonHelper.java` 282, `ActionCardHelper.java` 250, `StartCombatService.java` 182, `ButtonHelperFactionSpecific.java` 142, `PlayStrategyCardService.java` 124, `TransactionHelper.java` 111.
-3. Turn the static `Buttons` constants these flows use into factory methods. Replace `pluralize` with `Plural`, and `%.Nf` with `Arg.number`, in migrated files. Add a localized FoW placeholder.
+3. Turn the static `Buttons` constants these flows use into factory methods. Replace `pluralize` with `Plural`, and pass `%.Nf` values as plain numbers, in migrated files. Add a localized FoW placeholder.
 4. Translate the `common.*` keys (Done, Decline, Yes/No, pagination, errors) and the `image.*` labels.
 5. Add a Russian appendix to `BOT_MESSAGE_STYLING.md` and `docs/i18n/GLOSSARY_ru.md` (§7).
 6. Re-measure the AI branch's English label dependencies. Players can select Russian on any server. Games with AI seats are forced to `en`.
@@ -604,7 +605,7 @@ Exit criteria:
 ### Phase 3: Rules text and the long tail, by ratchet (ongoing)
 
 Tasks:
-1. Official rules-text overlays (base, PoK and codices, about 132k characters), subject to licensing.
+1. Official rules-text overlays (base, PoK and codices, about 132k characters). Permission recorded 2026-12-18; the text is imported from the Russian reference workbook into the overlays' text fields, matched by Russian name. Done: action cards (window and effect), public and secret objectives, agendas, promissory notes, exploration and relics, generic and unit upgrade technologies, strategy cards, and faction text (abilities, leaders, faction technologies, unit abilities, breakthroughs; Twilight's Fall leader text has no row and stays English).
 2. Migrate packages in order of the measured leak counter: faction handlers, draft and setup, Components V2 panels, the remaining cron messages, modals, and the remaining ephemerals.
 3. Optional per-language term lists for `RulesLinkInjector`.
 4. Website: `website/AsyncTi4WebsiteHelper.java` and `spring/api/webdata/FogWebDataService.java` export ids alongside or instead of names, and localized payloads follow.
@@ -624,13 +625,13 @@ Exit criteria:
 
 1. Add the English sentence to the area bundle, e.g. `i18n/messages/ac.properties`: `ac.played={player} played the action card _{card}_.` Use named arguments and ICU plurals for counts. **Write apostrophes as `''`.**
 2. Send it with `MessageHelper.sendMessageToChannel(channel, Msg.of("ac.played").with(...), game)`. Use `Msg` with a `Player` destination for private surfaces.
-3. Pass players only as `Arg.player(...)`, components only as `Arg.model(...)`, and decimals only as `Arg.number(...)`.
+3. Pass players only as `Arg.player(...)`, components only as `Arg.model(...)`, and decimals as plain numbers.
 4. **Do not edit `*_ru.properties`.** A missing Russian key falls back to English and appears in the coverage report. It does not fail the build.
 5. Outside migrated packages, plain English literals are still allowed. Inside a migrated package (listed in `src/test/resources/i18n-ratchet.txt`), the ratchet fails if you add a literal argument to `MessageHelper.send*` or `Buttons.*`.
 6. Rules for everyone, to be added to AGENTS.md:
    - never put display text in a custom_id or select value;
    - never branch on `getLabel()`, `getContentRaw()` or an embed title;
-   - channel and thread names stay English and are built from English model names;
+   - game thread names come only from the name classes in §3.9;
    - keep `Constants` and default option names stable;
    - pass Game or Player explicitly inside `.queue()` callbacks and cron jobs;
    - use `Plural` for counts in migrated code;
@@ -644,6 +645,8 @@ All tests live in `src/test/java` and need no Spring context, like `SlashCommand
 | Test | Enforces | Fails build? |
 |---|---|---|
 | `BundleIntegrityTest` | Every pattern parses as ICU. Every ru key exists in en (no stale or typo keys). Placeholder names match per key. Russian `plural` blocks contain `one`, `few` and `many`. No empty values. **Apostrophes and braces**: a lone `'` next to a letter is flagged, and each pattern rendered with sample args must contain no stray quote characters or lost text. **One area per key**: no key in more than one `MessageSource` base file, and each key's prefix matches its area. `commands*` keys are checked separately | yes |
+| `MessageKeyHygieneTest` | The same English text appears under one key per kind (label, sentence, modal title and so on) unless listed in `duplicate_text_allowlist.txt`; no key section is named after a Java class or a catch-all | every PR |
+| `TranslationIntegrityTest` | The translation half of the bundle checks: every ru key exists in en, placeholder names match, Russian plurals have every form. `BundleIntegrityTest` only prints these | only with `-Plocalization-tests` |
 | `UsedKeysTest` | Scans source for literal keys in `Msg.of`. Each must exist in the en bundle. Unused en keys are reported | yes for missing, report for unused |
 | `MessageSourceUsageTest` | No call in `src/main/java` to `MessageSource.getMessage`, `ApplicationContext.getMessage` or `MessageSourceAccessor`. All bot text goes through `IcuMessageSource.format` | yes |
 | `TextsFallbackParityTest` | The Spring `Texts` bean and the no-context `Texts.getBean()` fallback use the same basenames and settings, and render the same output for sample keys in every language | yes |
@@ -664,10 +667,10 @@ All tests live in `src/test/java` and need no Spring context, like `SlashCommand
 
 - **Terminology.** Use the official Russian edition by Hobby World ("Сумерки Империи", including Prophecy of Kings) for component names and game terms, so players recognise their physical cards. Hobby Games lists the Russian Thunder's Edge expansion with Twilight's Fall and Codex components. [Russian product contents](https://hobbygames.ru/sumerki-imperii-chetvjortaja-redakcija-grozovoj-rubezh)
 - **Glossary.** Create `docs/i18n/GLOSSARY_ru.md`: a table of English term, `GLOSSARY.md` anchor, Russian term, source (Hobby World / community / bot) and notes. It covers abbreviations used in labels and images, such as TG, VP, CC, SC and AC (candidates ТГ, ПО, СК, to be agreed with the community). Add Russian terms only when players actually use them, matching the existing glossary rule.
-- **Licensing decision.** On 2026-12-09, the project requester confirmed permission to use the Russian localization. The English and Russian spreadsheets supplied for this work are the matching references for the component-name overlays. [English reference](https://docs.google.com/spreadsheets/d/11sQx8tPPItgQyUE4kyaM1SleYNOTSiPTSTwDJ1XKTxQ/edit) · [Russian reference](https://docs.google.com/spreadsheets/d/1Qid8xI1j6Z1GIlJ4jqOq0J-F16nTjTvBIPdbF-g/edit)
+- **Licensing decision.** On 2026-12-09, the project requester confirmed permission to use the Russian localization. The English and Russian spreadsheets supplied for this work are the matching references for the component-name overlays. [English reference](https://docs.google.com/spreadsheets/d/11sQx8tPPItgQyUE4kyaM1SleYNOTSiPTSTwDJ1XKTxQ/edit) · [Russian reference](https://docs.google.com/spreadsheets/d/1Qid8xI1j6Z1GIlJ4jqOq0J-F16nTj4nRjTvBIPdbF-g/edit)
   - The Russian workbook has an empty Breakthrough tab and lacks separate Twilight’s Fall tabs. Publisher examples verify the Last Bastion breakthrough and fourteen Twilight’s Fall component titles. For 33 more Twilight’s Fall abilities, the bot reuses a Russian ability or promissory note title where both the faction and English title match. These reused titles still need comparison with the printed cards. Other Twilight’s Fall technology names that duplicate an existing Russian technology need disambiguation for typed commands. [Thunder’s Edge rules, p. 8](https://hobbygames.ru/download/rules/sumerki-imperii-grozovoj-rubezh-rules.pdf#page=8) · [Twilight’s Fall rules, pp. 6 and 9](https://hobbygames.ru/download/rules/sumerki-imperii-grozovoj-rubezh-dop-rezhim.pdf#page=6)
   - Four additional leader titles come from community faction references. [The Nomad](https://twilight-imperium.fandom.com/ru/wiki/Кочевник) · [The Naalu Collective](https://twilight-imperium.fandom.com/ru/wiki/Клубок_Наалу) · [The Emirates of Hacan](https://twilight-imperium.fandom.com/ru/wiki/Хаканские_Эмираты)
-  - Names only is lower risk than full rules text. Lore is never translated.
+  - Names only is lower risk than full rules text. Lore is never translated by the bot's own translators.
   - Without permission, ship the bot's own translations of rules text, with recorded provenance.
 - **Style.** A Russian appendix to `BOT_MESSAGE_STYLING.md` covers:
   - gender-neutral subjects (`{player}: ...`, passive forms);
@@ -698,7 +701,7 @@ All tests live in `src/test/java` and need no Spring context, like `SlashCommand
 | Risk | Impact | Mitigation |
 |---|---|---|
 | Text used as logic: deleteButtons labels, votes or SC number parsed from labels, the damaged-retreat flag, `isTurnButtonMessage`, 21 content checks | Russian games silently skip production finalisation, command-token summaries and payments, retreat the wrong units, or leave stale TURN messages | Phase 0A lands before any translated string ships. A guard test keeps it fixed |
-| Names as keys: SC, combat and undo threads, `-actions` channel, objective unpin by embed title | Follow-up threads not found, objectives never unpinned | Names stay English (§3.9). Unpin by message id. Language locked after round 1 until 0A is done |
+| Names as keys: SC, combat and undo threads, `-actions` channel, objective unpin by embed title | Follow-up threads not found, objectives never unpinned | Names built and recognised in one place (§3.9). Unpin by message id. Language locked after round 1 until 0A is done |
 | Server-side rejection of localized commands | The bulk PUT fails silently and the guild keeps stale commands, or has none if new | Client-side rule mirror in the test, failure-callback alert, unlocalized retry, try per command |
 | Client-side throw during registration | The guild drops off the whitelist and the bot leaves, as in the 2026-09-20 incident | Try per command, extended `SlashCommandLimitsTest`, names stay English |
 | ICU apostrophe and brace escaping | English text loses apostrophes or text after a quote, breaking "byte-identical" output | `''` rule in the guide, `BundleIntegrityTest` apostrophe check, golden sends with apostrophes |
@@ -713,7 +716,7 @@ All tests live in `src/test/java` and need no Spring context, like `SlashCommand
 | Persisted English (fog labels, custom PO names, stats) | Render logic breaks, or mixed old and new text | Store ids and numbers, render at display time, stored prose frozen at write time (§3.10) |
 | Persistence: Postgres uses ddl-auto with no Flyway | Columns that break or go stale | Fresh column name with a DEFAULT, MAPPING_VERSION bump, load path that tolerates a missing key |
 | AI branch matches English labels and content (counts unverified, drifting) | AI seats stall in Russian games | Pin games with AI seats to `en`. Re-measure at Phase 1 |
-| Licensing of Hobby World and FFG text | Legal exposure in an open-source repo | Recorded decision first, names before text, lore excluded |
+| Licensing of Hobby World and FFG text | Legal exposure in an open-source repo | Recorded decision first, names before text, official translations supplied by their translator |
 | Translation drift and volunteer churn | Stale or missing Russian | English fallback, key rename on meaning change, hash staleness flags, coverage report, CODEOWNERS |
 | Phase 1 volume (1,500-3,000 keys) and a reviewer bottleneck | Beta stalls | Two or more reviewers, flow-by-flow PRs, ratchet so English keeps working meanwhile |
 | Partial translation feels broken | Bug reports, lost trust | Closed beta, high-traffic flows first, the leak metric, documented limitations (English art, homebrew, typed commands, long tail) |
@@ -728,7 +731,7 @@ All tests live in `src/test/java` and need no Spring context, like `SlashCommand
 ## 9. Open questions for the maintainer
 
 1. Do Russian players use the official Hobby World Russian component names at the table, or the English ones? This decides whether Phase 2 name overlays are wanted and how much pressure there is on label length.
-2. Component-name permission was recorded on 2026-12-09 (§7). Rules text belongs to Phase 3.
+2. Component-name permission was recorded on 2026-12-09 (§7), rules-text permission on 2026-12-18 (Phase 3), and on 2026-12-28 the project requester confirmed that the translator gave the project the official translations, flavour text included.
 3. Who are the first translators and the (at least two) reviewers? Is there a Russian community Discord server, and if so, is a guild default language wanted?
 4. Do official Russian editions of Thunder's Edge, Twilight's Fall and the codices exist? If not, where does that terminology come from?
 5. Who may set a game's language, and when? The proposal: the creator at setup, or anyone with game-options rights before round 1. After round 1, changes are only allowed once Phase 0A is done, and are announced. Is a permanent lock after round 1 preferred instead?
@@ -739,11 +742,11 @@ All tests live in `src/test/java` and need no Spring context, like `SlashCommand
 10. Translation tooling: plain PRs, or Weblate or Crowdin? Who owns the sync?
 11. Should Phase 0A ship now as a standalone refactor series, whether or not localization goes ahead?
 12. Discord localizes slash names for Russian clients. Keep default names and all internal identifiers stable.
-13. Channel and thread names: English forever (the v1 decision), or later localized display names with id-based lookup?
+13. Channel and thread names: answered on 2026-12-27, game threads and the actions channel follow the game's language (§3.9).
 14. Should typed text commands (whisper `to<color> `, `endofround`) accept Russian aliases such as `кому`, or stay English?
-15. Should faction names stay English everywhere, even when other component names are localized? They appear in thread names, colours, stats and pings.
+15. Should faction names stay English everywhere, even when other component names are localized? They appear in colours, stats and pings.
 16. Who receives the alert when Discord rejects a localized bulk command update, and through which channel?
 17. Cyrillic search: is ё/е folding enough, or is transliteration ("sabotazh") wanted too?
 18. ~~Should custom public objective saves migrate from English names to ids, or should dual-read stay for good?~~ Decided 2026-12-08: dual-read, migration deferred. Is all stored prose frozen in the language it was written in (the proposal), or should any of it be re-rendered?
 19. Number format: decimal comma in Russian output (the proposal)? Should all times move to Discord `<t:>` timestamps?
-20. What leak or coverage threshold opens Russian beyond the closed beta? Does the website need Russian at all?
+20. What leak or coverage threshold opens Russian beyond the closed beta? The website has its own Russian version.

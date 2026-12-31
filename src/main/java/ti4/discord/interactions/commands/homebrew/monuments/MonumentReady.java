@@ -24,7 +24,7 @@ class MonumentReady extends GameStateSubcommand {
         } else {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.monumentReady.doNotExhaustedMonumentBoard").build(getGame()));
+                    Msg.of("homebrew.monumentReady.doNotExhaustedMonumentBoard").build(getGame()));
         }
     }
 }

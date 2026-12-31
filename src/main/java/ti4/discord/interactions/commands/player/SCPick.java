@@ -16,6 +16,7 @@ import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.game.StartPhaseService;
@@ -41,7 +42,7 @@ class SCPick extends GameStateSubcommand {
         Collection<Player> activePlayers = game.getRealPlayers();
         if (activePlayers.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.activeMissing").build(game));
+                    event, Msg.of("command.noActivePlayersFound").build(game));
             return;
         }
 
@@ -53,8 +54,8 @@ class SCPick extends GameStateSubcommand {
         if (playerSCCount >= maxSCsPerPlayer) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.sCPick.playerMayNotPickAnother")
-                            .with("maxSCsPerPlayer", String.valueOf(maxSCsPerPlayer))
+                    Msg.of("command.scPick.playerMayNotPickAnother")
+                            .with("maxSCsPerPlayer", maxSCsPerPlayer)
                             .build(game));
             return;
         }
@@ -66,13 +67,13 @@ class SCPick extends GameStateSubcommand {
         Set<Integer> playerSCs = player.getSCs();
         if (!pickSuccessful) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.noStrategy").build(game));
+                    event, Msg.of("command.noStrategyCardPicked").build(game));
             return;
         }
         // ONLY DEAL WITH EXTRA PICKS IF IN FoW
         if (playerSCs.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.noStrategy").build(game));
+                    event, Msg.of("command.noStrategyCardPicked").build(game));
             return;
         }
         if (MegagameGroupService.isActive(game)) {
@@ -116,7 +117,9 @@ class SCPick extends GameStateSubcommand {
             }
             int playerScCount = currentPlayer.getSCs().size();
             if (nextCorrectPing && playerScCount < maxSCsPerPlayer && currentPlayer.getFaction() != null) {
-                msgExtra += currentPlayer.getRepresentationUnfogged() + " is up to pick their strategy card.";
+                msgExtra += Msg.of("status.transition.firstPick")
+                        .withPlayer(currentPlayer, PlayerForm.UNFOGGED)
+                        .build(game);
                 game.setPhaseOfGame("strategy");
                 privatePlayer = currentPlayer;
                 allPicked = false;
@@ -136,7 +139,7 @@ class SCPick extends GameStateSubcommand {
                 game.setPhaseOfGame("strategy");
                 MessageHelper.sendMessageToChannelWithButtons(
                         privatePlayer.getPrivateChannel(),
-                        Msg.of("common.game.pickStrategy").build(game),
+                        Msg.of("command.pickStrategyCard").build(game),
                         Helper.getRemainingSCButtons(game, privatePlayer));
             }
         } else {

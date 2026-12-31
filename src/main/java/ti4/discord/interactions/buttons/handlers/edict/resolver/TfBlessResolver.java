@@ -28,8 +28,11 @@ public class TfBlessResolver implements EdictResolver {
         return List.of(
                 Buttons.green("blessBoonTg", Msg.of("agenda.edict.goods.button"), Lang.of(game)),
                 Buttons.gray(
-                        "blessBoonAC", Msg.of("agenda.edict.cards.button"), Lang.of(game), CardEmojis.TF_Action_Card),
-                Buttons.blue("blessBoonCC", Msg.of("agenda.edict.token.button"), Lang.of(game)));
+                        "blessBoonAC",
+                        Msg.of("common.draw2ActionCards.button"),
+                        Lang.of(game),
+                        CardEmojis.TF_Action_Card),
+                Buttons.blue("blessBoonCC", Msg.of("common.gain1CommandToken.button"), Lang.of(game)));
     }
 
     public void handle(ButtonInteractionEvent event, Game game, Player player) {
@@ -43,9 +46,7 @@ public class TfBlessResolver implements EdictResolver {
                 MessageHelper.sendMessageToChannelWithButtons(p2.getCorrectChannel(), msg2, blessButtons(game));
             }
         } else {
-            String addl = Msg.of("agenda.edict.boons")
-                    .with("player", player.getRepresentation())
-                    .build(game);
+            String addl = Msg.of("agenda.edict.boons").withPlayer(player).build(game);
             MessageHelper.sendMessageToChannelWithButtons(
                     game.getMainGameChannel(), gamePing(game, addl), blessButtons(game));
         }
@@ -83,9 +84,7 @@ public class TfBlessResolver implements EdictResolver {
 
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Msg.of("agenda.edict.gained")
-                        .with("player", player.getRepresentation())
-                        .build(game));
+                Msg.of("agenda.edict.gained").withPlayer(player).build(game));
         player.setTg(player.getTg() + 3);
         ButtonHelperAbilities.pillageCheck(player, game);
         ButtonHelperAgents.resolveArtunoCheck(player, 3);

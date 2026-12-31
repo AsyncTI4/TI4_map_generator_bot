@@ -58,7 +58,7 @@ public class AverageHitsPerTurnService {
 
         MessageHelper.sendMessageToThread(
                 event.getChannel(),
-                Msg.of("common.averageHitsPerTurn.averageExpectedHitsPerTurn"),
+                Msg.of("stats.averageHitsPerTurn.averageExpectedHitsPerTurn"),
                 Lang.of(event, null),
                 result);
     }

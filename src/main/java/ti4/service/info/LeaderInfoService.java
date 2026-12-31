@@ -119,7 +119,7 @@ public class LeaderInfoService {
             MessageHelper.sendMessageToChannelWithEmbeds(
                     player.getCardsInfoThread(),
                     Msg.of("cardsinfo.leader.Mahact")
-                            .with("icon", FactionEmojis.Mahact.toString())
+                            .with("icon", FactionEmojis.Mahact)
                             .build(player),
                     imperiaEmbeds);
         }
@@ -143,7 +143,7 @@ public class LeaderInfoService {
             MessageHelper.sendMessageToChannelWithEmbeds(
                     player.getCardsInfoThread(),
                     Msg.of("cardsinfo.leader.revenant")
-                            .with("icon", FactionEmojis.revenant.toString())
+                            .with("icon", FactionEmojis.revenant)
                             .build(player),
                     lichEmbeds);
         }

@@ -1,0 +1,47 @@
+{
+  "automatons": {
+    "name": "Автоматоны"
+  },
+  "encryptionkey": {
+    "name": "Ключи Шифрования"
+  },
+  "garden_worlds": {
+    "name": "Миры-Сады"
+  },
+  "gledgebase": {
+    "name": "Действующая База «ПРГ»"
+  },
+  "lizhotrap": {
+    "name": "Ловушка"
+  },
+  "lizhotrap1": {
+    "name": "Ловушка"
+  },
+  "lizhotrap2": {
+    "name": "Ловушка"
+  },
+  "lizhotrap3": {
+    "name": "Ловушка"
+  },
+  "lizhotrap4": {
+    "name": "Ловушка"
+  },
+  "lizhotrap5": {
+    "name": "Ловушка"
+  },
+  "lizhotrap6": {
+    "name": "Ловушка"
+  },
+  "veldyrbroadcasthub": {
+    "name": "Центр Вещания"
+  },
+  "veldyrorbitalshipyard": {
+    "name": "Орбитальная Верфь"
+  },
+  "veldyrreservebank": {
+    "name": "Резервный Банк"
+  },
+  "veldyrtaxhaven": {
+    "name": "Налоговая Гавань"
+  }
+}

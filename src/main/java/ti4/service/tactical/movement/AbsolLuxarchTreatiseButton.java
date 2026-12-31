@@ -17,7 +17,7 @@ public final class AbsolLuxarchTreatiseButton implements MoveAbilityButton {
     public List<Button> build(MoveContext ctx) {
         return List.of(Buttons.gray(
                 "exhaustRelic_absol_luxarchtreatise",
-                Msg.of("tactical.absolLuxarchTreatiseButton.exhaustLuxarchTreatise.button"),
+                Msg.of("tactical.absolLuxarchTreatise.exhaustLuxarchTreatise.button"),
                 Lang.of(ctx.game),
                 ExploreEmojis.Relic));
     }

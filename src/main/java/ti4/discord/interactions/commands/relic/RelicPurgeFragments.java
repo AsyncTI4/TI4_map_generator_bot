@@ -18,7 +18,6 @@ import ti4.helpers.ButtonHelperExplore;
 import ti4.helpers.Constants;
 import ti4.helpers.RelicHelper;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
@@ -79,8 +78,8 @@ class RelicPurgeFragments extends GameStateSubcommand {
                 MessageHelper.sendMessageToEventChannel(
                         event,
                         Msg.of("explore.relic.fragments.notEnoughToPurge")
-                                .with("trait", Arg.raw(color))
-                                .with("count", Arg.raw(String.valueOf(count))),
+                                .with("trait", color)
+                                .with("count", count),
                         game);
                 return;
             }
@@ -93,11 +92,11 @@ class RelicPurgeFragments extends GameStateSubcommand {
             game.setNumberOfPurgedFragments(game.getNumberOfPurgedFragments() + 1);
             String trait = fragmentTrait(fragid);
             message = Msg.of("explore.relic.fragments.purgedOne")
-                    .with("player", Arg.player(activePlayer, PlayerForm.REPRESENTATION))
+                    .withPlayer(activePlayer)
                     .with("trait", trait == null ? "other" : trait)
-                    .with("supermassive", fragid.contains("supermassive") ? "yes" : "no")
-                    .with("emoji", Arg.raw(trait == null ? "" : String.valueOf(fragmentEmoji(trait))))
-                    .with("id", Arg.raw(fragid));
+                    .with("supermassive", Arg.yesNo(fragid.contains("supermassive")))
+                    .with("emoji", trait == null ? "" : String.valueOf(fragmentEmoji(trait)))
+                    .with("id", fragid);
         } else {
             StringBuilder fragments = new StringBuilder();
             for (String fragid : fragmentsToPurge) {
@@ -111,8 +110,8 @@ class RelicPurgeFragments extends GameStateSubcommand {
                 }
             }
             message = Msg.of("explore.relic.fragments.purgedMany")
-                    .with("player", Arg.player(activePlayer, PlayerForm.REPRESENTATION))
-                    .with("fragments", Arg.raw(fragments.toString()));
+                    .withPlayer(activePlayer)
+                    .with("fragments", fragments.toString());
         }
         CommanderUnlockCheckService.checkAllPlayersInGame(game, "lanefir");
         BeansRelicHandler.offerOuroborosFragments(game, activePlayer, fragmentsToPurge);

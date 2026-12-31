@@ -3,6 +3,9 @@ package ti4.helpers.twilightsfall;
 import java.util.List;
 import java.util.Objects;
 import ti4.helpers.Helper;
+import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.AbilityModel;
 import ti4.model.FactionModel;
 import ti4.model.Mapper;
@@ -19,12 +22,16 @@ public final class TwilightsFallInfoHelper {
      * provides during Twilight's Fall setup. This includes Priority Number,
      * Starting Units and Home System.
      */
-    public static String getFactionSetupInfo(FactionModel faction) {
-        return getFactionSetupInfo(faction, true, true, true);
+    public static String getFactionSetupInfo(FactionModel faction, SupportedLanguage lang) {
+        return getFactionSetupInfo(faction, true, true, true, lang);
     }
 
     public static String getFactionSetupInfo(
-            FactionModel faction, boolean includeUnits, boolean includeSystem, boolean includePriority) {
+            FactionModel faction,
+            boolean includeUnits,
+            boolean includeSystem,
+            boolean includePriority,
+            SupportedLanguage lang) {
         if (faction == null) {
             throw new IllegalArgumentException("FactionModel cannot be null");
         }
@@ -35,26 +42,29 @@ public final class TwilightsFallInfoHelper {
         // Display name
         setupInfo.append(faction.getFactionEmoji()).append(' ');
         if (keleres) {
-            setupInfo.append("The Council Keleres");
+            setupInfo.append(Msg.of("tf.referenceCard.councilKeleres").build(lang));
         } else {
-            setupInfo.append(faction.getFactionName());
+            setupInfo.append(Mapper.getLocalizedText().name(ModelType.FACTION, faction.getAlias(), lang));
         }
         setupInfo.append(System.lineSeparator());
 
         // Starting units
         if (includeUnits) {
             setupInfo
-                    .append("> Starting Units: ")
-                    .append(Helper.getOrderedUnitListEmojis(faction.getStartingFleet(), true))
+                    .append(Msg.of("tf.referenceCard.startingUnits")
+                            .with("units", Helper.getOrderedUnitListEmojis(faction.getStartingFleet(), true))
+                            .build(lang))
                     .append(System.lineSeparator());
         }
 
         // Home system tile
         if (includeSystem) {
             if (keleres) {
-                setupInfo.append("> Home System: Random unused home system").append(System.lineSeparator());
+                setupInfo
+                        .append(Msg.of("tf.referenceCard.randomHomeSystem").build(lang))
+                        .append(System.lineSeparator());
             } else {
-                setupInfo.append(buildHomeSystemString(faction));
+                setupInfo.append(buildHomeSystemString(faction, lang));
             }
         }
 
@@ -62,9 +72,9 @@ public final class TwilightsFallInfoHelper {
         if (includePriority) {
             if (faction.getPriorityNumber() != null) {
                 setupInfo
-                        .append("> Priority Number: **")
-                        .append(faction.getPriorityNumber())
-                        .append("**")
+                        .append(Msg.of("tf.referenceCard.priorityNumber")
+                                .with("number", faction.getPriorityNumber())
+                                .build(lang))
                         .append(System.lineSeparator());
             }
         }
@@ -72,49 +82,56 @@ public final class TwilightsFallInfoHelper {
         return setupInfo.toString();
     }
 
-    private static String buildHomeSystemString(FactionModel faction) {
+    private static String buildHomeSystemString(FactionModel faction, SupportedLanguage lang) {
         StringBuilder homeInfo = new StringBuilder();
 
         TileModel homeTile = TileHelper.getTileById(faction.getHomeSystem());
-        String homeAttributes = buildHomeSystemAttributes(homeTile);
+        String homeAttributes = buildHomeSystemAttributes(homeTile, lang);
         List<String> planetNames = faction.getHomePlanets();
         List<PlanetModel> planets = planetNames.stream()
                 .map(Mapper::getPlanet)
                 .filter(Objects::nonNull)
                 .toList();
         List<String> planetRepresentations =
-                planets.stream().map(p -> "> - " + buildPlanetString(p)).toList();
-        homeInfo.append("> Home System: ").append(homeAttributes).append(System.lineSeparator());
+                planets.stream().map(p -> "> - " + buildPlanetString(p, lang)).toList();
+        homeInfo.append(Msg.of("tf.referenceCard.homeSystem")
+                        .with("attributes", homeAttributes)
+                        .build(lang))
+                .append(System.lineSeparator());
         homeInfo.append(String.join(System.lineSeparator(), planetRepresentations))
                 .append(System.lineSeparator());
         List<String> legendaryAbilities = planets.stream()
                 .filter(PlanetModel::isLegendary)
-                .map(p -> "**" + p.getShortName() + "**: " + p.getLegendaryAbilityText())
+                .map(p -> "**"
+                        + Mapper.getLocalizedText().shortName(ModelType.PLANET, p.getId(), p.getShortName(), lang)
+                        + "**: " + p.localizedLegendaryAbilityText(lang))
                 .toList();
         for (String ability : legendaryAbilities) {
             homeInfo.append("> ").append(ability).append(System.lineSeparator());
         }
         if (homeTile.getAliases().contains("creussgate")) {
-            AbilityModel ability = Mapper.getAbility("echo_of_sacrifice");
-            homeInfo.append("> **")
-                    .append(ability.getName())
-                    .append("**: ")
-                    .append(ability.getPermanentEffect().orElse("(missing ability text)"))
-                    .append(System.lineSeparator());
+            homeInfo.append(buildAbilityString("echo_of_sacrifice", lang));
         }
         if (homeTile.getAliases().contains("crimsongate")) {
-            AbilityModel ability = Mapper.getAbility("echo_of_divergence");
-            homeInfo.append("> **")
-                    .append(ability.getName())
-                    .append("**: ")
-                    .append(ability.getPermanentEffect().orElse("(missing ability text)"))
-                    .append(System.lineSeparator());
+            homeInfo.append(buildAbilityString("echo_of_divergence", lang));
         }
 
         return homeInfo.toString();
     }
 
-    private static String buildHomeSystemAttributes(TileModel homeTile) {
+    private static String buildAbilityString(String abilityId, SupportedLanguage lang) {
+        AbilityModel ability = Mapper.getAbility(abilityId);
+        String effect = Mapper.getLocalizedText()
+                .field(
+                        ModelType.ABILITY,
+                        abilityId,
+                        "text",
+                        ability.getPermanentEffect().orElse("(missing ability text)"),
+                        lang);
+        return "> **" + ability.localizedName(lang) + "**: " + effect + System.lineSeparator();
+    }
+
+    private static String buildHomeSystemAttributes(TileModel homeTile, SupportedLanguage lang) {
         if (homeTile == null) {
             return "";
         }
@@ -137,14 +154,14 @@ public final class TwilightsFallInfoHelper {
         }
         if (homeTile.getAliases().contains("creussgate")
                 || homeTile.getAliases().contains("crimsongate")) {
-            attributes.append("(off board)");
+            attributes.append(Msg.of("tf.referenceCard.offBoard").build(lang));
         }
         return attributes.toString().trim();
     }
 
-    private static String buildPlanetString(PlanetModel planet) {
+    private static String buildPlanetString(PlanetModel planet, SupportedLanguage lang) {
         StringBuilder sb = new StringBuilder();
-        sb.append(planet.getName());
+        sb.append(planet.localizedNameNullSafe(lang));
         sb.append(" (");
         sb.append(planet.getResources()).append('/').append(planet.getInfluence());
         if (planet.isLegendary()) {

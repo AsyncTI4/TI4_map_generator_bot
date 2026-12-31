@@ -12,9 +12,11 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.actioncards.bluereverie.PirateHordeBrActionCardHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.CombatInitiativeLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.TransitRiderLLButtonHandler;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.celdauri.CeldauriUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.valhavn.ValhavnUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.SarcosaHeroHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.brynfolk.BrynfolkBreakthroughHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.PersistenceHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumPrimordialTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.ardentia.*;
@@ -43,6 +45,7 @@ import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.TeHelperGeneral;
 import ti4.helpers.twilight_kart.TkHelperStarflare;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -72,10 +75,11 @@ public class TacticalActionService {
 
         // Handle output
         MessageHelper.sendMessageToEventChannel(
-                event, TacticalMessages.build(TacticalMessages.reversedAll(player.fogSafeEmoji()), player));
+                event, TacticalMessages.reversedAll(player.fogSafeEmoji()).build(player));
         if (unkEncountered)
             MessageHelper.sendMessageToEventChannel(
-                    event, TacticalMessages.build(TacticalMessages.reverseIncomplete(player.fogSafeEmoji()), player));
+                    event,
+                    TacticalMessages.reverseIncomplete(player.fogSafeEmoji()).build(player));
         TacticalActionOutputService.refreshButtonsAndMessageForChoosingTile(event, game, player);
     }
 
@@ -173,14 +177,14 @@ public class TacticalActionService {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
                         Msg.of("tactical.authority.returned")
-                                .with("player", player.getRepresentation())
+                                .withPlayer(player)
                                 .with("owner", borrowedFromName)
                                 .build(game));
                 if (borrowedFrom != null) {
                     MessageHelper.sendMessageToChannel(
                             borrowedFrom.getCorrectChannel(),
                             Msg.of("tactical.authority.placed")
-                                    .with("player", borrowedFrom.getRepresentationUnfogged())
+                                    .withPlayer(borrowedFrom, PlayerForm.UNFOGGED)
                                     .with("system", tile.getRepresentationForButtons(game, borrowedFrom))
                                     .build(game));
                 }
@@ -189,7 +193,7 @@ public class TacticalActionService {
                             game,
                             tile.getPosition(),
                             Msg.of("tactical.authority.fog")
-                                    .with("player", player.getFactionEmojiOrColor())
+                                    .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
                                     .build(game));
                 }
             }
@@ -241,7 +245,7 @@ public class TacticalActionService {
             Button conclude = concludeButton(player);
             MessageHelper.sendMessageToChannelWithButton(
                     player.getCorrectChannel(),
-                    TacticalMessages.build(Msg.of("tactical.move.lostToTheVoid"), player),
+                    Msg.of("tactical.move.lostToTheVoid").build(player),
                     conclude);
             ButtonHelper.deleteAllButtons(event);
             return;
@@ -331,7 +335,7 @@ public class TacticalActionService {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
                         Msg.of("tactical.travel.defense")
-                                .with("player", player.getRepresentation())
+                                .withPlayer(player)
                                 .with("result", d1.getResult())
                                 .build(game));
                 if (d1.isSuccess()) {
@@ -347,7 +351,7 @@ public class TacticalActionService {
     }
 
     private String buildFinishMovementMessage(Game game, Player player, FinishMovementContext ctx) {
-        return TacticalMessages.build(finishMovementMessage(movedAllUnits(ctx)), player);
+        return finishMovementMessage(movedAllUnits(ctx)).build(player);
     }
 
     static Msg finishMovementMessage(boolean movedAllUnits) {
@@ -358,7 +362,7 @@ public class TacticalActionService {
         return Buttons.red(
                 player.factionButtonChecker() + "doneWithTacticalAction",
                 Msg.of("tactical.move.conclude.button"),
-                TacticalMessages.lang(player));
+                Lang.of(player));
     }
 
     private static boolean movedAllUnits(FinishMovementContext ctx) {
@@ -395,12 +399,10 @@ public class TacticalActionService {
             buttons.add(Buttons.red(
                     player.factionButtonChecker() + DoneLandingIds.of(tile.getPosition(), onMovedAllUnitsPrompt),
                     Msg.of("tactical.landing.doneLanding.button"),
-                    TacticalMessages.lang(player)));
+                    Lang.of(player)));
         } else {
             buttons.add(Buttons.red(
-                    player.factionButtonChecker() + "deleteButtons",
-                    Msg.of("common.done.button"),
-                    TacticalMessages.lang(player)));
+                    player.factionButtonChecker() + "deleteButtons", Msg.of("common.done.button"), Lang.of(player)));
         }
         return buttons;
     }
@@ -408,8 +410,10 @@ public class TacticalActionService {
     public List<Button> getBuildButtons(ButtonInteractionEvent event, Game game, Player player, Tile tile) {
         List<Button> buttons = new ArrayList<>();
 
-        int productionVal = Helper.getProductionValue(player, game, tile, false);
+        int productionVal = Helper.getProductionValue(player, game, tile, false)
+                + CeldauriUnitHandler.getFlagshipProductionBonus(game, player, tile);
         if (productionVal > 0
+                || CeldauriUnitHandler.canUseFlagshipProduction(game, player, tile)
                 || (("18".equalsIgnoreCase(tile.getTileID()) || "112".equalsIgnoreCase(tile.getTileID()))
                         && player.hasIIHQ())
                 || (player.hasUnit("tf-morphwing") && player.hasUnit("tf-lataniwarrior"))) {
@@ -419,13 +423,13 @@ public class TacticalActionService {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "getRiftButtons_" + tile.getPosition(),
                     Msg.of("tactical.move.gravityRift.button"),
-                    TacticalMessages.lang(player),
+                    Lang.of(player),
                     MiscEmojis.GravityRift));
         }
         if (game.isWeirdWormholesMode()) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "getWeirdWormholeButtons_" + tile.getPosition(),
-                    Msg.of("tactical.travel.weird.button"),
+                    Msg.of("common.wormhole.moved.button"),
                     Lang.of(game),
                     MiscEmojis.WHalpha));
         }
@@ -438,7 +442,7 @@ public class TacticalActionService {
                                 .size()
                         > 1) {
             buttons.add(Buttons.blue(
-                    "shroudOfLithStart", Msg.of("tactical.travel.lith.button"), Lang.of(game), FactionEmojis.kollecc));
+                    "shroudOfLithStart", Msg.of("common.shroudLith.button"), Lang.of(game), FactionEmojis.kollecc));
         }
         buttons.add(concludeButton(player));
         return buttons;
@@ -455,7 +459,7 @@ public class TacticalActionService {
             if (ability.enabled(pubCtx)) buttons.addAll(ability.build(pubCtx));
         }
         // Finish movement controls
-        SupportedLanguage lang = TacticalMessages.lang(player);
+        SupportedLanguage lang = Lang.of(player);
         buttons.add(Buttons.red(
                 player.factionButtonChecker() + "concludeMove_" + game.getActiveSystem(),
                 Msg.of("tactical.move.doneMoving.button"),
@@ -466,7 +470,7 @@ public class TacticalActionService {
                 lang));
         buttons.add(Buttons.red(
                 player.factionButtonChecker() + "resetTacticalMovement",
-                Msg.of("tactical.move.resetAll.button"),
+                Msg.of("common.resetAllUnitMovement.button"),
                 lang));
 
         // Open desktop web UI at the active system (BETA)
@@ -477,7 +481,7 @@ public class TacticalActionService {
             if (target != null && !target.isEmpty()) {
                 url += "?targetPositionId=" + target;
             }
-            buttons.add(Button.link(url, TacticalMessages.build(Msg.of("tactical.move.openMap.button"), lang)));
+            buttons.add(Button.link(url, Msg.of("tactical.move.openMap.button").build(lang)));
         }
 
         return buttons;
@@ -499,6 +503,7 @@ public class TacticalActionService {
                     && (!CommandCounterHelper.hasCC(event, player.getColor(), tile)
                             || ButtonHelper.canMoveOutOfLockedSystems(player, game, tile)
                             || MonumentsDSButtonHandler.canMoveOutOfFreeholdSystem(game, player, tile)
+                            || PersistenceHandler.active(game, player)
                             || tile.getPosition().equalsIgnoreCase(game.getActiveSystem()));
             if (canSelect) {
                 out.add(Buttons.green(
@@ -572,7 +577,7 @@ public class TacticalActionService {
 
     private Button createBuildButton(Player player, Tile tile, int productionVal) {
         String id = player.factionButtonChecker() + "tacticalActionBuild_" + tile.getPosition();
-        return Buttons.green(id, TacticalMessages.buildButton(productionVal), TacticalMessages.lang(player));
+        return Buttons.green(id, TacticalMessages.buildButton(productionVal), Lang.of(player));
     }
 
     private boolean hasUnitsOrAlliedUnitsWithoutCC(
@@ -634,7 +639,7 @@ public class TacticalActionService {
         if (!ctx.hasSpaceUnits(unitOwner, unitType, state, count)) return;
         String id = ctx.buildLandButtonId(count, unitType, unitOwner);
         Msg label = ctx.buildLandLabel(count, unitOwner, state, unitType);
-        buttons.add(Buttons.red(id, label, TacticalMessages.lang(ctx.mainPlayer), unitType.getUnitTypeEmoji()));
+        buttons.add(Buttons.red(id, label, Lang.of(ctx.mainPlayer), unitType.getUnitTypeEmoji()));
     }
 
     private void maybeAddUnlandButton(
@@ -642,6 +647,6 @@ public class TacticalActionService {
         if (!ctx.hasPlanetUnits(unitOwner, unitType, state, count)) return;
         String id = ctx.buildUnlandButtonId(count, unitType, unitOwner);
         Msg label = ctx.buildUnlandLabel(count, unitOwner, state, unitType);
-        unland.add(Buttons.gray(id, label, TacticalMessages.lang(ctx.mainPlayer), unitType.getUnitTypeEmoji()));
+        unland.add(Buttons.gray(id, label, Lang.of(ctx.mainPlayer), unitType.getUnitTypeEmoji()));
     }
 }

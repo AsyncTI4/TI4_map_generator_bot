@@ -21,7 +21,7 @@ class GameCountStatisticsService {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.gameCountStatistics.gameCount")
+                Msg.of("stats.gameCountStatistics.gameCount")
                         .with("count", String.valueOf(count.get()))
                         .build(Lang.of(event, null)));
     }

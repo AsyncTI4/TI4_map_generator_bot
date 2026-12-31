@@ -25,8 +25,8 @@ class AddOmenDie extends GameStateSubcommand {
         ButtonHelperAbilities.addOmenDie(getGame(), dieResult);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                Msg.of("common.addOmenDie.addedOmenDieValue")
-                        .with("dieResult", String.valueOf(dieResult))
+                Msg.of("homebrew.addOmenDie.addedOmenDieValue")
+                        .with("dieResult", dieResult)
                         .build(getGame()));
     }
 }

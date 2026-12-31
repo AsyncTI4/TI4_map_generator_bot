@@ -125,16 +125,14 @@ class TransactionHelperTextTest extends BaseTi4Test {
                 .isEqualTo("A reminder that you cannot swap _Supports For The Thrones_ in this game");
         assertThat(en(Msg.of("transaction.item.unknown").with("item", Arg.raw("x"))))
                 .isEqualTo(" some odd thing: `x`");
-        assertThat(en(Msg.of("transaction.button.washComms"))).isEqualTo("Wash Both Players' Commodities");
+        assertThat(en(Msg.of("transaction.button.washComms.button"))).isEqualTo("Wash Both Players' Commodities");
         assertThat(en(Msg.of("transaction.details.valueOffer"))).isEqualTo("The deal is that I ");
     }
 
     @Test
-    void offerHeadersKeepTheirCapitalisation() {
+    void offerHeaderShowsTheOffer() {
         assertThat(en(Msg.of("transaction.offer.current").with("offer", Arg.raw("x"))))
                 .isEqualTo("Current Transaction Offer is:\nx");
-        assertThat(en(Msg.of("transaction.offer.currentLowercase").with("offer", Arg.raw("x"))))
-                .isEqualTo("Current transaction offer is:\nx");
     }
 
     private static Msg sent(String key) {

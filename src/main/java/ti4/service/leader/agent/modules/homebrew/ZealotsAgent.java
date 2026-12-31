@@ -11,6 +11,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.service.breakthrough.DihmohnBreakthroughService;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentOutcome.Message;
@@ -72,7 +73,8 @@ public final class ZealotsAgent extends TargetedAgent {
                 continue;
             }
             boolean techSpecialtyWithoutEnemyShips = ButtonHelper.checkForTechSkips(game, planet)
-                    && !FoWHelper.otherPlayersHaveShipsInSystem(player, tile, game);
+                    && (!FoWHelper.otherPlayersHaveShipsInSystem(player, tile, game)
+                            || DihmohnBreakthroughService.canProduceWithOtherShips(player, tile));
             if (techSpecialtyWithoutEnemyShips || tile.isHomeSystem(game)) {
                 systems.put(tile.getPosition(), tile);
             }

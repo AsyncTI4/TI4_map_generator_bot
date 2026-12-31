@@ -8,6 +8,7 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.StringUtils;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.faction.discordantstars.zealots.RhodunPromissoryHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -84,10 +85,12 @@ public class NetrunnersAbilityHandler {
         if (!hasAvailableProxyNetwork(player)) return false;
         List<Button> buttons = getResearchableFactionTechButtons(player);
         buttons.add(getProxyNetworkButton(player));
+        String reminder =
+                RhodunPromissoryHandler.hasNote(player) ? "\n-# " + RhodunPromissoryHandler.reminder(player) : "";
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
                 player.getRepresentationUnfogged()
-                        + ", choose a faction technology to research or use **Proxy Network**.",
+                        + ", choose a faction technology to research or use **Proxy Network**." + reminder,
                 buttons);
         return true;
     }

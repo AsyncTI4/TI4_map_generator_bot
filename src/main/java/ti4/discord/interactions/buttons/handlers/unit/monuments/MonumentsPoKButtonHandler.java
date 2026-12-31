@@ -27,6 +27,9 @@ import ti4.helpers.SleeperTokenHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -51,7 +54,10 @@ public class MonumentsPoKButtonHandler {
     // Phoenix Cauldron
     public static Button getPhoenixCauldronButton(Player player) {
         return Buttons.green(
-                player.factionButtonChecker() + USE_PHOENIXCAULDRON, "Use Phoenix Cauldron", FactionEmojis.Argent);
+                player.factionButtonChecker() + USE_PHOENIXCAULDRON,
+                Msg.of("common.actionMenu.use.button").with("name", "Phoenix Cauldron"),
+                player,
+                FactionEmojis.Argent);
     }
 
     @ButtonHandler(USE_PHOENIXCAULDRON)
@@ -205,8 +211,10 @@ public class MonumentsPoKButtonHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 monument");
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed _The Panopticon_ in the space area of "
-                        + tile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("homebrew.monumentsPoK.placedThePanopticonInTheSpace")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -260,10 +268,10 @@ public class MonumentsPoKButtonHandler {
                 if (!buttons.isEmpty()) {
                     MessageHelper.sendMessageToChannelWithButtons(
                             player.getCorrectChannel(),
-                            player.getRepresentationNoPing()
-                                    + ", you may resolve _Spire Of Ixth_ to place a command token from "
-                                    + monumentTile.getRepresentationForButtons(game, player)
-                                    + " in your **Primacy** debt pool.",
+                            Msg.of("homebrew.monumentsPoK.youMayResolveSpireOfIxth")
+                                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                                    .with("system", monumentTile.getRepresentationForButtons(game, player))
+                                    .build(game),
                             buttons);
                 }
                 continue;
@@ -300,9 +308,10 @@ public class MonumentsPoKButtonHandler {
                 }
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        player.getRepresentationNoPing()
-                                + ", you may resolve _Spire Of Ixth_ to move a command token from "
-                                + monumentTile.getRepresentationForButtons(game, player) + " to your fleet pool.",
+                        Msg.of("homebrew.monumentsPoK.youMayResolveSpireOfIxth2")
+                                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                                .with("system", monumentTile.getRepresentationForButtons(game, player))
+                                .build(game),
                         buttons);
             }
         }
@@ -346,10 +355,12 @@ public class MonumentsPoKButtonHandler {
         }
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " moved " + tokenOwner.getRepresentationNoPing()
-                        + "'s command token from " + tile.getRepresentationForButtons(game, player)
-                        + (game.isFrankenGame() ? " in their **Primacy** debt pool" : " to their fleet pool")
-                        + " with _Spire Of Ixth_.");
+                Msg.of("homebrew.monumentsPoK.movedSCommandTokenFromWith")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("player2", Arg.player(tokenOwner, PlayerForm.REPRESENTATION_NO_PING))
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .with("pool", game.isFrankenGame() ? "debt" : "fleet")
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -455,17 +466,21 @@ public class MonumentsPoKButtonHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing()
-                        + ", produce your flagship in "
-                        + lodestarTile.getRepresentationForButtons(game, player)
-                        + " using _Lodestar_.",
+                Msg.of("homebrew.monumentsPoK.produceYourFlagshipInUsingLodestar")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("system", lodestarTile.getRepresentationForButtons(game, player))
+                        .build(game),
                 productionButtons);
         ButtonHelper.deleteMessage(event);
     }
 
     // Scepter of Ul
     public static Button getScepterButton(Player player) {
-        return Buttons.green(player.factionButtonChecker() + USE_SCEPTER, "Use Scepter of Ul", FactionEmojis.Titans);
+        return Buttons.green(
+                player.factionButtonChecker() + USE_SCEPTER,
+                Msg.of("common.actionMenu.use.button").with("name", "Scepter of Ul"),
+                player,
+                FactionEmojis.Titans);
     }
 
     @ButtonHandler(USE_SCEPTER)
@@ -523,10 +538,10 @@ public class MonumentsPoKButtonHandler {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing()
-                        + " exhausted _Scepter of Ul_ to place a sleeper token on "
-                        + Helper.getPlanetRepresentationNoResInf(planetName, game)
-                        + ".");
+                Msg.of("homebrew.monumentsPoK.exhaustedScepterOfUlToPlace")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentationNoResInf(planetName, game))
+                        .build(game));
 
         ButtonHelper.deleteMessage(event);
     }
@@ -599,12 +614,11 @@ public class MonumentsPoKButtonHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing()
-                        + " placed _She Consumes Worlds_ on "
-                        + Helper.getPlanetRepresentation(planetName, game)
-                        + " and captured "
-                        + String.join(", ", capturedStructures)
-                        + ".");
+                Msg.of("homebrew.monumentsPoK.placedSheConsumesWorldsOnAnd")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .with("string", String.join(", ", capturedStructures))
+                        .build(game));
 
         ButtonHelper.deleteMessage(event);
     }

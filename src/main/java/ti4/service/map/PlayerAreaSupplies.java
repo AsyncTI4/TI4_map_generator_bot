@@ -4,11 +4,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.RelayContingenciesHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Constants;
+import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 
@@ -29,6 +31,11 @@ public final class PlayerAreaSupplies {
             }
         }
         for (Player player : game.getPlayers().values()) {
+            int storedDocks = RelayContingenciesHandler.storedDocks(game, player);
+            if (storedDocks > 0) {
+                unitsOnBoard.merge(
+                        Units.getUnitKey(UnitType.Spacedock, player.getColorID()), storedDocks, Integer::sum);
+            }
             UnitHolder nombox = player.getNomboxTile().getSpaceUnitHolder();
             if (nombox == null) continue;
             count(unitsOnBoard, nombox, true);

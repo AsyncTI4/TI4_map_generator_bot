@@ -1,0 +1,121 @@
+# English text that is allowed to appear under more than one message key, one group of keys per line.
+# Only add a group when the translations must differ (gender, case, a different meaning) or a key is built at runtime.
+ac.effect.captureUnit.button leader.cabal.capture.button
+agenda.whens.undoPass.button common.undoPass.button
+cardsinfo.secret.phase setup.tradeOverview.other
+common.unableDetermineWhoTargetPlayer fow.whisper.target
+cron.autoping.ping.1 setup.pingActivePlayer.reminder
+cron.autoping.ping.14 cron.autoping.ping.15
+fow.option.ghost_hexes.title fow.view.ghosts
+fow.preset.normal.title game.conclusion.mode.normal game.summary.normal
+fow.preset.fog_plus.title game.summary.fogPlus
+game.conclusion.mode.homebrew game.summary.homebrew
+status.actions.purge.button status.survey.answer.purge.button
+
+# The Russian text differs: some need another word, case or gender, others are only worded differently and could be
+# merged once the maintainer picks one wording.
+ac.effect.discard.button agenda.draw.discard.button cardsinfo.secret.discardItem.button tf.discard.button
+ac.effect.purgeFragment.button agenda.conventionsOfWar.purge.button common.actionMenu.purge.button common.purge.button
+ac.orbitalEvacuationLL.move1From.button explore.thirtyKCulturalExplore.move1From.button
+ac.plot.removeFrom.button common.resonanceGenerator.remove.button
+ac.resolve.frontline.choosePlanet agenda.extra.kyro
+ac.resolve.te.brilliance.unlockNamed.button combat.qhet.unlock.button
+ac.sharedResourcesLL.use.button common.actionMenu.use.button common.use.button common.useAbility.button turn.startButtons.useLeader.button
+ac.spatialCollapseAcd2.choseToSwapWith faction.creuss.hero.swapped
+ac.theodisiOutpostActionCard.attachTo.button status.secret.attach.button
+agenda.ballot.roll agenda.resolve.artifact.roll
+agenda.edict.fracture map.fracture.rolledIn
+agenda.edict.recipient faction.ralnelAgent.chooseRecipient
+agenda.theodisiAgendaResolver.place1InfantryOn.button common.place1Infantry.button explore.beansExplore.place1InfantryOn.button
+agenda.vote.doneExhausting.button common.doneExhaustingPlanets.button
+agenda.whens.coloredNote common.riftUnits.rolled.single common.unitState.unit common.wormhole.single
+cardsinfo.components.empty common.playerStats.none fow.factions.unknown
+cardsinfo.secret.onlyDiscard common.expeditions.useTheseButtonsDiscardSecret
+cardsinfo.stats.debt transaction.fow.object.debt
+cardsinfo.stats.flag combat.roll.name.plain game.summary.sectorKind
+combat.extra.explore.button homebrew.explorePlanetControl.button
+combat.hitOpponent.destroy.button faction.yin.destroy.button
+combat.hits.useButtons leader.resolveNextTarget tech.resolve
+combat.retreat.buildIn.button common.build.button
+combat.roll.modifier.forUnits fow.factions.forName
+command.moveCoatl.couldNotResolveTileidTile common.checkDistance.couldNotResolveTileidTile common.diploSystem.couldNotResolveTileidTile common.tokens.tile
+command.noSecretObjectivesReveal status.secret.none
+command.sendCommodities.sent command.sendTG.sentGoods transaction.extra.sent transaction.fow.sent
+common.abilityExhaust.exhaust common.breakthroughs.exhausted explore.relicUse.crownExhausted
+common.blueReverieTech.place1SpaceDock.button common.place1SpaceDockOn.button
+common.commandCounter.placed1CommandTokenReinforcementsSystem common.placed1CommandTokenReinforcementsSystem
+common.cryypter.movedWormholeTo faction.creussWormhole.moved
+common.dismissThese.button status.actions.dismiss.button
+common.drewSecretObjective explore.secret.drew
+common.exhaust.button scs.followWith.emelpar.button turn.actionMenu.exhaust.button
+common.exploredPlanetTile homebrew.lanefirAgent.exploredThePlanetInTile
+common.getUnitUpgradeTechnology.button common.researchUnitUpgradeTechnology.button
+common.keep.button common.twilightsFall.keepUnit.button
+common.noSuchSecretObjectiveId status.secret.missing
+common.notEnoughTilesDraw homebrew.notEnoughTilesDraw
+common.passed game.summary.passed
+common.player.nanoForge.button turn.actionMenu.planet.button turn.endOfTurn.planetAbility.button
+common.produce2Infantry.button tactical.production.produceTwoInfantryOn.button
+common.revealSpecificEvent.somethingWentWrong game.somethingWentWrong
+common.sendSomethingElsePlayer.button transaction.button.sendElse.button
+common.unit.label.button homebrew.planet.traitName.button
+explore.choices.two scs.politics.drewActionCards
+explore.lookAtTop.sent faction.topCardExplorationDeckHas
+explore.lostLegciesExplore.addIngressTo.button map.fracture.ingress.add.button
+faction.cabal.removeUnit.button tactical.capture.fromSpace.button tactical.remove.fromSpace.button
+faction.mindsieve.decline.button turn.start.proveEndurance.decline.button
+faction.muaat.reason.starForge leader.afterName transaction.fow.object.promissoryNoteName
+faction.removeUnitsIn.button tactical.fleet.removeUnits.button
+faction.repairUnits.button tech.teTechs.nano.repair.button
+faction.resonanceGenerator.place.button homebrew.dreamLeaders.placeIn.button
+faction.teAbilities.survival.doneMoving.button tactical.move.doneMoving.button
+fow.factions.ban.button setup.auctionFrankenDraft.ban.button
+fow.fogToken.ownerNotice tactical.token.hidden
+fow.fowAutoDecline.wereAutomaticallyMarkedAsNot scs.autoNoFollow.noStrategyTokens
+fow.order.dice.button fow.roster.dice.button
+fow.stats.open.button fow.tab.playerstats.button
+fow.wizard.deal.button fow.wizard.secrets.button setup.map.deal.button
+game.classicInfo.spin game.summary.mode.spin game.summary.spinMode
+homebrew.elegy.place leader.place1Infantry
+homebrew.pharadnBreakthrough.destroyUnitsIn.button tf.actionCards.destroy.button
+homebrew.resolve leader.resolve
+planet.planetAbility.primor tech.playerTech.useButtonsDrop2Infantry
+setup.control.pick.button tf.referenceCard.pick.button
+setup.menu.draft.title setup.menu.quality.title
+setup.queue.added setup.queue.found
+setup.tradeOverview.gives transaction.offer.gives
+status.reveal.cleanupRun status.transition.cleanup
+status.secret.changed transaction.fow.scoresChanged
+tech.readiedTechnology turn.ready.readiedTech
+transaction.pn.blackMarketForgery.prompt turn.actionMenu.fragments
+
+# The same words in different places: a heading and a label with a colon, the start and the middle of a sentence, or
+# keys that code builds at runtime.
+agenda.arvid.nothing transaction.offer.hidden.nothing
+agenda.edict.hiddenTyrant agenda.edict.tyrant
+cardsinfo.stats.strategies game.summary.strategyCards
+cardsinfo.stats.tokens tactical.tileSummary.commandTokens
+combat.roll.name.onPlanet explore.units.list
+common.veiled.foreign.button common.veiled.type.button
+faction.nivyn.space tactical.tileSummary.space
+fow.aPlayer fow.aPlayerCapital
+fow.order.seat fow.roster.pick
+fow.panel.active fow.view.on
+fow.panel.disabled game.summary.off
+fow.someone fow.someoneCapital
+game.classicInfo.created game.summary.created
+game.classicInfo.decks game.summary.decks
+game.classicInfo.full game.summary.fullTextOutput
+game.classicInfo.images game.summary.mapImagesGenerated
+game.classicInfo.owner game.summary.owner
+game.classicInfo.perPlayer game.summary.scsPerPlayer
+game.classicInfo.privateGame game.summary.privateGame
+game.classicInfo.size game.summary.textSize
+game.classicInfo.verbosity game.summary.outputVerbosity
+game.summary.mapTemplate setup.setting.Template
+game.summary.phase.setup setup.tradeOverview.setup
+game.summary.unknown game.summary.unknownRank
+setup.homebrew.HBBRFACTIONS.description setup.setting.FactionBR
+setup.homebrew.HBDSFACTIONS.description setup.setting.FactionDS
+fow.order.rolls fow.roster.rolls
+tech.allOtherPlayersPassedTake turn.start.allOthersPassed

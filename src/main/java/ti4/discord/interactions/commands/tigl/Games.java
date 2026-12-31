@@ -29,7 +29,7 @@ class Games extends Subcommand {
             MessageHelper.sendMessageToChannel(event.getChannel(), message);
         } else {
             MessageHelper.sendMessageToThread(
-                    event.getChannel(), Msg.of("common.games.ongoingTiglGames"), Lang.of(event, null), message);
+                    event.getChannel(), Msg.of("stats.games.ongoingTiglGames"), Lang.of(event, null), message);
         }
     }
 }

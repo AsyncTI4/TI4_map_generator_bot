@@ -15,7 +15,6 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
-import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
@@ -45,19 +44,19 @@ class ExploreUse extends GameStateSubcommand {
 
         if (!Mapper.isValidExplore(id)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("explore.command.invalidId").with("id", Arg.raw(id)), game);
+                    event, Msg.of("explore.command.invalidId").with("id", id), game);
             return;
         }
 
         if (resolvesOnPlanet(id) && event.getOption(Constants.PLANET) == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("explore.command.resolvesOnPlanet").with("id", Arg.raw(id)), game);
+                    event, Msg.of("explore.command.resolvesOnPlanet").with("id", id), game);
             return;
         }
 
         if (!force && game.pickExplore(id) == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("explore.command.notInDeck").with("id", Arg.raw(id)), game);
+                    event, Msg.of("explore.command.notInDeck").with("id", id), game);
             return;
         }
 
@@ -84,7 +83,7 @@ class ExploreUse extends GameStateSubcommand {
             }
             if (tile == null) {
                 MessageHelper.sendMessageToEventChannel(
-                        event, Msg.of("explore.command.systemNotFoundFor").with("planet", Arg.raw(planetName)), game);
+                        event, Msg.of("explore.command.systemNotFoundFor").with("planet", planetName), game);
                 return;
             }
         }

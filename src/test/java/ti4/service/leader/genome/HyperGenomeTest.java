@@ -3,6 +3,7 @@ package ti4.service.leader.genome;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
+import ti4.i18n.SupportedLanguage;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.modules.AgentModuleFixture;
 import ti4.testUtils.BaseTi4Test;
@@ -53,7 +54,9 @@ class HyperGenomeTest extends BaseTi4Test {
         AgentModuleFixture fixture = new AgentModuleFixture("mentak");
         HyperGenome hyper = new HyperGenome();
 
-        assertThat(hyper.exhaustAnnouncementAfterName(fixture.use(hyper, fixture.target)))
+        assertThat(hyper.exhaustAnnouncement(fixture.use(hyper, fixture.target))
+                        .with("player", "")
+                        .build(SupportedLanguage.EN))
                 .endsWith(" has exhausted the _Hyper Genome_.");
     }
 }

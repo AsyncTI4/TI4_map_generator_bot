@@ -18,6 +18,8 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
@@ -362,7 +364,10 @@ public class ArcanumBreakthroughHandler {
                             + holder.getName() + ";" + unitKey.asyncID();
                     buttons.add(Buttons.green(
                             id,
-                            "Select 1 " + unit.getName() + " in " + tile.getRepresentationForButtons(game, player),
+                            Msg.of("homebrew.arcanumBreakthrough.select1In.button")
+                                    .with("name", unit.localizedName(Lang.of(game)))
+                                    .with("system", tile.getRepresentationForButtons(game, player))
+                                    .build(game),
                             unit.getUnitEmoji()));
                 }
             }

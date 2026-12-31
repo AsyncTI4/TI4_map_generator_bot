@@ -1,7 +1,6 @@
 package ti4.discord.interactions.buttons.handlers.unit;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.function.Function;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
@@ -28,7 +27,6 @@ import ti4.helpers.Units.UnitType;
 import ti4.helpers.thirtyk.ThirtyKActionCardHooks;
 import ti4.helpers.thirtyk.ThirtyKExploreHooks;
 import ti4.helpers.thirtyk.ThirtyKSecretHooks;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -39,11 +37,11 @@ import ti4.service.fow.FOWCombatThreadMirroring;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.objectives.fog.FogSecretHooks;
 import ti4.service.regex.RegexService;
-import ti4.service.tactical.TacticalMessages;
 import ti4.service.unit.DestroyUnitService;
 import ti4.service.unit.ParseUnitService;
 import ti4.service.unit.ParsedUnit;
 import ti4.service.unit.RemoveUnitService;
+import ti4.service.unit.UnitMessages;
 
 @UtilityClass
 class AssignHitsButtonHandlers {
@@ -93,7 +91,7 @@ class AssignHitsButtonHandlers {
                         ThirtyKActionCardHooks.afterCombatHitsAssigned(game, tile, assignHitsType);
                     }
 
-                    String units = amt + " " + (prefersState ? state.humanDescr() + " " : "") + lowerUnits(type, amt);
+                    Msg units = UnitMessages.counted(amt, state, type);
                     Msg msg = remove
                             ? unitResult(
                                     Msg.of("combat.assignHits.removedOn"),
@@ -117,7 +115,7 @@ class AssignHitsButtonHandlers {
                     List<Button> systemButtons =
                             ButtonHelper.getButtonsForRemovingAllUnitsInSystem(player, game, tile, assignHitsType);
                     MessageHelper.editMessageButtons(event, systemButtons);
-                    MessageHelper.sendMessageToChannel(event.getMessageChannel(), text(msg, player, game));
+                    MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg.build(player));
                     FOWCombatThreadMirroring.mirrorMessage(event, game, msg);
                 },
                 x -> {});
@@ -134,7 +132,7 @@ class AssignHitsButtonHandlers {
                     Tile tile = game.getTileByPosition(matcher.group("pos"));
                     String system = tile.getRepresentationForButtons(game, player);
                     Msg msg = noPing(Msg.of("combat.assignHits.destroyedAll"), player)
-                            .with("system", Arg.raw(system));
+                            .with("system", system);
                     switch (matcher.group("cmd")) {
                         case "All" -> {
                             DestroyUnitService.destroyAllPlayerUnitsInSystem(event, game, player, tile, combat);
@@ -161,13 +159,13 @@ class AssignHitsButtonHandlers {
                             ThirtyKExploreHooks.afterSpaceCombatHits(event, game, player, tile, assignHitsType);
                             ThirtyKActionCardHooks.afterCombatHitsAssigned(game, tile, assignHitsType);
                             msg = noPing(Msg.of("combat.assignHits.destroyedAllShips"), player)
-                                    .with("system", Arg.raw(system));
+                                    .with("system", system);
                         }
                     }
                     List<Button> systemButtons =
                             ButtonHelper.getButtonsForRemovingAllUnitsInSystem(player, game, tile, assignHitsType);
                     MessageHelper.editMessageButtons(event, systemButtons);
-                    MessageHelper.sendMessageToChannel(event.getMessageChannel(), text(msg, player, game));
+                    MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg.build(player));
                     FOWCombatThreadMirroring.mirrorMessage(event, game, msg);
                 },
                 x -> {});
@@ -204,7 +202,7 @@ class AssignHitsButtonHandlers {
                         StonebornUnitHandler.syncMobileMountainDamage(game, player, key);
                     }
 
-                    String units = amt + (prefersState ? " " + state.humanDescr() : "") + type.humanReadableName();
+                    Msg units = UnitMessages.counted(amt, state, type);
                     Msg msg = unitResult(
                             Msg.of("combat.assignHits.repairedOn"),
                             Msg.of("combat.assignHits.repairedIn"),
@@ -217,7 +215,7 @@ class AssignHitsButtonHandlers {
 
                     List<Button> repairButtons = ButtonHelper.getButtonsForRepairingUnitsInASystem(player, tile);
                     MessageHelper.editMessageButtons(event, repairButtons);
-                    MessageHelper.sendMessageToChannel(event.getMessageChannel(), text(msg, player, game));
+                    MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg.build(player));
                     FOWCombatThreadMirroring.mirrorMessage(event, game, msg);
                 },
                 x -> {
@@ -263,7 +261,7 @@ class AssignHitsButtonHandlers {
                     }
                     CommanderUnlockCheckService.checkPlayer(player, "ponthous");
 
-                    String units = amt + " " + (prefersState ? state.humanDescr() : "") + lowerUnits(type, amt);
+                    Msg units = UnitMessages.counted(amt, state, type);
                     Msg sustained = unitResult(
                             Msg.of("combat.assignHits.sustainedOn"),
                             Msg.of("combat.assignHits.sustainedIn"),
@@ -337,10 +335,9 @@ class AssignHitsButtonHandlers {
                 player, game, game.getTileByPosition(pos), assignType);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                text(
-                        Msg.of("combat.hits.useButtons").with("player", Arg.player(player, PlayerForm.UNFOGGED)),
-                        player,
-                        game),
+                Msg.of("combat.hits.useButtons")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(player),
                 buttons);
     }
 
@@ -348,21 +345,15 @@ class AssignHitsButtonHandlers {
             Msg onKey,
             Msg inKey,
             Player player,
-            String units,
+            Msg units,
             String planetName,
             UnitHolder holder,
             Tile tile,
             Game game) {
         Msg msg = planetName != null && holder != null
-                ? noPing(onKey, player).with("holder", Arg.raw(holder.getRepresentation(game)))
-                : noPing(inKey, player).with("system", Arg.raw(tile.getRepresentationForButtons(game, player)));
-        return msg.with("units", Arg.raw(units));
-    }
-
-    private static String lowerUnits(UnitType type, int amount) {
-        String name = type.humanReadableName();
-        boolean plural = amount != 1 && !"infantry".equalsIgnoreCase(name);
-        return name.toLowerCase(Locale.ROOT) + (plural ? "s" : "");
+                ? noPing(onKey, player).with("holder", holder.getRepresentation(game))
+                : noPing(inKey, player).with("system", tile.getRepresentationForButtons(game, player));
+        return msg.with("units", units);
     }
 
     private static Msg cancelsTwoHitsNote(Player player) {
@@ -370,20 +361,16 @@ class AssignHitsButtonHandlers {
             return Msg.of("combat.assignHits.sustainCancelsTwoNes");
         }
         return Msg.of("combat.assignHits.sustainCancelsTwo")
-                .with("source", Arg.raw("the Ultimate Evolution III (the Kryxos flagship)"));
+                .with("source", "the Ultimate Evolution III (the Kryxos flagship)");
     }
 
     private static String sustainedText(Msg sustained, Msg cancelsTwo, Player reader, Game game) {
-        String text = text(sustained, reader, game);
-        return cancelsTwo == null ? text : text + "\n" + text(cancelsTwo, reader, game);
+        String text = sustained.build(reader);
+        return cancelsTwo == null ? text : text + "\n" + cancelsTwo.build(reader);
     }
 
     private static Msg noPing(Msg key, Player player) {
-        return key.with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING));
-    }
-
-    private static String text(Msg msg, Player reader, Game game) {
-        return TacticalMessages.build(msg, reader);
+        return key.withPlayer(player, PlayerForm.REPRESENTATION_NO_PING);
     }
 
     private String getAssignHitsType(Game game, Player player) {

@@ -31,7 +31,7 @@ public final class VoiceOfTheCouncilHelper {
         if (lawID == null || poID == null) {
             MessageHelper.sendMessageToChannel(
                     game.getActionsChannel(),
-                    Msg.of("common.voiceOfTheCouncil.cannotElectVoiceCouncilMissing")
+                    Msg.of("setup.voiceOfTheCouncil.cannotElectVoiceCouncilMissing")
                             .build(game));
             return;
         }
@@ -41,14 +41,17 @@ public final class VoiceOfTheCouncilHelper {
         game.reviseLaw(lawID, player.getFaction());
         game.scorePublicObjective(player.getUserID(), poID);
 
-        StringBuilder sb = new StringBuilder();
-        sb.append("**Voice of the Council**\n");
+        Msg previous = Msg.EMPTY;
         if (previousElectee != null && !previousElectee.equalsIgnoreCase(player.getFaction())) {
-            var previousPlayer = game.getPlayerFromColorOrFaction(previousElectee);
-            sb.append(previousPlayer.getRepresentation()).append(" is no longer _Voice of the Council_.\n");
+            previous = Msg.of("setup.voiceOfTheCouncil.replaced")
+                    .withPlayer(game.getPlayerFromColorOrFaction(previousElectee));
         }
-        sb.append(player.getRepresentation()).append(" has been elected as _Voice of the Council_.");
-        MessageHelper.sendMessageToChannel(game.getActionsChannel(), sb.toString());
+        MessageHelper.sendMessageToChannel(
+                game.getActionsChannel(),
+                Msg.of("setup.voiceOfTheCouncil.elected")
+                        .with("previous", previous)
+                        .withPlayer(player)
+                        .build(game));
         Helper.checkEndGame(game, player);
     }
 

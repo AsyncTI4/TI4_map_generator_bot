@@ -9,6 +9,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.Constants;
+import ti4.i18n.FracturePositions;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -29,25 +31,26 @@ class SetHomeSystemPosition extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         Player player = getPlayer();
 
-        String hsTileString = event.getOption(Constants.HS_TILE_POSITION, null, OptionMapping::getAsString);
+        String hsTileString = FracturePositions.canonical(
+                event.getOption(Constants.HS_TILE_POSITION, null, OptionMapping::getAsString));
         if ("none".equalsIgnoreCase(hsTileString)) {
             player.setHomeSystemPosition(null);
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.homeReset").build(player.getGame()));
+                    event, Msg.of("setup.homeSystemReset").build(player.getGame()));
         } else {
             Game game = getGame();
             Tile hsTile = game.getTileByPosition(hsTileString);
             if (hsTile == null) {
                 MessageHelper.sendMessageToEventChannel(
-                        event, Msg.of("common.game.tilePosition").build(game));
+                        event, Msg.of("setup.invalidTilePosition").build(game));
             } else {
                 player.setHomeSystemPosition(hsTileString);
                 player.setPlayerStatsAnchorPosition(hsTileString);
                 MessageHelper.sendMessageToEventChannel(
                         event,
                         Msg.of("setup.setHomeSystemPosition.homeSystemSet")
-                                .with("hsTile", String.valueOf(hsTile.getRepresentation()))
-                                .with("player", String.valueOf(player.getRepresentation()))
+                                .with("hsTile", hsTile.getRepresentation(Lang.of(game)))
+                                .withPlayer(player)
                                 .build(game));
             }
         }

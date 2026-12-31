@@ -20,6 +20,8 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -64,17 +66,24 @@ public class ThirtyKRelics {
         String id = idPrefix + "relic_" + relicID;
         boolean ready = player.hasRelicReady(relicID);
         if (PLACEBOTRON.equals(relicID)) {
-            return ready ? Optional.of(Buttons.blue(id, "Use " + relic.getName())) : Optional.empty();
+            return ready
+                    ? Optional.of(Buttons.blue(
+                            id,
+                            Msg.of("common.actionMenu.use.button").with("name", relic.localizedName(Lang.of(game))),
+                            game))
+                    : Optional.empty();
         }
         if (SOVEREIGN_REFUGEES.equals(relicID)) {
             if (sovereignRefugeesUsed(game, player)
                     || eliminatedPlayers(game, player).isEmpty()) {
                 return Optional.empty();
             }
-            return Optional.of(Buttons.blue(id, "Use " + relic.getName()));
+            return Optional.of(Buttons.blue(
+                    id, Msg.of("common.actionMenu.use.button").with("name", relic.localizedName(Lang.of(game))), game));
         }
         if (!ready || !hasAnyTarget(game, player, relicID)) return Optional.empty();
-        return Optional.of(Buttons.blue(id, "Exhaust " + relic.getName()));
+        return Optional.of(Buttons.blue(
+                id, Msg.of("turn.actionMenu.exhaust.button").with("name", relic.localizedName(Lang.of(game))), game));
     }
 
     private static boolean hasAnyTarget(Game game, Player player, String relicID) {

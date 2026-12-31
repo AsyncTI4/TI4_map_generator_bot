@@ -59,7 +59,7 @@ class SliceDraftableAddSlice extends GameStateSubcommand {
         SliceDraftable draftable = SliceDraftableGroup.getDraftable(getGame());
         if (draftable == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.sliceRequired").build(getGame()));
+                    event.getChannel(), Msg.of("setup.sliceIsntDraftableNeed").build(getGame()));
             return;
         }
 
@@ -94,10 +94,7 @@ class SliceDraftableAddSlice extends GameStateSubcommand {
                     MessageHelper.sendMessageToChannel(
                             event.getChannel(),
                             Msg.of("setup.sliceDraftableAddSlice.couldNotFindTileId")
-                                    .with(
-                                            "event",
-                                            String.valueOf(
-                                                    event.getOption(optionName).getAsString()))
+                                    .with("event", event.getOption(optionName).getAsString())
                                     .build(getGame()));
                     return;
                 }

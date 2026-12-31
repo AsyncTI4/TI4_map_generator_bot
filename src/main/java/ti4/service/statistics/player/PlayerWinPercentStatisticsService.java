@@ -32,14 +32,14 @@ class PlayerWinPercentStatisticsService {
 
         int maximumListedPlayers = event.getOption("max_list_size", 50, OptionMapping::getAsInt);
         int minimumGameCountFilter = event.getOption("min_game_count", 10, OptionMapping::getAsInt);
-        List<Map.Entry<String, Long>> entries = playerUserIdToUsername.keySet().stream()
+        List<Map.Entry<String, Double>> entries = playerUserIdToUsername.keySet().stream()
                 .filter(userId -> playerGameCount.get(userId) >= minimumGameCountFilter)
                 .map(userId -> {
                     double winCount = playerWinCount.getOrDefault(userId, 0);
                     double gameCount = playerGameCount.get(userId);
-                    return Map.entry(userId, Math.round(100 * winCount / gameCount));
+                    return Map.entry(userId, 100 * winCount / gameCount);
                 })
-                .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
+                .sorted(Map.Entry.<String, Double>comparingByValue().reversed())
                 .toList();
 
         StringBuilder sb = new StringBuilder();
@@ -48,12 +48,12 @@ class PlayerWinPercentStatisticsService {
             sb.append("No players found for the given filters!");
         }
         for (int i = 0; i < entries.size() && i < maximumListedPlayers; i++) {
-            Map.Entry<String, Long> entry = entries.get(i);
+            Map.Entry<String, Double> entry = entries.get(i);
             sb.append(i + 1)
                     .append(". `")
                     .append(StringUtils.leftPad(playerUserIdToUsername.get(entry.getKey()), 4))
                     .append("` ")
-                    .append(entry.getValue())
+                    .append(Math.round(entry.getValue()))
                     .append("% (")
                     .append(playerGameCount.get(entry.getKey()))
                     .append(" games) ")
@@ -62,7 +62,7 @@ class PlayerWinPercentStatisticsService {
 
         MessageHelper.sendMessageToThread(
                 (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.playerWinPercentStatistics.playerWinPercent"),
+                Msg.of("stats.playerWinPercentStatistics.playerWinPercent"),
                 Lang.of(event, null),
                 sb.toString());
     }

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static ti4.service.leader.agent.modules.AgentModuleFixture.assertOwnedAgentButton;
 
 import org.junit.jupiter.api.Test;
+import ti4.i18n.SupportedLanguage;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.testUtils.BaseTi4Test;
 
@@ -40,7 +41,9 @@ class FlagAgentsTest extends BaseTi4Test {
         keleres.resolve(fixture.use(keleres, fixture.target));
 
         assertThat(fixture.game.getStoredValue(KeleresAgent.TARGET_KEY)).isEqualTo(fixture.target.getFaction());
-        assertThat(keleres.exhaustAnnouncementAfterName(fixture.use(keleres, fixture.target)))
+        assertThat(keleres.exhaustAnnouncement(fixture.use(keleres, fixture.target))
+                        .with("player", "")
+                        .build(SupportedLanguage.EN))
                 .contains("to target " + fixture.target.getRepresentationNoPing());
     }
 

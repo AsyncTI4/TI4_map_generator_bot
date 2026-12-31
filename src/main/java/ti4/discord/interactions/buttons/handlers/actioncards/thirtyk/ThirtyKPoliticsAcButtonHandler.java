@@ -313,7 +313,7 @@ public class ThirtyKPoliticsAcButtonHandler {
     private static boolean gainTopRelic(ButtonInteractionEvent event, Game game, Player player, String relic) {
         ButtonHelper.deleteMessage(event);
         if (game.getAllRelics().isEmpty() || !relic.equals(game.getAllRelics().getFirst())) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), PlanetTargetService.fizzleMessage());
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), PlanetTargetService.fizzleMessage(game));
             return false;
         }
         String relicID = game.drawRelic(0).replace("extra1", "").replace("extra2", "");

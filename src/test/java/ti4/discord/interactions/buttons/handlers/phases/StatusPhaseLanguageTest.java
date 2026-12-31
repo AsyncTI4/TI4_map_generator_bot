@@ -32,8 +32,7 @@ class StatusPhaseLanguageTest extends BaseTi4Test {
         try (var messages = mockStatic(MessageHelper.class);
                 var buttons = mockStatic(ButtonHelper.class)) {
             StatusPhaseButtonHandler.forceACertainScoringOrder(event, game);
-            messages.verify(
-                    () -> MessageHelper.sendMessageToChannel(eq(channel), any(Msg.class), eq(language), eq(game)));
+            messages.verify(() -> MessageHelper.sendMessageToChannel(eq(channel), any(Msg.class), eq(game)));
         }
     }
 }

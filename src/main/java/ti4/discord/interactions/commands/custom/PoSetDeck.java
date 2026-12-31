@@ -49,7 +49,7 @@ class PoSetDeck extends GameStateSubcommand {
             }
             getGame().setPublicObjectives1(stage1IdList);
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.firstStage").build(getGame()));
+                    event.getChannel(), Msg.of("game.publicObjectiveStage1Deck").build(getGame()));
         }
 
         if (!stage2IdList.isEmpty()) {
@@ -58,15 +58,15 @@ class PoSetDeck extends GameStateSubcommand {
             }
             getGame().setPublicObjectives2(stage2IdList);
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.secondStage").build(getGame()));
+                    event.getChannel(), Msg.of("game.publicObjectiveStage2Deck").build(getGame()));
         }
 
         if (stage1IdList.isEmpty() && stage2IdList.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Msg.of("status.poSetDeck.publicObjectiveStage1Deck")
-                            .with("getGame", String.valueOf(getGame().getPublicObjectives1()))
-                            .with("getGame2", String.valueOf(getGame().getPublicObjectives2()))
+                            .with("stage1", String.valueOf(getGame().getPublicObjectives1()))
+                            .with("stage2", String.valueOf(getGame().getPublicObjectives2()))
                             .build(getGame()));
         }
     }

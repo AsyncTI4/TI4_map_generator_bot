@@ -70,7 +70,7 @@ class PseudoGameSmokeTest extends BaseTi4Test {
                                 channel,
                                 Msg.of("golden.drewActionCards")
                                         .with("player", Arg.player(player))
-                                        .with("count", Arg.count(3)),
+                                        .with("count", 3),
                                 game);
                         MessageHelper.sendMessageToChannel(
                                 channel, Msg.of("golden.arbitrate").with("resolver", Arg.player(player)), game);

@@ -14,6 +14,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import org.apache.commons.lang3.function.Consumers;
+import ti4.discord.DiscordLanguageConstants;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
@@ -23,14 +24,18 @@ import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperCommanders;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.SusSlashCommandService;
 import ti4.service.emoji.CardEmojis;
+import ti4.service.emoji.TI4Emoji;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.player.PlayerStatsService;
+import ti4.service.player.StatusTokenGainService;
 import ti4.settings.users.UserSettingsManager;
 
 class Stats extends GameStateSubcommand {
@@ -107,7 +112,7 @@ class Stats extends GameStateSubcommand {
         OptionMapping optionS = event.getOption(Constants.STRATEGY);
         if (optionCC != null && (optionT != null || optionF != null || optionS != null)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.stats.useFormat333").build(game));
+                    event, Msg.of("command.stats.useFormat333").build(game));
         } else {
             String originalCCString =
                     player.getTacticalCC() + "/" + player.getFleetCC() + "/" + player.getStrategicCC();
@@ -117,14 +122,14 @@ class Stats extends GameStateSubcommand {
                 if (tokenizer.countTokens() != 3) {
                     MessageHelper.sendMessageToEventChannel(
                             event,
-                            Msg.of("common.stats.wrongFormatTokensCountMust").build(game));
+                            Msg.of("command.stats.wrongFormatTokensCountMust").build(game));
                 } else {
                     try {
                         PlayerStatsService.setValue(
                                 event,
                                 game,
                                 player,
-                                "Tactic Token",
+                                Constants.TACTICAL,
                                 player::setTacticalCC,
                                 player::getTacticalCC,
                                 tokenizer.nextToken(),
@@ -133,7 +138,7 @@ class Stats extends GameStateSubcommand {
                                 event,
                                 game,
                                 player,
-                                "Fleet Token",
+                                Constants.FLEET,
                                 player::setFleetCC,
                                 player::getFleetCC,
                                 tokenizer.nextToken(),
@@ -142,7 +147,7 @@ class Stats extends GameStateSubcommand {
                                 event,
                                 game,
                                 player,
-                                "Strategy Token",
+                                Constants.STRATEGY,
                                 player::setStrategicCC,
                                 player::getStrategicCC,
                                 tokenizer.nextToken(),
@@ -150,7 +155,7 @@ class Stats extends GameStateSubcommand {
                     } catch (Exception e) {
                         MessageHelper.sendMessageToEventChannel(
                                 event,
-                                Msg.of("common.stats.notNumberEnteredCheckCommand")
+                                Msg.of("command.stats.notNumberEnteredCheckCommand")
                                         .build(game));
                     }
                 }
@@ -168,13 +173,14 @@ class Stats extends GameStateSubcommand {
                         event, game, player, optionS, player::setStrategicCC, player::getStrategicCC, true);
             }
             if (optionT != null || optionF != null || optionS != null || optionCC != null) {
+                StatusTokenGainService.recordTokensSetByCommand(game, player);
                 String newCCString = player.getTacticalCC() + "/" + player.getFleetCC() + "/" + player.getStrategicCC();
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Msg.of("common.action.stats.tokens")
-                                .with("player", player.getRepresentation())
-                                .with("originalCCString", originalCCString)
-                                .with("newCCString", newCCString)
+                        Msg.of("command.stats.tokens")
+                                .withPlayer(player)
+                                .with("before", originalCCString)
+                                .with("after", newCCString)
                                 .build(game));
             }
             if (optionT != null || optionF != null || optionS != null) {
@@ -189,8 +195,8 @@ class Stats extends GameStateSubcommand {
 
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.action.stats.changedStats")
-                        .with("player", player.getRepresentationUnfogged())
+                Msg.of("command.stats.changedStats")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game));
 
         OptionMapping optionTG = event.getOption(Constants.TG);
@@ -212,8 +218,8 @@ class Stats extends GameStateSubcommand {
                     && ButtonHelperAbilities.getBuyableAxisOrders(player, game).size() > 1) {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Msg.of("common.action.stats.orders")
-                                .with("player", player.getRepresentationUnfogged())
+                        Msg.of("common.stats.axisOrders")
+                                .withPlayer(player, PlayerForm.UNFOGGED)
                                 .build(game),
                         ButtonHelperAbilities.getBuyableAxisOrders(player, game));
             }
@@ -240,39 +246,36 @@ class Stats extends GameStateSubcommand {
         Integer turnCount = event.getOption(Constants.TURN_COUNT, null, OptionMapping::getAsInt);
         if (turnCount != null) {
             player.setInRoundTurnCount(turnCount);
-            String message = Msg.of("common.action.stats.count")
-                    .with("turnCount", turnCount)
-                    .build(game);
+            String message =
+                    Msg.of("command.stats.count").with("turnCount", turnCount).build(game);
             MessageHelper.sendMessageToEventChannel(event, message);
         }
 
         OptionMapping optionSpeaker = event.getOption(Constants.SPEAKER);
         if (optionSpeaker != null) {
-            StringBuilder message = new StringBuilder(getGeneralMessage(optionSpeaker));
             String value = optionSpeaker.getAsString().toLowerCase();
-            if ("y".equals(value) || "yes".equals(value)) {
+            boolean accepted = "y".equals(value) || "yes".equals(value);
+            if (accepted) {
                 game.setSpeakerUserID(player.getUserID());
-            } else {
-                message.append(", which is not a valid input. Please use one of `y` or `yes`.");
             }
-            MessageHelper.sendMessageToEventChannel(event, message.toString());
+            MessageHelper.sendMessageToEventChannel(
+                    event, optionSet(optionSpeaker, accepted).build(game));
         }
 
         OptionMapping optionTyrant = event.getOption(Constants.TYRANT);
         if (optionTyrant != null) {
-            StringBuilder message = new StringBuilder(getGeneralMessage(optionTyrant));
             String value = optionTyrant.getAsString().toLowerCase();
-            if ("y".equals(value) || "yes".equals(value)) {
+            boolean accepted = "y".equals(value) || "yes".equals(value);
+            if (accepted) {
                 game.setTyrantUserID(player.getUserID());
-            } else {
-                message.append(", which is not a valid input. Please use one of `y` or `yes`.");
             }
-            MessageHelper.sendMessageToEventChannel(event, message.toString());
+            MessageHelper.sendMessageToEventChannel(
+                    event, optionSet(optionTyrant, accepted).build(game));
         }
 
         OptionMapping optionPassed = event.getOption(Constants.PASSED);
         if (optionPassed != null) {
-            StringBuilder message = new StringBuilder(getGeneralMessage(optionPassed));
+            boolean accepted = true;
             String value = optionPassed.getAsString().toLowerCase();
             if ("y".equals(value) || "yes".equals(value)) {
                 player.setPassed(true);
@@ -282,26 +285,24 @@ class Stats extends GameStateSubcommand {
             } else if ("n".equals(value) || "no".equals(value)) {
                 player.setPassed(false);
             } else {
-                message.append(", which is not a valid input. Please use one of `y` `yes` `n` or `no`.");
+                accepted = false;
             }
-            MessageHelper.sendMessageToEventChannel(event, message.toString());
+            MessageHelper.sendMessageToEventChannel(
+                    event, optionSet(optionPassed, accepted).build(game));
         }
 
         PlayerStatsService.pickSC(event, game, player, event.getOption(Constants.STRATEGY_CARD));
 
         OptionMapping optionSCPlayed = event.getOption(Constants.SC_PLAYED);
         if (optionSCPlayed != null) {
-            StringBuilder message = new StringBuilder();
+            Msg message;
             int sc = optionSCPlayed.getAsInt();
             if (sc > 0) {
                 Boolean scIsPlayed = game.getScPlayed().get(sc);
                 if (scIsPlayed == null || !scIsPlayed) {
                     game.setSCPlayed(sc, Boolean.TRUE);
-                    message.append("> flipped ")
-                            .append(CardEmojis.getSCFrontFromInteger(sc))
-                            .append(" to ")
-                            .append(CardEmojis.getSCBackFromInteger(sc))
-                            .append(" (played)");
+                    message = strategyCardFlipped(
+                            CardEmojis.getSCFrontFromInteger(sc), CardEmojis.getSCBackFromInteger(sc), true);
                 } else {
                     game.setSCPlayed(sc, Boolean.FALSE);
                     for (Player player_ : game.getPlayers().values()) {
@@ -312,24 +313,21 @@ class Stats extends GameStateSubcommand {
                         if (faction == null || faction.isEmpty() || "null".equals(faction)) continue;
                         player_.addFollowedSC(sc);
                     }
-                    message.append("> flipped ")
-                            .append(CardEmojis.getSCBackFromInteger(sc))
-                            .append(" to ")
-                            .append(CardEmojis.getSCFrontFromInteger(sc))
-                            .append(" (unplayed)");
+                    message = strategyCardFlipped(
+                            CardEmojis.getSCBackFromInteger(sc), CardEmojis.getSCFrontFromInteger(sc), false);
                 }
             } else {
-                message.append("> attempted to change " + Constants.SC_PLAYED
-                        + ", but player has not picked an strategy card (SC = 0).");
+                message = Msg.of("command.stats.noStrategyCard");
             }
-            MessageHelper.sendMessageToEventChannel(event, message.toString());
+            MessageHelper.sendMessageToEventChannel(event, message.build(game));
         }
 
         OptionMapping optionDummy = event.getOption(Constants.DUMMY);
         if (optionDummy != null) {
             boolean value = optionDummy.getAsBoolean();
             player.setDummy(value);
-            MessageHelper.sendMessageToEventChannel(event, getGeneralMessage(optionDummy));
+            MessageHelper.sendMessageToEventChannel(
+                    event, optionSet(optionDummy, true).build(game));
         }
 
         OptionMapping optionNPC = event.getOption(Constants.NPC);
@@ -337,11 +335,12 @@ class Stats extends GameStateSubcommand {
             boolean value = optionNPC.getAsBoolean();
             if (game.isCompetitiveTIGLGame() && value) {
                 MessageHelper.sendMessageToEventChannel(
-                        event, Msg.of("common.action.stats.league").build(game));
+                        event, Msg.of("command.stats.league").build(game));
                 return;
             }
             player.setNpc(value);
-            MessageHelper.sendMessageToEventChannel(event, getGeneralMessage(optionNPC));
+            MessageHelper.sendMessageToEventChannel(
+                    event, optionSet(optionNPC, true).build(game));
             if (value) {
                 if (!game.isFowMode()) {
                     Helper.addMapPlayerPermissionsToGameChannels(event.getGuild(), game.getName());
@@ -372,28 +371,40 @@ class Stats extends GameStateSubcommand {
                 List<Button> buttons = new ArrayList<>();
                 buttons.add(Buttons.gray(
                         player.factionButtonChecker() + "removePlayerPermissions_" + player.getFaction(),
-                        "Remove View Permissions For " + player.getUserName()));
-                buttons.add(Buttons.red("deleteButtons", Msg.of("common.game.stay.button"), Lang.of(game)));
-                String msg = Msg.of("common.action.stats.leave")
-                        .with("player", player.getRepresentation())
-                        .build(game);
+                        Msg.of("common.removeViewPermissions.button").with("name", player.getUserName()),
+                        Lang.of(game)));
+                buttons.add(Buttons.red("deleteButtons", Msg.of("common.stayChannels.button"), Lang.of(game)));
+                String msg = Msg.of("command.stats.leave").withPlayer(player).build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg, buttons);
 
-                msg = Msg.of("common.action.stats.warning")
-                        .with("player", player.getRepresentation())
-                        .build(game);
+                msg = Msg.of("command.stats.warning").withPlayer(player).build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
 
-                msg = Msg.of("common.action.stats.notice")
-                        .with("actor", game.getPing())
-                        .build(game);
+                msg = DiscordLanguageConstants.RUSSIAN.supports(game)
+                        ? Msg.of("command.stats.localNotice")
+                                .with("actor", game.getPing())
+                                .with("channel", DiscordLanguageConstants.RUSSIAN.replacementLink())
+                                .build(game)
+                        : Msg.of("command.stats.notice")
+                                .with("actor", game.getPing())
+                                .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             }
         }
     }
 
-    private static String getGeneralMessage(OptionMapping option) {
-        return ">  set **" + option.getName() + "** to " + option.getAsString();
+    private static Msg optionSet(OptionMapping option, boolean accepted) {
+        return Msg.of("command.stats.optionSet")
+                .with("option", option.getName())
+                .with("value", option.getAsString())
+                .with("accepted", Arg.yesNo(accepted));
+    }
+
+    private static Msg strategyCardFlipped(TI4Emoji from, TI4Emoji to, boolean played) {
+        return Msg.of("command.stats.strategyCardFlipped")
+                .with("from", from)
+                .with("to", to)
+                .with("played", Arg.yesNo(played));
     }
 
     @Override

@@ -68,8 +68,9 @@ class FinishDraftService {
                             allowed.remove(pd.getFaction());
                         }
                         List<Button> buttons = new ArrayList<>();
-                        String message = player.getPing() + " "
-                                + Msg.of("setup.milty.end.choose").build(game);
+                        String message = Msg.of("setup.milty.end.choose")
+                                .with("player", player.getPing())
+                                .build(game);
                         if (allowed.isEmpty()) {
                             MessageHelper.sendMessageToPlayerCardsInfoThread(
                                     player, Msg.of("setup.milty.end.any").build(game));
@@ -100,8 +101,10 @@ class FinishDraftService {
             if (keleresExists) {
                 MessageHelper.sendMessageToChannel(
                         game.getActionsChannel(),
-                        "## " + game.getPing() + " "
-                                + Msg.of("setup.milty.end.wait").build(game));
+                        "## "
+                                + Msg.of("setup.milty.end.wait")
+                                        .with("players", game.getPing())
+                                        .build(game));
             }
             game.getMiltyDraftManager().setFinished(true);
         } catch (Exception e) {

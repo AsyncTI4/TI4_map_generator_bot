@@ -7,6 +7,7 @@ import lombok.Data;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.model.Source.ComponentSource;
 import ti4.model.WormholeModel.Wormhole;
@@ -115,7 +116,13 @@ public class AttachmentModel implements ModelInterface, EmbeddableModel {
         sb = new StringBuilder();
         sb.append("ID: ").append(id);
         sb.append(" Source: ").append(source);
-        eb.setFooter(sb.toString());
+        eb.setFooter(
+                language.isEnglish()
+                        ? sb.toString()
+                        : Msg.of("common.embed.source")
+                                .with("id", id)
+                                .with("source", String.valueOf(source))
+                                .build(language));
 
         eb.setThumbnail(
                 "https://github.com/AsyncTI4/TI4_map_generator_bot/blob/master/src/main/resources/attachment_token/"

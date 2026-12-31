@@ -685,6 +685,7 @@
     "afbDieCount": 2,
     "isShip": true,
     "sustainDamage": true,
+    "canBeDirectHit": true,
     "ability": ""
   },
   {
@@ -706,6 +707,7 @@
     "afbDieCount": 3,
     "isShip": true,
     "sustainDamage": true,
+    "canBeDirectHit": true,
     "ability": ""
   },
   {

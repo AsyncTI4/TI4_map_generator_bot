@@ -1,33 +1,22 @@
 package ti4.service.tactical;
 
+import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
-import ti4.game.Player;
+import ti4.helpers.Units.UnitState;
+import ti4.helpers.Units.UnitType;
 import ti4.i18n.Arg;
-import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.i18n.SupportedLanguage;
+import ti4.service.unit.UnitMessages;
 
 @UtilityClass
 public class TacticalMessages {
 
-    public static SupportedLanguage lang(Player player) {
-        return Lang.forCorrectChannel(player);
-    }
-
-    public static String build(Msg msg, Player player) {
-        return build(msg, lang(player));
-    }
-
-    public static String build(Msg msg, SupportedLanguage lang) {
-        return msg.build(lang);
-    }
-
     public static Msg reversedAll(String playerEmoji) {
-        return Msg.of("tactical.move.reversedAll").with("player", Arg.raw(playerEmoji));
+        return Msg.of("tactical.move.reversedAll").with("player", playerEmoji);
     }
 
     public static Msg reverseIncomplete(String playerEmoji) {
-        return Msg.of("tactical.move.reverseIncomplete").with("player", Arg.raw(playerEmoji));
+        return Msg.of("tactical.move.reverseIncomplete").with("player", playerEmoji);
     }
 
     public static Msg movementFinished(boolean movedAllUnits) {
@@ -35,87 +24,91 @@ public class TacticalMessages {
     }
 
     public static Msg buildButton(int productionValue) {
-        return Msg.of("tactical.move.build.button").with("value", String.valueOf(productionValue));
+        return Msg.of("tactical.move.build.button").with("value", productionValue);
     }
 
-    public static Msg landButton(int count, String owner, String state, String unit, String planet) {
-        return landingButton("tactical.landing.land.button", count, owner, state, unit, planet);
+    public static Msg landButton(int count, @Nullable String allyColor, UnitState state, UnitType unit, String planet) {
+        return landingButton("tactical.landing.land.button", count, allyColor, state, unit, planet);
     }
 
-    public static Msg unlandButton(int count, String owner, String state, String unit, String planet) {
-        return landingButton("tactical.landing.unland.button", count, owner, state, unit, planet);
+    public static Msg unlandButton(
+            int count, @Nullable String allyColor, UnitState state, UnitType unit, String planet) {
+        return landingButton("tactical.landing.unland.button", count, allyColor, state, unit, planet);
     }
 
-    private static Msg landingButton(String key, int count, String owner, String state, String unit, String planet) {
-        return Msg.of(key)
-                .with("count", String.valueOf(count))
-                .with("owner", Arg.raw(owner))
-                .with("state", Arg.raw(state))
-                .with("unit", Arg.raw(unit))
-                .with("planet", Arg.raw(planet));
+    private static Msg landingButton(
+            String key, int count, @Nullable String allyColor, UnitState state, UnitType unit, String planet) {
+        return withOwner(Msg.of(key), allyColor)
+                .with("count", count)
+                .with("unit", UnitMessages.withState(state, unit))
+                .with("planet", planet);
     }
 
-    public static Msg landed(String playerEmoji, int count, String owner, String unit, String planet) {
-        return landing("tactical.landing.landed", playerEmoji, count, owner, unit, planet);
+    private static Msg withOwner(Msg msg, @Nullable String allyColor) {
+        return msg.with("whose", allyColor == null ? "own" : "ally")
+                .with("color", allyColor == null ? Msg.EMPTY : Arg.color(allyColor));
     }
 
-    public static Msg undidLanding(String playerEmoji, int count, String owner, String unit, String planet) {
-        return landing("tactical.landing.undid", playerEmoji, count, owner, unit, planet);
+    public static Msg landed(String playerEmoji, int count, @Nullable String allyColor, UnitType unit, String planet) {
+        return landing("tactical.landing.landed", playerEmoji, count, allyColor, unit, planet);
     }
 
-    private static Msg landing(String key, String playerEmoji, int count, String owner, String unit, String planet) {
-        return Msg.of(key)
-                .with("player", Arg.raw(playerEmoji))
-                .with("count", String.valueOf(count))
-                .with("owner", Arg.raw(owner))
-                .with("unit", Arg.raw(unit))
-                .with("planet", Arg.raw(planet));
+    public static Msg undidLanding(
+            String playerEmoji, int count, @Nullable String allyColor, UnitType unit, String planet) {
+        return landing("tactical.landing.undid", playerEmoji, count, allyColor, unit, planet);
+    }
+
+    private static Msg landing(
+            String key, String playerEmoji, int count, @Nullable String allyColor, UnitType unit, String planet) {
+        return withOwner(Msg.of(key), allyColor)
+                .with("player", playerEmoji)
+                .with("count", count)
+                .with("unit", UnitMessages.name(unit))
+                .with("planet", planet);
     }
 
     public static Msg summaryHeader(String system) {
-        return Msg.of("tactical.summary.header").with("system", Arg.raw(system));
+        return Msg.of("tactical.summary.header").with("system", system);
     }
 
     public static Msg fromSystem(String system, boolean condensed) {
         return Msg.of(condensed ? "tactical.summary.fromSystemCondensed" : "tactical.summary.fromSystem")
-                .with("system", Arg.raw(system));
+                .with("system", system);
     }
 
     public static Msg distance(int distance, boolean condensed) {
         if (condensed) {
-            return Msg.of("tactical.summary.distanceCondensed").with("distance", String.valueOf(distance));
+            return Msg.of("tactical.summary.distanceCondensed").with("distance", distance);
         }
-        return Msg.of("tactical.summary.distance").with("distance", Arg.count(distance));
+        return Msg.of("tactical.summary.distance").with("distance", distance);
     }
 
-    public static Msg moved(int count, String owner, String state, String unitEmoji) {
-        return Msg.of("tactical.summary.moved")
-                .with("count", String.valueOf(count))
-                .with("owner", Arg.raw(owner))
-                .with("state", Arg.raw(state))
-                .with("unit", Arg.raw(unitEmoji));
-    }
-
-    public static Msg fromPlanet(String planet) {
-        return Msg.of("tactical.summary.fromPlanet").with("planet", Arg.raw(planet));
+    public static Msg moved(
+            int count, @Nullable String allyColor, String state, String unitEmoji, @Nullable String planet) {
+        return withOwner(Msg.of("tactical.summary.moved"), allyColor)
+                .with("count", count)
+                .with("state", state)
+                .with("unit", unitEmoji)
+                .with("from", Arg.spaceOrPlanet(planet == null))
+                .with("planet", planet == null ? "" : planet);
     }
 
     public static Msg fromElsewhere(String units) {
-        return Msg.of("tactical.summary.fromElsewhere").with("units", Arg.raw(units));
+        return Msg.of("tactical.summary.fromElsewhere").with("units", units);
     }
 
     public static Msg exceedsMove(int distance, int moveValue, String bonus) {
         return Msg.of("tactical.summary.exceedsMove")
-                .with("distance", String.valueOf(distance))
-                .with("move", String.valueOf(moveValue))
+                .with("distance", distance)
+                .with("move", moveValue)
                 .with("bonus", bonus);
     }
 
     public static Msg gravityRifts(int bonus) {
-        return Msg.of("tactical.summary.gravityRifts").with("bonus", String.valueOf(bonus));
+        return Msg.of("tactical.summary.gravityRifts").with("bonus", bonus);
     }
 
     public static Msg deployMechButton(String planet) {
-        return Msg.of("tactical.ability.deployMech.button").with("planet", Arg.raw(planet));
+        return Msg.of("tactical.ability.deployMech.button").with("planet", planet);
     }
 }

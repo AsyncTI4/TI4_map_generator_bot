@@ -1,0 +1,115 @@
+{
+  "debrbrae": {
+    "name": "Дербрэ",
+    "shortName": "Дербрэ"
+  },
+  "detic": {
+    "name": "Детик",
+    "shortName": "Детик"
+  },
+  "domna": {
+    "name": "Домна",
+    "shortName": "Домна",
+    "legendaryAbilityName": "Фрактальные Врата"
+  },
+  "dorvok": {
+    "name": "Дорвок",
+    "shortName": "Дорвок"
+  },
+  "echo": {
+    "name": "Эхо",
+    "shortName": "Эхо",
+    "legendaryAbilityName": "Бифазные Генераторы"
+  },
+  "etirv": {
+    "name": "Этир V",
+    "shortName": "Этир V"
+  },
+  "fakrenn": {
+    "name": "Факренн",
+    "shortName": "Факренн"
+  },
+  "gwiyun": {
+    "name": "Гвийюн",
+    "shortName": "Гвийюн"
+  },
+  "inan": {
+    "name": "Инан",
+    "shortName": "Инан"
+  },
+  "larred": {
+    "name": "Ларред",
+    "shortName": "Ларред"
+  },
+  "lliot": {
+    "name": "Ллиот",
+    "shortName": "Ллиот"
+  },
+  "lodran": {
+    "name": "Лодран",
+    "shortName": "Лодран"
+  },
+  "mandle": {
+    "name": "Мэндл",
+    "shortName": "Мэндл"
+  },
+  "moln": {
+    "name": "Молн",
+    "shortName": "Молн"
+  },
+  "nairb": {
+    "name": "Наирб",
+    "shortName": "Наирб"
+  },
+  "prism": {
+    "name": "Призма",
+    "shortName": "Призма",
+    "legendaryAbilityName": "Мистическая Библиотека"
+  },
+  "qaak": {
+    "name": "Кваак",
+    "shortName": "Кваак"
+  },
+  "regnem": {
+    "name": "Регнэм",
+    "shortName": "Регнэм"
+  },
+  "rysaa": {
+    "name": "Рисаа",
+    "shortName": "Рисаа"
+  },
+  "salin": {
+    "name": "Салин",
+    "shortName": "Салин"
+  },
+  "sanvit": {
+    "name": "Сан-Вит",
+    "shortName": "Сан-Вит"
+  },
+  "sierpen": {
+    "name": "Серпен",
+    "shortName": "Серпен"
+  },
+  "silence": {
+    "name": "Тишина",
+    "shortName": "Тишина",
+    "legendaryAbilityName": "Кладбище Имперского Флота"
+  },
+  "swog": {
+    "name": "Свог",
+    "shortName": "Свог"
+  },
+  "tarrock": {
+    "name": "Пепел",
+    "shortName": "Пепел",
+    "legendaryAbilityName": "Секретный Объект Совета"
+  },
+  "troac": {
+    "name": "Троак",
+    "shortName": "Троак"
+  },
+  "vioss": {
+    "name": "Виосс",
+    "shortName": "Виосс"
+  }
+}

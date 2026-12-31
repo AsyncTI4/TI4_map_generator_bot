@@ -33,12 +33,12 @@ class RefreshLeader extends GameStateSubcommand {
         Leader playerLeader = player.unsafeGetLeader(leaderID);
         if (playerLeader == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.leaderMissing").build(player.getGame()));
+                    event, Msg.of("leader.leaderNotFound").build(player.getGame()));
             return;
         }
         if (playerLeader.isLocked()) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.locked").build(player.getGame()));
+                    event, Msg.of("leader.leaderLocked").build(player.getGame()));
             return;
         }
         int tgCount = playerLeader.getTgCount();

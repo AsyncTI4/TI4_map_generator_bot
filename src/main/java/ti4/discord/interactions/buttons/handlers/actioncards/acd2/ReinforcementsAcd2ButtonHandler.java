@@ -29,7 +29,7 @@ class ReinforcementsAcd2ButtonHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "2 fighter");
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getFactionEmoji() + " placed 2 fighters in " + tile.getRepresentation()
+                player.fogSafeEmoji() + " placed 2 fighters in " + tile.getRepresentation()
                         + " with _Reinforcements_.");
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }

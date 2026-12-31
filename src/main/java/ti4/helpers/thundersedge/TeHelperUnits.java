@@ -25,6 +25,10 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -68,16 +72,21 @@ public final class TeHelperUnits {
         if (!hasBreach && !(tkRevenant && hasShips)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.teHelperUnits.systemMustActiveBreachDeploy").build(game));
+                    Msg.of("faction.systemMustActiveBreachDeploy").build(game));
             return;
         }
         RegexService.runMatcher(regex, buttonID, matcher -> {
             String planet = matcher.group("planet");
             AddUnitService.addUnits(event, game.getTileFromPlanet(planet), game, player.getColor(), "1 mech " + planet);
             String planetRep = Helper.getPlanetRepresentation(planet, game);
-            String boringMsg = player.getRepresentation(true, false) + " deployed a Revenant on " + planetRep + ".";
-            String flavorMsg = "Out of the cold depths of " + (tkRevenant ? "space" : "the active breach");
-            flavorMsg += ", a Rebellion _Revenant_ has emerged, landing on " + planetRep + ".";
+            String boringMsg = Msg.of("faction.deployedARevenantOn")
+                    .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
+                    .with("planet", planetRep)
+                    .build(game);
+            String flavorMsg = Msg.of("faction.revenantLanding")
+                    .with("origin", tkRevenant ? "space" : "breach")
+                    .with("planet", planetRep)
+                    .build(game);
 
             String msg = RandomHelper.isOneInX(20) ? flavorMsg : boringMsg;
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
@@ -148,8 +157,8 @@ public final class TeHelperUnits {
                 matcher -> {
                     Tile tile = game.getTileByPosition(matcher.group("pos"));
                     List<Button> buttons = getForerunnerSystemButtons(game, player, tile, forerunnerMap);
-                    String message = player.getRepresentation()
-                            + ", please choose the system to move ground forces from using your Alarum, or click \"Done Moving\".";
+                    String message = alarumMessage("faction.teAbilities.alarum.chooseSystem", player)
+                            .build(game);
                     message += TeHelperAbilities.unitSummary(game, player, forerunnerMap);
                     MessageHelper.editMessageWithButtons(event, message, buttons);
                 },
@@ -164,8 +173,8 @@ public final class TeHelperUnits {
             Tile source = game.getTileByPosition(matcher.group("source"));
             List<Button> buttons = getForerunnerUnitButtonsForSystem(
                     game, player, tile, source, forerunnerMap.get(matcher.group("source")));
-            String message = player.getRepresentation()
-                    + ", please choose the ground forces to move with your Alarum, or click \"Done Moving\" to move from a different system.";
+            String message = alarumMessage("faction.teAbilities.alarum.chooseUnits", player)
+                    .build(game);
             message += TeHelperAbilities.unitSummary(game, player, forerunnerMap);
             MessageHelper.editMessageWithButtons(event, message, buttons);
         });
@@ -198,8 +207,8 @@ public final class TeHelperUnits {
 
             List<Button> buttons =
                     getForerunnerUnitButtonsForSystem(game, player, destination, source, forerunnerMap.get(pos));
-            String message = player.getRepresentation()
-                    + ", please choose the ground forces to move with your Alarum, or click \"Done Moving\" to move from a different system.";
+            String message = alarumMessage("faction.teAbilities.alarum.chooseUnits", player)
+                    .build(game);
             message += TeHelperAbilities.unitSummary(game, player, forerunnerMap);
             MessageHelper.editMessageWithButtons(event, message, buttons);
         });
@@ -235,12 +244,19 @@ public final class TeHelperUnits {
                 AddUnitService.addUnits(event, tile, game, player.getColor(), unitStrTo);
             }
             game.removeStoredValue("forerunnerMovementMap");
-            String msg = player.getRepresentation()
-                    + " moved the following units into the active system with an Alarum:"
-                    + TeHelperAbilities.unitSummary(game, player, forerunnerMap);
+            String msg =
+                    alarumMessage("faction.teAbilities.alarum.moved", player).build(game)
+                            + TeHelperAbilities.unitSummary(game, player, forerunnerMap);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             ButtonHelper.deleteMessage(event);
         });
+    }
+
+    private static Msg alarumMessage(String key, Player player) {
+        return Msg.of(key)
+                .withPlayer(player)
+                .with("mech", Arg.model(ModelType.UNIT, "ralnel_mech"))
+                .with("done", Msg.of("faction.teAbilities.survival.doneMoving.button"));
     }
 
     public static List<Button> getForerunnerSystemButtons(
@@ -260,8 +276,9 @@ public final class TeHelperUnits {
                 buttons.add(Buttons.green(id, label));
             }
         }
-        buttons.add(
-                Buttons.red(player.factionButtonChecker() + "finishForerunner_" + tile.getPosition(), "Done Moving"));
+        buttons.add(Buttons.red(
+                player.factionButtonChecker() + "finishForerunner_" + tile.getPosition(),
+                Msg.of("faction.teAbilities.survival.doneMoving.button").build(player)));
         return buttons;
     }
 
@@ -283,7 +300,14 @@ public final class TeHelperUnits {
 
                 String id = player.factionButtonChecker() + "moveForerunner_" + destination.getPosition() + "_"
                         + source.getPosition() + "_" + uk.asyncID() + "_" + uh.getName();
-                String label = uk.unitType().humanReadableName() + " from " + uhName;
+                String label = Msg.of("common.unitFromSystem")
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with("unit", uk.unitType().plainName())
+                                        .with("name", uk.unitType().humanReadableName()))
+                        .with("system", uhName)
+                        .build(game);
                 buttons.add(Buttons.green(id, label, uk.unitEmoji()));
             }
         }
@@ -296,13 +320,21 @@ public final class TeHelperUnits {
             if (type != null) {
                 String id = player.factionButtonChecker() + "undoForerunner_" + destination.getPosition() + "_"
                         + source.getPosition() + "_" + type + "_" + data[1];
-                String label = "Return " + type.humanReadableName() + " to " + uhName;
+                String label = Msg.of("faction.returnTo")
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with("unit", type.plainName())
+                                        .with("name", type.humanReadableName()))
+                        .with("uhName", uhName)
+                        .build(game);
                 buttons.add(Buttons.red(id, label, type.getUnitTypeEmoji()));
             }
         }
         // Choose another system button
         buttons.add(Buttons.gray(
-                player.factionButtonChecker() + "startForerunner_" + destination.getPosition(), "Done Moving"));
+                player.factionButtonChecker() + "startForerunner_" + destination.getPosition(),
+                Msg.of("faction.teAbilities.survival.doneMoving.button").build(player)));
         return buttons;
     }
 
@@ -339,12 +371,13 @@ public final class TeHelperUnits {
             if (ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "mech", true) < 4) {
                 List<Button> buttons = new ArrayList<>(
                         Helper.getPlanetPlaceUnitButtons(player, game, "mech", "placeOneNDone_skipbuild"));
-                buttons.add(Buttons.DONE_DELETE_BUTTONS.withLabel("Decline To Deploy Mech"));
+                buttons.add(Buttons.gray("deleteButtons", Msg.of("faction.iconoclast.decline.button"), Lang.of(game)));
 
                 UnitModel icono = Mapper.getUnit("naalu_mech_te");
-                String msg = player.getRepresentationUnfogged() + ", you have " + icono.getNameRepresentation()
-                        + ", and somebody just drew a relic.";
-                msg += " You may use the buttons to DEPLOY 1 Iconoclast onto a planet you control:";
+                String msg = Msg.of("faction.iconoclast.deploy")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("unit", icono.getNameRepresentation(null, Lang.of(game)))
+                        .build(game);
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
             }
         }

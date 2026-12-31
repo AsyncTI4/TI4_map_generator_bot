@@ -10,6 +10,7 @@ import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
@@ -62,7 +63,7 @@ public class FrankenLeaderService {
                             FrankenAlternateTextService.getLeaderCategory(leaderModel),
                             leaderID,
                             leaderModel.getNameRepresentation(),
-                            Helper.getLeaderFullRepresentation(leader)));
+                            Helper.getLeaderFullRepresentation(leader, Lang.of(player))));
         }
         sb.append('\n');
         return sb.toString();
@@ -74,13 +75,13 @@ public class FrankenLeaderService {
         for (String leaderID : leaderIDs) {
             if (player.getGame().isVeiledHeartMode()) {
                 VeiledHeartService.removeVeiledCard(player, leaderID);
-                sb.append("> veiled ").append(Helper.getLeaderFullRepresentation(new Leader(leaderID)));
+                sb.append("> veiled ").append(Helper.getLeaderFullRepresentation(new Leader(leaderID), Lang.of(game)));
             } else {
                 if (!player.hasLeader(leaderID)) {
                     sb.append("> ").append(leaderID).append(" (player did not have this leader)");
                 } else {
                     Leader leader = new Leader(leaderID);
-                    sb.append("> ").append(Helper.getLeaderFullRepresentation(leader));
+                    sb.append("> ").append(Helper.getLeaderFullRepresentation(leader, Lang.of(game)));
                 }
                 sb.append('\n');
                 player.removeLeader(leaderID);

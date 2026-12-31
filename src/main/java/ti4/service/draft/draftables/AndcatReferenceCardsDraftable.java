@@ -30,6 +30,8 @@ import ti4.helpers.settingsFramework.menus.DraftSystemSettings;
 import ti4.helpers.settingsFramework.menus.SettingsMenu;
 import ti4.helpers.settingsFramework.menus.SourceSettings;
 import ti4.helpers.twilightsfall.TwilightsFallInfoHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
@@ -42,6 +44,7 @@ import ti4.service.draft.AndcatReferenceCardsMessageHelper;
 import ti4.service.draft.DraftButtonService;
 import ti4.service.draft.DraftChoice;
 import ti4.service.draft.DraftManager;
+import ti4.service.draft.DraftMessages;
 import ti4.service.draft.DraftableType;
 import ti4.service.draft.PartialMapService;
 import ti4.service.draft.PlayerDraftState;
@@ -76,7 +79,7 @@ public class AndcatReferenceCardsDraftable extends SinglePickDraftable {
         return "Faction Reference Cards";
     }
 
-    public String initialize(int numPackages, List<ComponentSource> sources, List<String> bannedFactions) {
+    public String initialize(Game game, int numPackages, List<ComponentSource> sources, List<String> bannedFactions) {
 
         List<String> availableFactions = new ArrayList<>(Mapper.getFactionsValues().stream()
                 .filter(f -> !bannedFactions.contains(f.getAlias()))
@@ -109,9 +112,11 @@ public class AndcatReferenceCardsDraftable extends SinglePickDraftable {
         // This results in pulling out more of the powerful/weak factions before picking the fully random final faction.
         int packagesPossible = partitionSize;
         if (numPackages > packagesPossible) {
-            return "Not enough factions to fill Andcat Reference Card Packages. "
-                    + "Requested " + numPackages + " packages but only "
-                    + packagesPossible + " unique packages possible with " + availableFactions.size() + " factions.";
+            return Msg.of("setup.draft.packages.notEnoughFactions")
+                    .with("requested", numPackages)
+                    .with("possible", packagesPossible)
+                    .with("factions", availableFactions.size())
+                    .build(game);
         }
         int buildPackages = Math.max(numPackages, (int) Math.ceil(packagesPossible * 0.8));
 
@@ -274,7 +279,8 @@ public class AndcatReferenceCardsDraftable extends SinglePickDraftable {
                 }
             }
             if (informPackages.isEmpty()) {
-                return DraftButtonService.USER_MISTAKE_PREFIX + "No packages remain to show info for.";
+                return DraftButtonService.USER_MISTAKE_PREFIX
+                        + Msg.of("setup.draft.packages.noneRemain").build(draftManager.getGame());
             } else {
                 AndcatReferenceCardsMessageHelper.sendPackageInfos(draftManager, playerUserId, informPackages);
             }
@@ -292,7 +298,8 @@ public class AndcatReferenceCardsDraftable extends SinglePickDraftable {
                 }
             }
             if (informPackages.isEmpty()) {
-                return DraftButtonService.USER_MISTAKE_PREFIX + "No packages have been picked yet to show info for.";
+                return DraftButtonService.USER_MISTAKE_PREFIX
+                        + Msg.of("setup.draft.packages.nonePicked").build(draftManager.getGame());
             } else {
                 AndcatReferenceCardsMessageHelper.sendPackageInfos(draftManager, playerUserId, informPackages);
             }
@@ -308,7 +315,7 @@ public class AndcatReferenceCardsDraftable extends SinglePickDraftable {
             return new AndcatReferenceCardsMessageHelper(this)
                     .handleAssignButton(event, draftManager, playerUserId, commandKey);
         } else {
-            return "Unknown command: " + commandKey;
+            return DraftMessages.unknownCommand(draftManager, commandKey);
         }
 
         return null;
@@ -381,11 +388,13 @@ public class AndcatReferenceCardsDraftable extends SinglePickDraftable {
     @Override
     // TODO: Add slash-commands to fix these issues
     public String validateState(DraftManager draftManager) {
+        Game game = draftManager.getGame();
         int numPlayers = draftManager.getPlayerStates().size();
         if (referenceCardPackages.size() < numPlayers) {
-            return "Number of packages (" + referenceCardPackages.size() + ") is less than number of players ("
-                    + numPlayers
-                    + ").";
+            return Msg.of("setup.draft.packages.few")
+                    .with("count", referenceCardPackages.size())
+                    .with("players", numPlayers)
+                    .build(game);
         }
 
         // Ensure all factions in referenceCardPackages are valid and unique
@@ -395,35 +404,46 @@ public class AndcatReferenceCardsDraftable extends SinglePickDraftable {
         for (Entry<Integer, ReferenceCardPackage> entry : referenceCardPackages.entrySet()) {
             ReferenceCardPackage refPackage = entry.getValue();
             if (refPackage.factions().size() != 3) {
-                return "Reference card package " + entry.getKey() + " does not have exactly 3 factions.";
+                return Msg.of("setup.draft.packages.size")
+                        .with("package", entry.getKey())
+                        .build(game);
             }
             for (String factionAlias : refPackage.factions()) {
                 FactionModel faction = Mapper.getFaction(factionAlias);
                 if (faction == null) {
-                    return "Unknown faction in draftFactions: " + factionAlias + ".";
+                    return Msg.of("setup.draft.packages.unknownFaction")
+                            .with("faction", factionAlias)
+                            .build(game);
                 }
 
                 if (distinctFactions.contains(factionAlias)) {
-                    return "Duplicate faction alias in draftFactions: " + factionAlias
-                            + ". Remove it with `/draft faction remove`.";
+                    return Msg.of("setup.draft.packages.duplicateFaction")
+                            .with("faction", factionAlias)
+                            .build(game);
                 }
                 distinctFactions.add(factionAlias);
             }
 
             if (refPackage.homeSystemFaction() != null
                     && !refPackage.factions().contains(refPackage.homeSystemFaction())) {
-                return "Reference card package " + entry.getKey()
-                        + " has home system faction set to a faction not in the package.";
+                return Msg.of("setup.draft.packages.foreignFaction")
+                        .with("package", entry.getKey())
+                        .with("role", "home")
+                        .build(game);
             }
             if (refPackage.startingUnitsFaction() != null
                     && !refPackage.factions().contains(refPackage.startingUnitsFaction())) {
-                return "Reference card package " + entry.getKey()
-                        + " has starting units faction set to a faction not in the package.";
+                return Msg.of("setup.draft.packages.foreignFaction")
+                        .with("package", entry.getKey())
+                        .with("role", "units")
+                        .build(game);
             }
             if (refPackage.speakerOrderFaction() != null
                     && !refPackage.factions().contains(refPackage.speakerOrderFaction())) {
-                return "Reference card package " + entry.getKey()
-                        + " has speaker order faction set to a faction not in the package.";
+                return Msg.of("setup.draft.packages.foreignFaction")
+                        .with("package", entry.getKey())
+                        .with("role", "order")
+                        .build(game);
             }
         }
 
@@ -433,11 +453,11 @@ public class AndcatReferenceCardsDraftable extends SinglePickDraftable {
     @Override
     public String applySetupMenuChoices(GenericInteractionCreateEvent event, SettingsMenu menu) {
         if (!(menu instanceof DraftSystemSettings draftSystemSettings)) {
-            return "Error: Could not find parent draft system settings.";
+            return DraftMessages.missingSettings(event);
         }
         Game game = draftSystemSettings.getGame();
         if (game == null) {
-            return "Error: Could not find game instance.";
+            return DraftMessages.missingGame(event);
         }
         AndcatReferenceCardsDraftableSettings settings = draftSystemSettings.getAndcatReferenceCardsDraftableSettings();
         SourceSettings sourceSettings = draftSystemSettings.getSourceSettings();
@@ -453,6 +473,7 @@ public class AndcatReferenceCardsDraftable extends SinglePickDraftable {
         }
 
         return initialize(
+                game,
                 settings.getNumPackages().getVal(),
                 sourceSettings.getFactionSources(),
                 settings.getBanFactions().getKeys().stream().toList());
@@ -485,22 +506,35 @@ public class AndcatReferenceCardsDraftable extends SinglePickDraftable {
             Player player = draftManager.getGame().getPlayer(playerUserId);
             List<DraftChoice> playerChoices = draftManager.getPlayerPicks(playerUserId, TYPE);
             if (playerChoices == null || playerChoices.isEmpty()) {
-                return "Player " + player.getRepresentation() + " has not picked a reference card package.";
+                return Msg.of("setup.draft.packages.waitingPick")
+                        .withPlayer(player)
+                        .build(player);
             }
 
             DraftChoice pick = playerChoices.getFirst();
             ReferenceCardPackage refPackage = getPackageByChoiceKey(pick.choiceKey());
             if (refPackage.homeSystemFaction() == null) {
-                return "Player " + player.getRepresentation() + " has not assigned a home system faction.";
+                return Msg.of("setup.draft.packages.waitingRole")
+                        .with("role", "home")
+                        .withPlayer(player)
+                        .build(player);
             }
             if (refPackage.startingUnitsFaction() == null) {
-                return "Player " + player.getRepresentation() + " has not assigned a starting units faction.";
+                return Msg.of("setup.draft.packages.waitingRole")
+                        .with("role", "units")
+                        .withPlayer(player)
+                        .build(player);
             }
             if (refPackage.speakerOrderFaction() == null) {
-                return "Player " + player.getRepresentation() + " has not assigned a speaker order priority faction.";
+                return Msg.of("setup.draft.packages.waitingRole")
+                        .with("role", "order")
+                        .withPlayer(player)
+                        .build(player);
             }
             if (refPackage.choicesFinal() == null || !refPackage.choicesFinal()) {
-                return "Player " + player.getRepresentation() + " has not finalized their reference card assignments.";
+                return Msg.of("setup.draft.packages.waitingFinal")
+                        .withPlayer(player)
+                        .build(player);
             }
         }
         return null;
@@ -535,10 +569,12 @@ public class AndcatReferenceCardsDraftable extends SinglePickDraftable {
 
             FactionModel newKeleresFaction = getKeleresHomeSystemFaction(draftManager);
             if (newKeleresFaction != null) {
-                String sb = game.getPlayer(playerUserId).getRepresentation()
-                        + " had Keleres as their home system faction, and drew a random unused home system tile."
+                String sb = Msg.of("tf.referenceCard.keleresDrewHomeSystem")
+                                .withPlayer(game.getPlayer(playerUserId), PlayerForm.REPRESENTATION)
+                                .build(game)
                         + System.lineSeparator()
-                        + TwilightsFallInfoHelper.getFactionSetupInfo(newKeleresFaction, false, true, false);
+                        + TwilightsFallInfoHelper.getFactionSetupInfo(
+                                newKeleresFaction, false, true, false, Lang.of(game));
                 MessageHelper.sendMessageToChannel(game.getActionsChannel(), sb);
 
                 updatedPackage = new ReferenceCardPackage(

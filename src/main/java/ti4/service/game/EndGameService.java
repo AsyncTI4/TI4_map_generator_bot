@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import lombok.experimental.UtilityClass;
-import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.entities.User;
@@ -16,10 +15,13 @@ import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
+import ti4.discord.DiscordLanguageConstants;
 import ti4.discord.JdaService;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.game.persistence.GameManager;
 import ti4.helpers.DisplayType;
 import ti4.helpers.Helper;
 import ti4.helpers.PlayerTitleHelper;
@@ -27,6 +29,7 @@ import ti4.helpers.RepositoryDispatchEvent;
 import ti4.helpers.StatusHelper;
 import ti4.helpers.ThreadGetter;
 import ti4.helpers.async.RoundSummaryHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.image.map.MapRenderPipeline;
 import ti4.logging.BotLogger;
@@ -34,7 +37,6 @@ import ti4.logging.LogOrigin;
 import ti4.message.GameMessageManager;
 import ti4.message.MessageHelper;
 import ti4.service.async.RoleService;
-import ti4.service.emoji.ColorEmojis;
 import ti4.service.fow.FogGameSummaryService;
 import ti4.service.fow.setup.FowSetupWizardService;
 import ti4.service.statistics.game.WinningPathComparisonService;
@@ -60,18 +62,22 @@ public class EndGameService {
         if (gameRoles.size() > 1) {
             MessageHelper.replyToMessage(
                     event,
-                    Msg.of("common.conclusion.roles")
+                    Msg.of("game.conclusion.roles")
                             .with("name", gameName)
                             .with("roles", gameRoles.toString())
                             .build(game));
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.conclusion.bothelper").build(game));
+                    DiscordLanguageConstants.RUSSIAN.supports(game)
+                            ? Msg.of("common.support.end")
+                                    .with("role", DiscordLanguageConstants.RUSSIAN.helperLabel(game.getGuild()))
+                                    .build(game)
+                            : Msg.of("game.conclusion.bothelper").build(game));
             return;
         } else if (gameRoles.isEmpty()) {
             MessageHelper.replyToMessage(
                     event,
-                    Msg.of("common.conclusion.noRole").with("name", gameName).build(game));
+                    Msg.of("game.conclusion.noRole").with("name", gameName).build(game));
             deleteRole = false;
         }
         if (!game.isHasEnded()) {
@@ -93,15 +99,14 @@ public class EndGameService {
         }
 
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(),
-                Msg.of("common.conclusion.permissions").build(game));
+                event.getMessageChannel(), Msg.of("game.conclusion.permissions").build(game));
 
         // DELETE THE ROLE
         if (deleteRole && archiveChannels && !rematch) {
             Role gameRole = gameRoles.getFirst();
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.conclusion.role")
+                    Msg.of("game.conclusion.role")
                             .with("name", gameRole.getName())
                             .build(game));
             gameRole.delete().queue(Consumers.nop(), BotLogger::catchRestError);
@@ -115,17 +120,18 @@ public class EndGameService {
         }
 
         // MOVE CHANNELS TO IN-LIMBO
-        List<Category> limbos = event.getGuild().getCategoriesByName("The in-limbo PBD Archive", true);
-        Category inLimboCategory = limbos.isEmpty() ? null : limbos.getFirst();
+        Category inLimboCategory = event.getGuild().getCategoriesByName("The in-limbo PBD Archive", true).stream()
+                .findFirst()
+                .orElse(null);
         TextChannel tableTalkChannel = game.getTableTalkChannel();
         TextChannel actionsChannel = game.getMainGameChannel();
         Category og = actionsChannel.getParentCategory();
         if (!game.isFowMode() && inLimboCategory != null && archiveChannels && !rematch) {
             if (inLimboCategory.getChannels().size() >= 45) { // HANDLE FULL IN-LIMBO
-                cleanUpInLimboCategory(event.getGuild(), 3);
+                cleanUpInLimboCategory(inLimboCategory, 3);
             }
 
-            String moveMessage = Msg.of("common.conclusion.move")
+            String moveMessage = Msg.of("game.conclusion.move")
                     .with("category", inLimboCategory.getName())
                     .build(game);
             if (tableTalkChannel != null) { // MOVE TABLETALK CHANNEL
@@ -176,26 +182,32 @@ public class EndGameService {
             }
         }
         for (ThreadChannel threadChannel : actionsChannel.getThreadChannels()) {
-            if (!threadChannel.getName().contains("Cards Info")) {
+            if (!GameThreadNames.isCardsInfo(threadChannel.getName())) {
                 threadChannel.getManager().setArchived(true).queue(Consumers.nop(), BotLogger::catchRestError);
             }
         }
         gameEndStuff(game, event, publish, fogGameMasters);
 
         // GET BOTHELPER LOUNGE
-        List<TextChannel> bothelperLoungeChannels = JdaService.guildPrimary.getTextChannelsByName("staff-lounge", true);
-        TextChannel bothelperLoungeChannel =
-                !bothelperLoungeChannels.isEmpty() ? bothelperLoungeChannels.getFirst() : null;
-        if (bothelperLoungeChannel != null) {
-            // POST GAME END TO BOTHELPER LOUNGE GAME STARTS & ENDS THREAD
-            String threadName = "game-starts-and-ends";
-            ThreadGetter.getThreadInChannel(
-                    bothelperLoungeChannel,
-                    threadName,
-                    threadChannel -> MessageHelper.sendMessageToChannel(
-                            threadChannel,
-                            "Game: **" + gameName + "** on server **"
-                                    + game.getGuild().getName() + "** has concluded."));
+        if (DiscordLanguageConstants.RUSSIAN.supports(game)) {
+            DiscordLanguageConstants.RUSSIAN.reportGame(
+                    Msg.of("common.support.ended").with("game", gameName));
+        } else {
+            List<TextChannel> bothelperLoungeChannels =
+                    JdaService.guildPrimary.getTextChannelsByName("staff-lounge", true);
+            TextChannel bothelperLoungeChannel =
+                    !bothelperLoungeChannels.isEmpty() ? bothelperLoungeChannels.getFirst() : null;
+            if (bothelperLoungeChannel != null) {
+                // POST GAME END TO BOTHELPER LOUNGE GAME STARTS & ENDS THREAD
+                String threadName = "game-starts-and-ends";
+                ThreadGetter.getThreadInChannel(
+                        bothelperLoungeChannel,
+                        threadName,
+                        threadChannel -> MessageHelper.sendMessageToChannel(
+                                threadChannel,
+                                "Game: **" + gameName + "** on server **"
+                                        + game.getGuild().getName() + "** has concluded."));
+            }
         }
 
         // Archive Game Channels
@@ -241,14 +253,14 @@ public class EndGameService {
         Optional<Player> winner = game.getMostPointsWinner();
         if (winner.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    channel, Msg.of("common.conclusion.tie").build(game));
+                    channel, Msg.of("game.conclusion.tie").build(game));
             return;
         }
         game.recordWinner(winner.get());
         MessageHelper.sendMessageToChannel(
                 channel,
-                Msg.of("common.conclusion.most")
-                        .with("player", winner.get().getRepresentationNoPing())
+                Msg.of("game.conclusion.most")
+                        .withPlayer(winner.get(), PlayerForm.REPRESENTATION_NO_PING)
                         .with("count", winner.get().getTotalVictoryPoints())
                         .build(game));
     }
@@ -287,7 +299,7 @@ public class EndGameService {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.conclusion.end").with("name", gameName).build(game));
+                Msg.of("game.conclusion.end").with("name", gameName).build(game));
 
         writeChronicle(game, event, publish);
         if (isAnyFog(game) && publish && !game.getRealPlayers().isEmpty()) {
@@ -340,7 +352,7 @@ public class EndGameService {
                                 });
                                 MessageHelper.sendMessageToChannel(
                                         event.getMessageChannel(),
-                                        Msg.of("common.conclusion.posted")
+                                        Msg.of("game.conclusion.posted")
                                                 .with("channel", summaryChannel.getAsMention())
                                                 .with("link", m.getJumpUrl())
                                                 .build(game));
@@ -382,7 +394,7 @@ public class EndGameService {
             }
             if (!summary.isEmpty()) {
                 summary.insert(
-                        0, Msg.of("common.conclusion.round").with("round", x).build(game));
+                        0, Msg.of("game.conclusion.round").with("round", x).build(game));
                 endOfGameSummary.append(summary);
             }
         }
@@ -397,17 +409,21 @@ public class EndGameService {
             Member member = game.getGuild().getMemberById(playerID);
             if (member != null) message.append(member.getAsMention()).append(' ');
         }
-        message.append(Msg.of("common.conclusion.feedback").build(game));
+        message.append(Msg.of("game.conclusion.feedback").build(game));
 
         MessageHelper.sendMessageToChannel(t, message.toString());
     }
 
     private static TextChannel getGameSummaryChannel(Game game) {
+        if (DiscordLanguageConstants.RUSSIAN.supports(game)) {
+            return isAnyFog(game) ? null : DiscordLanguageConstants.RUSSIAN.chronicles(JdaService.guildPrimary);
+        }
         List<TextChannel> textChannels;
         if (game.isFowMode() && JdaService.guildFogOfWar != null) {
             textChannels = JdaService.guildFogOfWar.getTextChannelsByName("fow-war-stories", true);
         } else {
-            textChannels = JdaService.guildPrimary.getTextChannelsByName("the-pbd-chronicles", true);
+            textChannels = JdaService.guildPrimary.getTextChannelsByName(
+                    DiscordLanguageConstants.ENGLISH.names().chronicles(), true);
         }
         return textChannels.isEmpty() ? null : textChannels.getFirst();
     }
@@ -423,35 +439,35 @@ public class EndGameService {
 
     static String getGameEndText(Game game) {
         StringBuilder sb = new StringBuilder();
-        sb.append(Msg.of("common.conclusion.title").with("name", game.getName()).build(game));
+        sb.append(Msg.of("game.conclusion.title").with("name", game.getName()).build(game));
         if (!game.getCustomName().isEmpty()) {
             sb.append(" - ").append(game.getCustomName());
         }
         sb.append('\n');
-        sb.append(Msg.of("common.conclusion.duration").build(game) + " ");
+        sb.append(Msg.of("game.conclusion.duration").build(game) + " ");
         sb.append(game.getCreationDate())
                 .append(" - ")
                 .append(Helper.getDateRepresentation(game.getLastModifiedDate()));
         sb.append('\n');
         sb.append('\n');
-        sb.append(Msg.of("common.conclusion.players").build(game)).append('\n');
+        sb.append(Msg.of("game.conclusion.players").build(game)).append('\n');
         int index = 1;
         for (Player player : game.getRealAndEliminatedPlayers()) {
             sb.append("> `").append(index).append(".` ");
             sb.append(player.getFactionEmoji());
-            sb.append(ColorEmojis.getColorEmojiWithName(player.getColor())).append(' ');
+            sb.append(player.getColorEmojiWithName()).append(' ');
             appendUserName(sb, player);
             sb.append(" - *");
             if (player.isEliminated()) {
-                sb.append(Msg.of("common.conclusion.eliminated").build(game));
+                sb.append(Msg.of("game.conclusion.eliminated").build(game));
             } else {
                 int playerVP = player.getTotalVictoryPoints();
-                sb.append(playerVP).append(Msg.of("common.conclusion.points").build(game) + " ");
+                sb.append(playerVP).append(Msg.of("game.conclusion.points").build(game) + " ");
             }
             if (game.hasWinner()) {
                 for (Player winner2 : game.getWinners()) {
                     if (winner2 == player)
-                        sb.append(" " + Msg.of("common.conclusion.winner").build(game));
+                        sb.append(" " + Msg.of("game.conclusion.winner").build(game));
                 }
             }
             sb.append('\n');
@@ -460,7 +476,7 @@ public class EndGameService {
 
         sb.append('\n');
         if (game.isFowMode()) {
-            sb.append(Msg.of("common.conclusion.gm").build(game) + " ");
+            sb.append(Msg.of("game.conclusion.gm").build(game) + " ");
             for (Player gm : FogGameSummaryService.gameMasters(game)) {
                 appendUserName(sb, gm);
                 sb.append(' ');
@@ -470,20 +486,19 @@ public class EndGameService {
 
         String gameModesText = game.getGameModesText(mode -> GameModeService.modeName(game, mode));
         if (gameModesText.isEmpty())
-            gameModesText = Msg.of("common.conclusion.none").build(game);
+            gameModesText = Msg.of("common.playerStats.none").build(game);
         int vpCount = game.getVp();
-        sb.append(Msg.of("common.conclusion.modes").build(game) + " ")
-                .append(gameModesText)
-                .append(", ")
-                .append(vpCount)
-                .append(" " + Msg.of("common.conclusion.goal").build(game))
+        sb.append(Msg.of("game.conclusion.modes")
+                        .with("modes", gameModesText)
+                        .with("count", vpCount)
+                        .build(game))
                 .append('\n');
 
         var winner = game.getWinner();
         if (winner.isPresent() && game.isNormalGame()) {
             var breakdown = WinningPathHelper.breakDownWinningPath(game, winner.get());
             String winningPath = WinningPathHelper.describe(breakdown);
-            sb.append(Msg.of("common.conclusion.path").build(game) + " ")
+            sb.append(Msg.of("game.conclusion.path").build(game) + " ")
                     .append(WinningPathHelper.describe(breakdown, game))
                     .append('\n');
             String comparison = WinningPathComparisonService.compareWinningPathToAllOthers(
@@ -494,16 +509,16 @@ public class EndGameService {
         return sb.toString();
     }
 
-    private static void cleanUpInLimboCategory(Guild guild, int channelCountToDelete) {
-        Category inLimboCategory =
-                guild.getCategoriesByName("The in-limbo PBD Archive", true).getFirst();
-        if (inLimboCategory == null) {
-            BotLogger.warning(
-                    "`GameEnd.cleanUpInLimboCategory`\nA clean up of in-limbo was attempted but could not find the **The in-limbo PBD Archive** category on server: "
-                            + guild.getName());
-            return;
-        }
+    private static boolean isEndedGameChannel(TextChannel channel) {
+        var managed = GameManager.getManagedGame(StringUtils.substringBefore(channel.getName(), "-"));
+        return managed != null
+                && managed.isHasEnded()
+                && (channel.equals(managed.getMainGameChannel()) || channel.equals(managed.getTableTalkChannel()));
+    }
+
+    private static void cleanUpInLimboCategory(Category inLimboCategory, int channelCountToDelete) {
         inLimboCategory.getTextChannels().stream()
+                .filter(EndGameService::isEndedGameChannel)
                 .sorted(Comparator.comparing(MessageChannel::getLatestMessageId))
                 .limit(channelCountToDelete)
                 .forEach(channel -> channel.delete().queue(Consumers.nop(), BotLogger::catchRestError));

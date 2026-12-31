@@ -36,7 +36,7 @@ class DrawSpecificSO extends GameStateSubcommand {
         if (optionPurge != null && "YES".equals(optionPurge.getAsString())) {
             if (game.removeSOFromGame(soId)) {
                 MessageHelper.sendMessageToEventChannel(
-                        event, Msg.of("common.game.secretPurged").build(game));
+                        event, Msg.of("command.purgedSpecifiedSecretObjective").build(game));
             } else {
                 MessageHelper.sendMessageToEventChannel(
                         event,
@@ -50,11 +50,11 @@ class DrawSpecificSO extends GameStateSubcommand {
         Map<String, Integer> secrets = game.drawSpecificSecretObjective(soId, player.getUserID());
         if (secrets == null) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.secretFailed").build(game));
+                    event, Msg.of("command.secretObjectiveNotRetrieved").build(game));
             return;
         }
         MessageHelper.sendMessageToEventChannel(
-                event, Msg.of("common.game.secretHand").build(game));
+                event, Msg.of("command.secretObjectiveSentPlayersHand").build(game));
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
     }
 

@@ -10,9 +10,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
-import ti4.helpers.RelicExploreTexts;
 import ti4.helpers.RelicHelper;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -38,10 +36,10 @@ public class NeuraloopService {
             if (player.hasRelic("neuraloop")) {
                 String name;
                 if (Mapper.getPublicObjective(poID) != null) {
-                    name = Mapper.getPublicObjective(poID).getName();
+                    name = Mapper.getPublicObjective(poID).localizedName(Lang.of(game));
                 } else {
                     if (Mapper.getSecretObjective(poID) != null) {
-                        name = Mapper.getSecretObjective(poID).getName();
+                        name = Mapper.getSecretObjective(poID).localizedName(Lang.of(game));
                     } else {
                         name = poID;
                     }
@@ -62,13 +60,10 @@ public class NeuraloopService {
                 buttons.add(Buttons.deleteButtons(lang));
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
-                        RelicExploreTexts.withRaw(
-                                RelicExploreTexts.withPlayer(
-                                        Msg.of("explore.relic.neuraloop.offer"), player, PlayerForm.UNFOGGED),
-                                "objective",
-                                name),
+                        Msg.of("explore.relic.neuraloop.offer")
+                                .withPlayer(player, PlayerForm.UNFOGGED)
+                                .with("objective", name),
                         lang,
-                        game,
                         buttons);
             }
         }
@@ -83,7 +78,7 @@ public class NeuraloopService {
             }
             buttons.add(Buttons.gray(
                     "neuraloopPart2;" + poID + ";" + type + ";" + relic,
-                    Mapper.getRelic(relic).getName()));
+                    Mapper.getRelic(relic).localizedName(Lang.of(player))));
         }
         return buttons;
     }
@@ -95,11 +90,8 @@ public class NeuraloopService {
         List<Button> buttons = getNeuraloopButton(player, poID, type);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                RelicExploreTexts.withPlayer(
-                                Msg.of("explore.relic.neuraloop.choosePurge"), player, PlayerForm.REPRESENTATION)
-                        .with("deck", type),
+                Msg.of("explore.relic.neuraloop.choosePurge").withPlayer(player).with("deck", type),
                 Lang.of(player),
-                player.getGame(),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -118,21 +110,18 @@ public class NeuraloopService {
         String gamePing = game.getPing();
         MessageHelper.sendMessageToCorrectChannel(
                 player,
-                RelicExploreTexts.withRaw(
-                                RelicExploreTexts.withPlayer(
-                                        Msg.of("explore.relic.neuraloop.using"), player, PlayerForm.REPRESENTATION),
-                                "gamePing",
-                                gamePing)
+                Msg.of("explore.relic.neuraloop.using")
+                        .withPlayer(player)
+                        .with("gamePing", gamePing)
                         .with("purged", itself ? "itself" : "other")
-                        .with(
-                                "relic",
-                                Arg.raw(itself ? "" : Mapper.getRelic(relic).getName()))
+                        .with("relic", itself ? "" : Mapper.getRelic(relic).localizedName(Lang.of(game)))
                         .with("deck", type));
         if (game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    RelicExploreTexts.withRaw(Msg.of("explore.relic.neuraloop.replacedFog"), "gamePing", gamePing)
-                            .with("objective", Arg.raw(poID)),
+                    Msg.of("explore.relic.neuraloop.replacedFog")
+                            .with("gamePing", gamePing)
+                            .with("objective", poID),
                     game);
         }
         if ("stage1".equalsIgnoreCase(type)) {

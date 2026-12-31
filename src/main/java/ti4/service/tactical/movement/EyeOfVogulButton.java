@@ -17,7 +17,7 @@ public final class EyeOfVogulButton implements MoveAbilityButton {
     public List<Button> build(MoveContext ctx) {
         return List.of(Buttons.gray(
                 "eyeOfVogul",
-                Msg.of("tactical.eyeOfVogulButton.purgeEyeVogul.button"),
+                Msg.of("tactical.eyeOfVogul.purgeEyeVogul.button"),
                 Lang.of(ctx.game),
                 ExploreEmojis.Relic));
     }

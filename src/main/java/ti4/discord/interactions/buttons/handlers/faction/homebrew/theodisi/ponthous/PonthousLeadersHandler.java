@@ -94,7 +94,7 @@ public class PonthousLeadersHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.ponthousLeaders.destroyedAllUnitsPurgedAll")
+                Msg.of("homebrew.ponthousLeaders.destroyedAllUnitsPurgedAll")
                         .with("planet", planet.getRepresentation(game))
                         .with("count", h)
                         .build(game),
@@ -126,7 +126,7 @@ public class PonthousLeadersHandler {
         if (opponent == null) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.ponthousLeaders.noOpposingShipsWereFound").build(game));
+                    Msg.of("homebrew.ponthousLeaders.noOpposingShipsWereFound").build(game));
             return;
         }
 

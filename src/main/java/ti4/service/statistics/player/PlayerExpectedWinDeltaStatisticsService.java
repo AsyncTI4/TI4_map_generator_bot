@@ -63,7 +63,7 @@ class PlayerExpectedWinDeltaStatisticsService {
 
         MessageHelper.sendMessageToThread(
                 (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.playerExpectedWinDeltaStatistics.playerWinPerformance"),
+                Msg.of("stats.playerExpectedWinDeltaStatistics.playerWinPerformance"),
                 Lang.of(event, null),
                 sb.toString());
     }

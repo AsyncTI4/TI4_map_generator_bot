@@ -3,7 +3,6 @@ package ti4.discord.interactions.buttons.handlers.agenda.resolver;
 import java.util.List;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
-import ti4.discord.interactions.buttons.handlers.agenda.AgendaTexts;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.AgendaHelper;
@@ -30,11 +29,9 @@ public class WormholeResearchAgendaResolver implements ForAgainstAgendaResolver 
 
             MessageHelper.sendMessageToCorrectChannelWithButtons(
                     player,
-                    AgendaTexts.withRaw(
-                            AgendaTexts.withPlayer(
-                                    Msg.of("agenda.resolve.loseCommandTokens"), player, PlayerForm.UNFOGGED),
-                            "tokens",
-                            player.getCCRepresentation()),
+                    Msg.of("agenda.resolve.loseCommandTokens")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .with("tokens", player.getCCRepresentation()),
                     buttons);
             game.setStoredValue("originalCCsFor" + player.getFaction(), player.getCCRepresentation());
         }

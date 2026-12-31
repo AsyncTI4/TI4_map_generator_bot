@@ -1,6 +1,7 @@
 package ti4.service.leader;
 
 import lombok.experimental.UtilityClass;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.AsynchronousLeviesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.revenant.RevenantBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.revenant.RevenantTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.revenant.RevenantUnitsHandler;
@@ -10,11 +11,12 @@ import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.CombatTempModHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.LeaderModel;
 import ti4.model.TemporaryCombatModifierModel;
-import ti4.service.emoji.MiscEmojis;
 import ti4.service.franken.FrankenAlternateTextService;
 
 @UtilityClass
@@ -31,7 +33,7 @@ public class ExhaustLeaderService {
     public static void exhaustLeader(Game game, Player player, Leader leader, Integer tgCount) {
         leader.setExhausted(true);
         LeaderModel leaderModel = leader.getLeaderModel().orElse(null);
-        String message = "Exhausted: ";
+        String message = Msg.of("data_vocab.planet.exhausted").build(game);
         if (leaderModel != null) {
             MessageHelper.sendMessageToChannelWithEmbed(
                     player.getCorrectChannel(),
@@ -39,10 +41,11 @@ public class ExhaustLeaderService {
                     FrankenAlternateTextService.getLeaderEmbed(
                             game, leaderModel, false, true, false, false, game.isTwilightsFallMode()));
         } else {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message + leader.getId());
+            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message + " " + leader.getId());
         }
 
         if (Constants.AGENT.equals(leader.getType())) {
+            AsynchronousLeviesHandler.offer(game, player);
             boolean isRevenantRisingAttachedAgent =
                     RevenantBreakthroughHandler.isRevenantRisingAttachedAgent(game, player, leader);
             if (!isRevenantRisingAttachedAgent && player.hasUnit("revenant_mech")) {
@@ -54,26 +57,13 @@ public class ExhaustLeaderService {
         }
 
         if (tgCount != null) {
-            StringBuilder sb = new StringBuilder();
             leader.setTgCount(tgCount);
-            String leaderName = leaderModel.getName();
-            if ("nomadagentartuno".equals(leaderModel.getId())) {
-                leaderName = "Artuno the Betrayer, a Nomad agent";
-            }
-
-            sb.append(tgCount)
-                    .append(" trade good")
-                    .append(tgCount == 1 ? "" : "s")
-                    .append(" were placed on top of ")
-                    .append(leaderName)
-                    .append(".");
-            if (leader.getTgCount() != tgCount) {
-                sb.append(" *(")
-                        .append(tgCount)
-                        .append(MiscEmojis.getTGorNomadCoinEmoji(game))
-                        .append(" total)*\n");
-            }
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), sb.toString());
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Msg.of("leader.tradeGoodsPlaced")
+                            .with("count", tgCount)
+                            .with("agent", Arg.model(ModelType.LEADER, leaderModel.getId()))
+                            .build(game));
         }
 
         TemporaryCombatModifierModel possibleCombatMod = CombatTempModHelper.getPossibleTempModifier(
@@ -81,14 +71,12 @@ public class ExhaustLeaderService {
         if (possibleCombatMod != null) {
             player.addNewTempCombatMod(possibleCombatMod);
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("common.game.nextRoll").build(game));
+                    player.getCorrectChannel(),
+                    Msg.of("common.combatModifierAppliedNextTime").build(game));
         }
         if (game.isTwilightsFallMode()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    "### Note that in Twilight's Fall, genomes can be cancelled by the _Shatter_ action card."
-                            + " You are encouraged to ping the table and ask for any *Shatter*s if this genome is important, and likely to be _Shatter_'d."
-                            + " Otherwise, just assume no _Shatter_ and fix later if necessary.");
+                    player.getCorrectChannel(), Msg.of("tf.genome.shatterNote").build(game));
         }
         RevenantBreakthroughHandler.exhaustRevenantRisingForAttachedAgent(game, player, leader);
     }

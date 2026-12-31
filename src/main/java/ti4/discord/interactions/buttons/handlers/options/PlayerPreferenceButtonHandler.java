@@ -24,7 +24,7 @@ class PlayerPreferenceButtonHandler {
         UserSettingsManager.save(userSettings);
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
-                player.getCardsInfoThread(), Msg.of("common.game.saved").build(player.getGame()));
+                player.getCardsInfoThread(), Msg.of("common.decisionSaved").build(player.getGame()));
     }
 
     @ButtonHandler("setAutoPassMedian_")
@@ -53,17 +53,13 @@ class PlayerPreferenceButtonHandler {
                     && !player.hasTechReady("gr")) {
                 if (!userSettings.isPrefersPassOnWhensAfters()) {
                     List<Button> buttons = new ArrayList<>();
-                    String msg = player.getRepresentation()
-                            + ", the bot may also auto react for you when you have no \"when\"s or \"after\"s."
-                            + " Default for this is off. This will only apply to this game."
-                            + " If you have any \"when\"s or \"after\"s or related \"when\"/\"after\" abilities, it will not do anything. ";
+                    String msg =
+                            Msg.of("common.autoReact.offer").withPlayer(player).build(player);
                     buttons.add(Buttons.green(
-                            "playerPrefDecision_true_agenda",
-                            Msg.of("common.game.enable.button"),
-                            Lang.of(player.getGame())));
+                            "playerPrefDecision_true_agenda", Msg.of("common.turn.button"), Lang.of(player.getGame())));
                     buttons.add(Buttons.green(
                             "playerPrefDecision_false_agenda",
-                            Msg.of("common.game.disable.button"),
+                            Msg.of("common.turnOff.button"),
                             Lang.of(player.getGame())));
                     MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
                 } else {

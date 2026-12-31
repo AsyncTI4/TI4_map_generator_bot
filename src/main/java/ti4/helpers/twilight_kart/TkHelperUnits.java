@@ -25,7 +25,7 @@ public class TkHelperUnits {
     public static void heartOfDominion(ButtonInteractionEvent event, Player player, Game game) {
         List<Button> buttons = ButtonHelper.getButtonsToRemoveYourCC(player, game, event, "heartOfDominion");
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(), Msg.of("common.game.removeCommand").build(game), buttons);
+                event.getMessageChannel(), Msg.of("common.actionMenu.remove").build(game), buttons);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -43,8 +43,7 @@ public class TkHelperUnits {
     @ButtonHandler("maleagantBegin")
     private void serveMaleagantButtons(ButtonInteractionEvent event, Game game, Player player) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(
-                Buttons.red("discardSpliceCard_ability", Msg.of("common.game.abilityDiscard.button"), Lang.of(game)));
+        buttons.add(Buttons.red("discardSpliceCard_ability", Msg.of("common.discard1Ability.button"), Lang.of(game)));
         buttons.add(Buttons.DRAW_1_ABILITY);
         buttons.add(Buttons.DONE_DELETE_BUTTONS);
 

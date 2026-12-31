@@ -690,7 +690,8 @@ public final class TestBedScriptRunner {
         MessageChannel channel = scopeChannel(game, expect.getIn());
         if (channel == null) return new Check(false, "channel `" + expect.getIn() + "` not found");
         long mark = expect.sinceStart() ? startMark : stepMark;
-        List<Message> messages = log.arrivedAfter(channel, mark);
+        List<Message> messages =
+                expect.isIncludeEdits() ? log.touchedAfter(channel, mark) : log.arrivedAfter(channel, mark);
         List<String> texts =
                 messages.stream().map(TestBedScriptRunner::messageText).toList();
         List<String> problems = new ArrayList<>();

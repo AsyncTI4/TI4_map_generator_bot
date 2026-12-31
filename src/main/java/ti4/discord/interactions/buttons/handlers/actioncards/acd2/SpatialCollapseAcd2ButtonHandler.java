@@ -12,6 +12,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.map.TileBoundData;
@@ -58,8 +60,10 @@ class SpatialCollapseAcd2ButtonHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", please choose which system you wish to swap places with "
-                        + tile1.getRepresentationForButtons(game, player) + ".",
+                Msg.of("ac.spatialCollapseAcd2.pleaseChooseWhichSystemYouWish")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("system", tile1.getRepresentationForButtons(game, player))
+                        .build(game),
                 buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -79,9 +83,11 @@ class SpatialCollapseAcd2ButtonHandler {
         game.rebuildTilePositionAutoCompleteList();
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " Chose to swap "
-                        + tile2.getRepresentationForButtons(game, player) + " with "
-                        + tile.getRepresentationForButtons(game, player));
+                Msg.of("ac.spatialCollapseAcd2.choseToSwapWith")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("system", tile2.getRepresentationForButtons(game, player))
+                        .with("system2", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 }

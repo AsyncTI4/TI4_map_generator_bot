@@ -22,9 +22,6 @@ public final class NivynMechButton implements MoveAbilityButton {
 
     public List<Button> build(MoveContext ctx) {
         return List.of(Buttons.gray(
-                "nivynMechStep1_",
-                Msg.of("tactical.nivynMechButton.useNivynMech.button"),
-                Lang.of(ctx.game),
-                FactionEmojis.nivyn));
+                "nivynMechStep1_", Msg.of("common.nivynMech.button"), Lang.of(ctx.game), FactionEmojis.nivyn));
     }
 }

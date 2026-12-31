@@ -1,6 +1,5 @@
 package ti4.discord.interactions.buttons.handlers.galacticevent;
 
-import java.util.ArrayList;
 import java.util.List;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
@@ -19,6 +18,7 @@ import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
 import ti4.service.objectives.CustomObjective;
+import ti4.service.option.GalacticEventToggle;
 import ti4.service.option.PlayersChoiceEventService;
 import ti4.service.option.TEOptionService;
 
@@ -27,157 +27,75 @@ class GalacticEventButtonHandler {
 
     @ButtonHandler("enableDaneMode_")
     public static void enableGalacticEvent(ButtonInteractionEvent event, String buttonID, Game game) {
-        String mode = buttonID.split("_")[1];
-        boolean enable = "enable".equalsIgnoreCase(buttonID.split("_")[2]);
-        Msg message = null;
-        if ("hiddenagenda".equalsIgnoreCase(mode)) {
-            game.setHiddenAgendaMode(enable);
-            message = Msg.of("setup.events.hiddenAgenda.result");
-        }
-        if ("minorFactions".equalsIgnoreCase(mode)) {
-            game.setMinorFactionsMode(enable);
-            message = Msg.of("setup.events.minorFactions.result");
-            if (enable) {
-                List<Button> mfButtons = new ArrayList<>();
-                mfButtons.add(Buttons.blue(
-                        "addMinorFactionsInfantry", Msg.of("setup.events.infantry.button"), Lang.of(game)));
-                MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(), Msg.of("setup.events.infantry"), game, mfButtons);
-            }
-        }
-        if ("ageOfExploration".equalsIgnoreCase(mode)) {
-            game.setAgeOfExplorationMode(enable);
-            message = Msg.of("setup.events.ageOfExploration.result");
-        }
-        if ("ageOfCommerce".equalsIgnoreCase(mode)) {
-            game.setAgeOfCommerceMode(enable);
-            message = Msg.of("setup.events.ageOfCommerce.result");
-        }
-        if ("artificialGods".equalsIgnoreCase(mode)) {
-            game.setArtificialGodsMode(enable);
-            message = Msg.of("setup.events.artificialGods.result");
-        }
-        if ("totalWar".equalsIgnoreCase(mode)) {
-            game.setTotalWarMode(enable);
-            message = Msg.of("setup.events.totalWar.result");
-        }
-        if ("DangerousWilds".equalsIgnoreCase(mode)) {
-            game.setDangerousWildsMode(enable);
-            message = Msg.of("setup.events.dangerousWilds.result");
-        }
-        if ("CivilizedSociety".equalsIgnoreCase(mode)) {
-            game.setCivilizedSocietyMode(enable);
-            message = Msg.of("setup.events.civilizedSociety.result");
-        }
-        if ("ZealousOrthodoxy".equalsIgnoreCase(mode)) {
-            game.setZealousOrthodoxyMode(enable);
-            message = Msg.of("setup.events.zealousOrthodoxy.result");
-        }
-        if ("AdventOfTheWarsun".equalsIgnoreCase(mode)) {
-            game.setAdventOfTheWarsunMode(enable);
-            message = Msg.of("setup.events.adventOfTheWarsun.result");
-        }
-        if ("MercenariesForHire".equalsIgnoreCase(mode)) {
-            game.setMercenariesForHireMode(enable);
-            message = Msg.of("setup.events.mercenariesForHire.result");
-        }
-        if ("CulturalExchangeProgram".equalsIgnoreCase(mode)) {
-            game.setCulturalExchangeProgramMode(enable);
-            message = Msg.of("setup.events.culturalExchangeProgram.result");
-        }
-        if ("Conventions".equalsIgnoreCase(mode)) {
-            game.setConventionsOfWarAbandonedMode(enable);
-            message = Msg.of("setup.events.conventions.result");
-        }
-        if ("Cosmic".equalsIgnoreCase(mode)) {
-            game.setCosmicPhenomenaeMode(enable);
-            message = Msg.of("setup.events.cosmic.result");
-        }
-        if ("WildGalaxy".equalsIgnoreCase(mode)) {
-            game.setWildWildGalaxyMode(enable);
-            message = Msg.of("setup.events.wildGalaxy.result");
-        }
-        if ("WeirdWormholes".equalsIgnoreCase(mode)) {
-            game.setWeirdWormholesMode(enable);
-            message = Msg.of("setup.events.weirdWormholes.result");
-        }
-        if ("CosmicConvergence".equalsIgnoreCase(mode)) {
-            game.setCosmicConvergenceMode(enable);
-            message = Msg.of("setup.events.cosmicConvergence.result");
-        }
-        if ("CallOfTheVoid".equalsIgnoreCase(mode)) {
-            game.setCallOfTheVoidMode(enable);
-            message = Msg.of("setup.events.callOfTheVoid.result");
-        }
-        if ("Monument".equalsIgnoreCase(mode)) {
-            game.setMonumentToTheAgesMode(enable);
-            message = Msg.of("setup.events.monument.result");
-            if (enable) {
-                Player neutral = game.getPlayerFromColorOrFaction("neutral");
-                if (neutral == null) {
-                    String color = SetupNeutralPlayer.pickNeutralColor(game);
-                    game.setupNeutralPlayer(color);
-                }
-            }
-        }
-        if ("RapidMobilization".equalsIgnoreCase(mode)) {
-            game.setRapidMobilizationMode(enable);
-            message = Msg.of("setup.events.rapidMobilization.result");
-        }
-        if ("AgeOfFighters".equalsIgnoreCase(mode)) {
-            game.setAgeOfFightersMode(enable);
-            message = Msg.of("setup.events.ageOfFighters.result");
-            if (enable) {
-                for (Player player : game.getRealPlayers()) {
-                    String tech = "ff2";
-                    for (String factionTech : player.getNotResearchedFactionTechs()) {
-                        TechnologyModel fTech = Mapper.getTech(factionTech);
-                        if (fTech != null
-                                && !fTech.getAlias()
-                                        .equalsIgnoreCase(Mapper.getTech(tech).getAlias())
-                                && fTech.isUnitUpgrade()
-                                && fTech.getBaseUpgrade()
-                                        .orElse("bleh")
-                                        .equalsIgnoreCase(Mapper.getTech(tech).getAlias())) {
-                            tech = fTech.getAlias();
-                            break;
-                        }
-                    }
-                    player.addTech(tech);
-                    MessageHelper.sendMessageToChannel(
-                            player.getCorrectChannel(),
-                            Msg.of("setup.events.fightersTech")
-                                    .with("player", player.getRepresentation())
-                                    .with("tech", Mapper.getTech(tech).getNameRepresentation()),
-                            game);
-                }
-            }
-        }
-        if ("StellarAtomics".equalsIgnoreCase(mode)) {
-            game.setStellarAtomicsMode(enable);
-            if (enable) {
-                int poIndex = game.addCustomPO(CustomObjective.STELLAR_ATOMICS, 0);
-                for (Player playerWL : game.getRealPlayers()) {
-                    game.scorePublicObjective(playerWL.getUserID(), poIndex);
-                }
-            }
-            message = Msg.of("setup.events.stellarAtomics.result");
-        }
-        if ("PlayersChoice".equalsIgnoreCase(mode)) {
-            message = Msg.of("setup.events.playersChoice.result");
-            if (enable) {
-                game.setPlayersChoiceMode(true);
-            } else {
-                PlayersChoiceEventService.disable(game);
-            }
-        }
-        if (message == null) return;
-        MessageHelper.sendMessageToChannel(event.getChannel(), message.with("state", enable ? "on" : "off"), game);
-        if ("PlayersChoice".equalsIgnoreCase(mode) && enable) PlayersChoiceEventService.offerPicks(game);
+        String[] parts = buttonID.split("_");
+        GalacticEventToggle toggle = GalacticEventToggle.fromMode(parts[1]).orElse(null);
+        if (toggle == null) return;
+        boolean enable = "enable".equalsIgnoreCase(parts[2]);
+
+        toggle.set(game, enable);
+        if (enable) applySetupEffects(event, toggle, game);
+        MessageHelper.sendMessageToChannel(event.getChannel(), toggle.resultText(game, enable));
+        if (enable && toggle == GalacticEventToggle.PLAYERS_CHOICE) PlayersChoiceEventService.offerPicks(game);
+
         List<Button> buttons = TEOptionService.getGalacticEventButtons(game);
         event.getMessage()
                 .editMessage(event.getMessage().getContentRaw())
                 .setComponents(ButtonHelper.turnButtonListIntoActionRowList(buttons))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
+    }
+
+    private static void applySetupEffects(ButtonInteractionEvent event, GalacticEventToggle toggle, Game game) {
+        switch (toggle) {
+            case MINOR_FACTIONS -> offerMinorFactionsInfantry(event, game);
+            case MONUMENTS_TO_THE_AGES -> addMissingNeutralPlayer(game);
+            case AGE_OF_FIGHTERS -> giveFighterUpgrades(game);
+            case STELLAR_ATOMICS -> placeStellarAtomicsControlTokens(game);
+            default -> {}
+        }
+    }
+
+    private static void offerMinorFactionsInfantry(ButtonInteractionEvent event, Game game) {
+        List<Button> buttons = List.of(
+                Buttons.blue("addMinorFactionsInfantry", Msg.of("setup.events.infantry.button"), Lang.of(game)));
+        MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("setup.events.infantry"), game, buttons);
+    }
+
+    private static void addMissingNeutralPlayer(Game game) {
+        if (game.getPlayerFromColorOrFaction("neutral") == null) {
+            game.setupNeutralPlayer(SetupNeutralPlayer.pickNeutralColor(game));
+        }
+    }
+
+    private static void giveFighterUpgrades(Game game) {
+        for (Player player : game.getRealPlayers()) {
+            String tech = "ff2";
+            for (String factionTech : player.getNotResearchedFactionTechs()) {
+                TechnologyModel fTech = Mapper.getTech(factionTech);
+                if (fTech != null
+                        && !fTech.getAlias()
+                                .equalsIgnoreCase(Mapper.getTech(tech).getAlias())
+                        && fTech.isUnitUpgrade()
+                        && fTech.getBaseUpgrade()
+                                .orElse("bleh")
+                                .equalsIgnoreCase(Mapper.getTech(tech).getAlias())) {
+                    tech = fTech.getAlias();
+                    break;
+                }
+            }
+            player.addTech(tech);
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Msg.of("setup.events.fightersTech")
+                            .withPlayer(player)
+                            .with("tech", Mapper.getTech(tech).getNameRepresentation(Lang.of(game))),
+                    game);
+        }
+    }
+
+    private static void placeStellarAtomicsControlTokens(Game game) {
+        int poIndex = game.addCustomPO(CustomObjective.STELLAR_ATOMICS, 0);
+        for (Player player : game.getRealPlayers()) {
+            game.scorePublicObjective(player.getUserID(), poIndex);
+        }
     }
 }

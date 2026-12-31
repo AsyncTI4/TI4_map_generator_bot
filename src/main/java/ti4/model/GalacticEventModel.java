@@ -43,12 +43,29 @@ public class GalacticEventModel implements ModelInterface, EmbeddableModel {
         return Optional.ofNullable(text).orElse("");
     }
 
+    public String localizedNotes(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.GALACTIC_EVENT, alias, "notes", notes, language);
+    }
+
+    public String localizedName(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.GALACTIC_EVENT, alias, "name", name, language);
+    }
+
+    public String localizedText(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.GALACTIC_EVENT, alias, "text", getText(), language);
+    }
+
     public String getMapText() {
         return Optional.ofNullable(mapText).orElse(getText());
     }
 
     public String getFlavorText() {
         return Optional.ofNullable(flavorText).orElse("");
+    }
+
+    public String flavorQuote(SupportedLanguage language) {
+        String flavor = Mapper.getLocalizedText().flavorText(ModelType.GALACTIC_EVENT, alias, flavorText, language);
+        return StringUtils.isBlank(flavor) ? "" : "\n> *" + flavor.strip().replaceAll("\n+", "*\n> *") + "*";
     }
 
     public String getNameRepresentation() {
@@ -113,14 +130,13 @@ public class GalacticEventModel implements ModelInterface, EmbeddableModel {
     public MessageEmbed getRepresentationEmbed(boolean includeID, SupportedLanguage language) {
         EmbedBuilder eb = new EmbedBuilder();
 
-        String displayName = Mapper.getLocalizedText().field(ModelType.GALACTIC_EVENT, alias, "name", name, language);
+        String displayName = localizedName(language);
         eb.setTitle(StringUtils.abbreviate(
                 CardEmojis.Event + "__**" + displayName + "**__" + source.emoji(), MessageEmbed.TITLE_MAX_LENGTH));
 
-        eb.setDescription(getText());
-        if (notes != null) {
-            eb.setDescription(getText() + "\n-# [" + notes + "]");
-        }
+        String description = localizedText(language);
+        eb.setDescription((notes == null ? description : description + "\n-# [" + localizedNotes(language) + "]")
+                + flavorQuote(language));
 
         eb.setColor(Color.black);
         if (includeID)

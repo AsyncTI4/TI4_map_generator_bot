@@ -7,7 +7,6 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.Iro
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
-import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -40,9 +39,8 @@ class RelicShuffleBack extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     getGame().isFowMode() ? player.getCorrectChannel() : event.getMessageChannel(),
                     Msg.of("explore.relic.command.discarded")
-                            .with("relic", Arg.raw(Mapper.getRelic(relicId).getName())),
-                    Lang.forCorrectChannel(player),
-                    getGame());
+                            .with("relic", Mapper.getRelic(relicId).localizedName(Lang.of(getGame()))),
+                    Lang.of(player));
             RelicInfoService.sendRelicInfo(getGame(), player, event);
             return;
         }
@@ -51,11 +49,9 @@ class RelicShuffleBack extends GameStateSubcommand {
             player.removeExhaustedRelic(relicId);
             boolean success = getGame().shuffleRelicBack(relicId);
             if (success) {
-                String relicName = Mapper.getRelic(relicId).getName();
+                String relicName = Mapper.getRelic(relicId).localizedName(Lang.of(getGame()));
                 MessageHelper.sendMessageToEventChannel(
-                        event,
-                        Msg.of("explore.relic.command.shuffledBack").with("relic", Arg.raw(relicName)),
-                        getGame());
+                        event, Msg.of("explore.relic.command.shuffledBack").with("relic", relicName), getGame());
             } else {
                 MessageHelper.sendMessageToEventChannel(
                         event, Msg.of("explore.relic.command.couldNotShuffle"), getGame());

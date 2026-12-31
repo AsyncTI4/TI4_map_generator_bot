@@ -57,7 +57,7 @@ class StatusPhaseButtonHandler {
                 if (!missingPeople.isEmpty()) {
                     MessageHelper.sendMessageToChannel(
                             game.getActionsChannel(),
-                            Msg.of("status.reveal.secretsMissing").with("players", Arg.raw(missingPeople.toString())),
+                            Msg.of("status.reveal.secretsMissing").with("players", missingPeople.toString()),
                             game);
                     return;
                 }
@@ -102,7 +102,7 @@ class StatusPhaseButtonHandler {
                 StatusCleanupService.runStatusCleanup(game);
                 MessageHelper.sendMessageToChannel(
                         game.getMainGameChannel(),
-                        Msg.of("status.reveal.cleanupRun").with("ping", Arg.raw(game.getPing())),
+                        Msg.of("status.reveal.cleanupRun").with("ping", game.getPing()),
                         game);
             }
             if (game.isSecretsOnlyMode()) {
@@ -123,7 +123,7 @@ class StatusPhaseButtonHandler {
                 if (!game.isFowMode() && tableTalkChannel != null) {
                     MessageHelper.sendMessageToChannel(
                             tableTalkChannel,
-                            Msg.of("status.reveal.endOfRoundScoringInfo").with("round", Arg.count(game.getRound())),
+                            Msg.of("status.reveal.endOfRoundScoringInfo").with("round", game.getRound()),
                             game);
                     ListPlayerInfoService.displayerScoringProgression(game, true, tableTalkChannel, "both");
                 }
@@ -133,15 +133,13 @@ class StatusPhaseButtonHandler {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
                         Msg.of("status.reveal.revealedToSpeaker")
-                                .with("speakerToken", Arg.emoji(MiscEmojis.SpeakerToken))
+                                .with("speakerToken", MiscEmojis.SpeakerToken)
                                 .with("speaker", Arg.player(speakerPlayer, PlayerForm.REPRESENTATION_NO_PING)),
-                        lang,
-                        game);
+                        lang);
                 MessageHelper.sendMessageToChannelWithButtons(
                         event.getChannel(),
                         Msg.of("status.reveal.proceedToStrategy"),
                         lang,
-                        game,
                         List.of(proceedToStrategyPhase));
             }
         }
@@ -158,8 +156,7 @@ class StatusPhaseButtonHandler {
         if (game.isFowMode()) {
             channel = player.getPrivateChannel();
         }
-        MessageHelper.sendMessageToChannelWithButtons(
-                channel, Msg.of("status.scoring.useButtons"), lang, game, poButtons);
+        MessageHelper.sendMessageToChannelWithButtons(channel, Msg.of("status.scoring.useButtons"), lang, poButtons);
     }
 
     @ButtonHandler(Constants.SO_NO_SCORING)
@@ -167,9 +164,7 @@ class StatusPhaseButtonHandler {
         game.setStoredValue(player.getFaction() + "round" + game.getRound() + "SO", "None");
         FowScoringStatusService.refresh(game, player);
         MessageHelper.sendMessageToCorrectChannel(
-                player,
-                Msg.of("status.scoring.notScoringSecret")
-                        .with("player", Arg.player(player, PlayerForm.REPRESENTATION)));
+                player, Msg.of("status.scoring.notScoringSecret").withPlayer(player));
         String key2 = "queueToScoreSOs";
         String key3 = "potentialScoreSOBlockers";
         if (game.getStoredValue(key2).contains(player.getFaction() + "*")) {
@@ -193,10 +188,7 @@ class StatusPhaseButtonHandler {
         // AFTER THE LAST PLAYER PASS COMMAND, FOR SCORING
         if (!game.isFowMode()) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Msg.of("status.scoring.optedOutPublic")
-                            .with("player", Arg.player(player, PlayerForm.REPRESENTATION)),
-                    game);
+                    event.getChannel(), Msg.of("status.scoring.optedOutPublic").withPlayer(player), game);
         }
         game.setStoredValue(player.getFaction() + "round" + game.getRound() + "PO", "None");
         FowScoringStatusService.refresh(game, player);
@@ -245,14 +237,14 @@ class StatusPhaseButtonHandler {
             String num = buttonID.split("_")[2];
             game.setStoredValue(player.getFaction() + "Round" + game.getRound() + "PreScored" + poOrSO, num);
             SupportedLanguage lang = Lang.of(player);
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("status.preScore.queued"), lang, game);
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("status.preScore.queued"), lang);
             List<Button> buttons = new ArrayList<>();
             buttons.add(Buttons.gray("reverse" + buttonID, Msg.of("status.preScore.unqueue.button"), lang));
             MessageHelper.sendMessageToChannelWithButtons(
-                    event.getMessageChannel(), Msg.of("status.preScore.unqueue.prompt"), lang, game, buttons);
+                    event.getMessageChannel(), Msg.of("status.preScore.unqueue.prompt"), lang, buttons);
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("status.preScore.notActionPhase"), Lang.of(player), game);
+                    event.getMessageChannel(), Msg.of("status.preScore.notActionPhase"), Lang.of(player));
         }
     }
 
@@ -263,7 +255,7 @@ class StatusPhaseButtonHandler {
             String poOrSO = buttonID.split("_")[1];
             game.setStoredValue(player.getFaction() + "Round" + game.getRound() + "PreScored" + poOrSO, "");
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("status.preScore.unqueued"), Lang.of(player), game);
+                    event.getMessageChannel(), Msg.of("status.preScore.unqueued"), Lang.of(player));
             StatusHelper.offerPreScoringButtons(game, player);
         }
     }
@@ -288,11 +280,7 @@ class StatusPhaseButtonHandler {
                 Buttons.red("confirmTurnOffForcedScoring", Msg.of("status.forcedOrder.confirm.button"), lang),
                 Buttons.cancel(lang));
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(),
-                Msg.of("status.forcedOrder.confirm").with("winner", winner),
-                lang,
-                game,
-                buttons);
+                event.getMessageChannel(), Msg.of("status.forcedOrder.confirm").with("winner", winner), lang, buttons);
     }
 
     @ButtonHandler("confirmTurnOffForcedScoring")
@@ -303,8 +291,7 @@ class StatusPhaseButtonHandler {
     private static void turnOffForcedScoringAndResolveQueue(ButtonInteractionEvent event, Game game) {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("status.forcedOrder.turnedOff").with("ping", Arg.raw(game.getPing())),
-                Lang.of(game),
+                Msg.of("status.forcedOrder.turnedOff").with("ping", game.getPing()),
                 game);
         game.setStoredValue("forcedScoringOrder", "");
         game.setStoredValue("potentialScorePOBlockers", "");
@@ -316,10 +303,7 @@ class StatusPhaseButtonHandler {
     @ButtonHandler("forceACertainScoringOrder")
     public static void forceACertainScoringOrder(ButtonInteractionEvent event, Game game) {
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(),
-                Msg.of("status.forcedOrder.turnedOn").with("ping", Arg.raw(game.getPing())),
-                Lang.of(game),
-                game);
+                event.getMessageChannel(), Msg.of("status.forcedOrder.turnedOn").with("ping", game.getPing()), game);
         game.setStoredValue("forcedScoringOrder", "true");
         ButtonHelper.deleteMessage(event);
     }

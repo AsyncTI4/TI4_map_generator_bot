@@ -35,19 +35,21 @@ class SwapSC extends GameStateSubcommand {
         Player player1 = getPlayer();
         Player player2 = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (player2 == null) {
-            MessageHelper.replyToMessage(event, "Unable to determine who the target player is.");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
         if (player1.equals(player2)) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.samePlayer").build(game));
+                    event.getChannel(),
+                    Msg.of("command.playersProvidedSamePlayer").build(game));
             return;
         }
 
         if (player1.getSCs().size() > 1 || player2.getSCs().size() > 1) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.swapSC.cannotSwapStrategyCardsBecause").build(game));
+                    Msg.of("command.swapSC.cannotSwapStrategyCardsBecause").build(game));
             return;
         }
 
@@ -57,7 +59,8 @@ class SwapSC extends GameStateSubcommand {
         if (player1SC == 0 || player2SC == 0) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.swapSC.cannotSwapStrategyCardsBecausePlayer").build(game));
+                    Msg.of("command.swapSC.cannotSwapStrategyCardsBecausePlayer")
+                            .build(game));
             return;
         }
 

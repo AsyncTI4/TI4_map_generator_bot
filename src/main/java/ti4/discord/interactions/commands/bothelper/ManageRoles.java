@@ -6,8 +6,10 @@ import ti4.service.bothelper.BothelperDashboardService;
 
 class ManageRoles extends Subcommand {
 
+    static final String NAME = "manage_roles";
+
     ManageRoles() {
-        super("manage_roles", "Manage your Bothelper role assignments across overflow servers");
+        super(NAME, "Manage your Bothelper role assignments across overflow servers");
     }
 
     @Override

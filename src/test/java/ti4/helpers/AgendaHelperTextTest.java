@@ -118,7 +118,7 @@ class AgendaHelperTextTest extends BaseTi4Test {
                     .isEqualTo(message);
         }
         assertThat(en(Msg.of("agenda.rider.gainedTradeGoods")
-                        .with("count", Arg.count(3))
+                        .with("count", 3)
                         .with("before", raw(2))
                         .with("after", raw(5))))
                 .isEqualTo("Gained " + StringHelper.pluralize(3, "trade good") + " (2 -> **5**).");
@@ -127,7 +127,7 @@ class AgendaHelperTextTest extends BaseTi4Test {
     @Test
     void drawAndRevealMatch() {
         for (int count : new int[] {1, 2}) {
-            assertThat(en(Msg.of("agenda.draw.drawn").with("player", raw("<P>")).with("count", Arg.count(count))))
+            assertThat(en(Msg.of("agenda.draw.drawn").with("player", raw("<P>")).with("count", count)))
                     .isEqualTo("<P> here " + (count == 1 ? "is" : "are") + " the agenda" + (count == 1 ? "" : "s")
                             + " you have drawn:");
         }
@@ -154,12 +154,16 @@ class AgendaHelperTextTest extends BaseTi4Test {
 
     @Test
     void voteCountPiecesMatch() {
-        assertThat(en(Msg.of("agenda.voteCount.count").with("emoji", raw("<I>")).with("count", raw(5))) + "**")
-                .isEqualTo("vote count: **<I> 5**");
-        assertThat(en(Msg.of("agenda.voteCount.additional")
-                        .with("count", raw(3))
-                        .with("sources", raw("(+3 for X)"))))
-                .isEqualTo(" + 3** additional votes from: " + "  " + "(+3 for X)");
+        Msg count = Msg.of("agenda.voteCount.count")
+                .with("emoji", raw("<I>"))
+                .with("count", raw(5))
+                .with("additional", raw(3))
+                .with("sources", raw("(+3 for X)"));
+        assertThat(en(count.with("extra", "none"))).isEqualTo("vote count: **<I> 5" + "**");
+        assertThat(en(count.with("extra", "votes")))
+                .isEqualTo("vote count: **<I> 5" + " + 3** additional votes from: " + "  " + "(+3 for X)");
+        assertThat(en(count.with("extra", "notes").with("sources", raw("(X)"))))
+                .isEqualTo("vote count: **<I> 5" + "**  " + "(X)");
         assertThat(en(Msg.of("agenda.voteCount.cannotVote").with("text", raw("vote count: **<I> 0**"))))
                 .isEqualTo("~~vote count: **<I> 0**~~ (can't vote)");
         assertThat(en(Msg.of("agenda.voteCount.representativeGovernment").with("count", raw(1))))
@@ -178,10 +182,7 @@ class AgendaHelperTextTest extends BaseTi4Test {
     }
 
     private static Msg sent(String key, int amount) {
-        return Msg.of(key)
-                .with("sender", raw("<S>"))
-                .with("count", Arg.count(amount))
-                .with("receiver", raw("<R>"));
+        return Msg.of(key).with("sender", raw("<S>")).with("count", amount).with("receiver", raw("<R>"));
     }
 
     private static Arg.Value raw(Object value) {

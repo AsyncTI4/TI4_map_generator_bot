@@ -17,6 +17,9 @@ import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.FactionEmojis;
@@ -29,14 +32,7 @@ public class FealtyUplinkService {
         // isTwilightKart is Deprecated. Once removed, just check for DestroyerCup here
         if (game.isTwilightKart() || game.isTkDestroyerCup())
             return Mapper.getUnit("tk-fealtycore").getNameRepresentation();
-        return Mapper.getBreakthrough("l1z1xbt").getNameRepresentation();
-    }
-
-    private String name(Game game) {
-        // isTwilightKart is Deprecated. Once removed, just check for DestroyerCup here
-        if (game.isTwilightKart() || game.isTkDestroyerCup())
-            return "_" + Mapper.getUnit("tk-fealtycore").getName() + "_";
-        return "_" + Mapper.getBreakthrough("l1z1xbt").getName() + "_";
+        return Mapper.getBreakthrough("l1z1xbt").getNameRepresentation(Lang.of(game));
     }
 
     public boolean canUseFealty(Game game, Player player, Tile tile) {
@@ -57,11 +53,10 @@ public class FealtyUplinkService {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 player.factionButtonChecker() + "fealtyUplink_" + planetName,
-                "Use " + name(game) + " on " + prettyPlanet,
+                Msg.of("faction.fealty.use.button").with("planet", prettyPlanet),
+                Lang.of(game),
                 FactionEmojis.L1Z1X));
-        String message = "When you gain control of a planet, you may use " + rep(game);
-        message +=
-                " to place infantry equal to that planet's influence.\n-# You may choose to do this either before or after exploring.";
+        String message = Msg.of("faction.fealty.offer").with("card", rep(game)).build(game);
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(player.getCorrectChannel(), message, buttons);
     }
 
@@ -81,8 +76,12 @@ public class FealtyUplinkService {
             int influence = planet.getInfluence();
             planet.addUnit(Units.getUnitKey(UnitType.Infantry, player.getColorID()), influence);
             String prettyPlanet = Helper.getPlanetRepresentationNoResInf(planet.getName(), player.getGame());
-            String message = player.getRepresentationNoPing() + " Added " + influence + " infantry to " + prettyPlanet
-                    + " using " + rep(player.getGame()) + ".";
+            String message = Msg.of("faction.fealty.placed")
+                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                    .with("count", influence)
+                    .with("planet", prettyPlanet)
+                    .with("card", rep(player.getGame()))
+                    .build(player);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
         }
     }

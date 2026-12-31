@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import ti4.game.Game;
 import ti4.helpers.settingsFramework.menus.MiltySettings;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.MapTemplateModel;
 import ti4.model.Mapper;
 import ti4.service.draft.NucleusSliceGeneratorService.NucleusOutcome;
@@ -85,7 +87,7 @@ public class NucleusSliceGeneratorServiceTest extends BaseTi4Test {
 
         MiltySettings settings = game.initializeMiltySettings();
         settings.getDraftMode().setChosenKey("nucleus");
-        settings.getSourceSettings().getTeDemo().setVal(true);
+        settings.getSourceSettings().getThundersEdge().setVal(true);
         settings.getSourceSettings().getDiscoStars().setVal(true);
         settings.getSourceSettings().getUnchartedSpace().setVal(true);
         settings.getSourceSettings().getEronous().setVal(true);
@@ -107,7 +109,7 @@ public class NucleusSliceGeneratorServiceTest extends BaseTi4Test {
 
         MiltySettings settings = game.initializeMiltySettings();
         settings.getDraftMode().setChosenKey("nucleus");
-        settings.getSourceSettings().getTeDemo().setVal(true);
+        settings.getSourceSettings().getThundersEdge().setVal(true);
         settings.getSourceSettings().getDiscoStars().setVal(true);
         settings.getSourceSettings().getUnchartedSpace().setVal(true);
         settings.getSourceSettings().getEronous().setVal(true);
@@ -129,7 +131,7 @@ public class NucleusSliceGeneratorServiceTest extends BaseTi4Test {
 
         MiltySettings settings = game.initializeMiltySettings();
         settings.getDraftMode().setChosenKey("nucleus");
-        settings.getSourceSettings().getTeDemo().setVal(true);
+        settings.getSourceSettings().getThundersEdge().setVal(true);
         settings.getSourceSettings().getDiscoStars().setVal(true);
         settings.getSourceSettings().getUnchartedSpace().setVal(true);
         settings.getSourceSettings().getEronous().setVal(true);
@@ -167,7 +169,7 @@ public class NucleusSliceGeneratorServiceTest extends BaseTi4Test {
     private static void runTest(Game game, MapTemplateModel mapTemplate, DraftSpec specs, boolean strictMode) {
         // Test that generator can succeed with these settings (often enough to be a unit test)
         NucleusOutcome outcome;
-        Map<String, Integer> failureReasons = new HashMap<>();
+        Map<Msg, Integer> failureReasons = new HashMap<>();
         for (int i = 0; i < REASONABLE_MAX_ATTEMPTS; ++i) {
             outcome = NucleusSliceGeneratorService.tryGenerateNucleusAndSlices(
                     game, mapTemplate, new NucleusSpecs(specs), strictMode);
@@ -180,7 +182,7 @@ public class NucleusSliceGeneratorServiceTest extends BaseTi4Test {
 
         String mostCommonFailure = failureReasons.entrySet().stream()
                 .max(Map.Entry.comparingByValue())
-                .map(Map.Entry::getKey)
+                .map(failure -> failure.getKey().build(SupportedLanguage.EN))
                 .orElse("none");
 
         assertNull(mostCommonFailure);

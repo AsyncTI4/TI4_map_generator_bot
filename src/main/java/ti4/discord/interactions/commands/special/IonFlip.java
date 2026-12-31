@@ -29,7 +29,7 @@ class IonFlip extends GameStateSubcommand {
         OptionMapping tileOption = event.getOption(Constants.TILE_NAME);
         if (tileOption == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.tileSpecify").build(game));
+                    event.getChannel(), Msg.of("command.specifyTile").build(game));
             return;
         }
         String tileID = tileOption.getAsString().toLowerCase();
@@ -45,7 +45,7 @@ class IonFlip extends GameStateSubcommand {
         UnitHolder spaceUnitHolder = tile.getUnitHolders().get(Constants.SPACE);
         if (spaceUnitHolder == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.space").build(game));
+                    event.getChannel(), Msg.of("command.noValidSpaceFound").build(game));
             return;
         }
         if (spaceUnitHolder.getTokenList().contains(Constants.TOKEN_ION_ALPHA_PNG)) {

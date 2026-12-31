@@ -26,11 +26,14 @@ import net.dv8tion.jda.api.components.textinput.TextInput;
 import net.dv8tion.jda.api.components.thumbnail.Thumbnail;
 import net.dv8tion.jda.api.components.tree.MessageComponentTree;
 import net.dv8tion.jda.api.entities.Message;
+import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
+import net.dv8tion.jda.api.entities.channel.concrete.ThreadChannel;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.utils.FileUpload;
 import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
 import net.dv8tion.jda.api.utils.messages.MessageCreateData;
 import org.apache.commons.lang3.StringUtils;
+import ti4.discord.utility.DiscordThreadUtility;
 import ti4.helpers.Constants;
 import ti4.helpers.StringHelper;
 import ti4.logging.BotLogger;
@@ -192,6 +195,35 @@ public class MessageV2Builder {
         Consumer<Message> onSuccess = null;
         if (pin) onSuccess = MessageHelper.pin();
         MessageHelper.sendMessagesWithRetry(channel, combinedComponents, onSuccess, "Failed to send v2 message", 1);
+    }
+
+    public void sendToThreadIfSplit(String threadName) {
+        List<MessageCreateData> messages = build();
+        if (maxSplits != null && messages.size() > maxSplits) {
+            send();
+            return;
+        }
+        if (messages.isEmpty()) return;
+        if (messages.size() == 1 || !(channel instanceof TextChannel textChannel)) {
+            MessageHelper.sendMessagesWithRetry(
+                    channel, messages, pin ? MessageHelper.pin() : null, "Failed to send v2 message", 1);
+            return;
+        }
+        textChannel
+                .createThreadChannel(DiscordThreadUtility.fitThreadName(threadName))
+                .setAutoArchiveDuration(ThreadChannel.AutoArchiveDuration.TIME_1_HOUR)
+                .queue(
+                        thread -> MessageHelper.sendMessagesWithRetry(
+                                thread, messages, pin ? MessageHelper.pin() : null, "Failed to send v2 message", 1),
+                        error -> {
+                            BotLogger.catchRestError(error);
+                            MessageHelper.sendMessagesWithRetry(
+                                    channel,
+                                    messages,
+                                    pin ? MessageHelper.pin() : null,
+                                    "Failed to send v2 message",
+                                    1);
+                        });
     }
 
     private List<MessageCreateData> build() {

@@ -101,7 +101,7 @@ public class PlanetWinRateStatisticsService {
 
         MessageHelper.sendMessageToThread(
                 event.getChannel(),
-                Msg.of("common.planetWinRateStatistics.planetWinRates"),
+                Msg.of("stats.planetWinRateStatistics.planetWinRates"),
                 Lang.of(event, null),
                 buildReport(stats));
     }

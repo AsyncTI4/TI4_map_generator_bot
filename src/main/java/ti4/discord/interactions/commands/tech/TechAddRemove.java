@@ -45,7 +45,8 @@ abstract class TechAddRemove extends GameStateSubcommand {
 
     private void parseParameter(SlashCommandInteractionEvent event, Player player, OptionMapping techOption) {
         if (techOption != null) {
-            String techID = AliasHandler.resolveTech(techOption.getAsString());
+            String techID = AliasHandler.resolveTech(
+                    techOption.getAsString(), player.getGame().getTechnologyDeck());
             if (Mapper.isValidTech(techID)) {
                 doAction(player, techID, event);
             } else {
@@ -65,11 +66,12 @@ abstract class TechAddRemove extends GameStateSubcommand {
                 }
                 if (mutableList.isEmpty()) {
                     MessageHelper.sendMessageToEventChannel(
-                            event, Msg.of("common.game.techMissing").build(player.getGame()));
+                            event, Msg.of("command.noMatchingTechnologyFound").build(player.getGame()));
                     return;
                 } else if (mutableList.size() > 1) {
                     MessageHelper.sendMessageToEventChannel(
-                            event, Msg.of("common.game.techMultiple").build(player.getGame()));
+                            event,
+                            Msg.of("command.moreOneMatchingTechnologyFound").build(player.getGame()));
                     return;
                 }
                 doAction(player, mutableList.getFirst(), event);

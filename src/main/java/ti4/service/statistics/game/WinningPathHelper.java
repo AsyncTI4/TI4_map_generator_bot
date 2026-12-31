@@ -45,7 +45,7 @@ public class WinningPathHelper {
     public static String describe(WinningPathBreakdown path, Game game) {
         if (Lang.of(game).isEnglish()) return describe(path);
         String otherPoints = summarizeOtherVictoryPoints(path.otherPoints());
-        return Msg.of("common.conclusion.breakdown")
+        return Msg.of("game.conclusion.breakdown")
                         .with("first", path.stage1s())
                         .with("second", path.stage2s())
                         .with("secrets", path.secrets())

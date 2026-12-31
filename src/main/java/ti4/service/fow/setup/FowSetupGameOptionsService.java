@@ -118,7 +118,8 @@ final class FowSetupGameOptionsService {
                     .append("These apply a value rather than toggle on/off.\n");
             buttons.add(Buttons.green("fowSetupScoringPreset_" + Homebrew.HB444, "Apply 4/4/4"));
             buttons.add(Buttons.green("fowSetupScoringPreset_" + Homebrew.HB456, "Apply 4/5/6"));
-            buttons.add(Buttons.blue("fowSetupCustomScoring~MDL", Msg.of("common.game.scoring.button"), Lang.of(game)));
+            buttons.add(
+                    Buttons.blue("fowSetupCustomScoring~MDL", Msg.of("fow.setCustomScoring.button"), Lang.of(game)));
             buttons.add(Buttons.DONE_DELETE_BUTTONS);
             MessageHelper.postOrEditWithButtons(event, sb.toString(), buttons, editInPlace);
             return;
@@ -154,9 +155,10 @@ final class FowSetupGameOptionsService {
                     .append("as Fractured-ladder TIGL instead, the only variant compatible with FoW mode.\n");
             buttons.add(
                     tiglOn
-                            ? Buttons.red("fowSetupToggleTigl", Msg.of("common.game.noFractured.button"), Lang.of(game))
+                            ? Buttons.red(
+                                    "fowSetupToggleTigl", Msg.of("fow.disableFracturedTigl.button"), Lang.of(game))
                             : Buttons.green(
-                                    "fowSetupToggleTigl", Msg.of("common.game.fractured.button"), Lang.of(game)));
+                                    "fowSetupToggleTigl", Msg.of("fow.enableFracturedTigl.button"), Lang.of(game)));
 
             boolean allianceOn = game.isAllianceMode();
             sb.append(allianceOn ? "✅ " : "🚫 ")
@@ -165,9 +167,9 @@ final class FowSetupGameOptionsService {
             buttons.add(
                     allianceOn
                             ? Buttons.red(
-                                    "fowSetupToggleAlliance", Msg.of("common.game.noAlliance.button"), Lang.of(game))
+                                    "fowSetupToggleAlliance", Msg.of("fow.disableAllianceMode.button"), Lang.of(game))
                             : Buttons.green(
-                                    "fowSetupToggleAlliance", Msg.of("common.game.alliance.button"), Lang.of(game)));
+                                    "fowSetupToggleAlliance", Msg.of("fow.enableAllianceMode.button"), Lang.of(game)));
 
             buttons.add(Buttons.red("fowSetupOptionsRemoveAllHomebrews_" + Category.HOMEBREW, "Remove All Homebrews"));
         }

@@ -19,7 +19,8 @@ public class TiglButtonHandler {
     public static void setLadder(ButtonInteractionEvent event, Game game, String buttonID) {
         if (game == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.channelOnly").build(Lang.of(event, game)));
+                    event.getMessageChannel(),
+                    Msg.of("stats.onlyWorksGamesOwnChannels").build(Lang.of(event, game)));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -43,7 +44,8 @@ public class TiglButtonHandler {
     public static void retryRankSnapshot(ButtonInteractionEvent event, Game game) {
         if (game == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.channelOnly").build(Lang.of(event, game)));
+                    event.getMessageChannel(),
+                    Msg.of("stats.onlyWorksGamesOwnChannels").build(Lang.of(event, game)));
             ButtonHelper.deleteMessage(event);
             return;
         }

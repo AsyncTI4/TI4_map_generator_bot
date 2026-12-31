@@ -50,12 +50,12 @@ public class LunariumAbilityHandler {
         List<Button> buttons = List.of(
                 Buttons.green(
                         "lunariumMoveCCToSheet",
-                        Msg.of("common.game.toSheet.button"),
+                        Msg.of("homebrew.moveTokenFactionSheet.button"),
                         Lang.of(game),
                         FactionEmojis.lunarium),
                 Buttons.red(
                         "lunariumMoveCCFromSheet",
-                        Msg.of("common.game.fromSheet.button"),
+                        Msg.of("homebrew.lunariumAbility.moveTokenFactionSheet.button"),
                         Lang.of(game),
                         FactionEmojis.lunarium),
                 Buttons.DONE_DELETE_BUTTONS);
@@ -110,9 +110,11 @@ public class LunariumAbilityHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), carriers + " fighter");
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " placed " + carriers + " fighter" + (carriers > 1 ? "s" : "")
-                        + " in " + tile.getRepresentationForButtons()
-                        + " using Cryptic Hauler II's ability. This is optional, but was done automatically.");
+                Msg.of("homebrew.lunariumAbility.placeFighters")
+                        .withPlayer(player)
+                        .with("carriers", carriers)
+                        .with("system", tile.getRepresentationForButtons(Lang.of(game)))
+                        .build(game));
     }
 
     public static void offerSubliminalIntuitionButtons(MessageChannel channel, Player player) {

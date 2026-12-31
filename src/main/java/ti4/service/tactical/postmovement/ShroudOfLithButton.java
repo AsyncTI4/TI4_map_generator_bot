@@ -22,12 +22,12 @@ public final class ShroudOfLithButton implements PostMovementAbilityButton {
         return List.of(
                 Buttons.blue(
                         "shroudOfLithStart",
-                        Msg.of("tactical.shroudOfLithButton.useShroudLith.button"),
+                        Msg.of("common.shroudLith.button"),
                         Lang.of(ctx.game()),
                         FactionEmojis.kollecc),
                 Buttons.gray(
                         "refreshLandingButtons",
-                        Msg.of("tactical.shroudOfLithButton.refreshLandingButtons.button"),
+                        Msg.of("tactical.shroudOfLith.refreshLandingButtons.button"),
                         Lang.of(ctx.game()),
                         FactionEmojis.kollecc));
     }

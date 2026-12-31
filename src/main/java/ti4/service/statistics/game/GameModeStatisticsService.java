@@ -31,7 +31,7 @@ class GameModeStatisticsService {
 
         MessageHelper.sendMessageToThread(
                 (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.gameModeStatistics.gameModeCounts"),
+                Msg.of("stats.gameModeStatistics.gameModeCounts"),
                 Lang.of(event, null),
                 formatModeStatistics(totalGames.get(), modeCounts));
     }

@@ -19,7 +19,7 @@ class ButtonHelperHeroesTextTest extends BaseTi4Test {
     private static final String P = "<@1>";
 
     private static String text(SupportedLanguage lang, String key, Map<String, Object> args) {
-        Msg msg = Msg.of("common.heroes." + key).with("player", Arg.raw(P));
+        Msg msg = Msg.of(key).with("player", Arg.raw(P));
         for (Map.Entry<String, Object> arg : args.entrySet()) {
             msg = msg.with(arg.getKey(), Arg.raw(arg.getValue().toString()));
         }
@@ -37,33 +37,33 @@ class ButtonHelperHeroesTextTest extends BaseTi4Test {
         assertThat(unitLabel("yes", "yes")).isEqualTo("1 damaged carrier from Jord (4/2)");
         assertThat(text(
                         SupportedLanguage.RU,
-                        "argent.unit.button",
+                        "leader.argent.unit.button",
                         Map.of("unit", "carrier", "damaged", "yes", "onPlanet", "no", "planet", "")))
                 .isEqualTo("1 транспортник (повреждён)");
     }
 
     private static String unitLabel(String damaged, String onPlanet) {
         return en(
-                "argent.unit.button",
+                "leader.argent.unit.button",
                 Map.of("unit", "carrier", "damaged", damaged, "onPlanet", onPlanet, "planet", "Jord (4/2)"));
     }
 
     @Test
     void deepwroughtPurgeMatches() {
         String old = P + ", " + "T" + " was purged with _Wave Function Collapse_.";
-        assertThat(en("deepwrought.yoursPurged", Map.of("tech", "T", "owned", "no")))
+        assertThat(en("leader.deepwrought.yoursPurged", Map.of("tech", "T", "owned", "no")))
                 .isEqualTo(old);
-        assertThat(en("deepwrought.yoursPurged", Map.of("tech", "T", "owned", "yes")))
+        assertThat(en("leader.deepwrought.yoursPurged", Map.of("tech", "T", "owned", "yes")))
                 .isEqualTo(old + " You can (and must) now research a replacement technology.");
     }
 
     @Test
     void naaluHeroSendsMatch() {
-        assertThat(en("naalu.sent", Map.of("sent", "sftt", "receiver", "R", "period", "yes")))
+        assertThat(en("leader.naalu.sent", Map.of("sent", "sftt", "receiver", "R", "period", "yes")))
                 .isEqualTo(P + " sent " + "_Support for the Throne_" + " directly to the play area of " + "R" + ".");
-        assertThat(en("naalu.sent", Map.of("sent", "alliance", "receiver", "red", "period", "no")))
+        assertThat(en("leader.naalu.sent", Map.of("sent", "alliance", "receiver", "red", "period", "no")))
                 .isEqualTo(P + " sent " + "_Alliance_" + " directly to the play area of " + "red");
-        assertThat(en("naalu.sent", Map.of("sent", "hand", "receiver", "R", "period", "yes")))
+        assertThat(en("leader.naalu.sent", Map.of("sent", "hand", "receiver", "R", "period", "yes")))
                 .isEqualTo(P + " sent a promissory note to the hand of " + "R" + ".");
     }
 }

@@ -55,7 +55,7 @@ class AddPlayer extends GameStateSubcommand {
         game.addPlayer(extraUser.getId(), extraUser.getName());
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.action.addPlayer.added")
+                Msg.of("game.addPlayer.added")
                         .with("name", extraUser.getName())
                         .with("name1", game.getName())
                         .build(game));

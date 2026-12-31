@@ -57,7 +57,7 @@
     },
     {
         "alias": "lead",
-        "name": "Lead From the Front",
+        "name": "Lead from the Front",
         "phase": "Status",
         "text": "Spend a total of 3 tokens from your tactic and/or strategy pools.",
         "points": 1,

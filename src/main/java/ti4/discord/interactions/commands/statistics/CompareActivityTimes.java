@@ -52,7 +52,7 @@ class CompareActivityTimes extends Subcommand {
             if (roleMembers.size() > MAX_ROLE_MEMBERS) {
                 MessageHelper.sendMessageToEventChannel(
                         event,
-                        Msg.of("common.compareActivityTimes.roleHasMoreThan300").build(Lang.of(event, null)));
+                        Msg.of("stats.compareActivityTimes.roleHasMoreThan300").build(Lang.of(event, null)));
                 return;
             }
             members.addAll(roleMembers);
@@ -65,15 +65,15 @@ class CompareActivityTimes extends Subcommand {
         if (members.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.compareActivityTimes.noValidPlayersOrRoles").build(Lang.of(event, null)));
+                    Msg.of("stats.compareActivityTimes.noValidPlayersOrRoles").build(Lang.of(event, null)));
             return;
         }
 
-        String message = CreateGameButtonHandler.generateMemberListMessage(members, "Activity Times", false);
+        String message = CreateGameButtonHandler.describePlayersWithoutPinging(members, "Activity Times");
         if (members.size() > 10) {
             MessageHelper.sendMessageToThread(
                     event.getChannel(),
-                    Msg.of("common.compareActivityTimes.compareActivityTimes"),
+                    Msg.of("stats.compareActivityTimes.compareActivityTimes"),
                     Lang.of(event, null),
                     message);
             return;

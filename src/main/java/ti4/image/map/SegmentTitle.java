@@ -5,6 +5,7 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Stroke;
 import ti4.helpers.RenderRandom;
+import ti4.i18n.Msg;
 import ti4.image.draw.HorizontalAlign;
 import ti4.image.draw.OutlinedText;
 import ti4.image.draw.Strokes;
@@ -33,12 +34,21 @@ final class SegmentTitle {
         int width = ctx.canvas().width();
         if (isSectorTitle(ctx, label)
                 && isEasterEggRoll(RenderRandom.nextInt("segmentTitle.easterEgg", EASTER_EGG_ODDS))) {
-            String text = "Map: " + EASTER_EGG_NAME + "!";
+            String text = Msg.of("image.header.map")
+                    .with("name", EASTER_EGG_NAME + "!")
+                    .build(ctx.language());
             Font big = Fonts.ti(80);
             Font font = g2.getFontMetrics(big).stringWidth(text) < width - EASTER_EGG_SIDE_MARGIN ? big : Fonts.ti(64);
             drawTitle(g2, width, text, font, EASTER_EGG_TEXT, Strokes.STROKE_4, Color.BLACK);
         } else {
-            drawTitle(g2, width, "Map: " + label, Fonts.ti(64), Color.WHITE, Strokes.STROKE_4, Color.BLACK);
+            drawTitle(
+                    g2,
+                    width,
+                    Msg.of("image.header.map").with("name", label).build(ctx.language()),
+                    Fonts.ti(64),
+                    Color.WHITE,
+                    Strokes.STROKE_4,
+                    Color.BLACK);
         }
         g2.setFont(Fonts.ti(32));
     }

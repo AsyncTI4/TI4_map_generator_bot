@@ -32,7 +32,8 @@ class DraftManagerSendCustomOrchestratorCommand extends GameStateSubcommand {
         DraftOrchestrator orchestrator = draftManager.getOrchestrator();
         if (orchestrator == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.orchestrator").build(game));
+                    event.getChannel(),
+                    Msg.of("setup.noOrchestratorDraftManager").build(game));
             return;
         }
         try {
@@ -45,26 +46,22 @@ class DraftManagerSendCustomOrchestratorCommand extends GameStateSubcommand {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
                         Msg.of("setup.draftManagerSendCustomDraftableCommand.couldNotDeliverCommand")
-                                .with("outcome", String.valueOf(outcome))
+                                .with("error", String.valueOf(outcome))
                                 .build(game));
                 return;
             }
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("setup.draftManagerSendCustomOrchestratorCommand.sentCustomCommandPlayerFrom")
-                            .with(
-                                    "game",
-                                    String.valueOf(game.getPlayer(playerUserId).getPing()))
+                    Msg.of("setup.draftManager.sentCustomCommandPlayerFrom")
+                            .with("game", game.getPlayer(playerUserId).getPing())
                             .with("commandKey", String.valueOf(commandKey))
-                            .with(
-                                    "orchestrator",
-                                    String.valueOf(orchestrator.getClass().getSimpleName()))
+                            .with("recipient", orchestrator.getClass().getSimpleName())
                             .build(game));
             // TODO: Handle magic strings from routeCommand, such as "delete button"
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("setup.draftManagerSendCustomDraftableCommand.couldNotDeliverCommandByError")
+                    Msg.of("setup.draftManagerSendCustomDraftableCommand.couldNotDeliverCommand")
                             .with("error", String.valueOf(e.getMessage()))
                             .build(game));
         }

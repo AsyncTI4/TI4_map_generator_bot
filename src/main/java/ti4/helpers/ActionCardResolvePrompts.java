@@ -3,9 +3,7 @@ package ti4.helpers;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
-import ti4.service.tactical.TacticalMessages;
 
 public final class ActionCardResolvePrompts {
 
@@ -24,7 +22,12 @@ public final class ActionCardResolvePrompts {
         GROUND_FORCES("groundForces"),
         SPACE_DOCK("spaceDock"),
         LAW("law"),
-        RETURNED_TECHNOLOGY("returnedTechnology");
+        RETURNED_TECHNOLOGY("returnedTechnology"),
+        PLAYERS("players"),
+        UNIT("unit"),
+        DESTROYED_UNIT("destroyedUnit"),
+        DESTROYED_SHIP("destroyedShip"),
+        PLANET_IN_ACTIVE_SYSTEM("planetInActiveSystem");
 
         private final String selector;
 
@@ -86,17 +89,15 @@ public final class ActionCardResolvePrompts {
     }
 
     public String resolveLabel() {
-        return text(Msg.of("ac.resolve.button").with("card", Arg.raw(cardName)));
+        return text(Msg.of("common.resolve.button").with("card", cardName));
     }
 
     public String resolveByAnyoneLabel() {
-        return text(Msg.of("ac.resolve.anyone.button").with("card", Arg.raw(cardName)));
+        return text(Msg.of("ac.resolve.anyone.button").with("card", cardName));
     }
 
     public String strategyCardLabel(int sc, String name) {
-        return text(Msg.of("ac.resolve.strategyCard.button")
-                .with("sc", String.valueOf(sc))
-                .with("name", Arg.raw(name)));
+        return text(Msg.of("ac.resolve.strategyCard.button").with("number", sc).with("name", name));
     }
 
     public String withPlayerText(Msg msg) {
@@ -104,7 +105,7 @@ public final class ActionCardResolvePrompts {
     }
 
     public String text(Msg msg) {
-        return TacticalMessages.build(msg, player);
+        return msg.build(player);
     }
 
     private String declareSentence(Target target) {
@@ -112,10 +113,10 @@ public final class ActionCardResolvePrompts {
     }
 
     private Msg introMsg(Msg msg) {
-        return msg.with("sabo", cancelable ? "yes" : "no").with("card", Arg.raw(cardName));
+        return msg.with("sabo", Arg.yesNo(cancelable)).with("card", cardName);
     }
 
     private Msg withPlayer(Msg msg) {
-        return msg.with("player", Arg.player(player, PlayerForm.REPRESENTATION));
+        return msg.withPlayer(player);
     }
 }

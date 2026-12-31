@@ -3,8 +3,6 @@ package ti4.service.transaction;
 import lombok.experimental.UtilityClass;
 import ti4.game.Game;
 import ti4.game.Player;
-import ti4.i18n.Arg;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 
 @UtilityClass
@@ -29,8 +27,8 @@ public class HubrisAllianceRule {
 
     public static String refusal(Player sender, Player receiver) {
         Msg refusal = Msg.of("transaction.pn.hubrisRefusal")
-                .with("player", Arg.player(sender, PlayerForm.REPRESENTATION))
-                .with("receiver", Arg.raw(receiver.getColorIfCanSeeStats(sender)));
+                .withPlayer(sender)
+                .with("receiver", receiver.getColorIfCanSeeStats(sender));
         return refusal.build(sender);
     }
 }

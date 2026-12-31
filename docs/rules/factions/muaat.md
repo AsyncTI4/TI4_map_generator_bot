@@ -36,9 +36,9 @@ IV. If the Naalu or Yin players are chosen, and choose to produce fighters or in
 ### Magmus (Commander)
 
 I. When a command token is spent to resolve the secondary ability of a strategy card, the trade good is gained after resolving the secondary ability. As such, it cannot be spent to pay for costs of the secondary ability.
-II. If the Muaat player spends multiple tokens from their strategy pool (e.g. for the *Lead From the Front* objective), they gain that many trade goods, one at a time.
+II. If the Muaat player spends multiple tokens from their strategy pool (e.g. for the *Lead from the Front* objective), they gain that many trade goods, one at a time.
 α. Each trade good gained may trigger the Mentak player’s Pillage faction ability.
-β. If the Muaat player wishes to score *Lead From the Front* and *Form a Spy Network* during the one status phase, they must do so simultaneously, and both happen before the Mentak player may use their Pillage faction ability. If the Mentak player subsequently uses their agent, Suffi An, when they use their Pillage faction ability on the trade goods the Muaat player gained from Magmus when spending the tokens for *Lead From the Front*, then the Muaat player cannot discard the drawn action card for *Form a Spy Network*.
+β. If the Muaat player wishes to score *Lead from the Front* and *Form a Spy Network* during the one status phase, they must do so simultaneously, and both happen before the Mentak player may use their Pillage faction ability. If the Mentak player subsequently uses their agent, Suffi An, when they use their Pillage faction ability on the trade goods the Muaat player gained from Magmus when spending the tokens for *Lead from the Front*, then the Muaat player cannot discard the drawn action card for *Form a Spy Network*.
 III. If the Muaat player uses the ability of the *Scepter of Emelpar* relic, they will be unable to benefit from the ability of Magmus.
 IV. The Muaat player must have Magmus unlocked before spending the strategy token in order to gain the trade good.
 α. For example, if the Muaat player spends a strategy token to follow the secondary ability of the *Warfare* strategy card, and in doing so produces the war sun that unlocks Magmus, they will not gain the trade good from spending that strategy token.

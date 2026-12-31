@@ -12,6 +12,7 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.draft.DraftCategory;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -200,9 +201,9 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
         if (justShowName) return eb.build();
 
         // DESCRIPTION
-        eb.setDescription(text);
+        eb.setDescription(localizedText(language));
         if (notes != null) {
-            eb.setDescription(text + "\n-# [" + notes + "]");
+            eb.setDescription(localizedText(language) + "\n-# [" + localizedNotes(language) + "]");
         }
 
         // FOOTER
@@ -235,17 +236,21 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
     }
 
     public String getNameRepresentation() {
+        return getNameRepresentation(SupportedLanguage.EN);
+    }
+
+    public String getNameRepresentation(SupportedLanguage language) {
         StringBuilder sb = new StringBuilder();
         if (!StringUtils.isBlank(getFaction().orElse("")))
             sb.append(FactionEmojis.getFactionIcon(getFaction().get()));
         sb.append(CardEmojis.PN);
-        sb.append(' ').append(name);
+        sb.append(' ').append(localizedName(language));
         if (!StringUtils.isBlank(getColor().orElse(""))) {
             sb.append(" (");
             if ("<color>".equals(color)) {
                 sb.append("generic");
             } else {
-                sb.append(color);
+                sb.append(Mapper.getLocalizedText().field(ModelType.COLOR, color, "name", color, language));
             }
             sb.append(")");
         }
@@ -253,10 +258,24 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
         return sb.toString();
     }
 
+    public String localizedText(SupportedLanguage language) {
+        String translated =
+                Mapper.getLocalizedText().field(ModelType.PROMISSORY_NOTE, baseAlias(), "text", null, language);
+        if (translated == null) {
+            return text;
+        }
+        return isDupe() ? translated.replace("<color>", "<" + color + ">") : translated;
+    }
+
+    public String localizedNotes(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.PROMISSORY_NOTE, baseAlias(), "notes", notes, language);
+    }
+
     public String getTextFormatted(Game game) {
         boolean useAlternateText = FrankenAlternateTextService.hasAlternateText(game, DraftCategory.PN, alias);
-        String formattedText =
-                useAlternateText ? FrankenAlternateTextService.getAlternateText(DraftCategory.PN, alias) : text;
+        String formattedText = useAlternateText
+                ? FrankenAlternateTextService.getAlternateText(DraftCategory.PN, alias)
+                : localizedText(Lang.of(game));
         formattedText = formattedText.replace("\n", "\n> ");
         StringBuilder replaceText = new StringBuilder();
         Player pnOwner = game.getPNOwner(alias);
@@ -266,7 +285,7 @@ public class PromissoryNoteModel implements ColorableModelInterface<PromissoryNo
             formattedText = formattedText.replaceAll("<" + pnOwner.getColor() + ">", replaceText.toString());
         }
         if (notes != null && !useAlternateText) {
-            formattedText += "\n> -# [" + notes + "]";
+            formattedText += "\n> -# [" + localizedNotes(Lang.of(game)) + "]";
         }
         return formattedText;
     }

@@ -43,6 +43,7 @@ class HomebrewCommandTest {
                         "remove_crypt_token",
                         "remove_fragmentum_token",
                         "relic_trading_hub",
+                        "reset_tight_scheduling",
                         "rev_leader_fix",
                         "unleash",
                         "view_stoneborn_frags");

@@ -14,6 +14,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -49,8 +50,11 @@ public class EmelparService {
         for (String bt : player.getBreakthroughIDs()) {
             if (player.isBreakthroughExhausted(bt) && player.isBreakthroughUnlocked(bt)) {
                 BreakthroughModel btModel = Mapper.getBreakthrough(bt);
-                String label = "Ready " + btModel.getName() + " Breakthrough";
-                buttons.add(Buttons.blue(prefix + bt, label, player.getFactionEmoji()));
+                buttons.add(Buttons.blue(
+                        prefix + bt,
+                        readyLabel("breakthrough", btModel.localizedName(Lang.of(game))),
+                        Lang.of(game),
+                        player.fogSafeEmoji()));
             }
         }
 
@@ -61,7 +65,8 @@ public class EmelparService {
                         leader.getLeaderModel().map(LeaderModel::getName).orElse(leader.getId());
                 buttons.add(Buttons.gray(
                         prefix + leader.getId(),
-                        "Ready " + leaderName + (Constants.AGENT.equals(leader.getType()) ? " Agent" : " Leader"),
+                        readyLabel(Constants.AGENT.equals(leader.getType()) ? "agent" : "leader", leaderName),
+                        Lang.of(game),
                         LeaderEmojis.getLeaderTypeEmoji(leader.getType())));
             }
         }
@@ -69,30 +74,41 @@ public class EmelparService {
         prefix = "emelparReady_relic_" + player.getFaction() + "_";
         for (String relic : player.getExhaustedRelics()) {
             RelicModel model = Mapper.getRelic(relic);
-            buttons.add(Buttons.red(prefix + relic, "Ready " + model.getName() + " Relic", ExploreEmojis.Relic));
+            buttons.add(Buttons.red(
+                    prefix + relic,
+                    readyLabel("relic", model.localizedName(Lang.of(game))),
+                    Lang.of(game),
+                    ExploreEmojis.Relic));
         }
 
         prefix = "emelparReady_tech_" + player.getFaction() + "_";
         for (String tech : player.getExhaustedTechs()) {
             TechnologyModel model = Mapper.getTech(tech);
             buttons.add(Buttons.green(
-                    prefix + tech, "Ready " + model.getName() + "Technology", model.getCondensedReqsEmojis(true)));
+                    prefix + tech,
+                    readyLabel("tech", model.localizedName(Lang.of(game))),
+                    Lang.of(game),
+                    model.getCondensedReqsEmojis(true)));
         }
 
         prefix = "emelparReady_legendary_" + player.getFaction() + "_";
         for (String planet : player.getExhaustedPlanetsAbilities()) {
             PlanetModel model = Mapper.getPlanet(planet);
-            buttons.add(
-                    Buttons.blue(prefix + planet, "Ready " + model.getName() + " Ability", MiscEmojis.LegendaryPlanet));
+            buttons.add(Buttons.blue(
+                    prefix + planet,
+                    readyLabel("ability", model.localizedLegendaryAbilityName(Lang.of(game))),
+                    Lang.of(game),
+                    MiscEmojis.LegendaryPlanet));
         }
 
         prefix = "emelparReady_monument_" + player.getFaction() + "_";
         for (UnitModel monument : MonumentsService.getExhaustedMonuments(game, player)) {
-            buttons.add(Buttons.gray(prefix + monument.getId(), "Ready " + monument.getName() + " Monument"));
+            buttons.add(
+                    Buttons.gray(prefix + monument.getId(), readyLabel("monument", monument.getName()), Lang.of(game)));
         }
         if (!game.isFowMode()) {
-            buttons.add(
-                    Buttons.gray("getOtherFactionsEmelpar", Msg.of("common.game.readyOther.button"), Lang.of(game)));
+            buttons.add(Buttons.gray(
+                    "getOtherFactionsEmelpar", Msg.of("planet.readyAnotherPlayersComponents.button"), Lang.of(game)));
         }
 
         return buttons;
@@ -107,14 +123,16 @@ public class EmelparService {
                     player2.getFactionModel().getShortName(),
                     player2.getFactionEmoji()));
         }
-        String msg = "Choose the faction you wish to ready a component for.";
+        String msg = Msg.of("planet.emelpar.chooseFaction").build(game);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), msg, buttons);
         ButtonHelper.deleteMessage(event);
     }
 
     @ButtonHandler(value = "getEmelparButtons_", save = false)
     private static void getEmelparButtons(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
-        String msg = player.getRepresentationUnfogged() + ", please choose a component to ready.";
+        String msg = Msg.of("planet.emelpar.chooseComponent")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .build(game);
         Player player2 = game.getPlayerFromColorOrFaction(buttonID.split("_")[1]);
         List<Button> buttons = getReadyComponentButtons(game, player2);
 
@@ -122,9 +140,16 @@ public class EmelparService {
         ButtonHelper.deleteMessage(event);
     }
 
+    static Msg readyLabel(String kind, String name) {
+        return Msg.of("planet.emelpar.ready.button").with("kind", kind).with("name", name);
+    }
+
     private static void postSummary(ButtonInteractionEvent event, Player player, String whatReadied) {
-        String summary = player.getRepresentationUnfogged() + " readied " + whatReadied + " using "
-                + emelpar().getLegendaryNameRepresentation() + ".";
+        String summary = Msg.of("planet.emelpar.readied")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .with("item", whatReadied)
+                .with("name", emelpar().getLegendaryNameRepresentation())
+                .build(player);
         MessageHelper.sendMessageToEventChannel(event, summary);
         ButtonHelper.deleteMessage(event);
     }
@@ -150,7 +175,7 @@ public class EmelparService {
         RegexService.runMatcher(regex, buttonID, matcher -> {
             String bt = matcher.group("breakthrough");
             player2.setBreakthroughExhausted(bt, false);
-            String readyItem = player2.getBreakthroughModel(bt).getNameRepresentation();
+            String readyItem = player2.getBreakthroughModel(bt).getNameRepresentation(Lang.of(game));
             postSummary(event, player, readyItem);
         });
     }
@@ -166,7 +191,7 @@ public class EmelparService {
             if (leader != null) {
                 leader.setExhausted(false);
                 String readyMsg = leader.getLeaderModel()
-                        .map(LeaderModel::getNameRepresentation)
+                        .map(leaderModel -> leaderModel.getNameRepresentation(Lang.of(game)))
                         .orElse(leaderID);
                 postSummary(event, player, readyMsg);
             }
@@ -180,7 +205,7 @@ public class EmelparService {
         String relicID = buttonID.replace("emelparReady_relic_", "");
         RelicModel model = Mapper.getRelic(relicID);
         player2.removeExhaustedRelic(relicID);
-        String readyMsg = ExploreEmojis.Relic + " " + model.getName();
+        String readyMsg = ExploreEmojis.Relic + " " + model.localizedName(Lang.of(game));
         postSummary(event, player, readyMsg);
     }
 
@@ -193,7 +218,7 @@ public class EmelparService {
             String techID = matcher.group("tech");
             player2.refreshTech(techID);
             TechnologyModel model = Mapper.getTech(techID);
-            String readyMsg = model.getNameRepresentation();
+            String readyMsg = model.getNameRepresentation(Lang.of(game));
             postSummary(event, player, readyMsg);
         });
     }
@@ -207,7 +232,7 @@ public class EmelparService {
             String planet = matcher.group("planet");
             PlanetModel model = Mapper.getPlanet(planet);
             player2.refreshPlanetAbility(planet);
-            String readyMsg = model.getLegendaryNameRepresentation();
+            String readyMsg = model.getLegendaryNameRepresentation(Lang.of(game));
             postSummary(event, player, readyMsg);
         });
     }
@@ -228,6 +253,13 @@ public class EmelparService {
             return;
         }
         UnitModel monument = Mapper.getUnit(monumentId);
-        postSummary(event, player, monument == null ? monumentId : monument.getName() + " Monument");
+        postSummary(
+                event,
+                player,
+                monument == null
+                        ? monumentId
+                        : Msg.of("planet.emelpar.monument")
+                                .with("name", monument.localizedName(Lang.of(player)))
+                                .build(player));
     }
 }

@@ -18,7 +18,7 @@ class ViewStonebornFragments extends GameStateSubcommand {
         if (!getPlayer().hasAbility("trovantous")) {
             MessageHelper.sendMessageToChannel(
                     getPlayer().getCardsInfoThread(),
-                    Msg.of("common.viewPurgedStonebornFragments.doNotTrovantous")
+                    Msg.of("homebrew.viewPurgedStonebornFragments.doNotTrovantous")
                             .build(getGame()));
             return;
         }

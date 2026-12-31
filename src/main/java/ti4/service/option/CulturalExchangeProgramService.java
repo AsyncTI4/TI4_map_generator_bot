@@ -33,7 +33,7 @@ public class CulturalExchangeProgramService {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("setup.choice.exchange")
-                            .with("player", player.getRepresentation())
+                            .withPlayer(player)
                             .with(
                                     "faction",
                                     Mapper.getLocalizedText()

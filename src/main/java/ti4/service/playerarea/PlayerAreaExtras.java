@@ -19,6 +19,9 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.image.draw.ImageLabels;
 import ti4.image.io.ImageResources;
 import ti4.model.GenericCardModel;
 import ti4.model.Mapper;
@@ -62,23 +65,28 @@ public final class PlayerAreaExtras {
     private PlayerAreaExtras() {}
 
     public static List<Extra> of(Game game, Player player, boolean hidePlotTargets) {
-        List<Extra> extras = new ArrayList<>(debt(player));
-        captured(player).ifPresent(extras::add);
+        SupportedLanguage language = Lang.of(game);
+        List<Extra> extras = new ArrayList<>(debt(player, language));
+        captured(player, language).ifPresent(extras::add);
         plots(game, player, hidePlotTargets).ifPresent(extras::add);
         sleepers(game, player).ifPresent(extras::add);
         galvanize(game, player).ifPresent(extras::add);
         creussWormholes(game, player).ifPresent(extras::add);
-        genSynthesis(player).ifPresent(extras::add);
-        corsairsCove(player).ifPresent(extras::add);
+        genSynthesis(player, language).ifPresent(extras::add);
+        corsairsCove(player, language).ifPresent(extras::add);
         return extras;
     }
 
-    private static Optional<Extra> genSynthesis(Player player) {
+    private static Optional<Extra> genSynthesis(Player player, SupportedLanguage language) {
         int infantry = player.getStasisInfantry();
         if (infantry < 1 || !ownsInfantryII(player)) {
             return Optional.empty();
         }
-        return Optional.of(stasis("Gen synthesis", player, UnitType.Infantry, infantry + " to revive"));
+        return Optional.of(stasis(
+                Msg.of("image.tile.genSynthesis").build(language),
+                player,
+                UnitType.Infantry,
+                Msg.of("image.tile.toRevive").with("count", infantry).build(language)));
     }
 
     private static boolean ownsInfantryII(Player player) {
@@ -89,12 +97,16 @@ public final class PlayerAreaExtras {
         });
     }
 
-    private static Optional<Extra> corsairsCove(Player player) {
+    private static Optional<Extra> corsairsCove(Player player, SupportedLanguage language) {
         int fighters = player.getStasisFighters();
         if (fighters < 1) {
             return Optional.empty();
         }
-        return Optional.of(stasis("Corsairs' Cove", player, UnitType.Fighter, fighters + " in stasis"));
+        return Optional.of(stasis(
+                Msg.of("image.tile.corsairsCove").build(language),
+                player,
+                UnitType.Fighter,
+                Msg.of("image.tile.inStasis").with("count", fighters).build(language)));
     }
 
     private static Extra stasis(String caption, Player player, UnitType type, String value) {
@@ -103,7 +115,7 @@ public final class PlayerAreaExtras {
         return new Extra(caption, List.of(part), false);
     }
 
-    private static List<Extra> debt(Player player) {
+    private static List<Extra> debt(Player player, SupportedLanguage language) {
         List<Extra> pools = new ArrayList<>();
         List<Map.Entry<String, Map<String, Integer>>> ordered =
                 new ArrayList<>(player.getAllDebtTokens().entrySet());
@@ -118,7 +130,7 @@ public final class PlayerAreaExtras {
                             List.of(new ColorToken(token.getKey())), "", String.valueOf(token.getValue()), false))
                     .toList();
             if (!parts.isEmpty()) {
-                pools.add(new Extra(debtCaption(pool.getKey()), parts, false));
+                pools.add(new Extra(debtCaption(pool.getKey(), language), parts, false));
             }
         }
         return pools;
@@ -128,11 +140,12 @@ public final class PlayerAreaExtras {
         return Constants.DEBT_DEFAULT_POOL.equalsIgnoreCase(pool);
     }
 
-    private static String debtCaption(String pool) {
-        return isDefaultPool(pool) ? "Debt" : "Debt · " + StringUtils.capitalize(pool);
+    private static String debtCaption(String pool, SupportedLanguage language) {
+        String debt = Msg.of("image.tile.debt").build(language);
+        return isDefaultPool(pool) ? debt : debt + " · " + StringUtils.capitalize(pool);
     }
 
-    private static Optional<Extra> captured(Player player) {
+    private static Optional<Extra> captured(Player player, SupportedLanguage language) {
         UnitHolder nombox = player.getNomboxTile().getSpaceUnitHolder();
         if (nombox == null) {
             return Optional.empty();
@@ -144,7 +157,9 @@ public final class PlayerAreaExtras {
                 .map(key ->
                         new Part(List.of(new CapturedUnit(key)), "", String.valueOf(nombox.getUnitCount(key)), false))
                 .toList();
-        return parts.isEmpty() ? Optional.empty() : Optional.of(new Extra("Captured", parts, false));
+        return parts.isEmpty()
+                ? Optional.empty()
+                : Optional.of(new Extra(Msg.of("image.tile.captured").build(language), parts, false));
     }
 
     private static int captureRank(UnitType type) {
@@ -163,12 +178,14 @@ public final class PlayerAreaExtras {
         List<Part> parts = plots.stream()
                 .map(plot -> plotPart(game, player, plot, faceUp, hideTargets))
                 .toList();
-        return parts.isEmpty() ? Optional.empty() : Optional.of(new Extra("Plots", parts, true));
+        return parts.isEmpty()
+                ? Optional.empty()
+                : Optional.of(new Extra(Msg.of("image.tile.plots").build(Lang.of(game)), parts, true));
     }
 
     private static Part plotPart(
             Game game, Player player, Map.Entry<String, Integer> plot, boolean faceUp, boolean hideTargets) {
-        String name = faceUp ? plotName(game, plot.getKey()) : "Plot " + plot.getValue();
+        String name = faceUp ? plotName(game, plot.getKey()) : ImageLabels.faceDownPlot(Lang.of(game), plot.getValue());
         List<Icon> targets = player.getPlotCardsFactionsRaw().getOrDefault(plot.getKey(), List.of()).stream()
                 .map(game::getPlayerFromColorOrFaction)
                 .filter(Objects::nonNull)
@@ -187,8 +204,12 @@ public final class PlayerAreaExtras {
             return Optional.empty();
         }
         int left = SLEEPER_TOKENS - game.getSleeperTokensPlacedCount();
-        return Optional.of(
-                supply("Sleepers", ImageResources.token(Constants.TOKEN_SLEEPER_PNG), MiscEmojis.Sleeper, left));
+        return Optional.of(supply(
+                Lang.of(game),
+                Msg.of("image.tile.sleepers").build(Lang.of(game)),
+                ImageResources.token(Constants.TOKEN_SLEEPER_PNG),
+                MiscEmojis.Sleeper,
+                left));
     }
 
     private static Optional<Extra> galvanize(Game game, Player player) {
@@ -197,12 +218,21 @@ public final class PlayerAreaExtras {
         }
         int left = PlayerAreaSupplies.GALVANIZE_TOKENS - PlayerAreaSupplies.galvanizedCount(game);
         String image = ResourceHelper.getResourceFromFolder("extra/", "marker_galvanize.png");
-        return Optional.of(supply("Galvanize", image, UnitEmojis.Galvanized, left));
+        return Optional.of(supply(
+                Lang.of(game),
+                Msg.of("image.tile.galvanize").build(Lang.of(game)),
+                image,
+                UnitEmojis.Galvanized,
+                left));
     }
 
-    private static Extra supply(String caption, String image, TI4Emoji emoji, int left) {
+    private static Extra supply(SupportedLanguage language, String caption, String image, TI4Emoji emoji, int left) {
         int shown = Math.max(0, left);
-        Part part = new Part(List.of(new Token(image, emoji)), "", shown + " left", shown == 0);
+        Part part = new Part(
+                List.of(new Token(image, emoji)),
+                "",
+                Msg.of("image.tile.left").with("count", shown).build(language),
+                shown == 0);
         return new Extra(caption, List.of(part), false);
     }
 
@@ -214,7 +244,7 @@ public final class PlayerAreaExtras {
         List<Part> parts = CREUSS_WORMHOLES.stream()
                 .map(wormhole -> creussPart(game, wormhole, onMap))
                 .toList();
-        return Optional.of(new Extra("Creuss wormholes", parts, false));
+        return Optional.of(new Extra(Msg.of("image.tile.creussWormholes").build(Lang.of(game)), parts, false));
     }
 
     private static Part creussPart(Game game, String wormhole, Set<String> onMap) {
@@ -225,7 +255,7 @@ public final class PlayerAreaExtras {
         }
         boolean placed = onMap.contains(tokenID);
         Token token = new Token(image, MiscEmojis.getCreussWormhole(wormhole));
-        return new Part(List.of(token), "", placed ? "on map" : "", placed);
+        return new Part(List.of(token), "", placed ? Msg.of("image.tile.onMap").build(Lang.of(game)) : "", placed);
     }
 
     private static Set<String> spaceTokens(Game game) {

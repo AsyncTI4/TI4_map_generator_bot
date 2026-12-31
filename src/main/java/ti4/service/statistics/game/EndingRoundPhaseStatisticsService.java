@@ -45,7 +45,7 @@ class EndingRoundPhaseStatisticsService {
 
         MessageHelper.sendMessageToThread(
                 (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.endingRoundPhaseStatistics.gameEndingRounds"),
+                Msg.of("stats.endingRoundPhaseStatistics.gameEndingRounds"),
                 Lang.of(event, null),
                 sb.toString());
     }

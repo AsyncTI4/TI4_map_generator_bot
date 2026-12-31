@@ -32,7 +32,7 @@ class AllNamesStatisticsService {
 
         MessageHelper.sendMessageToThread(
                 (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.allNamesStatistics.gameNames"),
+                Msg.of("stats.allNamesStatistics.gameNames"),
                 Lang.of(event, null),
                 names.toString());
     }

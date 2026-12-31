@@ -6,6 +6,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumBreakthroughHandler;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.service.info.SecretObjectiveInfoService;
@@ -25,10 +26,10 @@ public class ElectSecretAgendaResolver implements AgendaResolver {
         if (second) {
             game.drawSecretObjective(player2.getUserID());
         }
-        Msg message = AgendaTexts.withPlayer(
-                        Msg.of("agenda.resolve.electSecret.drew"), player2, PlayerForm.REPRESENTATION_NO_PING)
-                .with("fow", game.isFowMode() ? "yes" : "no")
-                .with("second", second ? "yes" : "no");
+        Msg message = Msg.of("agenda.resolve.electSecret.drew")
+                .withPlayer(player2, PlayerForm.REPRESENTATION_NO_PING)
+                .with("fow", Arg.yesNo(game.isFowMode()))
+                .with("second", Arg.yesNo(second));
         if (player2.hasAbility("multitasking")) {
             LunariumAbilityHandler.offerFactionSheetCCButtons(game, player2);
         }

@@ -35,23 +35,23 @@ class EndGameButtonHandler {
     private static boolean refusedBecauseAlreadyEnded(ButtonInteractionEvent event, Game game) {
         if (!game.isHasEnded()) return false;
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(), Msg.of("common.gameEnd.already").build(game));
+                event.getMessageChannel(), Msg.of("game.gameEnd.already").build(game));
         return true;
     }
 
     @ButtonHandler("gameEndConfirmation")
     public static void gameEndConfirmation(ButtonInteractionEvent event, Game game) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.red("gameEnd", Msg.of("common.gameEnd.confirm.button"), Lang.of(game)));
+        buttons.add(Buttons.red("gameEnd", Msg.of("game.gameEnd.confirm.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getChannel(), Msg.of("common.gameEnd.confirm").build(game), buttons);
+                event.getChannel(), Msg.of("game.gameEnd.confirm").build(game), buttons);
     }
 
     @ButtonHandler(EndedGameScoringGuardService.CONTINUE_PLAYING_BUTTON_ID)
     public static void continuePlayingAfterEnd(ButtonInteractionEvent event, Game game) {
         game.reopen();
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(), Msg.of("common.gameEnd.reopen").build(game));
+                event.getMessageChannel(), Msg.of("game.gameEnd.reopen").build(game));
         ButtonHelper.deleteMessage(event);
     }
 }

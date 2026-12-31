@@ -17,11 +17,12 @@ import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
 import ti4.game.persistence.ManagedPlayer;
 import ti4.helpers.ButtonHelper;
-import ti4.helpers.Constants;
 import ti4.helpers.GameLaunchThreadHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
+import ti4.service.game.GameThreadNames;
 
 @UtilityClass
 public class RoleService {
@@ -39,8 +40,8 @@ public class RoleService {
         }
         for (ManagedGame managedGame : mapsJoined) {
             Game game = managedGame.getGame();
-            String gameMessage = user.getAsMention() + " has joined the server!";
-            MessageHelper.sendMessageToChannel(game.getTableTalkChannel(), gameMessage);
+            Msg joined = Msg.of("common.support.joined").with("player", user.getAsMention());
+            MessageHelper.sendMessageToChannel(game.getTableTalkChannel(), joined, game);
             GameLaunchThreadHelper.checkIfCanCloseGameLaunchThread(game, true);
         }
     }
@@ -72,7 +73,7 @@ public class RoleService {
         }
         List<ThreadChannel> threadChannels = game.getTableTalkChannel().getThreadChannels();
         for (ThreadChannel threadChannel_ : threadChannels) {
-            if (Constants.NEW_PLAYER_THREAD_NAME.equalsIgnoreCase(threadChannel_.getName())) {
+            if (GameThreadNames.isNewPlayers(threadChannel_.getName())) {
                 threadChannel_.addThreadMember(user).queueAfter(1, TimeUnit.SECONDS, null, BotLogger::catchRestError);
                 String msg = user.getAsMention() + " ping here";
                 MessageHelper.sendMessageToChannel(threadChannel_, msg);

@@ -26,6 +26,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -186,7 +187,9 @@ public class WftvMonumentsHandler {
     public static Button getAnachronSallyportMoveFromButton(Game game, Player player, Tile tile) {
         return Buttons.green(
                 player.factionButtonChecker() + USE_ANACHRON_SALLYPORT + "tacticalMoveFrom_" + tile.getPosition(),
-                tile.getRepresentationForButtons(game, player) + " (Exhausts Anachron Sallyport)",
+                Msg.of("homebrew.wftvMonuments.exhaustsAnachronSallyport.button")
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game),
                 tile.getTileEmoji(player));
     }
 
@@ -203,9 +206,10 @@ public class WftvMonumentsHandler {
         }
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " exhausted _Anachron Sallyport_. Only ground forces from "
-                        + Helper.getPlanetRepresentation(planet.getName(), game)
-                        + " may be transported out of this system.");
+                Msg.of("homebrew.wftvMonuments.exhaustedAnachronSallyportOnlyGroundForces")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game));
         MessageHelper.sendMessageToEventChannelWithButtons(
                 event,
                 TacticalActionOutputService.buildMessageForSingleSystem(game, player, tile),
@@ -356,11 +360,17 @@ public class WftvMonumentsHandler {
         FoWHelper.notifyPlayerAndAffectedInFog(
                 game,
                 player,
-                player.getRepresentationNoPing() + " exhausted " + planetRepresentation + " with _Rostrum of Dues_ ("
-                        + votes + " extra vote" + (votes == 1 ? "" : "s") + " so far).",
+                Msg.of("homebrew.wftvMonuments.exhaustedWithRostrumOfDuesExtra")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planetRepresentation", planetRepresentation)
+                        .with("votes", votes)
+                        .build(game),
                 owner,
-                owner.getRepresentationUnfogged() + ", " + FoWHelper.actorOrAnon(game, player, "another player")
-                        + " exhausted your planet " + planetRepresentation + " with _Rostrum of Dues_.");
+                Msg.of("homebrew.wftvMonuments.exhaustedYourPlanetWithRostrumOf")
+                        .withPlayer(owner, PlayerForm.UNFOGGED)
+                        .with("foWHelper", FoWHelper.actorOrAnon(game, player, "another player"))
+                        .with("planetRepresentation", planetRepresentation)
+                        .build(game));
         ButtonHelper.deleteTheOneButton(event);
     }
 
@@ -369,7 +379,7 @@ public class WftvMonumentsHandler {
         int votes = getRostrumOfDuesVotes(game, player);
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
-                Msg.of("common.wftvMonuments.willRostrumDuesButtonOther")
+                Msg.of("homebrew.wftvMonuments.willRostrumDuesButtonOther")
                         .with("count", votes)
                         .build(game));
         ButtonHelper.deleteMessage(event);

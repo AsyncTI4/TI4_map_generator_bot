@@ -78,7 +78,7 @@ public class Ban extends GameStateSubcommand {
                 if (list == null) {
                     MessageHelper.sendMessageToChannel(
                             event.getMessageChannel(),
-                            Msg.of("common.game.bans").build(game));
+                            Msg.of("setup.invalidBanListSelection").build(game));
                     return;
                 }
                 sb.append(banService.applyBanList(game, list));

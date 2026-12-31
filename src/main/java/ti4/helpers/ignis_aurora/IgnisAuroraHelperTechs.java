@@ -38,18 +38,16 @@ public final class IgnisAuroraHelperTechs {
                 List<Button> buttons = new ArrayList<>();
                 buttons.add(Buttons.red(
                         "fibrileRealign_AC",
-                        Msg.of("common.ignisAuroraHelperTechs.discardDrawActionCard.button"),
+                        Msg.of("homebrew.ignisAuroraHelperTechs.discardDrawActionCard.button"),
                         Lang.of(game),
                         CardEmojis.ActionCard));
                 buttons.add(Buttons.red(
                         "fibrileRealign_SO",
-                        Msg.of("common.ignisAuroraHelperTechs.discardDrawSecretObjective.button"),
+                        Msg.of("homebrew.ignisAuroraHelperTechs.discardDrawSecretObjective.button"),
                         Lang.of(game),
                         CardEmojis.SecretObjective));
                 MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCorrectChannel(),
-                        Msg.of("common.game.resolveButtons").build(game),
-                        buttons);
+                        player.getCorrectChannel(), Msg.of("homebrew.resolve").build(game), buttons);
             }
             case "stellarcorridors" -> postStellarCorridors(event, game, player);
             default ->
@@ -93,7 +91,7 @@ public final class IgnisAuroraHelperTechs {
         List<Button> buttons = ButtonHelper.getTilesWithPredicateForAction(player, game, action, pred, false);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("common.ignisAuroraHelperTechs.useButtonsRemoveOneCommand")
+                Msg.of("homebrew.ignisAuroraHelperTechs.useButtonsRemoveOneCommand")
                         .build(game),
                 buttons);
     }

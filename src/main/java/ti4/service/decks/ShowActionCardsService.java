@@ -44,15 +44,16 @@ public class ShowActionCardsService {
                     .forEach(unplayedACs::add);
             Collections.sort(unplayedACs);
         }
-        String title =
-                Msg.of("common.browse.acTitle").with("name", game.getName()).build(game);
+        String title = Msg.of("common.unplayedActionCards")
+                .with("name", game.getName())
+                .build(game);
         String actionCardString = unplayedActionCardsText(unplayedACs, title, showFullText, game);
         MessageHelper.sendMessageToChannelWithButton(
                 event.getMessageChannel(),
                 actionCardString,
                 showFullText
                         ? null
-                        : Buttons.green("ACShowUnplayedFullText", Msg.of("common.browse.full.button"), Lang.of(game)));
+                        : Buttons.green("ACShowUnplayedFullText", Msg.of("common.showFullText.button"), Lang.of(game)));
     }
 
     public static void showDiscard(Game game, GenericInteractionCreateEvent event, boolean showFullText) {
@@ -97,7 +98,7 @@ public class ShowActionCardsService {
                 sb.toString(),
                 showFullText
                         ? null
-                        : Buttons.green("ACShowDiscardFullText", Msg.of("common.browse.full.button"), Lang.of(game)));
+                        : Buttons.green("ACShowDiscardFullText", Msg.of("common.showFullText.button"), Lang.of(game)));
     }
 
     private static Player viewer(Game game, GenericInteractionCreateEvent event) {
@@ -112,8 +113,8 @@ public class ShowActionCardsService {
                 .filter(x -> ActionCardHelper.isDiscardVisible(game, hideUnplayed, x.getKey()))
                 .toList();
         String title = hideUnplayed
-                ? Msg.of("common.browse.played").build(game)
-                : Msg.of("common.browse.discard").build(game);
+                ? Msg.of("common.actionCardsPlayed").build(game)
+                : Msg.of("common.actionCardDiscardList").build(game);
         return acDiscardText(showFullText, discards, title, game);
     }
 
@@ -124,7 +125,7 @@ public class ShowActionCardsService {
                 .filter(x -> ActionCardHelper.isDiscardVisible(game, hideUnplayed, x.getKey()))
                 .toList();
         if (!purged.isEmpty()) {
-            String title = Msg.of("common.browse.removed").build(game);
+            String title = Msg.of("common.purgedActionCards").build(game);
             return acDiscardText(showFullText, purged, title, game);
         }
         return null;
@@ -135,7 +136,7 @@ public class ShowActionCardsService {
                 .filter(x -> game.getDiscardACStatus().get(x.getKey()) == ACStatus.ralnelbt)
                 .toList();
         if (!dataSkimmer.isEmpty()) {
-            String title = Msg.of("common.browse.on")
+            String title = Msg.of("common.actionCards")
                     .with("card", FactionEmojis.Ralnel + " _Data Skimmer_")
                     .build(game);
             return acDiscardText(showFullText, dataSkimmer, title, game);
@@ -148,7 +149,7 @@ public class ShowActionCardsService {
                 .filter(x -> game.getDiscardACStatus().get(x.getKey()) == ACStatus.morphabt)
                 .toList();
         if (!metamorphic.isEmpty()) {
-            String title = Msg.of("common.browse.on")
+            String title = Msg.of("common.actionCards")
                     .with("card", FactionEmojis.morpha + " _Metamorphic_")
                     .build(game);
             return acDiscardText(showFullText, metamorphic, title, game);
@@ -161,8 +162,8 @@ public class ShowActionCardsService {
                 .filter(x -> game.getDiscardACStatus().get(x.getKey()) == ACStatus.garbozia)
                 .toList();
         if (!garbozia.isEmpty()) {
-            String title = Msg.of("common.browse.on")
-                    .with("card", MiscEmojis.LegendaryPlanet + " _Dok 'N Pic's Salvage Yard_")
+            String title = Msg.of("common.actionCards")
+                    .with("card", Msg.of("planet.salvageYard.name").with("emoji", MiscEmojis.LegendaryPlanet))
                     .build(game);
             return acDiscardText(showFullText, garbozia, title, game);
         }
@@ -181,7 +182,7 @@ public class ShowActionCardsService {
         Collections.reverse(aclist);
         Map<String, List<Map.Entry<String, Integer>>> cardsByName = new LinkedHashMap<>();
         aclist.forEach(ac -> {
-            String name = Mapper.getActionCard(ac.getKey()).getName();
+            String name = Mapper.getActionCard(ac.getKey()).localizedName(Lang.of(game));
             if (!cardsByName.containsKey(name)) cardsByName.put(name, new ArrayList<>());
             cardsByName.get(name).addFirst(ac);
         });
@@ -205,7 +206,9 @@ public class ShowActionCardsService {
                     Mapper.getActionCard(acEntryList.getValue().getFirst().getKey());
             sb.append(model.getRepresentationJustText(game));
             if (model.getNotes() != null) {
-                sb.append("\n> -# [").append(model.getNotes()).append("]");
+                sb.append("\n> -# [")
+                        .append(model.localizedNotes(Lang.of(game)))
+                        .append("]");
             }
         }
         return sb.toString();
@@ -217,7 +220,7 @@ public class ShowActionCardsService {
         Collections.reverse(aclist);
         Map<String, List<Map.Entry<String, Integer>>> cardsByName = new LinkedHashMap<>();
         aclist.forEach(ac -> {
-            String name = Mapper.getActionCard(ac.getKey()).getName();
+            String name = Mapper.getActionCard(ac.getKey()).localizedName(Lang.of(game));
             if (!cardsByName.containsKey(name)) cardsByName.put(name, new ArrayList<>());
             cardsByName.get(name).addFirst(ac);
         });
@@ -243,14 +246,14 @@ public class ShowActionCardsService {
     private static String unplayedActionCardsText(
             List<String> unplayedACs, String title, boolean showFullText, Game game) {
         if (showFullText) return unplayedActionCardsFullText(unplayedACs, title, game);
-        return ActionCardHelper.actionCardListCondensedNoIds(unplayedACs, title);
+        return ActionCardHelper.actionCardListCondensedNoIds(unplayedACs, title, Lang.of(game));
     }
 
     private static String unplayedActionCardsFullText(List<String> unplayedACs, String title, Game game) {
         Map<String, List<String>> cardsByName = new LinkedHashMap<>();
         unplayedACs.forEach(ac -> {
             if (Mapper.getActionCard(ac) != null) {
-                String name = Mapper.getActionCard(ac).getName();
+                String name = Mapper.getActionCard(ac).localizedName(Lang.of(game));
                 cardsByName.computeIfAbsent(name, key -> new ArrayList<>()).addFirst(ac);
             } else {
                 MessageHelper.sendMessageToChannel(
@@ -276,7 +279,9 @@ public class ShowActionCardsService {
             ActionCardModel model = Mapper.getActionCard(entry.getValue().getFirst());
             sb.append(model.getRepresentationJustText(game));
             if (model.getNotes() != null) {
-                sb.append("\n> -# [").append(model.getNotes()).append("]");
+                sb.append("\n> -# [")
+                        .append(model.localizedNotes(Lang.of(game)))
+                        .append("]");
             }
         }
         return sb.toString();

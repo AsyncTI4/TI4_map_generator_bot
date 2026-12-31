@@ -112,7 +112,7 @@ class RussianGameplayTest extends BaseTi4Test {
     void postMovementButtonsKeepTheSameIds() {
         game.setWeirdWormholesMode(true);
         var russian = TacticalActionService.getBuildButtons(null, game, alice, tile);
-        assertThat(russian).extracting(Button::getLabel).contains("Отряды прошли через необычную червоточину");
+        assertThat(russian).extracting(Button::getLabel).contains("Отряды прошли через странную червоточину");
         game.setLanguage("en");
         var english = TacticalActionService.getBuildButtons(null, game, alice, tile);
         assertThat(russian)

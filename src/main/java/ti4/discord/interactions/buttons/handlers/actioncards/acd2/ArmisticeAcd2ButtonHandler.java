@@ -13,6 +13,8 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.CommandCounterHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -25,7 +27,7 @@ class ArmisticeAcd2ButtonHandler {
     public static void resolveArmistice(Player player, Game game, ButtonInteractionEvent event) {
         Player target = game.getActivePlayer();
         if (target == null || target == player) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("common.gameplay.noTarget"), game);
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("common.targetPlayerNotFound"), game);
             event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
@@ -33,7 +35,7 @@ class ArmisticeAcd2ButtonHandler {
         String activeSystem = game.getActiveSystem();
         Tile tile = StringUtils.isBlank(activeSystem) ? null : game.getTileByPosition(activeSystem);
         if (tile == null) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("common.gameplay.noSystem"), game);
+            MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("common.activeSystemNotFound"), game);
             event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
@@ -44,16 +46,16 @@ class ArmisticeAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("ac.effect.armistice")
-                            .with("player", player.getFactionEmojiOrColor())
-                            .with("target", target.getFactionEmojiOrColor())
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                            .with("target", Arg.player(target, PlayerForm.FACTION_EMOJI_OR_COLOR))
                             .with("system", tile.getRepresentationForButtons(game, player))
                             .build(game));
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("ac.effect.noToken")
-                            .with("player", player.getFactionEmojiOrColor())
-                            .with("target", target.getFactionEmojiOrColor())
+                            .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                            .with("target", Arg.player(target, PlayerForm.FACTION_EMOJI_OR_COLOR))
                             .with("system", tile.getRepresentationForButtons(game, player))
                             .build(game));
         }
@@ -63,7 +65,7 @@ class ArmisticeAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
                 Msg.of("ac.effect.ended")
-                        .with("player", target.getRepresentationUnfogged())
+                        .withPlayer(target, PlayerForm.UNFOGGED)
                         .build(game),
                 conclusionButtons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);

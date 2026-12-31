@@ -18,6 +18,8 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperTacticalAction;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
@@ -127,12 +129,11 @@ public class KairnAbilityHandler {
                 player.getRepresentation() + ", please remove 1 command token from any pool.",
                 ButtonHelper.getLoseCCButtons(player));
         List<String> revealedCards = new ArrayList<>();
-        StringBuilder message = new StringBuilder(player.getRepresentation())
-                .append(" spent 1 command token for **Colony Outposts** and revealed from the ")
-                .append(trait)
-                .append(" exploration deck for ")
-                .append(Helper.getPlanetRepresentation(planetName, game))
-                .append(':');
+        StringBuilder message = new StringBuilder(Msg.of("homebrew.kairnAbility.reveal")
+                .withPlayer(player)
+                .with("trait", Msg.of("homebrew.planet.traitName.button").with("trait", trait))
+                .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                .build(game));
 
         while (true) {
             if (game.getExploreDeck(trait).isEmpty()) {
@@ -149,21 +150,27 @@ public class KairnAbilityHandler {
                 continue;
             }
 
-            message.append("\n> Revealed ").append(explore.getNameRepresentation());
-            if (!"attach".equalsIgnoreCase(explore.getResolution())) {
+            boolean attached = "attach".equalsIgnoreCase(explore.getResolution());
+            message.append(Msg.of("homebrew.kairnAbility.card")
+                    .with("card", explore.getNameRepresentation(Lang.of(game)))
+                    .with("attached", Arg.yesNo(attached))
+                    .build(game));
+            if (!attached) {
                 continue;
             }
 
-            message.append(" and found an attachment.");
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), message.toString());
             ExploreService.resolveExplore(
                     event,
                     cardID,
                     tile,
                     planetName,
-                    player.getRepresentation() + " resolved an attachment with _Colony Outposts_ on "
-                            + Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game)
-                            + ":",
+                    Msg.of("homebrew.kairnAbility.resolvedAnAttachmentWithColonyOutposts")
+                            .withPlayer(player)
+                            .with(
+                                    "planet",
+                                    Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
+                            .build(game),
                     player,
                     game);
 
@@ -241,7 +248,8 @@ public class KairnAbilityHandler {
         if (exploreButtons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.kairnAbility.activePlayerControlsNoPlanets").build(game));
+                    Msg.of("homebrew.kairnAbility.activePlayerControlsNoPlanets")
+                            .build(game));
             if (isPrompt) {
                 ButtonHelper.deleteMessage(event);
             } else {
@@ -276,8 +284,10 @@ public class KairnAbilityHandler {
             for (String trait : List.of("cultural", "hazardous", "industrial")) {
                 buttons.add(Buttons.gray(
                         player.factionButtonChecker() + "movedNExplored_filler_" + planet.getName() + "_" + trait,
-                        "Explore " + Helper.getPlanetRepresentation(planet.getName(), game) + " As "
-                                + StringUtils.capitalize(trait),
+                        Msg.of("homebrew.exploreAs.button")
+                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                .with("trait", StringUtils.capitalize(trait))
+                                .build(game),
                         ExploreEmojis.getTraitEmoji(trait)));
             }
         }

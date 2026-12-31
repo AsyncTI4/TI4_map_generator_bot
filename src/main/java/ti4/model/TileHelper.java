@@ -18,6 +18,8 @@ import ti4.game.Tile;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.PatternHelper;
 import ti4.helpers.Storage;
+import ti4.i18n.FracturePositions;
+import ti4.i18n.Msg;
 import ti4.json.JsonMapperManager;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -172,6 +174,7 @@ public final class TileHelper {
     }
 
     public static Tile getTile(GenericInteractionCreateEvent event, String tileNameOrPos, Game game) {
+        tileNameOrPos = FracturePositions.canonical(tileNameOrPos);
         if (TILE_WITH_NAME_PATTERN.matcher(tileNameOrPos).matches()) {
             // If the tileNameOrPos is in the format "123 (XYZ)", we extract the position only
             tileNameOrPos = tileNameOrPos
@@ -184,7 +187,10 @@ public final class TileHelper {
         if (game.isTileDuplicated(tileAlias)) {
             if (event != null)
                 MessageHelper.replyToMessage(
-                        event, "Duplicate tile name `" + tileAlias + "` found, please use position coordinates");
+                        event,
+                        Msg.of("cardsinfo.duplicateTileNameFoundPosition")
+                                .with("tile", tileAlias)
+                                .build(game));
             return null;
         }
 
@@ -194,7 +200,12 @@ public final class TileHelper {
 
         Tile tile = game.getTile(tileAlias);
         if (tile == null) {
-            if (event != null) MessageHelper.replyToMessage(event, "Tile in map not found: " + tileNameOrPos);
+            if (event != null)
+                MessageHelper.replyToMessage(
+                        event,
+                        Msg.of("cardsinfo.tileMapNotFound")
+                                .with("tile", String.valueOf(tileNameOrPos))
+                                .build(game));
             return null;
         }
         return tile;

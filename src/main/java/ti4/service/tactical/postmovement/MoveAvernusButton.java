@@ -4,11 +4,11 @@ import java.util.List;
 import net.dv8tion.jda.api.components.buttons.Button;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.tactical.PostMovementAbilityButton;
 import ti4.service.tactical.PostMovementButtonContext;
-import ti4.service.tactical.TacticalMessages;
 import ti4.service.unit.CheckUnitContainmentService;
 
 public final class MoveAvernusButton implements PostMovementAbilityButton {
@@ -23,7 +23,7 @@ public final class MoveAvernusButton implements PostMovementAbilityButton {
                 ctx.player().factionButtonChecker() + "moveAvernus_"
                         + ctx.game().getActiveSystem(),
                 Msg.of("tactical.ability.moveAvernus.button"),
-                TacticalMessages.lang(ctx.player()),
+                Lang.of(ctx.player()),
                 FactionEmojis.Muaat));
     }
 }

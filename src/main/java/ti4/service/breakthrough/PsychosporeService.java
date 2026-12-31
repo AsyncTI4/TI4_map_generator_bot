@@ -15,6 +15,9 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RegexHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.RemoveCommandCounterService;
@@ -24,8 +27,8 @@ import ti4.service.regex.RegexService;
 @UtilityClass
 public class PsychosporeService {
 
-    private String psychosporeRep() {
-        return Mapper.getBreakthrough("arborecbt").getNameRepresentation();
+    private String psychosporeRep(Game game) {
+        return Mapper.getBreakthrough("arborecbt").getNameRepresentation(Lang.of(game));
     }
 
     public List<Button> getPsychosporeButtons(Game game, Player player) {
@@ -36,8 +39,9 @@ public class PsychosporeService {
 
     public void postInitialButtons(GenericInteractionCreateEvent event, Game game, Player player) {
         List<Button> buttons = getPsychosporeButtons(game, player);
-        String message =
-                "Choose a tile to use " + psychosporeRep() + " in, removing a command token and placing an infantry.";
+        String message = Msg.of("faction.psychospore.choose")
+                .with("card", psychosporeRep(game))
+                .build(game);
         MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
     }
 
@@ -50,8 +54,11 @@ public class PsychosporeService {
 
             // Remove Token
             Tile tile = game.getTileByPosition(pos);
-            String msg = player.getRepresentationNoPing() + " removed their command token from ";
-            msg += tile.getRepresentationForButtons(game, player) + " using " + psychosporeRep() + ".";
+            String msg = Msg.of("faction.psychospore.removed")
+                    .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                    .with("tile", tile.getRepresentationForButtons(game, player))
+                    .with("card", psychosporeRep(game))
+                    .build(game);
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             RemoveCommandCounterService.fromTile(event, player, tile);
 
@@ -67,9 +74,10 @@ public class PsychosporeService {
                 String label = Helper.getUnitHolderRepresentation(tile, planetOrSpace, game, player);
                 bonusInfantry.add(Buttons.green(id, label, PlanetEmojis.getPlanetEmoji(planetOrSpace)));
             }
-            bonusInfantry.add(Buttons.DONE_DELETE_BUTTONS.withLabel("Skip placing an infantry"));
-            String postPsychosporeMsg = player.getRepresentationUnfogged()
-                    + ", please choose where in the system you wish to place an infantry.";
+            bonusInfantry.add(Buttons.gray("deleteButtons", Msg.of("faction.psychospore.skip.button"), Lang.of(game)));
+            String postPsychosporeMsg = Msg.of("faction.psychospore.place")
+                    .withPlayer(player, PlayerForm.UNFOGGED)
+                    .build(game);
             MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
                     player.getCorrectChannel(), postPsychosporeMsg, bonusInfantry);
         });

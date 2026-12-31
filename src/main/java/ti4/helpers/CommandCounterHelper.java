@@ -18,7 +18,6 @@ import ti4.i18n.Msg;
 import ti4.image.io.ImageResources;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
-import ti4.service.emoji.ColorEmojis;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.agent.modules.NaaluTeAgent;
 import ti4.service.leader.agent.modules.homebrew.theodisi.RevenantArdentiaAgent;
@@ -58,12 +57,12 @@ public final class CommandCounterHelper {
             if (event != null) {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Msg.of("common.game.commandOwner")
+                        Msg.of("common.cannotFindPlayerWhomPlace")
                                 .build(Lang.of(event, player == null ? null : player.getGame())));
             } else if (player != null) {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Msg.of("common.game.commandOwner").build(player.getGame()));
+                        Msg.of("common.cannotFindPlayerWhomPlace").build(player.getGame()));
             }
             return;
         }
@@ -88,15 +87,18 @@ public final class CommandCounterHelper {
                 MessageHelper.sendMessageToChannel(
                         (MessageChannel) event.getChannel(),
                         Msg.of("common.commandCounter.commandCounterNotValidAnd")
-                                .with("player", String.valueOf(player.getColor()))
+                                .with("color", String.valueOf(player.getColor()))
                                 .build(player.getGame()));
             }
             return;
         }
         if (player.getGame().isFowMode() && ping) {
-            String colorMention = ColorEmojis.getColorEmojiWithName(player.getColor());
             FoWHelper.pingSystem(
-                    player.getGame(), tile.getPosition(), colorMention + " has placed a command token in the system.");
+                    player.getGame(),
+                    tile.getPosition(),
+                    Msg.of("fow.commandToken.placed")
+                            .with("color", player.getColorEmojiWithName())
+                            .build(player.getGame()));
         }
         tile.addCC(ccID);
         Game game = player.getGame();
@@ -143,7 +145,7 @@ public final class CommandCounterHelper {
         if (ccPath == null && event != null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.commandCounter.commandCounterNotValidAndNot")
+                    Msg.of("common.commandCounter.commandCounterNotValidAnd")
                             .with("color", String.valueOf(color))
                             .build(Lang.of(event, null)));
         }

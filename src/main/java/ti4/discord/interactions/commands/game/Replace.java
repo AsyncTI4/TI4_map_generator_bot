@@ -19,6 +19,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import org.apache.commons.lang3.function.Consumers;
+import ti4.discord.DiscordLanguageConstants;
 import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.statistics.StatsTrackingButtonHandler;
@@ -58,12 +59,12 @@ class Replace extends GameStateSubcommand {
 
     @Override
     public void execute(SlashCommandInteractionEvent event) {
-        boolean isBotHelper = CommandHelper.hasRole(event, JdaService.bothelperRoles);
         Game game = getGame();
+        boolean isBotHelper = CommandHelper.hasRole(event, JdaService.bothelperRoles)
+                || DiscordLanguageConstants.RUSSIAN.canRepair(event.getMember(), game.getGuild(), Lang.of(game));
         if (game.getPlayer(event.getUser().getId()) == null && !isBotHelper) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Msg.of("common.action.replace.permission").build(game));
+                    event.getChannel(), Msg.of("game.replace.permission").build(game));
             return;
         }
 
@@ -71,27 +72,39 @@ class Replace extends GameStateSubcommand {
         if (replacedPlayer == null) {
             MessageHelper.replyToMessage(
                     event,
-                    "Could not find the player to replace. Please try again, and if the problem persists contact `@Bothelper`.");
+                    Msg.of("common.support.missing")
+                            .with(
+                                    "role",
+                                    DiscordLanguageConstants.RUSSIAN.supports(game)
+                                            ? DiscordLanguageConstants.RUSSIAN.helperLabel(event.getGuild())
+                                            : "@Bothelper")
+                            .build(game));
             return;
         }
         if (replacedPlayer.isEliminated()) {
             MessageHelper.replyToMessage(
                     event,
-                    "That player has been eliminated, so there is no seat to hand over. Ask a `@Bothelper` if they"
-                            + " were eliminated by mistake.");
+                    Msg.of("common.support.eliminated")
+                            .with(
+                                    "role",
+                                    DiscordLanguageConstants.RUSSIAN.supports(game)
+                                            ? DiscordLanguageConstants.RUSSIAN.helperLabel(event.getGuild())
+                                            : "@Bothelper")
+                            .build(game));
             return;
         }
 
         OptionMapping replacementPlayerOption = event.getOption(Constants.PLAYER);
         if (replacementPlayerOption == null) {
-            MessageHelper.replyToMessage(event, "Specify player to be replaced.");
+            MessageHelper.replyToMessage(event, Msg.of("common.support.specify").build(game));
             return;
         }
 
         User replacementUser = replacementPlayerOption.getAsUser();
         Player alreadyInGame = game.getPlayer(replacementUser.getId());
         if (alreadyInGame != null && !isSpectator(alreadyInGame)) {
-            MessageHelper.replyToMessage(event, "Specify player that is **__not__** in the game to be the replacement");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("common.support.alreadyPlaying").build(game));
             return;
         }
 
@@ -101,7 +114,8 @@ class Replace extends GameStateSubcommand {
         }
         Member newMember = guild.getMemberById(replacementUser.getId());
         if (newMember == null) {
-            MessageHelper.replyToMessage(event, "Added player must be on the game's server.");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("setup.replaceRank.addedPlayerMustBeGame").build(game));
             return;
         }
 
@@ -284,7 +298,7 @@ class Replace extends GameStateSubcommand {
         if (!replacementUser.isBot()) {
             MessageHelper.sendMessageToChannelWithButtons(
                     feedbackChannel,
-                    Msg.of("common.action.replace.stats")
+                    Msg.of("game.replace.stats")
                             .with("player", replacementUser.getAsMention())
                             .build(game),
                     List.of(
@@ -297,7 +311,7 @@ class Replace extends GameStateSubcommand {
                                     "Replaced Player")));
         }
 
-        String message = Msg.of("common.action.replace.replaced")
+        String message = Msg.of("game.replace.replaced")
                 .with("name", game.getName())
                 .with("oldPlayerUserId", oldPlayerUserId)
                 .with("name2", replacementUser.getName())
@@ -348,7 +362,7 @@ class Replace extends GameStateSubcommand {
                 channel,
                 Msg.of("setup.replace.accessGranted")
                         .with("channel", String.valueOf(channel.getName()))
-                        .with("member", String.valueOf(member.getAsMention()))
+                        .with("member", member.getAsMention())
                         .build(Lang.forChannel(channel)));
     }
 

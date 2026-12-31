@@ -71,7 +71,7 @@ public class ThronesThroneHandler {
         Tile tile = game.getTileByPosition(tilePos);
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.tileUnknown").build(game));
+                    event.getMessageChannel(), Msg.of("homebrew.unableFindTile").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -94,7 +94,7 @@ public class ThronesThroneHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.thronesThrone.selectUnitWishDestroyAnd").build(game),
+                Msg.of("homebrew.thronesThrone.selectUnitWishDestroyAnd").build(game),
                 buttons);
 
         ButtonHelper.deleteMessage(event);
@@ -215,7 +215,7 @@ public class ThronesThroneHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                Msg.of("common.thronesThrone.produce2DifferentShipTypes").build(game),
+                Msg.of("homebrew.thronesThrone.produce2DifferentShipTypes").build(game),
                 productionButtons);
 
         ButtonHelper.deleteMessage(event);

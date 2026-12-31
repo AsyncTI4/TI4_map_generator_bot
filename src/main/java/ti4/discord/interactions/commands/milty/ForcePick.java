@@ -41,7 +41,7 @@ class ForcePick extends GameStateSubcommand {
         if (player == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.forcePick.thereNotActiveMiltyDraft").build(game));
+                    Msg.of("setup.forcePick.thereNotActiveMiltyDraft").build(game));
         }
 
         boolean error = false;

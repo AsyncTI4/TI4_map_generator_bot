@@ -30,12 +30,8 @@ class DraftManagerSwapDraftingPlayers extends GameStateSubcommand {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
                     Msg.of("setup.draftManagerSwapDraftingPlayers.swappedPlayersDraftAnd")
-                            .with(
-                                    "game",
-                                    String.valueOf(game.getPlayer(playerUserId1).getPing()))
-                            .with(
-                                    "game2",
-                                    String.valueOf(game.getPlayer(playerUserId2).getPing()))
+                            .with("game", game.getPlayer(playerUserId1).getPing())
+                            .with("game2", game.getPlayer(playerUserId2).getPing())
                             .build(game));
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(

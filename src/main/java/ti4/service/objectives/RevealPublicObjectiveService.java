@@ -22,6 +22,7 @@ import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.image.map.MapRenderPipeline;
 import ti4.logging.BotLogger;
+import ti4.message.EmbedMessages;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PublicObjectiveModel;
@@ -48,15 +49,15 @@ public class RevealPublicObjectiveService {
                     player,
                     Msg.of("status.reveal.fogProgress")
                             .with("objective", Arg.model(ModelType.PUBLIC_OBJECTIVE, objectiveId))
-                            .with("progress", Arg.raw(String.valueOf(progress)))
-                            .with("threshold", Arg.raw(String.valueOf(threshold))));
+                            .with("progress", progress)
+                            .with("threshold", threshold));
         }
     }
 
     private static final int WHITE_COLOR = 0xFFFFFF;
 
     private static Msg pinged(String key, Game game) {
-        return Msg.of(key).with("ping", Arg.raw(game.getPing()));
+        return Msg.of(key).with("ping", game.getPing());
     }
 
     private static void recordRevealed(Game game, Map.Entry<String, Integer> objective, int stage) {
@@ -116,15 +117,15 @@ public class RevealPublicObjectiveService {
                 control.setTitle(SourceEmojis.Codex + "__**Control Ordinian**__");
                 control.setDescription("Control Ordinian.");
                 control.setColor(WHITE_COLOR);
-                channel.sendMessageEmbeds(List.of(po.getRepresentationEmbed(Lang.of(game)), control.build()))
+                EmbedMessages.create(channel, List.of(po.getRepresentationEmbed(Lang.of(game)), control.build()))
                         .queue(PinnedObjectiveMessages.pinAndRemember(game, objective.getKey()));
             } else {
                 MessageHelper.sendMessageToChannel(channel, pinged("status.reveal.stage2", game), game);
-                channel.sendMessageEmbeds(po.getRepresentationEmbed(Lang.of(game)))
+                EmbedMessages.create(channel, po.getRepresentationEmbed(Lang.of(game)))
                         .queue(PinnedObjectiveMessages.pinAndRemember(game, objective.getKey()));
             }
         } else {
-            channel.sendMessageEmbeds(po.getRepresentationEmbed(Lang.of(game)))
+            EmbedMessages.create(channel, po.getRepresentationEmbed(Lang.of(game)))
                     .queue(PinnedObjectiveMessages.pinAndRemember(game, objective.getKey()));
         }
 
@@ -179,7 +180,8 @@ public class RevealPublicObjectiveService {
         NeuraloopService.offerInitialNeuraloopChoice(game, objective2.getKey());
 
         MessageHelper.sendMessageToChannel(channel, pinged("status.reveal.twoStage2", game), game);
-        channel.sendMessageEmbeds(
+        EmbedMessages.create(
+                        channel,
                         List.of(po1.getRepresentationEmbed(Lang.of(game)), po2.getRepresentationEmbed(Lang.of(game))))
                 .queue(PinnedObjectiveMessages.pinAndRemember(game, objective1.getKey(), objective2.getKey()));
 
@@ -216,7 +218,7 @@ public class RevealPublicObjectiveService {
         }
         MessageHelper.sendMessageToChannel(channel, pinged("status.reveal.secretToPublic", game), game);
         if (po != null) {
-            channel.sendMessageEmbeds(List.of(po.getRepresentationEmbed(Lang.of(game))))
+            EmbedMessages.create(channel, List.of(po.getRepresentationEmbed(Lang.of(game))))
                     .queue(m -> m.pin().queue(Consumers.nop(), BotLogger::catchRestError));
         }
     }
@@ -246,7 +248,7 @@ public class RevealPublicObjectiveService {
         PublicObjectiveModel po = Mapper.getPublicObjective(objective.getKey());
         var channel = game.getActionsChannel();
         MessageHelper.sendMessageToChannel(channel, pinged("status.reveal.stage1", game), game);
-        channel.sendMessageEmbeds(po.getRepresentationEmbed(Lang.of(game)))
+        EmbedMessages.create(channel, po.getRepresentationEmbed(Lang.of(game)))
                 .queue(PinnedObjectiveMessages.pinAndRemember(game, objective.getKey()));
         NeuraloopService.offerInitialNeuraloopChoice(game, objective.getKey());
         for (Player player : game.getRealPlayers()) {
@@ -311,15 +313,20 @@ public class RevealPublicObjectiveService {
             liberate.setTitle(SourceEmojis.Codex + "__**Liberate Ordinian**__");
             liberate.setDescription("Win a combat against the Nekro Virus.");
             liberate.setColor(WHITE_COLOR);
-            channel.sendMessageEmbeds(List.of(
-                            po1.getRepresentationEmbed(Lang.of(game)),
-                            po2.getRepresentationEmbed(Lang.of(game)),
-                            liberate.build()))
+            EmbedMessages.create(
+                            channel,
+                            List.of(
+                                    po1.getRepresentationEmbed(Lang.of(game)),
+                                    po2.getRepresentationEmbed(Lang.of(game)),
+                                    liberate.build()))
                     .queue(PinnedObjectiveMessages.pinAndRemember(game, objective1.getKey(), objective2.getKey()));
         } else {
             MessageHelper.sendMessageToChannel(channel, pinged("status.reveal.twoStage1", game), game);
-            channel.sendMessageEmbeds(List.of(
-                            po1.getRepresentationEmbed(Lang.of(game)), po2.getRepresentationEmbed(Lang.of(game))))
+            EmbedMessages.create(
+                            channel,
+                            List.of(
+                                    po1.getRepresentationEmbed(Lang.of(game)),
+                                    po2.getRepresentationEmbed(Lang.of(game))))
                     .queue(PinnedObjectiveMessages.pinAndRemember(game, objective1.getKey(), objective2.getKey()));
         }
 
@@ -361,15 +368,17 @@ public class RevealPublicObjectiveService {
         PublicObjectiveModel po9 = Mapper.getPublicObjective(objective9.getKey());
         if (game.getPublicObjectives1Peekable().isEmpty()) {
             MessageHelper.sendMessageToChannel(channel, pinged("status.reveal.allRevealed", game), game);
-            channel.sendMessageEmbeds(List.of(
-                            po1.getRepresentationEmbed(language),
-                            po2.getRepresentationEmbed(language),
-                            po3.getRepresentationEmbed(language),
-                            po4.getRepresentationEmbed(language),
-                            po6.getRepresentationEmbed(language),
-                            po7.getRepresentationEmbed(language),
-                            po8.getRepresentationEmbed(language),
-                            po9.getRepresentationEmbed(language)))
+            EmbedMessages.create(
+                            channel,
+                            List.of(
+                                    po1.getRepresentationEmbed(language),
+                                    po2.getRepresentationEmbed(language),
+                                    po3.getRepresentationEmbed(language),
+                                    po4.getRepresentationEmbed(language),
+                                    po6.getRepresentationEmbed(language),
+                                    po7.getRepresentationEmbed(language),
+                                    po8.getRepresentationEmbed(language),
+                                    po9.getRepresentationEmbed(language)))
                     .queue(m -> m.pin().queue(Consumers.nop(), BotLogger::catchRestError));
 
         } else {
@@ -378,17 +387,19 @@ public class RevealPublicObjectiveService {
             PublicObjectiveModel po5 = Mapper.getPublicObjective(objective5.getKey());
             PublicObjectiveModel po10 = Mapper.getPublicObjective(objective10.getKey());
             MessageHelper.sendMessageToChannel(channel, pinged("status.reveal.allRevealed", game), game);
-            channel.sendMessageEmbeds(List.of(
-                            po1.getRepresentationEmbed(language),
-                            po2.getRepresentationEmbed(language),
-                            po3.getRepresentationEmbed(language),
-                            po4.getRepresentationEmbed(language),
-                            po5.getRepresentationEmbed(language),
-                            po6.getRepresentationEmbed(language),
-                            po7.getRepresentationEmbed(language),
-                            po8.getRepresentationEmbed(language),
-                            po9.getRepresentationEmbed(language),
-                            po10.getRepresentationEmbed(language)))
+            EmbedMessages.create(
+                            channel,
+                            List.of(
+                                    po1.getRepresentationEmbed(language),
+                                    po2.getRepresentationEmbed(language),
+                                    po3.getRepresentationEmbed(language),
+                                    po4.getRepresentationEmbed(language),
+                                    po5.getRepresentationEmbed(language),
+                                    po6.getRepresentationEmbed(language),
+                                    po7.getRepresentationEmbed(language),
+                                    po8.getRepresentationEmbed(language),
+                                    po9.getRepresentationEmbed(language),
+                                    po10.getRepresentationEmbed(language)))
                     .queue(m -> m.pin().queue(Consumers.nop(), BotLogger::catchRestError));
         }
 

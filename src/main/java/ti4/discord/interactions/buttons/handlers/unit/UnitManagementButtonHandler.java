@@ -14,6 +14,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperTacticalAction;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -34,9 +35,7 @@ class UnitManagementButtonHandler {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("common.unitManagement.removingUnitsFrom")
-                        .with(
-                                "game",
-                                String.valueOf(game.getTileByPosition(pos).getRepresentationForButtons(game, player)))
+                        .with("game", game.getTileByPosition(pos).getRepresentationForButtons(game, player))
                         .build(game));
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
@@ -57,7 +56,7 @@ class UnitManagementButtonHandler {
         String pos = buttonID.replace("genericBuild_", "");
         List<Button> buttons =
                 Helper.getPlaceUnitButtons(event, player, game, game.getTileByPosition(pos), "genericBuild", "place");
-        String message = player.getRepresentation() + ", use the buttons to produce units. ";
+        String message = Msg.of("common.units.produce").withPlayer(player).build(game);
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -67,7 +66,7 @@ class UnitManagementButtonHandler {
         String pos = buttonID.replace("genericModifyAllTiles_", "");
         List<Button> buttons = Helper.getPlaceUnitButtons(
                 event, player, game, game.getTileByPosition(pos), "genericModifyAllTiles", "place");
-        String message = player.getRepresentation() + ", use the buttons to modify units. ";
+        String message = Msg.of("common.units.modify.use").withPlayer(player).build(game);
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -87,8 +86,11 @@ class UnitManagementButtonHandler {
         String pos = buttonID.split("_")[0];
         List<Button> buttons = Helper.getPlaceUnitButtons(
                 event, player, game, game.getTileByPosition(pos), type, "placeOneNDone_dontskip");
-        String message = player.getRepresentation() + ", use the buttons to produce 1 unit.\n> "
-                + ButtonHelper.getListOfStuffAvailableToSpend(player, game, game.getTileByPosition(pos));
+        String message = Msg.of("common.explore.freelancers.produce")
+                        .withPlayer(player)
+                        .build(game)
+                        .stripTrailing()
+                + "\n> " + ButtonHelper.getListOfStuffAvailableToSpend(player, game, game.getTileByPosition(pos));
         MessageHelper.sendSpendSummaryToChannelWithButtons(event.getChannel(), message, buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -103,7 +105,7 @@ class UnitManagementButtonHandler {
                 event.getMessageChannel(),
                 Msg.of("common.unitManagement.removedAllUnits")
                         .with("planet", String.valueOf(planet))
-                        .with("player", String.valueOf(player.getRepresentation()))
+                        .withPlayer(player)
                         .build(game));
         AddPlanetToPlayAreaService.addPlanetToPlayArea(event, game.getTileFromPlanet(planet), planet, game);
     }
@@ -132,6 +134,10 @@ class UnitManagementButtonHandler {
         String pos = buttonID.replace("getRepairButtons_", "");
         List<Button> buttons = ButtonHelper.getButtonsForRepairingUnitsInASystem(player, game.getTileByPosition(pos));
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(), player.getRepresentationUnfogged() + ", use buttons to resolve.", buttons);
+                event.getMessageChannel(),
+                Msg.of("combat.repair.useButtons")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
+                buttons);
     }
 }

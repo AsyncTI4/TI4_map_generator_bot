@@ -11,6 +11,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.Mig
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.KeeperCarapaceHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.myrr.MyrrLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.stoneborn.StonebornUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thrones.ThronesUnitHandler;
@@ -29,6 +30,7 @@ import ti4.helpers.Helper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitState;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -90,7 +92,7 @@ public class AddUnitService {
             List<RemovedUnit> removed) {
         if (TwilightsFallMonumentsButtonHandler.blocksCoexistence(game, tile, unitList)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.crown").build(game));
+                    event, Msg.of("common.unitsCannotPlacedIntoCoexistence").build(game));
             return;
         }
         List<ParsedUnit> parsedUnits = ParseUnitService.getParsedUnits(event, color, tile, unitList);
@@ -98,9 +100,13 @@ public class AddUnitService {
             List<Integer> states = pickStatesForAddedUnit(parsedUnit, removed);
             tile.getUnitHolders().get(parsedUnit.location()).addUnitsWithStates(parsedUnit.unitKey(), states);
             tile = FlipTileService.flipTileIfNeeded(tile, game);
-            AddPlanetToPlayAreaService.addPlanetToPlayArea(event, tile, parsedUnit.location(), game);
             Player player =
                     game.getPlayerFromColorOrFaction(parsedUnit.unitKey().colorID());
+            if (player == null
+                    || parsedUnit.unitKey().unitType() != UnitType.Pds
+                    || !KeeperCarapaceHandler.isCoexistencePlacement(game, player, parsedUnit.location())) {
+                AddPlanetToPlayAreaService.addPlanetToPlayArea(event, tile, parsedUnit.location(), game);
+            }
             handlePostAddUnitPlayerEffects(
                     event, game, tile, parsedUnit.unitKey(), parsedUnit.location(), player, parsedUnit.count());
         }
@@ -113,16 +119,20 @@ public class AddUnitService {
             GenericInteractionCreateEvent event, Tile tile, Game game, String color, String unitList) {
         if (TwilightsFallMonumentsButtonHandler.blocksCoexistence(game, tile, unitList)) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.crown").build(game));
+                    event, Msg.of("common.unitsCannotPlacedIntoCoexistence").build(game));
             return;
         }
         List<ParsedUnit> parsedUnits = ParseUnitService.getParsedUnits(event, color, tile, unitList);
         for (ParsedUnit parsedUnit : parsedUnits) {
             tile.addUnit(parsedUnit.location(), parsedUnit.unitKey(), parsedUnit.count());
             tile = FlipTileService.flipTileIfNeeded(tile, game);
-            AddPlanetToPlayAreaService.addPlanetToPlayArea(event, tile, parsedUnit.location(), game);
             Player player =
                     game.getPlayerFromColorOrFaction(parsedUnit.unitKey().colorID());
+            if (player == null
+                    || parsedUnit.unitKey().unitType() != UnitType.Pds
+                    || !KeeperCarapaceHandler.isCoexistencePlacement(game, player, parsedUnit.location())) {
+                AddPlanetToPlayAreaService.addPlanetToPlayArea(event, tile, parsedUnit.location(), game);
+            }
             handlePostAddUnitPlayerEffects(
                     event, game, tile, parsedUnit.unitKey(), parsedUnit.location(), player, parsedUnit.count());
             MyrrLeadersHandler.resolveMyrrCommander(
@@ -238,7 +248,10 @@ public class AddUnitService {
         FoWHelper.pingSystem(
                 game,
                 tile.getPosition(),
-                ColorEmojis.getColorEmojiWithName(color) + " has modified units in the system: " + unitList);
+                Msg.of("fow.system.unitsModified")
+                        .with("color", ColorEmojis.getColorEmojiWithName(color, Lang.of(game)))
+                        .with("units", unitList)
+                        .build(game));
 
         markTileAsPinged(game, tile);
     }
@@ -297,6 +310,7 @@ public class AddUnitService {
         CommanderUnlockCheckService.checkPlayer(
                 player,
                 "dream",
+                "ghemina",
                 "myrr",
                 "oblivion",
                 "revenantxytheris",

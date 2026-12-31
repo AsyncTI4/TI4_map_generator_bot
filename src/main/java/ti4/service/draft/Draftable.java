@@ -9,6 +9,7 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.utils.FileUpload;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.helpers.settingsFramework.menus.SettingsMenu;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 
 public abstract class Draftable extends DraftLifecycleHooks {
@@ -123,7 +124,10 @@ public abstract class Draftable extends DraftLifecycleHooks {
     public String isValidDraftChoice(DraftManager draftManager, String playerUserId, DraftChoice choice) {
         Set<String> allChoiceKeys = getAllDraftChoiceKeys();
         if (!allChoiceKeys.contains(choice.choiceKey())) {
-            return "The choiceKey " + choice.choiceKey() + " is not valid for draftable type " + getType();
+            return Msg.of("setup.draft.problem.invalidChoice")
+                    .with("choice", choice.choiceKey())
+                    .with("category", DraftMessages.category(draftManager.getGame(), this))
+                    .build(draftManager.getGame());
         }
         return null;
     }

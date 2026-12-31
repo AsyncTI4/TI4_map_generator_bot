@@ -16,10 +16,10 @@ import ti4.helpers.settingsFramework.settings.SettingInterface;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
-import ti4.model.Mapper;
 import ti4.model.Source.ComponentSource;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.SourceEmojis;
+import ti4.service.game.ActionCardDeckAliases;
 import tools.jackson.databind.JsonNode;
 
 // This is a sub-menu
@@ -27,6 +27,9 @@ import tools.jackson.databind.JsonNode;
 @JsonIgnoreProperties("messageId")
 public class SourceSettings extends SettingsMenu {
     private static final Pattern TOG = Pattern.compile("tog");
+    // Old JSON key for the Thunder's Edge toggle. Only read, so drafts saved before the rename keep their setting.
+    @Deprecated
+    private static final String LEGACY_THUNDERS_EDGE_KEY = "teDemo";
     // ---------------------------------------------------------------------------------------------------------------------------------
     // Settings & Submenus
     // ---------------------------------------------------------------------------------------------------------------------------------
@@ -42,13 +45,14 @@ public class SourceSettings extends SettingsMenu {
     private final BooleanSetting ignis;
     private final BooleanSetting eronous;
     private final BooleanSetting actionCardDeck2;
-    private final BooleanSetting teDemo;
+    private final BooleanSetting thundersEdge;
     private final BooleanSetting whispers;
     private final BooleanSetting deepreaches;
     private final BooleanSetting lostLegacies;
     private final BooleanSetting monuments;
     private final BooleanSetting echoesOfYggdrasil;
     private final BooleanSetting refracture;
+    private final BooleanSetting restrategising;
 
     // ---------------------------------------------------------------------------------------------------------------------------------
     // Constructor & Initialization
@@ -62,13 +66,14 @@ public class SourceSettings extends SettingsMenu {
                 Lang.of(game));
 
         // Initialize Settings to default values
-        base = new BooleanSetting("BaseGame", draftText("setup.setting.BaseGame"), true);
+        base = new BooleanSetting("BaseGame", draftText("common.baseGame"), true);
         pok = new BooleanSetting("PoK", draftText("setup.setting.PoK"), true);
         codexes = new BooleanSetting("Codexes", draftText("setup.setting.Codexes"), true);
         betaTestMode = new BooleanSetting("Beta", draftText("setup.setting.Beta"), game.isTestBetaFeaturesMode());
         discoStars =
                 new BooleanSetting("DiscoStars", draftText("setup.setting.DiscoStars"), game.isDiscordantStarsMode());
-        teDemo = new BooleanSetting("ThundersEdge", draftText("setup.setting.ThundersEdge"), game.isThundersEdge());
+        thundersEdge =
+                new BooleanSetting("ThundersEdge", draftText("setup.setting.ThundersEdge"), game.isThundersEdge());
         unchartedSpace = new BooleanSetting("UnchartSpace", "Uncharted Space", game.isUnchartedSpaceStuff());
         lostLegaciesTiles = new BooleanSetting(
                 "LostLegaciesTiles", draftText("setup.setting.LostLegaciesTiles"), game.isLostLegaciesTiles());
@@ -85,6 +90,8 @@ public class SourceSettings extends SettingsMenu {
         monuments = new BooleanSetting("Monuments", "Monuments+", game.isMonumentsMode());
         echoesOfYggdrasil = new BooleanSetting("EchoesOfYggdrasil", "Echoes of Yggdrasil", false);
         refracture = new BooleanSetting("Refracture", "Refracture", game.isRefractureMode());
+        restrategising = new BooleanSetting(
+                "Restrategising", draftText("setup.setting.Restrategising"), game.isRestrategisingMode());
         actionCardDeck2 =
                 new BooleanSetting("ActionCardDeck2", draftText("setup.setting.ActionCardDeck2"), game.isAcd2());
         // Emojis
@@ -102,6 +109,7 @@ public class SourceSettings extends SettingsMenu {
         deepreaches.setEmoji(SourceEmojis.DeepReaches);
         lostLegacies.setEmoji(SourceEmojis.Theodisi);
         monuments.setEmoji(SourceEmojis.Monuments);
+        restrategising.setEmoji(SourceEmojis.Restrategising);
 
         // Other Initialization
         discoStars.setExtraInfo(draftText("setup.draft.ds.help"));
@@ -128,7 +136,8 @@ public class SourceSettings extends SettingsMenu {
             pok.initialize(json.get("pok"));
             codexes.initialize(json.get("codexes"));
             discoStars.initialize(json.get("discoStars"));
-            teDemo.initialize(json.get("teDemo"));
+            thundersEdge.initialize(
+                    json.has("thundersEdge") ? json.get("thundersEdge") : json.get(LEGACY_THUNDERS_EDGE_KEY));
             unchartedSpace.initialize(json.get("unchartedSpace"));
             lostLegaciesTiles.initialize(json.get("lostLegaciesTiles"));
             blueReverie.initialize(json.get("blueReverie"));
@@ -141,6 +150,7 @@ public class SourceSettings extends SettingsMenu {
             monuments.initialize(json.get("monuments"));
             echoesOfYggdrasil.initialize(json.get("echoesOfYggdrasil"));
             refracture.initialize(json.get("refracture"));
+            restrategising.initialize(json.get("restrategising"));
             actionCardDeck2.initialize(json.get("actionCardDeck2"));
         }
         base.setEditable(false);
@@ -156,7 +166,7 @@ public class SourceSettings extends SettingsMenu {
         ls.add(base);
         ls.add(pok);
         ls.add(codexes);
-        ls.add(teDemo);
+        ls.add(thundersEdge);
         ls.add(discoStars);
         ls.add(blueReverie);
         ls.add(unchartedSpace);
@@ -170,6 +180,7 @@ public class SourceSettings extends SettingsMenu {
         ls.add(monuments);
         ls.add(echoesOfYggdrasil);
         ls.add(refracture);
+        ls.add(restrategising);
         ls.add(actionCardDeck2);
         return ls;
     }
@@ -191,7 +202,7 @@ public class SourceSettings extends SettingsMenu {
         List<ComponentSource> sources = new ArrayList<>();
         if (base.isVal()) sources.add(ComponentSource.base);
         if (pok.isVal()) sources.add(ComponentSource.pok);
-        if (teDemo.isVal()) sources.add(ComponentSource.thunders_edge);
+        if (thundersEdge.isVal()) sources.add(ComponentSource.thunders_edge);
         if (codexes.isVal())
             sources.addAll(List.of(
                     ComponentSource.codex1, ComponentSource.codex2, ComponentSource.codex3, ComponentSource.codex4));
@@ -214,7 +225,7 @@ public class SourceSettings extends SettingsMenu {
         if (discoStars.isVal()) sources.add(ComponentSource.ds);
         if (blueReverie.isVal()) sources.add(ComponentSource.blue_reverie);
         if (absol.isVal()) sources.add(ComponentSource.absol);
-        if (teDemo.isVal()) sources.add(ComponentSource.thunders_edge);
+        if (thundersEdge.isVal()) sources.add(ComponentSource.thunders_edge);
         if (eronous.isVal()) sources.add(ComponentSource.eronous);
         if (ignis.isVal()) sources.add(ComponentSource.ignis_aurora);
         if (whispers.isVal()) sources.add(ComponentSource.wftv);
@@ -238,6 +249,7 @@ public class SourceSettings extends SettingsMenu {
         switch (setting) {
             case "PoK" -> {
                 game.setBaseGameMode(!pok.isVal());
+                matchActionDeck2ToExpansions(decks);
                 event.getHook()
                         .sendMessage(
                                 "This setting doesn't fully change the decks, please resolve manually after starting the draft if you actually want to play base game mode. You can ping Bothelper for assistance.")
@@ -256,8 +268,17 @@ public class SourceSettings extends SettingsMenu {
                         .setEphemeral(true)
                         .queue(Consumers.nop(), BotLogger::catchRestError);
             case "ThundersEdge" -> {
-                game.setThundersEdge(true);
-                game.validateAndSetRelicDeck(Mapper.getDeck("relics_pok_te"));
+                game.setThundersEdge(thundersEdge.isVal());
+                matchActionDeck2ToExpansions(decks);
+            }
+            case "ActionCardDeck2" -> {
+                decks.getActionCards().setChosenKey(actionCardDeckAlias());
+                Msg notice = Msg.of("setup.draft.actionCardDeckOnly")
+                        .with("deck", decks.getActionCards().getValue().getName());
+                event.getHook()
+                        .sendMessage(notice.build(game))
+                        .setEphemeral(true)
+                        .queue(Consumers.nop(), BotLogger::catchRestError);
             }
             case "Ignis" -> {
                 boolean ignis = this.ignis.isVal();
@@ -285,7 +306,7 @@ public class SourceSettings extends SettingsMenu {
                         .setEphemeral(true)
                         .queue(Consumers.nop(), BotLogger::catchRestError);
             }
-            case "UnchartSpace", "Absol", "ActionCardDeck2" -> {
+            case "UnchartSpace", "Absol" -> {
                 boolean abs = absol.isVal();
                 boolean us = unchartedSpace.isVal();
                 boolean both = abs && us;
@@ -300,7 +321,7 @@ public class SourceSettings extends SettingsMenu {
 
                 // Decks for Uncharted Space
                 String explore = us ? "explores_DS" : "explores_pok";
-                String acs = acd2 ? getAcd2Version(pok, teDemo) : (us ? "action_cards_ds" : "action_cards_pok");
+                String acs = acd2 ? actionCardDeckAlias() : (us ? "action_cards_ds" : "action_cards_pok");
 
                 decks.getRelics().setChosenKey(relic);
                 decks.getTechs().setChosenKey(techs);
@@ -323,16 +344,64 @@ public class SourceSettings extends SettingsMenu {
             case "Eronous" -> {}
             case "Monuments" -> game.setMonumentsMode(monuments.isVal());
             case "Refracture" -> game.setRefractureMode(refracture.isVal());
+            case "Restrategising" -> game.setRestrategisingMode(restrategising.isVal());
             case "EchoesOfYggdrasil" ->
                 game.setStoredValue(
                         ti4.helpers.Constants.INCLUDE_ECHOES_OF_YGGDRASIL_TILES,
                         Boolean.toString(echoesOfYggdrasil.isVal()));
         }
+        if (restrategising.isVal()
+                && (("Restrategising".equals(setting) && hasEnabledHomebrew()) || enabledHomebrewSetting(setting))) {
+            event.getHook()
+                    .sendMessage(Msg.of("setup.setting.restrategisingHomebrewWarning")
+                            .build(Lang.of(event, game)))
+                    .setEphemeral(true)
+                    .queue(Consumers.nop(), BotLogger::catchRestError);
+        }
     }
 
-    private static String getAcd2Version(BooleanSetting pok, BooleanSetting teDemo) {
-        // when TE is fully implemented, this needs to check for _pok, _pok_te, or _te.
-        String suffix = pok.isVal() ? "_pok" : teDemo.isVal() ? "_te" : "";
-        return "action_deck_2" + suffix;
+    private boolean hasEnabledHomebrew() {
+        return discoStars.isVal()
+                || unchartedSpace.isVal()
+                || lostLegaciesTiles.isVal()
+                || blueReverie.isVal()
+                || absol.isVal()
+                || ignis.isVal()
+                || eronous.isVal()
+                || whispers.isVal()
+                || deepreaches.isVal()
+                || lostLegacies.isVal()
+                || monuments.isVal()
+                || echoesOfYggdrasil.isVal()
+                || refracture.isVal();
+    }
+
+    private boolean enabledHomebrewSetting(String setting) {
+        return switch (setting) {
+            case "DiscoStars" -> discoStars.isVal();
+            case "UnchartSpace" -> unchartedSpace.isVal();
+            case "LostLegaciesTiles" -> lostLegaciesTiles.isVal();
+            case "BlueReverie" -> blueReverie.isVal();
+            case "Absol" -> absol.isVal();
+            case "Ignis" -> ignis.isVal();
+            case "Eronous" -> eronous.isVal();
+            case "WhispersVoid" -> whispers.isVal();
+            case "DeepReaches" -> deepreaches.isVal();
+            case "LostLegacies" -> lostLegacies.isVal();
+            case "Monuments" -> monuments.isVal();
+            case "EchoesOfYggdrasil" -> echoesOfYggdrasil.isVal();
+            case "Refracture" -> refracture.isVal();
+            default -> false;
+        };
+    }
+
+    private void matchActionDeck2ToExpansions(DeckSettings decks) {
+        if (actionCardDeck2.isVal()) decks.getActionCards().setChosenKey(actionCardDeckAlias());
+    }
+
+    private String actionCardDeckAlias() {
+        if (actionCardDeck2.isVal()) return ActionCardDeckAliases.actionDeck2(pok.isVal(), thundersEdge.isVal());
+        if (unchartedSpace.isVal()) return "action_cards_ds";
+        return ActionCardDeckAliases.standard(pok.isVal(), thundersEdge.isVal());
     }
 }

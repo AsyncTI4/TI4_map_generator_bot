@@ -402,7 +402,7 @@ class ActionCardPingButtonHandlerTest extends BaseTi4Test {
                 mh.verify(() -> MessageHelper.sendMessageToChannel(
                         eq(actorChannel),
                         argThat(msg ->
-                                PlanetTargetService.messagePool().stream().anyMatch(msg::contains))));
+                                PlanetTargetService.messagePool(game).stream().anyMatch(msg::contains))));
             }
             verify(event.getHook().deleteOriginal()).queue(any(), any());
         }
@@ -586,7 +586,7 @@ class ActionCardPingButtonHandlerTest extends BaseTi4Test {
                 mh.verify(() -> MessageHelper.sendMessageToChannel(
                         eq(actorChannel),
                         argThat(msg ->
-                                PlanetTargetService.messagePool().stream().anyMatch(msg::contains))));
+                                PlanetTargetService.messagePool(game).stream().anyMatch(msg::contains))));
                 mh.verify(() -> MessageHelper.sendMessageToChannelWithButtons(any(), any(), anyList()), never());
             }
         }

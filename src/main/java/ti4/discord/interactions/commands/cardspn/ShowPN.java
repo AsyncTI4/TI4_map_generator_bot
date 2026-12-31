@@ -20,6 +20,8 @@ import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
+import ti4.service.game.SeatNoticeService;
+import ti4.service.game.SeatNoticeService.HandCards;
 
 class ShowPN extends GameStateSubcommand {
 
@@ -66,7 +68,8 @@ class ShowPN extends GameStateSubcommand {
         Game game = getGame();
         Player targetPlayer = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (targetPlayer == null) {
-            MessageHelper.replyToMessage(event, "Unable to determine who the target player is.");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
 
@@ -81,14 +84,20 @@ class ShowPN extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Msg.of("transaction.command.shownTo")
-                            .with("player", Arg.player(player, PlayerForm.REPRESENTATION))
+                            .withPlayer(player)
                             .with("target", Arg.player(targetPlayer, PlayerForm.REPRESENTATION)),
                     game);
         }
         String message = Msg.of("transaction.command.shownYou")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                 .build(language);
         PromissoryNoteHelper.sendPromissoryNoteInfo(game, player, longPNDisplay);
         MessageHelper.sendMessageEmbedsToCardsInfoThread(targetPlayer, message, List.of(pnEmbed));
+        SeatNoticeService.notifyCardShownByOther(
+                event,
+                player,
+                targetPlayer,
+                HandCards.PROMISSORY_NOTES,
+                Mapper.getPromissoryNote(pnID).getName());
     }
 }

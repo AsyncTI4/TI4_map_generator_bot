@@ -11,7 +11,7 @@ import ti4.testUtils.BaseTi4Test;
 class FinishLandingEchoTest extends BaseTi4Test {
 
     private static String finishMovementMessage(boolean movedAllUnits) {
-        return TacticalMessages.build(TacticalActionService.finishMovementMessage(movedAllUnits), SupportedLanguage.EN);
+        return TacticalActionService.finishMovementMessage(movedAllUnits).build(SupportedLanguage.EN);
     }
 
     private static final String MOVED_ALL = "Moved all units to the space area.";

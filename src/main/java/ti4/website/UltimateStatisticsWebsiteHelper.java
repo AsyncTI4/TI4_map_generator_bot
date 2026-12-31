@@ -8,6 +8,7 @@ import lombok.experimental.UtilityClass;
 import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import org.apache.commons.lang3.StringUtils;
+import ti4.i18n.SupportedLanguage;
 import ti4.json.JsonMapperManager;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -32,8 +33,9 @@ public class UltimateStatisticsWebsiteHelper {
             "Failed to report TIGL game. Please ping BLT or Lazik to check how to proceed.";
     private static final String TIGL_CHANGE_USERNAME_SUCCESS_MESSAGE = "TIGL nickname successfully updated.";
     private static final String TIGL_CHANGE_USERNAME_FAILURE_MESSAGE = "Failed to change TIGL nickname.";
-    private static final String PLAYER_SETTINGS_SUCCESS_MESSAGE =
-            "Successfully logged your decision. Feel free to check out stats at <https://www.ti4ultimate.com/community/async/>.";
+    private static final String PLAYER_SETTINGS_SUCCESS_MESSAGE = "Successfully logged your decision.";
+    private static final String STATISTICS_SITE_INVITATION =
+            " Feel free to check out stats at <https://www.ti4ultimate.com/community/async/>.";
     private static final String PLAYER_SETTINGS_FAILURE_MESSAGE = "Failed to change TI4 Ultimate settings.";
     private static final String LAZIK_DISCORD_NOTIFICATION = "<@206450549371961346>";
 
@@ -55,13 +57,19 @@ public class UltimateStatisticsWebsiteHelper {
                 TIGL_CHANGE_USERNAME_FAILURE_MESSAGE);
     }
 
-    public static void sendStatisticsOptIn(StatisticOptIn request, MessageChannel channel) {
+    public static void sendStatisticsOptIn(StatisticOptIn request, MessageChannel channel, SupportedLanguage language) {
         sendJson(
                 request,
                 PLAYER_SETTINGS_URL,
                 channel,
-                PLAYER_SETTINGS_SUCCESS_MESSAGE,
+                playerSettingsSuccessMessage(language),
                 PLAYER_SETTINGS_FAILURE_MESSAGE);
+    }
+
+    private static String playerSettingsSuccessMessage(SupportedLanguage language) {
+        return language.isEnglish()
+                ? PLAYER_SETTINGS_SUCCESS_MESSAGE + STATISTICS_SITE_INVITATION
+                : PLAYER_SETTINGS_SUCCESS_MESSAGE;
     }
 
     public static TiglRankHistoryResponse fetchTiglRankHistory(TiglRankHistoryRequest request) {

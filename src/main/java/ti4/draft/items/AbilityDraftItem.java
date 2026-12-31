@@ -8,6 +8,8 @@ import ti4.draft.DraftCategory;
 import ti4.draft.DraftItem;
 import ti4.game.Game;
 import ti4.helpers.PatternHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.AbilityModel;
 import ti4.model.DraftErrataModel;
 import ti4.model.FactionModel;
@@ -24,7 +26,7 @@ public class AbilityDraftItem extends DraftItem {
     @Override
     public String getTitle(Game game) {
         AbilityModel ability = getAbilityModel();
-        return ability.getNameRepresentation();
+        return ability.getNameRepresentation(Lang.of(game));
     }
 
     @JsonIgnore
@@ -106,7 +108,7 @@ public class AbilityDraftItem extends DraftItem {
 
     @JsonIgnore
     @Override
-    public String getNotes() {
-        return getAbilityModel().getNotes();
+    public String getNotes(SupportedLanguage language) {
+        return getAbilityModel().localizedNotes(language);
     }
 }

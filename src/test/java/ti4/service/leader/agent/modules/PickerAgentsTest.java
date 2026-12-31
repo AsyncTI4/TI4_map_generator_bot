@@ -11,6 +11,7 @@ import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.SupportedLanguage;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentOutcome.Message;
 import ti4.service.leader.agent.TargetedAgent;
@@ -209,7 +210,10 @@ class PickerAgentsTest extends BaseTi4Test {
 
         AgentOutcome outcome = deepwrought.resolve(fixture.use(deepwrought, fixture.target));
 
-        assertThat(deepwrought.exhaustAnnouncementAfterName(fixture.use(deepwrought, fixture.target)))
+        assertThat(deepwrought
+                        .exhaustAnnouncement(fixture.use(deepwrought, fixture.target))
+                        .with("player", "")
+                        .build(SupportedLanguage.EN))
                 .contains("ignore 1 prerequisite");
         Message prompt = outcome.messages().getFirst();
         assertThat(prompt.recipient()).isSameAs(fixture.user);

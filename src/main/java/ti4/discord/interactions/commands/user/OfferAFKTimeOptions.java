@@ -5,6 +5,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.PlayerPreferenceHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -23,9 +24,10 @@ class OfferAFKTimeOptions extends GameStateSubcommand {
         Player player = getPlayer();
         PlayerPreferenceHelper.offerAFKTimeOptions(player);
         MessageHelper.sendMessageToChannel(
-                event.getChannel(),
-                Msg.of("common.offerAFKTimeOptions.offeredAfkOptions")
-                        .with("player", String.valueOf(player.getFactionEmoji()))
-                        .build(getGame()));
+                event.getChannel(), offeredNotice(player).build(getGame()));
+    }
+
+    static Msg offeredNotice(Player player) {
+        return Msg.of("command.offerAFKTimeOptions.offeredAfkOptions").withPlayer(player, PlayerForm.FACTION_EMOJI);
     }
 }

@@ -10,6 +10,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.thundersedge.TeHelperActionCards;
+import ti4.i18n.Lang;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -18,7 +19,7 @@ class StrategicFocusAcd2ButtonHandler {
     @ButtonHandler("resolveStrategicFocus")
     public static void resolveStrategicFocus(Player player, Game game, ButtonInteractionEvent event) {
         List<Button> buttons = TeHelperActionCards.getReadiedStrategyCardSecondaryButtons(game, player);
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),

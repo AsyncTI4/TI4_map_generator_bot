@@ -16,23 +16,25 @@
         <Class name="ti4.spring.context.SpringContext"/>
         <Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD"/>
     </Match>
-    <!-- False positive -->
+    <!-- False positive: the check is repeated because each step before it may have registered the writer -->
     <Match>
         <Class name="ti4.spring.imageio.ImageIoConfiguration"/>
+        <Method name="ensureWebpWriterRegistered"/>
         <Bug pattern="PRMC_POSSIBLY_REDUNDANT_METHOD_CALLS"/>
     </Match>
-    <!-- False positive (3) -->
-    <Match>
-        <Or>
-            <Class name="ti4.image.map.AnchorStats"/>
-            <Class name="ti4.image.map.HexTileStats"/>
-        </Or>
-        <Bug pattern="PRMC_POSSIBLY_REDUNDANT_METHOD_CALLS"/>
-    </Match>
-    <!-- False positive (2) -->
+    <!-- False positive: sillySpelling is random and is called in separate branches -->
     <Match>
         <Class name="ti4.helpers.ComponentActionHelper"/>
+        <Method name="resolvePressedCompButton"/>
         <Bug pattern="PRMC_POSSIBLY_REDUNDANT_METHOD_CALLS"/>
+    </Match>
+    <!-- Java-generated serializable lambda comparisons. -->
+    <Match>
+        <Or>
+            <And><Class name="ti4.image.playerarea.CardStrip"/><Method name="$deserializeLambda$"/></And>
+            <And><Class name="ti4.image.playerarea.RightBlocks"/><Method name="$deserializeLambda$"/></And>
+        </Or>
+        <Bug pattern="LSC_LITERAL_STRING_COMPARISON"/>
     </Match>
     <!-- Not sure that we care about this -->
     <Match>

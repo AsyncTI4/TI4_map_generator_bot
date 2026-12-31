@@ -24,7 +24,7 @@ class AcRussianTextTest {
     void randomDiscardUsesRussianPluralForms(long count, String expected) {
         assertThat(ru(Msg.of("ac.discard.discardedRandom")
                         .with("player", Arg.raw("@Ann"))
-                        .with("count", Arg.count(count))))
+                        .with("count", count)))
                 .isEqualTo("@Ann сбрасывает " + expected + ".");
     }
 
@@ -34,8 +34,8 @@ class AcRussianTextTest {
         assertThat(ru(Msg.of("ac.resolve.salvage.stole")
                         .with("player", Arg.raw("@Ann"))
                         .with("target", Arg.raw("@Bob"))
-                        .with("count", Arg.count(count))))
-                .isEqualTo("@Ann крадёт " + expected + " у игрока @Bob картой _«Salvage»_.");
+                        .with("count", count)))
+                .isEqualTo("@Ann крадёт " + expected + " у игрока @Bob картой _«Трофеи»_.");
     }
 
     // The Target enum select keeps every branch; an unknown target falls back to a planet.
@@ -58,7 +58,7 @@ class AcRussianTextTest {
         return Msg.of("ac.resolve.cripple.actor")
                 .with("player", Arg.raw("@Ann"))
                 .with("planet", Arg.raw("Mecatol Rex"))
-                .with("count", Arg.count(count));
+                .with("count", count);
     }
 
     @Test
@@ -78,6 +78,6 @@ class AcRussianTextTest {
                         .with("method", Arg.raw("sabotage"))
                         .with("exhaust", Arg.raw("none"))))
                 .isEqualTo(
-                        "@game, карту действия _«Plague»_, которую разыграл кто-то, отменяет @Ann с помощью карты _«Sabotage»_!");
+                        "@game, карту действия _«Plague»_, которую разыграл кто-то, отменяет @Ann с помощью карты _«Саботаж»_!");
     }
 }

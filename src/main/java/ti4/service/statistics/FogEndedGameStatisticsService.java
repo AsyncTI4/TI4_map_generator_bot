@@ -45,7 +45,7 @@ public class FogEndedGameStatisticsService {
                 ExecutionLockType.READ);
         MessageHelper.sendMessageToThread(
                 event.getChannel(),
-                Msg.of("common.fogEndedGameStatistics.endedFogGameStatistics"),
+                Msg.of("stats.fogEndedGameStatistics.endedFogGameStatistics"),
                 Lang.of(event, null),
                 tally.report());
     }

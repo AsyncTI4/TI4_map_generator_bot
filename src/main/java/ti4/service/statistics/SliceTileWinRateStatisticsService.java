@@ -90,7 +90,7 @@ public class SliceTileWinRateStatisticsService {
 
         MessageHelper.sendMessageToThread(
                 event.getChannel(),
-                Msg.of("common.sliceTileWinRateStatistics.sliceTileWinRates"),
+                Msg.of("stats.sliceTileWinRateStatistics.sliceTileWinRates"),
                 Lang.of(event, null),
                 buildReport(gameCount.get(), stats));
     }

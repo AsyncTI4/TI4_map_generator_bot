@@ -9,6 +9,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.UnitEmojis;
 import ti4.service.leader.agent.AgentModule;
@@ -32,10 +34,10 @@ public final class SardakkAgent extends AgentModule<SardakkAgent.Choice> {
 
     record PlaceOnPlanet(Tile tile, String planet) implements Choice {}
 
-    public static Button button(Player sardakk, String position, String planet, String planetRepresentation) {
+    public static Button button(Player sardakk, String position, String planet) {
         return Buttons.green(
                 ownedButtonId(sardakk, ID, position, planet),
-                useLabel(sardakk, ID, "N'orr Agent on " + planetRepresentation),
+                useLabelOnPlanet(sardakk, ID, "N'orr Agent", planet),
                 FactionEmojis.Sardakk);
     }
 
@@ -70,7 +72,7 @@ public final class SardakkAgent extends AgentModule<SardakkAgent.Choice> {
     private static AgentOutcome offerPlanets(AgentUse<Choice> use, Player target) {
         return AgentOutcome.of(Message.addressedTo(
                 target,
-                ", use buttons to resolve " + use.agentNameFor(target) + ".",
+                Msg.of("leader.prompts.resolveAgent").with("agent", use.agentNameFor(target)),
                 placementButtons(use.game(), target)));
     }
 
@@ -79,7 +81,10 @@ public final class SardakkAgent extends AgentModule<SardakkAgent.Choice> {
         AddUnitService.addUnits(use.event(), place.tile(), use.game(), user.getColor(), "2 gf " + place.planet());
         return AgentOutcome.of(Message.plain(
                 user,
-                user.getFactionEmoji() + " placed " + UnitEmojis.infantry + UnitEmojis.infantry + " on "
-                        + Helper.getPlanetRepresentation(place.planet(), use.game()) + "."));
+                Msg.of("leader.sardakk.placed")
+                        .withPlayer(user, PlayerForm.FACTION_EMOJI)
+                        .with("infantry", UnitEmojis.infantry)
+                        .with("planet", Helper.getPlanetRepresentation(place.planet(), use.game()))
+                        .build(user)));
     }
 }

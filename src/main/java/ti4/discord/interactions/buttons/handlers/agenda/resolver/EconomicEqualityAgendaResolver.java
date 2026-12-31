@@ -9,7 +9,6 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.DisasterWatchHelper;
-import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.service.emoji.MiscEmojis;
 
@@ -41,8 +40,8 @@ public class EconomicEqualityAgendaResolver implements AgendaResolver {
         AgendaTexts.toGame(
                 game,
                 Msg.of("agenda.resolve.economicEquality.set")
-                        .with("gamePing", Arg.raw(game.getPing()))
-                        .with("tg", Arg.raw(String.valueOf(finalTG))));
+                        .with("gamePing", game.getPing())
+                        .with("tg", finalTG));
         if (!comrades.isEmpty()) {
             for (Player playerB : comrades) {
                 DisasterWatchHelper.sendMessageInDisasterWatch(

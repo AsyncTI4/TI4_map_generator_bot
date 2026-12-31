@@ -56,12 +56,13 @@ public final class PlanetShields {
                 if (unitModel == null) {
                     continue;
                 }
-                if (DisableService.losesPdsAbilities(game, tile, player, unitModel)) {
+                if (!player.hasTech("resjolr") && DisableService.losesPdsAbilities(game, tile, player, unitModel)) {
                     continue;
                 }
                 if (unitModel.getPlanetaryShield()) {
                     return !"mech".equalsIgnoreCase(unitModel.getBaseType())
-                            || !ButtonHelper.isLawInPlay(game, "articles_war");
+                            || !ButtonHelper.isLawInPlay(game, "articles_war")
+                            || player.hasTech("resjolr");
                 }
             }
         }

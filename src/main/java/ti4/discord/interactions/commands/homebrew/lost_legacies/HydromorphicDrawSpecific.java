@@ -30,7 +30,7 @@ class HydromorphicDrawSpecific extends GameStateSubcommand {
         if (Mapper.getHydromorphicCard(cardId) == null) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.hydromorphicDrawSpecific.noHydromorphicCardAliasExists")
+                    Msg.of("homebrew.hydromorphicDrawSpecific.noHydromorphicCardAliasExists")
                             .build(game));
             return;
         }
@@ -38,7 +38,7 @@ class HydromorphicDrawSpecific extends GameStateSubcommand {
         if (!game.getHydromorphicCards().remove(cardId)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.hydromorphicDrawSpecific.hydromorphicCardNotSharedDeck")
+                    Msg.of("homebrew.hydromorphicDrawSpecific.hydromorphicCardNotSharedDeck")
                             .build(game));
             return;
         }

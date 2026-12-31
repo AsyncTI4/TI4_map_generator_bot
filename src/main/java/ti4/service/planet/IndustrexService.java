@@ -11,6 +11,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
 import ti4.model.UnitModel;
@@ -38,8 +40,10 @@ public class IndustrexService {
         List<Button> buttons = new ArrayList<>();
         for (UnitType type : typesAvailable) {
             String id = player.factionButtonChecker() + "industrexPickType_" + type.getValue();
-            String label = "Place " + type.humanReadableName();
-            buttons.add(Buttons.green(id, label, type.getUnitTypeEmoji()));
+            Msg label = Msg.of("planet.industrex.place.button")
+                    .with("type", type.plainName())
+                    .with("name", type.humanReadableName());
+            buttons.add(Buttons.green(id, label, Lang.of(game), type.getUnitTypeEmoji()));
         }
         return buttons;
     }

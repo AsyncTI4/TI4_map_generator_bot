@@ -31,7 +31,8 @@ class SwitchToLegacyComponents extends Subcommand {
     SwitchToLegacyComponents() {
         super("switch_to_legacy", "Switches a faction's reworked components to their _legacy copies in running games.");
         addOptions(
-                new OptionData(OptionType.STRING, FACTION_OPTION, "Faction whose components were reworked.", true),
+                new OptionData(OptionType.STRING, FACTION_OPTION, "Faction whose components were reworked.", true)
+                        .setAutoComplete(true),
                 new OptionData(
                         OptionType.STRING,
                         CREATED_BEFORE_OPTION,

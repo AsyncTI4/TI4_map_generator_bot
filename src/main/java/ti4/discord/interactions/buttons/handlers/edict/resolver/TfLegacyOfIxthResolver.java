@@ -26,17 +26,17 @@ public class TfLegacyOfIxthResolver implements EdictResolver {
         return List.of(
                 Buttons.green(
                         "drawSingularNewSpliceCard_ability",
-                        Msg.of("agenda.edict.ability.button"),
+                        Msg.of("common.draw1Ability.button"),
                         Lang.of(game),
                         MiscEmojis.tf_ability),
                 Buttons.green(
                         "drawSingularNewSpliceCard_units",
-                        Msg.of("agenda.edict.upgrade.button"),
+                        Msg.of("common.draw1UnitUpgrade.button"),
                         Lang.of(game),
                         TechEmojis.UnitUpgradeTech),
                 Buttons.green(
                         "drawSingularNewSpliceCard_genome",
-                        Msg.of("agenda.edict.genome.button"),
+                        Msg.of("common.draw1Genome.button"),
                         Lang.of(game),
                         MiscEmojis.tf_genome));
     }

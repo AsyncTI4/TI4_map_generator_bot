@@ -14,6 +14,8 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.leader.agent.AgentLifecycle;
@@ -62,10 +64,10 @@ public final class RevenantVerydithAgent extends AgentModule<RevenantVerydithAge
         player.getGame().setStoredValue(PENDING + player.getFaction(), payload);
         MessageHelper.sendMessageToChannelWithButtons(
                 event == null ? player.getCorrectChannel() : event.getMessageChannel(),
-                player.getRepresentationNoPing()
-                        + ", you are about to spend a tactical command token to place one in "
-                        + tile.getRepresentationForButtons(player.getGame(), player)
-                        + ". You may exhaust **Koral Vel**, the Revenant of Verydith agent, to place it from reinforcements instead.",
+                Msg.of("homebrew.revenantVerydithAgent.youAreAboutToSpendA")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("system", tile.getRepresentationForButtons(player.getGame(), player))
+                        .build(player),
                 promptButtons(player, payload));
         return true;
     }

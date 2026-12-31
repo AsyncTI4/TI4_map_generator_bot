@@ -20,7 +20,7 @@ class ShowMapSetup extends GameStateSubcommand {
         game.setShowMapSetup(event.getOption("show", Boolean.FALSE, OptionMapping::getAsBoolean));
         MessageHelper.sendMessageToEventChannel(
                 event,
-                Msg.of("common.showMapSetup.setupOptionSet")
+                Msg.of("map.showMapSetup.setupOptionSet")
                         .with("game", String.valueOf(game.isShowMapSetup()))
                         .build(getGame()));
     }

@@ -8,6 +8,9 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
 
@@ -19,17 +22,22 @@ class DacxiveButtonHandler {
         String planet = buttonID.replace("dacxive_", "");
         Tile tile = game.getTileFromPlanet(planet);
         if (tile == null) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "That planet is no longer on the map.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, Msg.of("common.planetNoLongerMap").build(Lang.of(event, game)));
             return;
         }
         AddUnitService.addUnits(event, tile, game, player.getColor(), "infantry " + planet);
         player.setDacxiveCounter(player.getDacxiveCounter() + 1);
         MessageHelper.sendMessageToChannel(
                 event.getChannel(),
-                player.getFactionEmojiOrColor() + " placed 1 infantry on "
-                        + Helper.getPlanetRepresentation(planet, game) + " via _Dacxive Animators_."
-                        + "\n-# _Dacxive Animators_ has placed " + player.getDacxiveCounter()
-                        + " infantry this game so far.");
+                Msg.of("tech.dacxive.placed")
+                                .withPlayer(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                                .with("planet", Helper.getPlanetRepresentation(planet, game))
+                                .build(game)
+                        + "\n"
+                        + Msg.of("tech.dacxive.counter")
+                                .with("count", player.getDacxiveCounter())
+                                .build(game));
         ButtonHelper.deleteMessage(event);
     }
 }

@@ -3,6 +3,7 @@ package ti4.helpers;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
+import ti4.game.Game;
 import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -15,6 +16,19 @@ import ti4.testUtils.BaseTi4Test;
  * a rendered player.
  */
 class ActionCardResolveTextTest extends BaseTi4Test {
+
+    @Test
+    void repealLawKeepsTheLawIdWhenTheTitleChangesLanguage() {
+        Game game = new Game();
+        game.newGameSetup();
+        game.getLaws().put("shared_research", 37);
+        var english = ButtonHelperActionCards.getRepealLawButtons(game).getFirst();
+        assertThat(english.getLabel()).isEqualTo("SHARED RESEARCH");
+        game.setLanguage("ru");
+        var russian = ButtonHelperActionCards.getRepealLawButtons(game).getFirst();
+        assertThat(russian.getLabel()).isEqualTo("СОВМЕСТНЫЕ ИССЛЕДОВАНИЯ");
+        assertThat(russian.getCustomId()).isEqualTo("repealLaw_37").isEqualTo(english.getCustomId());
+    }
 
     @Test
     void damagedSelectsMatch() {
@@ -68,12 +82,12 @@ class ActionCardResolveTextTest extends BaseTi4Test {
     void salvageCountsMatch() {
         for (int comm : new int[] {1, 2, 4}) {
             assertThat(en(player(Msg.of("ac.resolve.salvage.stole"))
-                            .with("count", Arg.count(comm))
+                            .with("count", comm)
                             .with("target", Arg.raw("<mentak>"))))
                     .isEqualTo("P" + " has stolen " + comm + " commodit" + (comm == 1 ? "y" : "ies") + " from "
                             + "<mentak>" + " with _Salvage_.");
             assertThat(en(player(Msg.of("ac.resolve.salvage.stolePublic"))
-                            .with("count", Arg.count(comm))
+                            .with("count", comm)
                             .with("target", Arg.raw("T"))))
                     .isEqualTo("P" + " has somehow managed to use _Salvage_ to steal " + comm + " commodit"
                             + (comm == 1 ? "y" : "ies") + " from " + "T" + ".");
@@ -147,7 +161,7 @@ class ActionCardResolveTextTest extends BaseTi4Test {
                 assertThat(en(player(Msg.of("ac.resolve.unstablePlanet.public"))
                                 .with("planet", Arg.raw("Mehar Xull"))
                                 .with("exhausted", didExhaust ? "yes" : "no")
-                                .with("count", Arg.count(amountToKill))
+                                .with("count", amountToKill)
                                 .with("target", Arg.raw("T"))))
                         .isEqualTo("P" + " has destabilised " + "Mehar Xull" + ", "
                                 + (didExhaust ? "exhausting it" : "which was already exhausted") + ", and "
@@ -178,7 +192,7 @@ class ActionCardResolveTextTest extends BaseTi4Test {
         for (int hits : new int[] {0, 1, 2}) {
             assertThat(en(player(Msg.of("ac.resolve.plague.actor"))
                             .with("planet", Arg.raw("Jord"))
-                            .with("count", Arg.count(hits))))
+                            .with("count", hits)))
                     .isEqualTo("P" + ", you _Plague_'d " + "Jord" + " and got " + StringHelper.pluralize(hits, "hit"));
         }
         for (boolean nice : new boolean[] {false, true}) {
@@ -212,9 +226,9 @@ class ActionCardResolveTextTest extends BaseTi4Test {
         for (int amount : new int[] {0, 1, 3}) {
             for (int hits : new int[] {0, 1, 2}) {
                 assertThat(en(player(Msg.of("ac.resolve.micrometeoroidStorm.target"))
-                                .with("fighters", Arg.count(amount))
+                                .with("fighters", amount)
                                 .with("system", Arg.raw("S"))
-                                .with("count", Arg.count(hits))))
+                                .with("count", hits)))
                         .isEqualTo("P" + ", your fighter" + (amount == 1 ? "" : "s") + " in " + "S"
                                 + " were hit by a storm and you lost " + StringHelper.pluralize(hits, "fighter")
                                 + ".");
@@ -222,14 +236,14 @@ class ActionCardResolveTextTest extends BaseTi4Test {
         }
         for (int count : new int[] {0, 1, 4}) {
             assertThat(en(player(Msg.of("ac.resolve.uprising.gainedTradeGoods"))
-                            .with("count", Arg.count(count))
+                            .with("count", count)
                             .with("old", Arg.raw("2"))
                             .with("new", Arg.raw(String.valueOf(2 + count)))))
                     .isEqualTo("P" + " gained " + StringHelper.pluralize(count, "trade good") + " (" + 2 + "->"
                             + (2 + count) + ").");
             for (boolean tied : new boolean[] {false, true}) {
                 assertThat(en(player(Msg.of("ac.resolve.miningInitiative.gained"))
-                                .with("count", Arg.count(count))
+                                .with("count", count)
                                 .with("old", Arg.raw("2"))
                                 .with("new", Arg.raw(String.valueOf(2 + count)))
                                 .with("planet", Arg.raw("mr"))
@@ -299,7 +313,7 @@ class ActionCardResolveTextTest extends BaseTi4Test {
     }
 
     private static Msg cripple(String key, int amount) {
-        return player(Msg.of(key)).with("planet", Arg.raw("Jord")).with("count", Arg.count(amount));
+        return player(Msg.of(key)).with("planet", Arg.raw("Jord")).with("count", amount);
     }
 
     private static Msg player(Msg msg) {

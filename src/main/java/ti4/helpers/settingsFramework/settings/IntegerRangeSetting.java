@@ -83,13 +83,13 @@ public class IntegerRangeSetting extends SettingInterface {
     }
 
     protected List<Button> buttons(String idPrefix) {
-        Button incLow = Buttons.green(idPrefix + "incLow" + id, control("setup.control.incMin"))
+        Button incLow = Buttons.green(idPrefix + "incLow" + id, control("setup.control.incMin.button"))
                 .withEmoji(emojiUp);
-        Button decLow = Buttons.red(idPrefix + "decLow" + id, control("setup.control.decMin"))
+        Button decLow = Buttons.red(idPrefix + "decLow" + id, control("setup.control.decMin.button"))
                 .withEmoji(emojiDown);
-        Button incHigh = Buttons.green(idPrefix + "incHigh" + id, control("setup.control.incMax"))
+        Button incHigh = Buttons.green(idPrefix + "incHigh" + id, control("setup.control.incMax.button"))
                 .withEmoji(emojiUp);
-        Button decHigh = Buttons.red(idPrefix + "decHigh" + id, control("setup.control.decMax"))
+        Button decHigh = Buttons.red(idPrefix + "decHigh" + id, control("setup.control.decMax.button"))
                 .withEmoji(emojiDown);
         List<Button> ls = new ArrayList<>();
         if (valLow < maxLow && valLow < valHigh) ls.add(incLow);

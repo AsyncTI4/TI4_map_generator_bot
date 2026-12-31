@@ -25,7 +25,7 @@ public final class StatisticsOptInOutService {
         statisticsOpIn.setPlayerDiscordId(event.getUser().getId());
         statisticsOpIn.setExcludeFromAsyncStats(true);
 
-        UltimateStatisticsWebsiteHelper.sendStatisticsOptIn(statisticsOpIn, event.getChannel());
+        UltimateStatisticsWebsiteHelper.sendStatisticsOptIn(statisticsOpIn, event.getChannel(), Lang.of(event, null));
     }
 
     public static void optIn(SlashCommandInteractionEvent event) {
@@ -39,7 +39,7 @@ public final class StatisticsOptInOutService {
         statisticsOpIn.setShowOpponents(getOption(event, "opponents"));
         statisticsOpIn.setShowGames(getOption(event, "games"));
 
-        UltimateStatisticsWebsiteHelper.sendStatisticsOptIn(statisticsOpIn, event.getChannel());
+        UltimateStatisticsWebsiteHelper.sendStatisticsOptIn(statisticsOpIn, event.getChannel(), Lang.of(event, null));
     }
 
     private static boolean getOption(SlashCommandInteractionEvent event, String optionName) {
@@ -99,14 +99,14 @@ public final class StatisticsOptInOutService {
 
         buttons.add(Buttons.blue(
                 "setOptInStats_acceptAll",
-                Msg.of("common.statisticsOptInOut.clickDisplayAllStats.button"),
+                Msg.of("stats.statisticsOptInOut.clickDisplayAllStats.button"),
                 Lang.of(game)));
         buttons.add(Buttons.red(
                 "setOptInStats_declineAll",
-                Msg.of("common.statisticsOptInOut.clickDisplayNoStats.button"),
+                Msg.of("stats.statisticsOptInOut.clickDisplayNoStats.button"),
                 Lang.of(game)));
         buttons.add(Buttons.gray(
-                "setOptInStats_some", Msg.of("common.statisticsOptInOut.clickSubmitDecisions.button"), Lang.of(game)));
+                "setOptInStats_some", Msg.of("stats.statisticsOptInOut.clickSubmitDecisions.button"), Lang.of(game)));
         return buttons;
     }
 
@@ -164,7 +164,7 @@ public final class StatisticsOptInOutService {
             statisticsOpIn.setShowGames("yes".equalsIgnoreCase(game.getStoredValue(key)));
         }
 
-        UltimateStatisticsWebsiteHelper.sendStatisticsOptIn(statisticsOpIn, player.getCardsInfoThread());
+        UltimateStatisticsWebsiteHelper.sendStatisticsOptIn(statisticsOpIn, player.getCardsInfoThread(), Lang.of(game));
 
         ButtonHelper.deleteMessage(event);
     }

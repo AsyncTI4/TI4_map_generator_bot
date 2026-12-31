@@ -14,6 +14,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.BreakthroughModel;
@@ -81,16 +82,21 @@ class SeizedResearchAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", there are no eligible _Seized Research_ options remaining for "
-                            + Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game) + ".");
+                    Msg.of("ac.seizedResearchAcd2.thereAreNoEligibleSeizedResearch")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .with(
+                                    "planet",
+                                    Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
+                            .build(game));
             return;
         }
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose how to resolve _Seized Research_ for "
-                        + Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game) + ".",
+                Msg.of("ac.seizedResearchAcd2.chooseHowToResolveSeizedResearch")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
+                        .build(game),
                 buttons);
     }
 
@@ -134,9 +140,10 @@ class SeizedResearchAcd2ButtonHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose which technology to research with _Seized Research_"
-                        + " from " + Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game)
-                        + ".",
+                Msg.of("ac.seizedResearchAcd2.chooseWhichTechnologyToResearchWith")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
+                        .build(game),
                 ListTechService.getTechButtons(techs, player, "free"));
     }
 

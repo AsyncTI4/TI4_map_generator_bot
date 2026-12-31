@@ -1,0 +1,95 @@
+{
+  "absol_arborec_infantry2": {
+    "name": "Воин Летани II"
+  },
+  "absol_arborec_mech": {
+    "name": "Летани Левиафан"
+  },
+  "absol_argent_destroyer2": {
+    "name": "Ударное Звено Альфа II"
+  },
+  "absol_cabal_spacedock2": {
+    "name": "Пространственный Разрыв II"
+  },
+  "absol_cabal_spacedock2Alt": {
+    "name": "Пространственный Разрыв II"
+  },
+  "absol_carrier2": {
+    "name": "Транспортник II"
+  },
+  "absol_cruiser2": {
+    "name": "Крейсер II"
+  },
+  "absol_destroyer2": {
+    "name": "Эсминец II"
+  },
+  "absol_dreadnought2": {
+    "name": "Дредноут II"
+  },
+  "absol_fighter2": {
+    "name": "Истребитель II"
+  },
+  "absol_infantry2": {
+    "name": "Пехота II"
+  },
+  "absol_keleres_mech": {
+    "name": "Омниопиар"
+  },
+  "absol_l1z1x_dreadnought2": {
+    "name": "Супер-Дредноут II"
+  },
+  "absol_mahact_infantry2": {
+    "name": "Алый Легионер II"
+  },
+  "absol_muaat_mech": {
+    "name": "Угольный Колосс"
+  },
+  "absol_muaat_warsun2": {
+    "name": "Прототип Солнца Войны II"
+  },
+  "absol_naalu_fighter2": {
+    "name": "Гибридный Истребитель II"
+  },
+  "absol_nomad_flagship2": {
+    "name": "Мемория II"
+  },
+  "absol_pds2": {
+    "name": "ПСО II"
+  },
+  "absol_saar_mech": {
+    "name": "Сборщик Зета"
+  },
+  "absol_saar_spacedock2": {
+    "name": "Летающая Фабрика II"
+  },
+  "absol_sardakk_dreadnought2": {
+    "name": "Экзотрирема II"
+  },
+  "absol_sol_carrier2": {
+    "name": "Улучшенный Транспортник II"
+  },
+  "absol_sol_infantry2": {
+    "name": "Спецназ II"
+  },
+  "absol_spacedock2": {
+    "name": "База II"
+  },
+  "absol_titans_cruiser2": {
+    "name": "Двигатель Сатурна II"
+  },
+  "absol_titans_pds2": {
+    "name": "Хель-Титан II"
+  },
+  "absol_warsun": {
+    "name": "Солнце Войны"
+  },
+  "absol_xxcha_mech": {
+    "name": "Индомитус"
+  },
+  "absol_yin_mech": {
+    "name": "Пепел Мойинь"
+  },
+  "absol_yssaril_mech": {
+    "name": "Лазутчик Чёрной Тени"
+  }
+}

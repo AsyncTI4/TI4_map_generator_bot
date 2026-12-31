@@ -3,9 +3,10 @@ package ti4.service.strategycard;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
-import ti4.model.Mapper;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import ti4.game.Game;
 import ti4.model.StrategyCardModel;
-import ti4.model.StrategyCardSetModel;
 import ti4.testUtils.BaseTi4Test;
 
 class StrategyCardThreadsTest extends BaseTi4Test {
@@ -19,36 +20,43 @@ class StrategyCardThreadsTest extends BaseTi4Test {
     };
 
     @Test
-    void threadNameKeepsTheExistingFormat() {
-        assertThat(StrategyCardThreads.threadName("pbd123", 4, "politics")).isEqualTo("pbd123-round-4-politics");
-        assertThat(StrategyCardThreads.roundPrefix("pbd123", 4)).isEqualTo("pbd123-round-4-");
-        assertThat(StrategyCardThreads.roundMarker(4)).isEqualTo("-round-4");
+    void namesThreadsInTheGamesLanguage() {
+        Game game = game("te", "en");
+        assertThat(StrategyCardThreads.threadName(game, "politics")).isEqualTo("pbd123-round-4-Politics");
+        assertThat(StrategyCardThreads.roundPrefix(game)).isEqualTo("pbd123-round-4-");
+
+        Game russian = game("te", "ru");
+        assertThat(StrategyCardThreads.threadName(russian, "politics")).isEqualTo("pbd123-раунд-4-Политика");
+        assertThat(StrategyCardThreads.roundPrefix(russian)).isEqualTo("pbd123-раунд-4-");
+        assertThat(StrategyCardThreads.isRoundThread("pbd123-раунд-4-Политика")).isTrue();
     }
 
-    @Test
-    void createdNameUsesTheEnglishModelName() {
-        StrategyCardModel model = new StrategyCardModel();
-        model.setName("Leadership");
-        assertThat(StrategyCardThreads.threadName("pbd123", 2, model)).isEqualTo("pbd123-round-2-Leadership");
+    // The creating side uses the model and the finding side an English key; they must agree.
+    @ParameterizedTest
+    @ValueSource(strings = {"en", "ru"})
+    void lookupKeysFindTheThreadsCreatedFromModels(String language) {
+        assertKeysMatch("pok", BASE_KEYS, language);
+        assertKeysMatch("te", BASE_KEYS, language);
+        assertKeysMatch("twilights_fall_sc", TWILIGHTS_FALL_KEYS, language);
     }
 
-    @Test
-    void lookupKeysFindTheThreadsCreatedFromModelNames() {
-        // The creating side uses the model name and the finding side an English key; they must agree.
-        assertKeysMatch("pok", BASE_KEYS);
-        assertKeysMatch("te", BASE_KEYS);
-        assertKeysMatch("twilights_fall_sc", TWILIGHTS_FALL_KEYS);
-    }
-
-    private static void assertKeysMatch(String setAlias, String[] keys) {
-        StrategyCardSetModel set = Mapper.getStrategyCardSets().get(setAlias);
-        assertThat(set).as(setAlias).isNotNull();
+    private static void assertKeysMatch(String setAlias, String[] keys, String language) {
+        Game game = game(setAlias, language);
         for (int initiative = 1; initiative <= 8; initiative++) {
             StrategyCardModel model =
-                    set.getStrategyCardModelByInitiative(initiative).orElseThrow();
-            assertThat(StrategyCardThreads.threadName("g", 1, model))
+                    game.getStrategyCardModelByInitiative(initiative).orElseThrow();
+            assertThat(StrategyCardThreads.threadName(game, model))
                     .as(setAlias + " " + initiative)
-                    .isEqualToIgnoringCase(StrategyCardThreads.threadName("g", 1, keys[initiative - 1]));
+                    .isEqualTo(StrategyCardThreads.threadName(game, keys[initiative - 1]));
         }
+    }
+
+    private static Game game(String setAlias, String language) {
+        Game game = new Game();
+        game.setName("pbd123");
+        game.setRound(4);
+        game.setStrategyCardSet(setAlias);
+        game.setLanguage(language);
+        return game;
     }
 }

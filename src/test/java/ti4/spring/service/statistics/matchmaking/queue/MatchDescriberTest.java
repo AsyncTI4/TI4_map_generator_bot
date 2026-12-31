@@ -29,6 +29,7 @@ class MatchDescriberTest {
 
     private static MatchedGame game(
             String expansion, String victoryPoints, String pace, List<String> restrictions, List<String> tiglRanks) {
-        return new MatchedGame(List.of(), List.of(), "6", victoryPoints, expansion, pace, restrictions, tiglRanks);
+        return new MatchedGame(
+                List.of(), List.of(), "6", victoryPoints, expansion, pace, restrictions, tiglRanks, MatchmakingPool.EN);
     }
 }

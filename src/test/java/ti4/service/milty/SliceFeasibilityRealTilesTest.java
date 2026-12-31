@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import ti4.game.Game;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.MapTemplateModel;
 import ti4.model.Mapper;
 import ti4.model.Source.ComponentSource;
@@ -46,16 +47,17 @@ class SliceFeasibilityRealTilesTest extends BaseTi4Test {
         spec.maxLegend = 3;
 
         assertThat(findImpossibility(draftManager, spec))
-                .contains("at most 2 legendary planets can end up in the slices, but the minimum is 3");
+                .contains("At most 2 legendary planets can end up in the slices, but the minimum is 3.");
     }
 
     private static Optional<String> findImpossibility(MiltyDraftManager draftManager, MiltyDraftSpec spec) {
         MapTemplateModel template = Mapper.getDefaultMapTemplateForPlayerCount(6);
         return SliceFeasibility.findImpossibility(
-                GenerateSlicesService.partitionIntoTiers(draftManager, template),
-                spec.numSlices,
-                GenerateSlicesService.requiredExtraWormholes(draftManager, spec),
-                spec);
+                        GenerateSlicesService.partitionIntoTiers(draftManager, template),
+                        spec.numSlices,
+                        GenerateSlicesService.requiredExtraWormholes(draftManager, spec),
+                        spec)
+                .map(reason -> reason.build(SupportedLanguage.EN));
     }
 
     private static MiltyDraftManager draftManagerFor(List<ComponentSource> sources) {

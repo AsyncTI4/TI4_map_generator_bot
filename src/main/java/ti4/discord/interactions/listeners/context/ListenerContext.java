@@ -21,6 +21,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -72,6 +73,7 @@ public abstract class ListenerContext {
                 || (componentID != null && componentID.contains("refreshViewOfSystem"))
                 || componentID.startsWith(PlayerAreaPreview.BUTTON_PREFIX)
                 || (AuctionFrankenDraftService.ACTION_PREFIX + ";showDrafted").equals(componentID)
+                || AuctionFrankenDraftService.REFRESH_BUTTON.equals(componentID)
                 || componentID.startsWith(CombatSideBetButtonIds.PREFIX)
                 || componentID.startsWith(CombatDoubleOrBustButtonIds.PREFIX)
                 || MegagameGmAccess.allowsSeatlessGm(game, event.getMember(), componentID)
@@ -101,8 +103,9 @@ public abstract class ListenerContext {
             }
 
             if (player == null && !allowsNonPlayerInteraction()) {
-                String message = event.getUser().getAsMention() + " "
-                        + Msg.of("common.interaction.outside").build(game);
+                String message = Msg.of("common.interaction.outside")
+                        .with("user", event.getUser().getAsMention())
+                        .build(game);
                 if (event instanceof IReplyCallback replyCallback) {
                     if (replyCallback.isAcknowledged()) {
                         replyCallback
@@ -184,7 +187,7 @@ public abstract class ListenerContext {
         boolean shouldAskPreference = prefersEphemeral == null;
         boolean sendEphemeral = prefersEphemeral == null || prefersEphemeral;
         String message = Msg.of("common.interaction.wrong")
-                .with("player", player.fogSafeEmoji())
+                .withPlayer(player, PlayerForm.FACTION_EMOJI)
                 .build(game);
         List<Button> buttons = Collections.emptyList();
         if (shouldAskPreference) {

@@ -19,8 +19,10 @@ import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.Storage;
 import ti4.logging.BotLogger;
+import ti4.logging.LogOrigin;
 import ti4.message.BacklogTimeouts;
 import ti4.service.fow.LoreService;
+import ti4.service.franken.AuctionFrankenDraftService;
 import ti4.service.megagame.MegagameTradablesPanel;
 import ti4.spring.websocket.GameWebStatePipeline;
 
@@ -175,7 +177,16 @@ public class GameManager {
         ManagedGameState managedGameState = ManagedGameState.of(undo);
         handleMissingMatchingManagedGame(undo, managedGameState);
         GameDatabaseSyncPipeline.queueSync(undo, managedGameState);
+        resendAuctionDraftPrompts(undo);
         return undo;
+    }
+
+    private static void resendAuctionDraftPrompts(Game undo) {
+        try {
+            AuctionFrankenDraftService.resendCurrentPrompts(undo);
+        } catch (RuntimeException e) {
+            BotLogger.error(new LogOrigin(undo), "Could not resend auction draft prompts after an undo", e);
+        }
     }
 
     private static void handleMissingMatchingManagedGame(Game game, ManagedGameState managedGameState) {

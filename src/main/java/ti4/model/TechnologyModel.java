@@ -276,9 +276,13 @@ public class TechnologyModel implements ModelInterface, EmbeddableModel {
         sb.append(techEmoji).append("_").append(techName).append("_").append(factionEmoji);
         sb.append(source.emoji());
         if (includeCardText) {
-            sb.append("\n> ").append(text.replace("\n", "\n> ")).append('\n');
+            sb.append("\n> ")
+                    .append(localizedText(language).replace("\n", "\n> "))
+                    .append('\n');
             if (notes != null) {
-                sb.append("> -# [").append(notes.replace("\n", "\n> -# ")).append("]\n");
+                sb.append("> -# [")
+                        .append(localizedNotes(language).replace("\n", "\n> -# "))
+                        .append("]\n");
             }
         }
         return sb.toString();
@@ -286,6 +290,14 @@ public class TechnologyModel implements ModelInterface, EmbeddableModel {
 
     public MessageEmbed getRepresentationEmbed() {
         return getRepresentationEmbed(false, false);
+    }
+
+    public String localizedText(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.TECHNOLOGY, alias, "text", text, language);
+    }
+
+    public String localizedNotes(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.TECHNOLOGY, alias, "notes", notes, language);
     }
 
     public String localizedName(SupportedLanguage language) {
@@ -319,9 +331,12 @@ public class TechnologyModel implements ModelInterface, EmbeddableModel {
                     .format("data_vocab.tech.requirements", Map.of("icons", getRequirementsEmoji()), language);
             description.append('*').append(requirements).append("*\n");
         }
-        description.append(text);
+        description.append(localizedText(language));
         if (notes != null) {
-            description.append("\n-# [").append(notes.replace("\n", "\n-# ")).append("]\n");
+            description
+                    .append("\n-# [")
+                    .append(localizedNotes(language).replace("\n", "\n-# "))
+                    .append("]\n");
         }
         eb.setDescription(description.toString());
 

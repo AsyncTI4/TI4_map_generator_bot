@@ -39,7 +39,7 @@ class CombatHandlersTextTest extends BaseTi4Test {
         assertThat(en(p("combat.retreat.chooseSystem"))).isEqualTo(P + ", please choose a system to move to.");
         assertThat(en(p("combat.retreat.noValidSystems"))).isEqualTo(P + ", there are no valid systems to retreat to.");
         assertThat(en(Msg.of("combat.retreat.riftUnits.button"))).isEqualTo("Rift Units");
-        assertThat(en(p("combat.retreat.riftBeforeRetreating")))
+        assertThat(en(p("common.applicableRiftRetreatingUnitsBeforeChoosing")))
                 .isEqualTo(
                         "## " + P
                                 + ", if applicable, use this button to rift retreating units __before__ choosing where to retreat. It needs to be before you actually select where to retreat.");
@@ -88,7 +88,7 @@ class CombatHandlersTextTest extends BaseTi4Test {
                         .with("system", Arg.raw(SYSTEM))))
                 .isEqualTo(T + " " + declinedAt + ".");
 
-        assertThat(en(Msg.of("combat.tempMod.nextRoll")))
+        assertThat(en(Msg.of("common.combatModifierAppliedNextTime")))
                 .isEqualTo("Combat modifier will be applied next time you push the combat roll button.");
         assertThat(en(p("combat.tempMod.supercharge")))
                 .isEqualTo(
@@ -109,19 +109,19 @@ class CombatHandlersTextTest extends BaseTi4Test {
     @Test
     void cancelAHitTextsMatch() {
         for (int h : COUNTS) {
-            assertThat(en(Msg.of("combat.hits.mayAutomaticallyAssignAfbCount").with("count", Arg.count(h))))
+            assertThat(en(Msg.of("combat.hits.mayAutomaticallyAssignAfbCount").with("count", h)))
                     .isEqualTo("You may automatically assign " + h + " ANTI-FIGHTER BARRAGE hit" + (h == 1 ? "" : "s")
                             + ".");
-            assertThat(en(p("combat.hits.mayAutomaticallyAssign").with("count", Arg.count(h))))
+            assertThat(en(p("combat.hits.mayAutomaticallyAssign").with("count", h)))
                     .isEqualTo(P + ", you may automatically assign " + (h == 1 ? "the hit" : "hits") + ".");
-            assertThat(en(p("combat.hits.mayAutoassign").with("count", Arg.count(h))))
+            assertThat(en(p("combat.hits.mayAutoassign").with("count", h)))
                     .isEqualTo(P + " you may autoassign " + h + " hit" + (h == 1 ? "" : "s") + ".");
-            assertThat(en(Msg.of("combat.hits.autoAssign.button").with("count", Arg.count(h))))
+            assertThat(en(Msg.of("combat.hits.autoAssign.button").with("count", h)))
                     .isEqualTo("Auto-assign Hit" + (h == 1 ? "" : "s"));
-            assertThat(en(Msg.of("combat.hits.manualAssign.button").with("count", Arg.count(h))))
+            assertThat(en(Msg.of("combat.hits.manualAssign.button").with("count", h)))
                     .isEqualTo("Manually Assign Hit" + (h == 1 ? "" : "s"));
         }
-        assertThat(en(Msg.of("combat.hits.cancel.button"))).isEqualTo("Cancel a Hit");
+        assertThat(en(Msg.of("common.cancelHit.button"))).isEqualTo("Cancel a Hit");
     }
 
     @Test

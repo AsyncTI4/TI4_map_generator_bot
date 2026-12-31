@@ -20,6 +20,10 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.regex.RegexService;
@@ -27,20 +31,16 @@ import ti4.service.regex.RegexService;
 @UtilityClass
 public class EidolonMaximumService {
 
-    private static final List<String> QUOTES = List.of(
-            "> Ready to form Voltron!",
-            "> Activate interlocks!",
-            "> Dyna-therms connected.",
-            "> Infra-cells up!",
-            "> Mega-thrusters are go!",
-            "> Let's go, Voltron Force!",
-            "> Form feet and legs!",
-            "> Form arms and body!",
-            "> And I'll form the head!");
-
-    private String eidolonRep(boolean includeCardText) {
-        return Mapper.getBreakthrough("naazbt").getRepresentation(includeCardText);
-    }
+    private static final List<Msg> QUOTES = List.of(
+            Msg.of("faction.eidolonMaximum.quote.ready"),
+            Msg.of("faction.eidolonMaximum.quote.interlocks"),
+            Msg.of("faction.eidolonMaximum.quote.dynatherms"),
+            Msg.of("faction.eidolonMaximum.quote.infracells"),
+            Msg.of("faction.eidolonMaximum.quote.megathrusters"),
+            Msg.of("faction.eidolonMaximum.quote.go"),
+            Msg.of("faction.eidolonMaximum.quote.legs"),
+            Msg.of("faction.eidolonMaximum.quote.arms"),
+            Msg.of("faction.eidolonMaximum.quote.head"));
 
     private boolean playerHasIdleMax(Player player) {
         return player.hasUnlockedBreakthrough("naazbt") && !player.hasActiveBreakthrough("naazbt");
@@ -71,13 +71,19 @@ public class EidolonMaximumService {
 
     private void sendFlipButtonsToCardsInfo(Player player, Tile tile, List<UnitHolder> unitHolders) {
         String tileRep = tile.getRepresentationForButtons(player.getGame(), player);
-        String msg = player.getRepresentation(true, false) + " you have 4 mechs in " + tileRep
-                + ". You can remove 3 of them to activate " + eidolonRep(true) + ".";
+        String msg = Msg.of("faction.eidolon.offer")
+                .withPlayer(player, PlayerForm.UNFOGGED_NO_PING)
+                .with("tile", tileRep)
+                .with("card", Mapper.getBreakthrough("naazbt").getRepresentation(true, Lang.of(player)))
+                .build(player);
         List<Button> buttons = new ArrayList<>();
         for (UnitHolder uh : unitHolders) {
             String id = "activateEidolonMaximum_" + tile.getPosition() + "_" + uh.getName();
-            String label = "Create In Space";
-            if (!"space".equals(uh.getName())) label = "Create On " + Helper.getPlanetName(uh.getName());
+            String label = Msg.of("faction.eidolon.space.button").build(player);
+            if (!"space".equals(uh.getName()))
+                label = Msg.of("faction.eidolon.planet.button")
+                        .with("planet", Helper.getPlanetName(uh.getName(), Lang.of(player)))
+                        .build(player);
             buttons.add(Buttons.green(id, label));
         }
         MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, buttons);
@@ -98,7 +104,7 @@ public class EidolonMaximumService {
                     .sum();
             if (mechs < 4) {
                 MessageHelper.sendEphemeralMessageToEventChannel(
-                        event, "There are no longer 4 mechs at this location.");
+                        event, Msg.of("faction.eidolon.unavailable").build(player));
                 ButtonHelper.deleteMessage(event);
                 return;
             }
@@ -115,15 +121,15 @@ public class EidolonMaximumService {
 
             BreakthroughCommandHelper.activateBreakthrough(event, player, "naazbt");
 
-            sendTimedQuoteSequence(player.getCorrectChannel(), 0);
+            sendTimedQuoteSequence(player.getCorrectChannel(), Lang.of(player), 0);
         });
         ButtonHelper.deleteMessage(event);
     }
 
-    private static void sendTimedQuoteSequence(MessageChannel channel, int index) {
+    private static void sendTimedQuoteSequence(MessageChannel channel, SupportedLanguage language, int index) {
         if (index >= QUOTES.size()) return;
 
-        channel.sendMessage(QUOTES.get(index))
-                .queueAfter(2, TimeUnit.SECONDS, _ -> sendTimedQuoteSequence(channel, index + 1));
+        channel.sendMessage(QUOTES.get(index).build(language))
+                .queueAfter(2, TimeUnit.SECONDS, _ -> sendTimedQuoteSequence(channel, language, index + 1));
     }
 }

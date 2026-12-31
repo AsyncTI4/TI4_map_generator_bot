@@ -20,7 +20,8 @@ class ShrapnelTurretsAcd2ButtonHandler {
         if (buttonID.contains("_")) {
             ButtonHelper.resolveCombatRoll(player, game, event, "combatRoll_" + buttonID.split("_")[1] + "_space_afb");
         } else {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("ac.effect.roll"), game);
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(), Msg.of("common.couldNotFindActiveSystemNeed"), game);
         }
         game.setStoredValue("ShrapnelTurretsFaction", "");
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);

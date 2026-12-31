@@ -82,7 +82,7 @@ public class VisionOfElepharHandler {
         if (deck.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    Msg.of("common.game.actionEmpty").build(game));
+                    Msg.of("homebrew.actionCardDeckEmpty").build(game));
             return;
         }
         List<MessageEmbed> embeds = topAndBottom(deck).stream()

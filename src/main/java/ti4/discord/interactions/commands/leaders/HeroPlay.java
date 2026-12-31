@@ -10,6 +10,7 @@ import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.leader.PlayHeroService;
@@ -36,7 +37,7 @@ class HeroPlay extends GameStateSubcommand {
         if (playerLeader == null) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.heroPlay.leaderCouldNotBeFound")
+                    Msg.of("leader.heroPlay.leaderCouldNotBeFound")
                             .with("leader", String.valueOf(leader))
                             .build(game));
             return;
@@ -45,16 +46,17 @@ class HeroPlay extends GameStateSubcommand {
         if (playerLeader.isLocked()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.heroPlay.leaderLockedUseCommandUnlock")
+                    Msg.of("leader.heroPlay.leaderLockedUseCommandUnlock")
                             .with("leader", String.valueOf(leader))
                             .build(game));
-            MessageHelper.sendMessageToEventChannel(event, Helper.getLeaderLockedRepresentation(playerLeader));
+            MessageHelper.sendMessageToEventChannel(
+                    event, Helper.getLeaderLockedRepresentation(playerLeader, Lang.of(game)));
             return;
         }
 
         if (!Constants.HERO.equals(playerLeader.getType())) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.notHero").build(game));
+                    event, Msg.of("leader.leaderNotHero").build(game));
             return;
         }
 

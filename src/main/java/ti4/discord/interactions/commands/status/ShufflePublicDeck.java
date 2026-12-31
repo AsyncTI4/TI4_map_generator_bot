@@ -4,7 +4,6 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
-import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -30,6 +29,6 @@ public class ShufflePublicDeck extends GameStateSubcommand {
         getGame().shuffleObjectiveDeck(stage);
 
         MessageHelper.sendMessageToEventChannel(
-                event, Msg.of("status.command.deckShuffled").with("stage", Arg.raw(String.valueOf(stage))), getGame());
+                event, Msg.of("status.command.deckShuffled").with("stage", stage), getGame());
     }
 }

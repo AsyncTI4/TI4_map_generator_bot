@@ -97,7 +97,7 @@ public class RevenantTechHandler {
         if (tile == null || !FoWHelper.playerHasActualShipsInSystem(player, tile)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("common.game.systemUnknown").build(game));
+                    Msg.of("homebrew.unableResolveSystem").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -106,9 +106,10 @@ public class RevenantTechHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation()
-                        + ", choose up to 2 units to produce in "
-                        + tile.getRepresentationForButtons(game, player) + " due to _Lazarus Pods_.",
+                Msg.of("homebrew.revenantTech.chooseUpTo2UnitsTo")
+                        .withPlayer(player)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game),
                 Helper.getPlaceUnitButtons(event, player, game, tile, "lazarusPods", "place"));
     }
 

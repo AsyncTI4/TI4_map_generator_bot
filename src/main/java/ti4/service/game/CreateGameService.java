@@ -3,14 +3,15 @@ package ti4.service.game;
 import java.awt.image.BufferedImage;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.Permission;
@@ -31,6 +32,7 @@ import net.dv8tion.jda.api.requests.restaction.ChannelAction;
 import net.dv8tion.jda.api.utils.FileUpload;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.Consumers;
+import ti4.discord.DiscordLanguageConstants;
 import ti4.discord.JdaService;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.commands.CommandHelper;
@@ -40,9 +42,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.persistence.GameManager;
 import ti4.helpers.ButtonHelper;
-import ti4.helpers.Constants;
 import ti4.helpers.Helper;
-import ti4.helpers.RandomHelper;
 import ti4.helpers.TIGLHelper;
 import ti4.helpers.ThreadArchiveHelper;
 import ti4.i18n.Lang;
@@ -86,6 +86,11 @@ public class CreateGameService {
 
     private static void reportNewGameCreated(Game game) {
         if (game == null) return;
+        if (DiscordLanguageConstants.RUSSIAN.supports(game)) {
+            DiscordLanguageConstants.RUSSIAN.reportGame(
+                    Msg.of("common.support.started").with("game", game.getName()));
+            return;
+        }
 
         TextChannel bothelperLoungeChannel =
                 JdaService.guildPrimary.getTextChannelsByName("staff-lounge", true).stream()
@@ -249,8 +254,8 @@ public class CreateGameService {
 
         // CREATE GAME
         Game newGame = rollback.game(createNewGame(gameName, gameOwner, language));
-        boolean isTiglGame = TiglSetupService.looksLikeTiglGame(gameFunName);
-        if (reportChannel instanceof ThreadChannel thread) {
+        boolean isTiglGame = language == SupportedLanguage.EN && TiglSetupService.looksLikeTiglGame(gameFunName);
+        if (language == SupportedLanguage.EN && reportChannel instanceof ThreadChannel thread) {
             isTiglGame = isTiglGame
                     || TiglSetupService.looksLikeTiglGame(thread.getName())
                     || CreateGameLaunchPostService.MAKING_TIGL_GAMES_CHANNEL.equals(
@@ -273,8 +278,8 @@ public class CreateGameService {
         gameFunName = gameFunName.replace(".", "");
         gameFunName = gameFunName.replace(":", "");
         String newChatChannelName = gameName + "-" + gameFunName;
-        String newActionsChannelName = gameName + Constants.ACTIONS_CHANNEL_SUFFIX;
-        String newBotThreadName = gameName + Constants.BOT_CHANNEL_SUFFIX;
+        String newActionsChannelName = ActionsChannelNames.forGame(gameName, language);
+        String newBotThreadName = GameThreadNames.botMap(gameName, language);
         long gameRoleID = role.getIdLong();
         long permission = Permission.PIN_MESSAGES.getRawValue() | Permission.VIEW_CHANNEL.getRawValue();
 
@@ -291,13 +296,19 @@ public class CreateGameService {
                 .addRolePermissionOverride(gameRoleID, permission, 0)
                 .complete());
         newGame.setMainChannelID(actionsChannel.getId());
+        newGame.setGuildID(guild.getId());
         List<Member> nonGameBothelpers = new ArrayList<>();
-        Role bothelperRole = DiscordRoleUtility.getRole("Bothelper", guild);
-        if (bothelperRole != null) {
-            for (Member botHelper : guild.getMembersWithRoles(bothelperRole)) {
+        Role bothelperRole = DiscordRoleUtility.getRole(
+                DiscordLanguageConstants.ENGLISH.names().helper(), guild);
+        Role languageHelper = LanguageHelperAccessService.helperNeedingAccess(guild, language);
+        for (Role helper : Stream.of(bothelperRole, languageHelper)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList()) {
+            for (Member botHelper : guild.getMembersWithRoles(helper)) {
                 boolean inGame =
                         members.stream().anyMatch(member -> member.getId().equals(botHelper.getId()));
-                if (!inGame) {
+                if (!inGame && !nonGameBothelpers.contains(botHelper)) {
                     nonGameBothelpers.add(botHelper);
                 }
             }
@@ -315,6 +326,11 @@ public class CreateGameService {
         long threadPermission = Permission.MANAGE_THREADS.getRawValue();
         TextChannelManager chatChannelManager = chatChannel.getManager();
         TextChannelManager actionsChannelManager = actionsChannel.getManager();
+        if (languageHelper != null) {
+            long view = Permission.VIEW_CHANNEL.getRawValue();
+            chatChannelManager.putRolePermissionOverride(languageHelper.getIdLong(), view, 0);
+            actionsChannelManager.putRolePermissionOverride(languageHelper.getIdLong(), view, 0);
+        }
         for (Member botHelper : nonGameBothelpers) {
             chatChannelManager =
                     chatChannelManager.putMemberPermissionOverride(botHelper.getIdLong(), threadPermission, 0);
@@ -361,7 +377,8 @@ public class CreateGameService {
 
         // AUTOCLOSE LAUNCH THREAD AFTER RUNNING COMMAND
         if (reportChannel instanceof ThreadChannel thread
-                && ("making-new-games".equals(thread.getParentChannel().getName())
+                && (DiscordLanguageConstants.RUSSIAN.isSignupForum(thread)
+                        || "making-new-games".equals(thread.getParentChannel().getName())
                         || "making-private-games"
                                 .equals(thread.getParentChannel().getName())
                         || "making-tigl-games".equals(thread.getParentChannel().getName())
@@ -497,7 +514,7 @@ public class CreateGameService {
         MessageHelper.sendMessageToChannelWithButtons(actionsChannel, expMsg, game, buttons);
     }
 
-    private static void introductionToBotMapUpdatesThread(Game game) {
+    static void introductionToBotMapUpdatesThread(Game game) {
         ThreadChannel botThread = game.getBotMapUpdatesThread();
         if (botThread == null) {
             return;
@@ -579,7 +596,7 @@ public class CreateGameService {
         }
 
         chatChannel
-                .createThreadChannel(Constants.NEW_PLAYER_THREAD_NAME)
+                .createThreadChannel(GameThreadNames.in(Lang.of(game)).newPlayers())
                 .setAutoArchiveDuration(ThreadChannel.AutoArchiveDuration.TIME_1_WEEK)
                 .queue(
                         introThread -> {
@@ -592,7 +609,9 @@ public class CreateGameService {
                                 String message = msg.toString();
                                 if (botThread != null) {
                                     message = message.replace("the bot-map-updates thread", botThread.getJumpUrl())
-                                            .replace("`#bot-map-updates`", botThread.getJumpUrl());
+                                            .replace(
+                                                    GameThreadNames.botMapMention(Lang.of(game)),
+                                                    botThread.getJumpUrl());
                                 }
                                 MessageHelper.sendMessageToChannel(introThread, message);
                                 BufferedImage colorsImage = ImageHelper.readScaled(
@@ -632,14 +651,14 @@ public class CreateGameService {
                     .with("server", guild.getName())
                     .with("url", Helper.getGuildInviteURL(guild, missingMembers.size() + 15))
                     .with("players", mentions);
-            MessageHelper.sendMessageToChannel(channel, invite, language, null);
+            MessageHelper.sendMessageToChannel(channel, invite, language);
             Msg msg2 = Msg.of("setup.invite.help");
             String findGameButtonId = gameName == null ? "pingGame" : "pingGame_" + gameName;
             Button findGameButton = Buttons.green(findGameButtonId, Msg.of("setup.invite.locate.button"), language);
             Button resendInvite =
                     Buttons.blue("resendInvite_" + guild.getId(), Msg.of("setup.invite.resend.button"), language);
             MessageHelper.sendMessageToChannelWithButtons(
-                    channel, msg2, language, null, List.of(findGameButton, resendInvite));
+                    channel, msg2, language, List.of(findGameButton, resendInvite));
         }
         return missingMembers;
     }
@@ -772,6 +791,10 @@ public class CreateGameService {
         return (1.0f * getChannelCountForNewCategory()) / (1.0f * getMaxGamesPerCategory());
     }
 
+    public static boolean hasRoomForGameAndCategory(Guild guild) {
+        return guild.getChannels().size() <= MAX_CHANNEL_COUNT - 3;
+    }
+
     private static boolean serverHasRoomForNewChannels(Guild guild) {
         int channelCount = guild.getChannels().size();
         int channelsCountRequiredForNewGame = 2;
@@ -839,13 +862,14 @@ public class CreateGameService {
             return categories.getFirst();
         }
 
-        return createGameCategory(guild, categoryName);
+        return hasRoomForGameAndCategory(guild) ? createGameCategory(guild, categoryName) : null;
     }
 
     public static Category createGameCategory(Guild guild, String categoryName) {
         EnumSet<Permission> allow = EnumSet.of(Permission.VIEW_CHANNEL);
         EnumSet<Permission> deny = EnumSet.of(Permission.VIEW_CHANNEL);
-        Role bothelperRole = DiscordRoleUtility.getRole("Bothelper", guild);
+        Role bothelperRole = DiscordRoleUtility.getRole(
+                DiscordLanguageConstants.ENGLISH.names().helper(), guild);
         Role spectatorRole = DiscordRoleUtility.getRole("Spectator", guild);
         Role everyoneRole = DiscordRoleUtility.getRole("@everyone", guild);
         ChannelAction<Category> createCategoryAction = guild.createCategory(categoryName);
@@ -870,7 +894,7 @@ public class CreateGameService {
     }
 
     public static boolean isLockedFromCreatingGames(GenericInteractionCreateEvent event) {
-        if (CommandHelper.hasRole(event, JdaService.bothelperRoles)) {
+        if (isExemptFromCreationLock(event)) {
             return false;
         }
 
@@ -878,7 +902,7 @@ public class CreateGameService {
     }
 
     public static void lockFromCreatingGames(GenericInteractionCreateEvent event) {
-        if (CommandHelper.hasRole(event, JdaService.bothelperRoles)) {
+        if (isExemptFromCreationLock(event)) {
             return;
         }
         var userSettings = UserSettingsManager.get(event.getUser().getId());
@@ -886,58 +910,13 @@ public class CreateGameService {
         UserSettingsManager.save(userSettings);
     }
 
+    private static boolean isExemptFromCreationLock(GenericInteractionCreateEvent event) {
+        return CommandHelper.hasRole(event, JdaService.bothelperRoles)
+                || DiscordLanguageConstants.RUSSIAN.canLaunch(event.getMember(), event.getChannel());
+    }
+
     public static boolean isGameCreationAllowed() {
         return GlobalSettings.getSetting(
                 GlobalSettings.ImplementedSettings.ALLOW_GAME_CREATION.toString(), Boolean.class, Boolean.TRUE);
-    }
-
-    public String autoGenerateGameName() {
-        // spotless:off
-        // if these words are changed, please replace them in place, to avoid disrupting the generation algorithm
-        // i.e. avoid deleting a word and putting a new word at the end, instead put the new word where the old word was
-        List<String> words = new ArrayList<>(Arrays.asList(
-            "Relativity", "Photon", "Crystalline", "Exoplanet", "Lunar", "Ecosystem", "Metastable", "Halogen",
-            "Fluorescence", "Helium", "Tachyon", "Jetpack", "Pluto", "Interstellar", "Cryptography", "Blueprint",
-            "Fission", "Disruptor", "Monolith", "Domino", "Doppelganger", "Freefall", "Zeta", "Hypocube",
-            "Levitation", "Chemical", "Biohazard", "Frequency", "Equinox", "Extrapolate", "Nanocarbon", "Cygnus",
-            "Labyrinth", "Zenith", "Acidic", "Oxygen", "Primordial", "Havoc", "Neutrino", "Vorpal",
-            "Solstice", "Qubit", "Cephalopod", "Vertebrate", "Magnetron", "Obelisk", "Yggdrasil", "Jargon",
-            "Compass", "Machination", "Incorporeal", "Electron", "Maglev", "Radiant", "Cosmology", "Tensor",
-            "Cryosleep", "Incandescent", "Eigenvector", "Atomizer", "Retina", "Dragonfly", "Nanotube",  "Mnemonic",
-            "Muon", "Convex", "Nulldrive", "Failsafe", "Equilibrium", "Abyss", "Hydra", "Friction",
-            "Equatorial", "Incursion", "Solenoid", "Illusion", "Inhibitor", "Sundial", "Microchip", "Krypton",
-            "Gravitational", "Entropy", "Taurus", "Hyperion", "Deuterium", "Voltage", "Viscosity", "Logarithm",
-            "Centrifuge", "Mercury", "Ioniser", "Parabola", "Starlight", "Hydrocarbon", "Precursor", "Scorpius",
-            "Covalent", "Paradox", "Chromosome", "Incognita", "Polarity", "Wintermute", "Imprint", "Overclock",
-            "Thermodynamics", "Zephyr", "Quadrant", "Cortex", "Luminance", "Irradiated", "Polymer", "Fluctuation",
-            "Cryogenics", "Pegasus", "Ferrocore", "Quaternary", "Ultrasonic", "Quasar", "Kinetic", "Chimera",
-            "Turbine", "Transduction", "Isotope", "Quicksilver", "Jovian", "Lateral", "Lithium", "Neurotoxin",
-            "Osmosis", "Thunderchild", "Piezoelectric", "Ablation", "Gigawatt", "Leviathan", "Moonstone", "Emerald",
-            "Toxicology", "Immaterial", "Disintegration", "Harmonics", "Android", "Constellation", "Parallax", "Cyborg",
-            "Tesseract", "Jupiter", "Volatile", "Moebius", "Uranium", "Phoenix", "Hardwired", "Uninhabitable",
-            "Phosphorus", "Horizon", "Oscillation", "Waveform", "Banshee", "Dissonance", "Omicron", "Xenobiology",
-            "Continuum", "Spacetime", "Eclipse", "Ultimatum", "Junkyard", "Inertia", "Hovercraft", "Symbiotic",
-            "Cellular", "Celestial", "Instability", "Decontamination", "Valence", "Diffusion", "Fractal", "Radioactive",
-            "Caduceus", "Quotient", "Atmosphere", "Apparatus", "Infosphere", "Juggernaut", "Pendulum", "Spectral",
-            "Harbinger", "Venus", "Lambda", "Alkaline", "Voyage", "Ozone", "Iota", "Synapse",
-            "Datastream", "Redshift", "Cerebral", "Fungi", "Wetware", "Dendrite", "Ziggurat", "Vermilion",
-            "Neptune", "Pathology", "Orthogonal", "Yesteryear", "Dinosaur", "Andromeda", "Catalyst", "Fabricator",
-            "Portal", "Molecular", "Encryption", "Hydrogen", "Theta", "Angstrom", "Epoch", "Digital",
-            "Sentinel", "Synchronisation", "Coriolis", "Comet", "Resonance", "Topography", "Gargoyle", "Forcefield",
-            "Citadel", "Hologram", "Circuitry", "Gemini", "Cyberspace", "Graphite", "Synthetic", "Trajectory",
-            "Nitrogen", "Odyssey", "Bioluminescence", "Lagrange", "Lightspeed", "Helix", "Photosynthesis", "Interface",
-            "Nanite", "Glacier", "Astrolabe", "Ultraviolet", "Enthalpy", "Observatory", "Solar", "Vacuum",
-            "Infrared", "Kaleidoscope", "Magnetosphere", "Gyroscope", "Diamond", "Optic", "Enzyme", "Causality"));
-        // extra words: "Waypoint", "Faraday", "Perihelion", "Penumbra", "Barycentric", "Helical", "Stoichiometry", "Mechatronic", "Cognitive", "Newtonian"
-        // avoid words that are similar to names of TI4 components (or parts thereof) e.g. "Quantum"
-        // also avoid words that are similar to existing words or the list e.g. "Cyberspace" -> Nullspace", "Subspace", "Hyperspace"
-        // spotless:on
-
-        return RandomHelper.current()
-                .ints(0, words.size())
-                .distinct()
-                .limit(3)
-                .mapToObj(words::get)
-                .collect(Collectors.joining("-"));
     }
 }

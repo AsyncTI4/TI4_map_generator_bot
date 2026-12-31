@@ -28,7 +28,8 @@ public enum SourceEmojis implements TI4Emoji {
     MiltyMod,
     StrategicAlliance,
     DeepReaches,
-    Theodisi;
+    Theodisi,
+    Restrategising;
 
     @Override
     public String toString() {

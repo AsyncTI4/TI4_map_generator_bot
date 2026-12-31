@@ -15,6 +15,8 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.ButtonHelperStats;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -41,7 +43,7 @@ class BountyAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("ac.effect.bountyTarget")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game),
                 buttons);
     }
@@ -70,7 +72,7 @@ class BountyAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("ac.effect.expensive")
-                            .with("player", p2.getRepresentationNoPing())
+                            .withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING)
                             .build(game));
             return;
         }
@@ -89,7 +91,7 @@ class BountyAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("ac.effect.bountyUnit")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game),
                 buttons);
     }
@@ -117,9 +119,9 @@ class BountyAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("ac.effect.captured")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("unit", unit)
-                        .with("target", p2.getRepresentationNoPing())
+                        .with("target", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING))
                         .build(game));
         ButtonHelperFactionSpecific.cabalEatsUnit(p2, game, player, 1, unit, event);
     }

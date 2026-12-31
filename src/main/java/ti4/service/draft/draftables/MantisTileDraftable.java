@@ -23,6 +23,7 @@ import ti4.helpers.settingsFramework.menus.DraftSystemSettings;
 import ti4.helpers.settingsFramework.menus.MantisTileDraftableSettings;
 import ti4.helpers.settingsFramework.menus.SettingsMenu;
 import ti4.helpers.settingsFramework.menus.SourceSettings;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.GameMessageType;
 import ti4.message.TaggedMessages;
@@ -37,6 +38,7 @@ import ti4.model.TileModel.TileBack;
 import ti4.service.draft.DraftButtonService;
 import ti4.service.draft.DraftChoice;
 import ti4.service.draft.DraftManager;
+import ti4.service.draft.DraftMessages;
 import ti4.service.draft.DraftTileManager;
 import ti4.service.draft.Draftable;
 import ti4.service.draft.DraftableType;
@@ -188,7 +190,7 @@ public class MantisTileDraftable extends Draftable {
             GenericInteractionCreateEvent event, DraftManager draftManager, String playerUserId, String commandKey) {
 
         if (commandKey == null) {
-            return "Error: Command key is missing.";
+            return Msg.of("setup.draft.problem.missingCommand").build(draftManager.getGame());
         }
 
         if (commandKey.startsWith(MantisMapBuildService.ACTION_PREFIX)) {
@@ -196,7 +198,7 @@ public class MantisTileDraftable extends Draftable {
             return MantisMapBuildService.handleAction(event, mapBuildContext, commandKey);
         }
 
-        return "Unknown command: " + commandKey;
+        return DraftMessages.unknownCommand(draftManager, commandKey);
     }
 
     @Override
@@ -210,7 +212,7 @@ public class MantisTileDraftable extends Draftable {
         MapTemplateModel mapTemplate =
                 game.getMapTemplateID() != null ? Mapper.getMapTemplate(game.getMapTemplateID()) : null;
         if (mapTemplate == null) {
-            return "Error: Could not find map template for game.";
+            return Msg.of("setup.draft.problem.noTemplate").build(game);
         }
 
         List<DraftChoice> playerPicks = draftManager.getPlayerPicks(playerUserId, TYPE);
@@ -229,22 +231,32 @@ public class MantisTileDraftable extends Draftable {
 
         DraftCategory choiceCategory = getItemCategory(choice.choiceKey());
         if (choiceCategory == null) {
-            return "Error: Could not find category for choice: " + choice.unformattedName() + " (" + choice.choiceKey()
-                    + ").";
+            return Msg.of("setup.mantisTile.noCategory")
+                    .with("tile", DraftMessages.tileName(game, choice))
+                    .with("choice", choice.choiceKey())
+                    .build(game);
         }
         if (choiceCategory == DraftCategory.BLUETILE) {
             if (bluePicked >= bpp) {
                 return DraftButtonService.USER_MISTAKE_PREFIX
-                        + "You have already picked the maximum number of blue tiles (" + bpp + ").";
+                        + Msg.of("setup.mantisTile.maxPicked")
+                                .with("color", "blue")
+                                .with("max", bpp)
+                                .build(game);
             }
         } else if (choiceCategory == DraftCategory.REDTILE) {
             if (redPicked >= rpp) {
                 return DraftButtonService.USER_MISTAKE_PREFIX
-                        + "You have already picked the maximum number of red tiles (" + rpp + ").";
+                        + Msg.of("setup.mantisTile.maxPicked")
+                                .with("color", "red")
+                                .with("max", rpp)
+                                .build(game);
             }
         } else {
-            return "Error: Choice " + choice.unformattedName() + " (" + choice.choiceKey()
-                    + ") is not a blue or red tile.";
+            return Msg.of("setup.mantisTile.notBlueOrRed")
+                    .with("tile", DraftMessages.tileName(game, choice))
+                    .with("choice", choice.choiceKey())
+                    .build(game);
         }
 
         return null;
@@ -264,25 +276,20 @@ public class MantisTileDraftable extends Draftable {
             return;
         }
 
-        StringBuilder summary = new StringBuilder(PICKED_TILES_PREFIX);
+        Game game = draftManager.getGame();
         List<DraftChoice> picks =
                 draftManager.getPlayerStates().get(playerUserId).getPicks(TYPE);
-        if (picks == null || picks.isEmpty()) {
-            summary.append("None");
-        } else {
-            List<String> pickNames = new ArrayList<>();
-            for (DraftChoice pick : picks) {
-                pickNames.add(pick.formattedName());
-            }
-            summary.append(String.join(", ", pickNames));
-        }
+        String summary = picks == null || picks.isEmpty()
+                ? Msg.of("setup.mantisTile.pickedNone").build(game)
+                : Msg.of("setup.mantisTile.picked")
+                        .with("tiles", String.join(", ", describePicks(game, picks)))
+                        .build(game);
 
         ThreadChannel cardsInfoChannel = player.getCardsInfoThread();
         if (cardsInfoChannel == null) {
             return; // Not sure this needs to be logged anywhere
         }
 
-        Game game = draftManager.getGame();
         Set<String> taggedIds = TaggedMessages.taggedIds(game.getName(), GameMessageType.MANTIS_TILE_PICKS);
         Consumer<Message> tagSummary =
                 msg -> TaggedMessages.tag(game, GameMessageType.MANTIS_TILE_PICKS, playerUserId, msg);
@@ -294,10 +301,19 @@ public class MantisTileDraftable extends Draftable {
                         .filter(TaggedMessages.taggedOr(taggedIds, MantisTileDraftable::isLegacyPickedTilesSummary))
                         .findFirst()
                         .ifPresentOrElse(
-                                msg -> msg.editMessage(summary.toString()).queue(tagSummary, BotLogger::catchRestError),
+                                msg -> msg.editMessage(summary).queue(tagSummary, BotLogger::catchRestError),
                                 () -> cardsInfoChannel
-                                        .sendMessage(summary.toString())
+                                        .sendMessage(summary)
                                         .queue(tagSummary, BotLogger::catchRestError)));
+    }
+
+    private List<String> describePicks(Game game, List<DraftChoice> picks) {
+        List<String> names = new ArrayList<>();
+        for (DraftChoice pick : picks) {
+            DraftItem tile = getDraftItem(pick.choiceKey());
+            names.add(tile == null ? pick.formattedName() : tile.getLongDescription(game));
+        }
+        return names;
     }
 
     private static boolean isLegacyPickedTilesSummary(Message message) {
@@ -394,61 +410,92 @@ public class MantisTileDraftable extends Draftable {
 
     @Override
     public String validateState(DraftManager draftManager) {
+        Game game = draftManager.getGame();
         Set<String> tileIDs = new HashSet<>();
         for (BlueTileDraftItem tile : blueTiles) {
             if (tile == null || tile.getItemId() == null || tile.getItemId().isEmpty()) {
-                return "One of the blue tiles is missing a tile ID.";
+                return Msg.of("setup.mantisTile.missingId").with("pile", "blue").build(game);
             }
             if (TileHelper.getTileById(tile.getItemId()) == null) {
-                return "Blue tile ID " + tile.getItemId() + " is not known as a tile.";
+                return Msg.of("setup.mantisTile.unknownId")
+                        .with("color", "blue")
+                        .with("tile", tile.getItemId())
+                        .build(game);
             }
             if (TileHelper.getTileById(tile.getItemId()).getTileBack() != TileBack.BLUE) {
-                return "Tile ID " + tile.getItemId() + " is not a blue tile.";
+                return Msg.of("setup.mantisTile.wrongColor")
+                        .with("color", "blue")
+                        .with("tile", tile.getItemId())
+                        .build(game);
             }
             if (tileIDs.contains(tile.getItemId())) {
-                return "Tile ID " + tile.getItemId() + " is duplicated in blue tiles.";
+                return Msg.of("setup.mantisTile.duplicateId")
+                        .with("color", "blue")
+                        .with("tile", tile.getItemId())
+                        .build(game);
             }
             tileIDs.add(tile.getItemId());
         }
         for (RedTileDraftItem tile : redTiles) {
             if (tile == null || tile.getItemId() == null || tile.getItemId().isEmpty()) {
-                return "One of the red tiles is missing a tile ID.";
+                return Msg.of("setup.mantisTile.missingId").with("pile", "red").build(game);
             }
             if (TileHelper.getTileById(tile.getItemId()) == null) {
-                return "Red tile ID " + tile.getItemId() + " is not known as a tile.";
+                return Msg.of("setup.mantisTile.unknownId")
+                        .with("color", "red")
+                        .with("tile", tile.getItemId())
+                        .build(game);
             }
             if (TileHelper.getTileById(tile.getItemId()).getTileBack() != TileBack.RED) {
-                return "Tile ID " + tile.getItemId() + " is not a red tile.";
+                return Msg.of("setup.mantisTile.wrongColor")
+                        .with("color", "red")
+                        .with("tile", tile.getItemId())
+                        .build(game);
             }
             if (tileIDs.contains(tile.getItemId())) {
-                return "Tile ID " + tile.getItemId() + " is duplicated in red tiles.";
+                return Msg.of("setup.mantisTile.duplicateId")
+                        .with("color", "red")
+                        .with("tile", tile.getItemId())
+                        .build(game);
             }
             tileIDs.add(tile.getItemId());
         }
         for (String tileID : discardedTileIDs) {
             if (tileID == null || tileID.isEmpty()) {
-                return "One of the discarded tiles is missing a tile ID.";
+                return Msg.of("setup.mantisTile.missingId")
+                        .with("pile", "discarded")
+                        .build(game);
             }
             if (!tileIDs.contains(tileID)) {
-                return "Discarded tile ID " + tileID + " is not found in blue or red tiles.";
+                return Msg.of("setup.mantisTile.notInPool")
+                        .with("pile", "discarded")
+                        .with("tile", tileID)
+                        .build(game);
             }
         }
         for (String tileID : mulliganTileIDs) {
             if (tileID == null || tileID.isEmpty()) {
-                return "One of the mulligan tiles is missing a tile ID.";
+                return Msg.of("setup.mantisTile.missingId")
+                        .with("pile", "mulligan")
+                        .build(game);
             }
             if (!tileIDs.contains(tileID)) {
-                return "Mulligan tile ID " + tileID + " is not found in blue or red tiles.";
+                return Msg.of("setup.mantisTile.notInPool")
+                        .with("pile", "mulligan")
+                        .with("tile", tileID)
+                        .build(game);
             }
         }
 
         String mapTemplateID = draftManager.getGame().getMapTemplateID();
         if (mapTemplateID == null) {
-            return "Map template ID is missing. Try `/map set_map_template`";
+            return Msg.of("setup.mantisTile.noTemplate").build(draftManager.getGame());
         }
         MapTemplateModel mapTemplate = Mapper.getMapTemplate(mapTemplateID);
         if (mapTemplate == null) {
-            return "Map template ID " + mapTemplateID + " is not valid.  Try `/map set_map_template`";
+            return Msg.of("setup.mantisTile.invalidTemplate")
+                    .with("template", mapTemplateID)
+                    .build(draftManager.getGame());
         }
         int bpp = getTotalBluePerPlayer(mapTemplate);
         int rpp = getTotalRedPerPlayer(mapTemplate);
@@ -458,7 +505,9 @@ public class MantisTileDraftable extends Draftable {
             String playerUserId = entry.getKey();
             Player player = draftManager.getGame().getPlayer(playerUserId);
             if (player == null) {
-                return "Could not find player with user ID " + playerUserId + ".";
+                return Msg.of("setup.mantisTile.noPlayer")
+                        .with("userId", playerUserId)
+                        .build(game);
             }
             PlayerDraftState pState = entry.getValue();
             List<DraftChoice> mantisPicks = pState.getPicks(TYPE);
@@ -475,17 +524,28 @@ public class MantisTileDraftable extends Draftable {
                 } else if (category == DraftCategory.REDTILE) {
                     redPicked++;
                 } else {
-                    return "Player " + player.getRepresentation() + " has an invalid tile choice: "
-                            + choice.unformattedName() + " (" + choice.choiceKey() + ").";
+                    return Msg.of("setup.mantisTile.invalidChoice")
+                            .withPlayer(player)
+                            .with("tile", DraftMessages.tileName(player.getGame(), choice))
+                            .with("choice", choice.choiceKey())
+                            .build(player);
                 }
             }
             if (bluePicked > bpp) {
-                return "Player " + player.getRepresentation() + " has picked too many blue tiles (" + bluePicked
-                        + " picked, max is " + bpp + ").";
+                return Msg.of("setup.mantisTile.tooMany")
+                        .withPlayer(player)
+                        .with("color", "blue")
+                        .with("picked", bluePicked)
+                        .with("max", bpp)
+                        .build(player);
             }
             if (redPicked > rpp) {
-                return "Player " + player.getRepresentation() + " has picked too many red tiles (" + redPicked
-                        + " picked, max is " + rpp + ").";
+                return Msg.of("setup.mantisTile.tooMany")
+                        .withPlayer(player)
+                        .with("color", "red")
+                        .with("picked", redPicked)
+                        .with("max", rpp)
+                        .build(player);
             }
         }
 
@@ -495,28 +555,28 @@ public class MantisTileDraftable extends Draftable {
     @Override
     public String applySetupMenuChoices(GenericInteractionCreateEvent event, SettingsMenu menu) {
         if (!(menu instanceof DraftSystemSettings draftSystemSettings)) {
-            return "Error: Could not find parent draft system settings.";
+            return DraftMessages.missingSettings(event);
         }
         Game game = draftSystemSettings.getGame();
         if (game == null) {
-            return "Error: Could not find game instance.";
+            return DraftMessages.missingGame(event);
         }
 
         SourceSettings sourceSettings = draftSystemSettings.getSourceSettings();
         if (sourceSettings == null) {
-            return "Error: Could not find source settings.";
+            return Msg.of("setup.draft.problem.noSources").build(game);
         }
 
         MantisTileDraftableSettings mantisSettings = draftSystemSettings.getMantisTileSettings();
         if (mantisSettings == null) {
-            return "Error: Could not find Mantis tile draftable settings.";
+            return Msg.of("setup.draft.problem.noMantisSettings").build(game);
         }
 
         MapTemplateModel mapTemplate = mantisSettings.getMapTemplate().getValue();
         if (mapTemplate == null) {
             mapTemplate = game.getMapTemplateID() != null ? Mapper.getMapTemplate(game.getMapTemplateID()) : null;
             if (mapTemplate == null) {
-                return "Error: Could not find map template for game.";
+                return Msg.of("setup.draft.problem.noTemplate").build(game);
             }
         }
 
@@ -549,8 +609,11 @@ public class MantisTileDraftable extends Draftable {
         List<DraftItem> selectedBlueTiles =
                 blueTileItems.stream().limit(totalBluesNeeded).toList();
         if (selectedBlueTiles.size() < totalBluesNeeded) {
-            return "Error: Could only find " + selectedBlueTiles.size() + " blue tiles to add, needed "
-                    + totalBluesNeeded + ".";
+            return Msg.of("setup.mantisTile.fewFound")
+                    .with("color", "blue")
+                    .with("found", selectedBlueTiles.size())
+                    .with("needed", totalBluesNeeded)
+                    .build(game);
         }
         blueTiles.addAll(
                 selectedBlueTiles.stream().map(item -> (BlueTileDraftItem) item).toList());
@@ -564,8 +627,11 @@ public class MantisTileDraftable extends Draftable {
         List<DraftItem> selectedRedTiles =
                 redTileItems.stream().limit(totalRedsNeeded).toList();
         if (selectedRedTiles.size() < totalRedsNeeded) {
-            return "Error: Could only find " + selectedRedTiles.size() + " red tiles to add, needed " + totalRedsNeeded
-                    + ".";
+            return Msg.of("setup.mantisTile.fewFound")
+                    .with("color", "red")
+                    .with("found", selectedRedTiles.size())
+                    .with("needed", totalRedsNeeded)
+                    .build(game);
         }
         redTiles.addAll(
                 selectedRedTiles.stream().map(item -> (RedTileDraftItem) item).toList());
@@ -577,11 +643,13 @@ public class MantisTileDraftable extends Draftable {
     public String whatsStoppingDraftEnd(DraftManager draftManager) {
         String mapTemplateID = draftManager.getGame().getMapTemplateID();
         if (mapTemplateID == null) {
-            return "Map template ID is missing. Try `/map set_map_template`";
+            return Msg.of("setup.mantisTile.noTemplate").build(draftManager.getGame());
         }
         MapTemplateModel mapTemplate = Mapper.getMapTemplate(mapTemplateID);
         if (mapTemplate == null) {
-            return "Map template ID " + mapTemplateID + " is not valid.  Try `/map set_map_template`";
+            return Msg.of("setup.mantisTile.invalidTemplate")
+                    .with("template", mapTemplateID)
+                    .build(draftManager.getGame());
         }
         int bpp = getTotalBluePerPlayer(mapTemplate);
         int rpp = getTotalRedPerPlayer(mapTemplate);
@@ -593,7 +661,7 @@ public class MantisTileDraftable extends Draftable {
             PlayerDraftState pState = entry.getValue();
             List<DraftChoice> mantisPicks = pState.getPicks(TYPE);
             if (mantisPicks == null) {
-                return "Player " + player.getRepresentation() + " has not picked any tiles.";
+                return Msg.of("setup.mantisTile.nonePicked").withPlayer(player).build(player);
             }
             int bluePicked = 0;
             int redPicked = 0;
@@ -604,17 +672,28 @@ public class MantisTileDraftable extends Draftable {
                 } else if (category == DraftCategory.REDTILE) {
                     redPicked++;
                 } else {
-                    return "Player " + player.getRepresentation() + " has an invalid tile choice: "
-                            + choice.unformattedName() + " (" + choice.choiceKey() + ").";
+                    return Msg.of("setup.mantisTile.invalidChoice")
+                            .withPlayer(player)
+                            .with("tile", DraftMessages.tileName(player.getGame(), choice))
+                            .with("choice", choice.choiceKey())
+                            .build(player);
                 }
             }
             if (bluePicked < bpp) {
-                return "Player " + player.getRepresentation() + " needs to pick more blue tiles (" + bluePicked
-                        + " picked, out of " + bpp + ").";
+                return Msg.of("setup.mantisTile.needMore")
+                        .withPlayer(player)
+                        .with("color", "blue")
+                        .with("picked", bluePicked)
+                        .with("max", bpp)
+                        .build(player);
             }
             if (redPicked < rpp) {
-                return "Player " + player.getRepresentation() + " needs to pick more red tiles (" + redPicked
-                        + " picked, out of " + rpp + ").";
+                return Msg.of("setup.mantisTile.needMore")
+                        .withPlayer(player)
+                        .with("color", "red")
+                        .with("picked", redPicked)
+                        .with("max", rpp)
+                        .build(player);
             }
         }
 
@@ -637,7 +716,7 @@ public class MantisTileDraftable extends Draftable {
         String mapTemplateID = game.getMapTemplateID();
         MapTemplateModel mapTemplate = mapTemplateID != null ? Mapper.getMapTemplate(mapTemplateID) : null;
         if (mapTemplate == null) {
-            return "Map template ID is missing or invalid. Try `/map set_map_template`";
+            return Msg.of("setup.mantisTile.noValidTemplate").build(game);
         }
 
         for (MapTemplateTile templateTile : mapTemplate.getTemplateTiles()) {
@@ -652,8 +731,9 @@ public class MantisTileDraftable extends Draftable {
             String tilePosition = templateTile.getPos();
             Tile tile = game.getTileMap().get(tilePosition);
             if (tile == null || TileHelper.isDraftTile(tile.getTileModel())) {
-                return "Map template position " + tilePosition
-                        + " needs a tile placed on it. If the map build gets stuck, try `/draft mantis_tile start_building` OR `/map add_tile` to do it manually.";
+                return Msg.of("setup.mantisTile.emptyPosition")
+                        .with("position", tilePosition)
+                        .build(game);
             }
         }
 

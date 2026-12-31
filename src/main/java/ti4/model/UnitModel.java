@@ -9,6 +9,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.Data;
 import net.dv8tion.jda.api.EmbedBuilder;
@@ -32,6 +33,7 @@ import ti4.service.emoji.MiscEmojis;
 import ti4.service.emoji.PlanetEmojis;
 import ti4.service.emoji.TI4Emoji;
 import ti4.service.emoji.TechEmojis;
+import ti4.service.unit.UnitMessages;
 
 @Data
 public class UnitModel implements ModelInterface, EmbeddableModel {
@@ -171,11 +173,13 @@ public class UnitModel implements ModelInterface, EmbeddableModel {
     }
 
     public String getUnitRepresentation() {
-        String unitString = getUnitEmoji() + " " + name + getFactionEmoji();
-        if (getAbility().isPresent()) {
-            unitString += ": " + getAbility().get();
-        }
-        return unitString;
+        return getUnitRepresentation(SupportedLanguage.EN);
+    }
+
+    public String getUnitRepresentation(SupportedLanguage language) {
+        String unitString = getUnitEmoji() + " " + localizedName(language) + getFactionEmoji();
+        String description = Mapper.getLocalizedText().field(ModelType.UNIT, id, "ability", ability, language);
+        return description == null ? unitString : unitString + ": " + description;
     }
 
     @JsonIgnore
@@ -183,6 +187,15 @@ public class UnitModel implements ModelInterface, EmbeddableModel {
         StringBuilder sb = new StringBuilder(getStatsText());
         if (getAbility().isPresent()) sb.append(getAbility().get()).append(' ');
         return sb.toString();
+    }
+
+    public String getRulesText(SupportedLanguage language) {
+        if (language.isEnglish()) return getRulesText();
+        String stats = (getValuesText(language) + getDiceText(language) + getOtherText(language))
+                .strip()
+                .replace("\n", ", ");
+        String description = Mapper.getLocalizedText().field(ModelType.UNIT, id, "ability", ability, language);
+        return Stream.of(stats, description).filter(StringUtils::isNotBlank).collect(Collectors.joining(". "));
     }
 
     @JsonIgnore
@@ -274,14 +287,15 @@ public class UnitModel implements ModelInterface, EmbeddableModel {
         if (!dice.isEmpty()) eb.addField(Msg.of("common.embed.rolls").build(language), dice, true);
         String other = getOtherText(language);
         if (!other.isEmpty()) eb.addField(Msg.of("common.embed.traits").build(language), other, true);
+        String ability = Mapper.getLocalizedText().field(ModelType.UNIT, id, "ability", this.ability, language);
+        String notes = localizedNotes(language);
         if (notes != null) {
             eb.addField(
                     Msg.of("common.embed.ability").build(language),
-                    getAbility().orElse("") + "\n-# [" + notes + "]",
+                    StringUtils.defaultString(ability) + "\n-# [" + notes + "]",
                     false);
-        } else if (getAbility().isPresent()) {
-            eb.addField(
-                    Msg.of("common.embed.ability").build(language), getAbility().get(), false);
+        } else if (ability != null) {
+            eb.addField(Msg.of("common.embed.ability").build(language), ability, false);
         }
         if (getUnlock().isPresent())
             eb.addField(
@@ -298,14 +312,27 @@ public class UnitModel implements ModelInterface, EmbeddableModel {
         return eb.build();
     }
 
+    public String localizedNotes(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.UNIT, id, "notes", notes, language);
+    }
+
+    public String localizedName(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.UNIT, id, "name", name, language);
+    }
+
     public String getNameRepresentation() {
         return getNameRepresentation(null);
     }
 
     public String getNameRepresentation(UnitState state) {
-        String name = this.name == null ? "" : this.name;
-        String stateStr =
-                (state == null || state == UnitState.none) ? "" : (state.stateEmoji() + " " + state.humanDescr());
+        return getNameRepresentation(state, SupportedLanguage.EN);
+    }
+
+    public String getNameRepresentation(UnitState state, SupportedLanguage language) {
+        String name = this.name == null ? "" : localizedName(language);
+        String stateStr = (state == null || state == UnitState.none)
+                ? ""
+                : (state.stateEmoji() + " " + UnitMessages.state(state).build(language));
         return stateStr + " " + getFactionEmoji() + " " + getUnitEmoji() + " _" + name + "_ " + getSourceEmoji();
     }
 

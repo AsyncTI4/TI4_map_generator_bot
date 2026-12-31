@@ -16,6 +16,8 @@ import ti4.helpers.Constants;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Arg;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -39,11 +41,12 @@ public class RoundOneService {
             game.resetRelics();
             game.setThundersEdge(false);
             game.setStrategyCardSet("pok");
-            game.validateAndSetActionCardDeck(event, Mapper.getDeck("action_cards_pok"));
+            game.validateAndSetActionCardDeck(event, Mapper.getDeck(pokOnlyActionCardDeckAlias(game)));
         } else if (!game.isThundersEdge() && !game.isTwilightsFallMode() && !game.isBaseGameMode()) {
+            switchToPokOnlyRelics(game);
             game.removeRelicFromGame("quantumcore");
             game.removeRelicFromGame("thesilverflame");
-            game.validateAndSetActionCardDeck(event, Mapper.getDeck("action_cards_pok"));
+            game.validateAndSetActionCardDeck(event, Mapper.getDeck(pokOnlyActionCardDeckAlias(game)));
         }
         RoundOneFactionReferences.send(game);
         if (game.isSecretsOnlyMode()) {
@@ -74,11 +77,11 @@ public class RoundOneService {
         }
         CulturalExchangeProgramService.exchangeLeaders(game);
         List<Button> buttons = new ArrayList<>();
-        String message = "Reveal Objectives and Start Strategy Phase";
-        if (!game.getStoredValue("needsInauguralSplice").isEmpty()) {
-            message = "Reveal Objectives and Start Inaugural Splice";
-        }
-        buttons.add(Buttons.green("startOfGameObjReveal", message));
+        Msg label = Msg.of("setup.roundOne.reveal.button")
+                .with(
+                        "splice",
+                        Arg.yesNo(!game.getStoredValue("needsInauguralSplice").isEmpty()));
+        buttons.add(Buttons.green("startOfGameObjReveal", label, Lang.of(game)));
 
         MessageHelper.sendMessageToChannelWithButtons(
                 game.getMainGameChannel(),
@@ -118,8 +121,12 @@ public class RoundOneService {
                                 for (Planet planet : tile.getPlanetUnitHolders()) {
                                     buttons.add(Buttons.green(
                                             "addShrine_" + planet.getName() + "_" + shrine,
-                                            Helper.getPlanetRepresentation(planet.getName(), game) + " In Tile "
-                                                    + tile.getRepresentationForButtons(game, target)));
+                                            Msg.of("game.roundOne.inTile.button")
+                                                    .with(
+                                                            "planet",
+                                                            Helper.getPlanetRepresentation(planet.getName(), game))
+                                                    .with("system", tile.getRepresentationForButtons(game, target))
+                                                    .build(game)));
                                 }
                             }
                         }
@@ -132,8 +139,12 @@ public class RoundOneService {
                                 for (Planet planet : tile.getPlanetUnitHolders()) {
                                     buttons.add(Buttons.green(
                                             "addShrine_" + planet.getName() + "_" + shrine,
-                                            Helper.getPlanetRepresentation(planet.getName(), game) + " In Tile "
-                                                    + tile.getRepresentationForButtons(game, target)));
+                                            Msg.of("game.roundOne.inTile.button")
+                                                    .with(
+                                                            "planet",
+                                                            Helper.getPlanetRepresentation(planet.getName(), game))
+                                                    .with("system", tile.getRepresentationForButtons(game, target))
+                                                    .build(game)));
                                 }
                             }
                         }
@@ -149,10 +160,19 @@ public class RoundOneService {
         }
     }
 
-    private static String getTeActionCardDeckAlias(Game game) {
-        if (!game.isAcd2()) {
-            return game.isProphecyOfKings() ? "action_cards_te" : "action_cards_basete";
-        }
-        return game.isProphecyOfKings() ? "action_deck_2_pok_te" : "action_deck_2_te";
+    private static void switchToPokOnlyRelics(Game game) {
+        if (!"relics_pok_te".equals(game.getRelicDeckID())) return;
+
+        List<String> thundersEdgeOnlyRelics =
+                new ArrayList<>(Mapper.getDeck("relics_pok_te").getNewDeck());
+        thundersEdgeOnlyRelics.removeAll(Mapper.getDeck("relics_pok").getNewDeck());
+        thundersEdgeOnlyRelics.forEach(game::removeRelicFromGame);
+        game.setRelicDeckID("relics_pok");
+    }
+
+    private static String pokOnlyActionCardDeckAlias(Game game) {
+        return game.isAcd2()
+                ? ActionCardDeckAliases.actionDeck2(true, false)
+                : ActionCardDeckAliases.standard(true, false);
     }
 }

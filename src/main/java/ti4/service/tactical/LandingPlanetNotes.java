@@ -8,6 +8,8 @@ import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
+import ti4.i18n.SupportedLanguage;
 import ti4.model.PlanetModel;
 import ti4.service.emoji.ExploreEmojis;
 import ti4.service.emoji.MiscEmojis;
@@ -28,12 +30,16 @@ public final class LandingPlanetNotes {
                 .anyMatch(scorers -> !scorers.contains(player.getUserID()));
         return tile.getPlanetUnitHolders().stream()
                 .filter(planet -> !isDemilitarized(planet))
-                .map(planet -> forPlanet(planet, showAttachments))
+                .map(planet -> forPlanet(planet, showAttachments, Lang.of(game)))
                 .collect(Collectors.joining());
     }
 
     static String forPlanet(Planet planet, boolean showAttachments) {
-        return "\n-# " + displayName(planet) + " "
+        return forPlanet(planet, showAttachments, SupportedLanguage.EN);
+    }
+
+    static String forPlanet(Planet planet, boolean showAttachments, SupportedLanguage language) {
+        return "\n-# " + displayName(planet, language) + " "
                 + MiscEmojis.getResourceEmoji(planet.getResources())
                 + MiscEmojis.getInfluenceEmoji(planet.getInfluence())
                 + (planet.isLegendary() ? MiscEmojis.LegendaryPlanet.toString() : "")
@@ -46,9 +52,9 @@ public final class LandingPlanetNotes {
         return planet.getTokenList().stream().anyMatch(token -> token.contains(Constants.DMZ_LARGE));
     }
 
-    private static String displayName(Planet planet) {
+    private static String displayName(Planet planet, SupportedLanguage language) {
         PlanetModel model = planet.getPlanetModel();
-        return model == null ? planet.getName() : model.getNameNullSafe();
+        return model == null ? planet.getName() : model.localizedNameNullSafe(language);
     }
 
     private static String traitEmojis(Planet planet) {

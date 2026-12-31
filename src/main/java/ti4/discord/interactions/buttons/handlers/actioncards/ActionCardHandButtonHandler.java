@@ -51,9 +51,10 @@ class ActionCardHandButtonHandler {
                 StringUtils.removeEnd(buttonID.replace("getACFrom_", ""), TeHelperActionCards.LIE_IN_WAIT_SUFFIX);
         Player victim = game.getPlayerFromColorOrFaction(faction);
         if (victim == null || XinTechHandler.hasAstromanticCloakSteel(victim)) {
-            Msg cannotTake = withPlayer(Msg.of("ac.steal.cannotForciblyTake"), player, PlayerForm.REPRESENTATION)
-                    .with("known", victim == null ? "no" : "yes")
-                    .with("victim", Arg.raw(victim == null ? "" : victim.getRepresentationNoPing()));
+            Msg cannotTake = Msg.of("ac.steal.cannotForciblyTake")
+                    .withPlayer(player)
+                    .with("known", Arg.yesNo(victim != null))
+                    .with("victim", victim == null ? "" : victim.getRepresentationNoPing());
             MessageHelper.sendMessageToCorrectChannel(player, cannotTake);
             ButtonHelper.deleteMessage(event);
             return;
@@ -63,9 +64,8 @@ class ActionCardHandButtonHandler {
         ActionCardHelper.showAll(victim, player, game);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                withPlayer(Msg.of("ac.steal.chooseCard"), player, PlayerForm.UNFOGGED),
+                Msg.of("ac.steal.chooseCard").withPlayer(player, PlayerForm.UNFOGGED),
                 Lang.of(player),
-                game,
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -73,7 +73,7 @@ class ActionCardHandButtonHandler {
     @ButtonHandler(value = "checkCombatACs", save = false)
     static void checkCombatACs(ButtonInteractionEvent event, Player player) {
         SupportedLanguage lang = Lang.of(event, player.getGame());
-        String secretScoreMsg = text(Msg.of("ac.hand.chooseCardToPlay"), lang, player.getGame());
+        String secretScoreMsg = Msg.of("ac.hand.chooseCardToPlay").build(lang);
         List<Button> acButtons = ActionCardHelper.getCombatActionCardButtons(player);
         if (!acButtons.isEmpty()) {
             MessageHelper.sendMessageToEventChannelWithEphemeralButtons(event, secretScoreMsg, acButtons);
@@ -93,14 +93,14 @@ class ActionCardHandButtonHandler {
             MessageHelper.sendMessageToChannel(
                     receiver == null ? event.getMessageChannel() : receiver.getCorrectChannel(),
                     (game.isFowMode() ? Msg.of("ac.steal.hiddenProtection") : Msg.of("ac.steal.steelProtection"))
-                            .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING)),
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING),
                     game);
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (receiver == null || !player.getActionCards().containsValue(acIndex)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("ac.give.couldNotResolve"), Lang.forCorrectChannel(player), game);
+                    event.getMessageChannel(), Msg.of("ac.give.couldNotResolve"), Lang.of(player));
             return;
         }
         String acID = null;
@@ -113,7 +113,8 @@ class ActionCardHandButtonHandler {
                 player, receiver, KnownCardType.ACTION_CARD, KnownCardsService.actionCardName(acID));
         MessageHelper.sendMessageToChannel(
                 game.getMainGameChannel(),
-                withPlayer(Msg.of("ac.give.gave"), player, PlayerForm.REPRESENTATION_NO_PING)
+                Msg.of("ac.give.gave")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
                         .with("receiver", Arg.player(receiver, PlayerForm.REPRESENTATION_NO_PING)),
                 game);
         ActionCardHelper.sendActionCardInfo(game, player);
@@ -162,7 +163,7 @@ class ActionCardHandButtonHandler {
 
         if (channel == null) {
             event.getChannel()
-                    .sendMessage(Msg.of("ac.effect.noChannel").build(game))
+                    .sendMessage(Msg.of("common.couldNotFindChannelPlayCard").build(game))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
@@ -178,14 +179,15 @@ class ActionCardHandButtonHandler {
             boolean removed = game.discardActionCard(player.getUserID(), Integer.parseInt(acIndex));
             if (!removed) {
                 MessageHelper.sendMessageToChannel(
-                        event.getChannel(), Msg.of("ac.errors.noSuchIdRetry"), Lang.forCorrectChannel(player), game);
+                        event.getChannel(), Msg.of("ac.errors.noSuchIdRetry"), Lang.of(player));
                 return;
             }
-            Msg discarded = withPlayer(Msg.of("ac.discard.discarded"), player, PlayerForm.REPRESENTATION)
-                    .with("card", Arg.raw(Mapper.getActionCard(acID).getName()))
-                    .with("representation", Arg.raw(Mapper.getActionCard(acID).getRepresentation(game)));
+            Msg discarded = Msg.of("ac.discard.discarded")
+                    .withPlayer(player)
+                    .with("card", Mapper.getActionCard(acID).localizedName(Lang.of(game)))
+                    .with("representation", Mapper.getActionCard(acID).getRepresentation(game));
             MessageChannel channel2 = game.isFowMode() ? player.getPrivateChannel() : game.getMainGameChannel();
-            MessageHelper.sendMessageToChannel(channel2, discarded, Lang.forCorrectChannel(player), game);
+            MessageHelper.sendMessageToChannel(channel2, discarded, Lang.of(player));
             ActionCardHelper.sendActionCardInfo(game, player);
             if (arvaxiCommander) {
                 CommanderUnlockCheckService.checkPlayer(player, "arvaxi");
@@ -194,12 +196,12 @@ class ActionCardHandButtonHandler {
                 if (player.hasUnit("yssaril_mech")
                         && !ButtonHelper.isLawInPlay(game, "articles_war")
                         && ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "mech", true) < 4) {
-                    SupportedLanguage lang = Lang.forCorrectChannel(player);
+                    SupportedLanguage lang = Lang.of(player);
                     List<Button> buttons = new ArrayList<>(
                             Helper.getPlanetPlaceUnitButtons(player, game, "mech", "placeOneNDone_skipbuild"));
-                    buttons.add(Buttons.red("deleteButtons", Msg.of("ac.discard.yssarilMech.decline.button"), lang));
+                    buttons.add(Buttons.red("deleteButtons", Msg.of("common.declineDropMech.button"), lang));
                     MessageHelper.sendMessageToChannelWithButtons(
-                            channel2, Msg.of("ac.discard.yssarilMech.prompt"), lang, game, buttons);
+                            channel2, Msg.of("ac.discard.yssarilMech.prompt"), lang, buttons);
                 }
                 List<Button> systemButtons = StartTurnService.getStartOfTurnButtons(player, game, true, event);
                 TurnMessages.sendEndTurnPrompt(
@@ -259,28 +261,28 @@ class ActionCardHandButtonHandler {
         MessageChannel channel = game.getMainGameChannel();
         if (ActionCardHelper.isSabotageOrShatter(acID)) {
             MessageHelper.sendMessageToPlayerCardsInfoThread(
-                    player, withPlayer(Msg.of("ac.sabotage.useActionsChannel"), player, PlayerForm.REPRESENTATION));
+                    player, Msg.of("ac.sabotage.useActionsChannel").withPlayer(player));
             return;
         }
 
         if (acID.contains("reverse_")) {
             String actionCardReference = acID.split("_", 3)[2];
-            String actionCardTitle = ActionCardButtonRefs.cardName(actionCardReference);
+            String actionCardTitle = ActionCardButtonRefs.cardName(actionCardReference, Lang.of(player));
             acID = acID.split("_")[0];
             Button button = Buttons.green(
                     "resolveReverse_" + actionCardReference,
-                    Msg.of("ac.reverseEngineer.pickUp.button").with("card", Arg.raw(actionCardTitle)),
-                    Lang.forCorrectChannel(player));
+                    Msg.of("ac.reverseEngineer.pickUp.button").with("card", actionCardTitle),
+                    player);
             sendResolveAfterSabos(player, game, "Reverse Engineer", button);
         }
         if (acID.contains("twinning_")) {
             String actionCardReference = acID.split("_", 3)[2];
-            String actionCardTitle = ActionCardButtonRefs.cardName(actionCardReference);
+            String actionCardTitle = ActionCardButtonRefs.cardName(actionCardReference, Lang.of(player));
             acID = acID.split("_")[0];
             Button button = Buttons.green(
                     "resolveTwin_" + actionCardReference,
-                    Msg.of("ac.twinning.playImmediately.button").with("card", Arg.raw(actionCardTitle)),
-                    Lang.forCorrectChannel(player));
+                    Msg.of("ac.twinning.playImmediately.button").with("card", actionCardTitle),
+                    player);
             sendResolveAfterSabos(player, game, "Twinning", button);
         }
         if (acID.contains("counterstroke_")) {
@@ -288,8 +290,8 @@ class ActionCardHandButtonHandler {
             acID = acID.split("_")[0];
             Button button = Buttons.green(
                     "resolveCounterStroke_" + tilePos,
-                    Msg.of("ac.counterstroke.button").with("position", Arg.raw(tilePos)),
-                    Lang.forCorrectChannel(player));
+                    Msg.of("common.counterstroke.button").with("system", tilePos),
+                    player);
             sendResolveAfterSabos(player, game, "Counterstroke", button);
         }
         if (acID.contains("riposte_")) {
@@ -312,7 +314,7 @@ class ActionCardHandButtonHandler {
         }
         if (channel == null) {
             event.getChannel()
-                    .sendMessage("Could not find channel to play card. Please ping Bothelper.")
+                    .sendMessage(Msg.of("common.couldNotFindChannelPlayCard").build(game))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
@@ -326,7 +328,7 @@ class ActionCardHandButtonHandler {
             BotLogger.error(new LogOrigin(event, player), "Could not parse AC ID: " + acID, e);
             event.getChannel()
                     .asThreadChannel()
-                    .sendMessage("Could not parse action card ID: `" + acID + "`. Please play manually.")
+                    .sendMessage(Msg.of("ac.play.parseId").with("id", acID).build(game))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
         }
         ButtonHelper.deleteMessage(event);
@@ -334,10 +336,9 @@ class ActionCardHandButtonHandler {
 
     @ButtonHandler("getDiscardButtonsACs")
     static void getDiscardButtonsACs(Player player) {
-        Msg msg = withPlayer(Msg.of("ac.discard.usePrompt"), player, PlayerForm.UNFOGGED);
+        Msg msg = Msg.of("ac.discard.usePrompt").withPlayer(player, PlayerForm.UNFOGGED);
         List<Button> buttons = ActionCardHelper.getDiscardActionCardButtons(player, false);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCardsInfoThread(), msg, Lang.of(player), player.getGame(), buttons);
+        MessageHelper.sendMessageToChannelWithButtons(player.getCardsInfoThread(), msg, Lang.of(player), buttons);
     }
 
     @ButtonHandler("draw_1_ACDelete")
@@ -358,11 +359,10 @@ class ActionCardHandButtonHandler {
     @ButtonHandler("draw2 AC")
     static void draw2AC(ButtonInteractionEvent event, Player player, Game game) {
         String message = player.hasAbility("autonetic_memory")
-                ? player.getFactionEmoji() + " triggered **Autonetic Memory** option."
-                : text(
-                        Msg.of("ac.draw.drewTwo").with("scheming", player.hasAbility("scheming") ? "yes" : "no"),
-                        Lang.of(game),
-                        game);
+                ? player.fogSafeEmoji() + " triggered **Autonetic Memory** option."
+                : Msg.of("ac.draw.drewTwo")
+                        .with("scheming", Arg.yesNo(player.hasAbility("scheming")))
+                        .build(Lang.of(game));
         ReactionService.addReaction(event, game, player, message);
         ActionCardHelper.drawActionCardsSilent(player, 2);
 
@@ -372,20 +372,11 @@ class ActionCardHandButtonHandler {
     }
 
     private static void sendResolveAfterSabos(Player player, Game game, String cardName, Button button) {
-        String message = text(
-                withPlayer(Msg.of("ac.play.resolveAfterSabos"), player, PlayerForm.REPRESENTATION)
-                        .with("card", Arg.raw(cardName)),
-                Lang.forCorrectChannel(player),
-                game);
+        String message = Msg.of("ac.play.resolveAfterSabos")
+                .withPlayer(player)
+                .with("card", cardName)
+                .build(Lang.of(player));
         MessageHelper.sendMessageToChannelWithButton(player.getCorrectChannel(), message, button);
-    }
-
-    private static Msg withPlayer(Msg msg, Player player, PlayerForm form) {
-        return msg.with("player", Arg.player(player, form));
-    }
-
-    private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return msg.build(lang);
     }
 
     @ButtonHandler("drawActionCards_")

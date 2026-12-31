@@ -25,14 +25,11 @@ class CombatRollNotesTextTest extends BaseTi4Test {
     }
 
     private static String en(String key, int count) {
-        return en(Msg.of(key).with("player", Arg.raw(P)).with("count", Arg.count(count)));
+        return en(Msg.of(key).with("player", Arg.raw(P)).with("count", count));
     }
 
     private static String enUnit(String key, int count) {
-        return en(Msg.of(key)
-                .with("player", Arg.raw(P))
-                .with("count", Arg.count(count))
-                .with("unit", Arg.raw(UNIT)));
+        return en(Msg.of(key).with("player", Arg.raw(P)).with("count", count).with("unit", Arg.raw(UNIT)));
     }
 
     @Test
@@ -40,14 +37,15 @@ class CombatRollNotesTextTest extends BaseTi4Test {
         assertThat(en(Msg.of("combat.notes.noBombardmentTarget")))
                 .isEqualTo(
                         "No valid bombardment target found. Please assign bombardment to a planet using the buttons and try again.");
-        assertThat(en(Msg.of("combat.notes.cannotFindPlanet")
+        assertThat(en(Msg.of("common.cannotFindPlanetTile")
                         .with("planet", Arg.raw("jord"))
                         .with("tile", Arg.raw("101"))))
                 .isEqualTo("Cannot find the planet " + "jord" + " on tile " + "101" + ".");
         assertThat(en(Msg.of("combat.notes.spaceCannonNeedsPlanet").with("tile", Arg.raw("101"))))
                 .isEqualTo("Planet needs to be specified to fire SPACE CANNON against ships on tile " + "101" + ".");
         assertThat(en(Msg.of("combat.notes.noUnits")
-                        .with("holder", Arg.raw("Jord"))
+                        .with("place", Arg.spaceOrPlanet(false))
+                        .with("planet", Arg.raw("Jord"))
                         .with("tile", Arg.raw("101"))
                         .with("color", Arg.raw("red"))
                         .with("player", Arg.raw(P))
@@ -73,13 +71,13 @@ class CombatRollNotesTextTest extends BaseTi4Test {
         for (int h : COUNTS) {
             assertThat(en(Msg.of("combat.notes.dragonBombardment")
                             .with("player", Arg.raw(P))
-                            .with("count", Arg.count(h))
+                            .with("count", h)
                             .with("planet", Arg.raw(planet))))
                     .isEqualTo(P + ", please assign the Dragon BOMBARDMENT hit" + (h == 1 ? "" : "s") + " on " + planet
                             + ".");
             assertThat(en(Msg.of("combat.notes.dragonBombardmentForDummy")
                             .with("player", Arg.raw(P))
-                            .with("count", Arg.count(h))
+                            .with("count", h)
                             .with("planet", Arg.raw(planet))))
                     .isEqualTo(P + ", please assign the Dragon BOMBARDMENT hit" + (h == 1 ? "" : "s")
                             + " for the dummy player on " + planet + ".");
@@ -95,7 +93,7 @@ class CombatRollNotesTextTest extends BaseTi4Test {
         assertThat(en(Msg.of("combat.notes.supercharge")))
                 .isEqualTo("Applied +2 to the rolls of 1 unit with _Supercharge_.");
         for (int boost : new int[] {1, 2, 3}) {
-            assertThat(en(Msg.of("combat.notes.gravleash").with("modifier", Arg.count(boost))))
+            assertThat(en(Msg.of("combat.notes.gravleash").with("modifier", boost)))
                     .isEqualTo("Applied +" + boost + " to the rolls of 1 unit with _Gravleash Maneuvers_.");
         }
     }
@@ -137,13 +135,13 @@ class CombatRollNotesTextTest extends BaseTi4Test {
         String tech = "_X-89 Bacterial Weapon Ω_";
         for (int n : COUNTS) {
             assertThat(en(Msg.of("combat.notes.strikeWingAlpha")
-                            .with("count", Arg.count(n))
+                            .with("count", n)
                             .with("opponent", Arg.raw(opponent))))
                     .isEqualTo("Due to the Strike Wing Alpha II destroyer ability, " + n + " of " + opponent
                             + " infantry were destroyed");
             assertThat(en(Msg.of("combat.notes.x89Hits")
                             .with("player", Arg.raw(P))
-                            .with("count", Arg.count(n))
+                            .with("count", n)
                             .with("tech", Arg.raw(tech))))
                     .isEqualTo(P + " produced " + StringHelper.pluralize(n, "additional hit") + " using " + tech + ".");
         }

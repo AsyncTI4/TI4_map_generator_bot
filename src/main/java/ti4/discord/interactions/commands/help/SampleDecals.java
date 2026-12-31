@@ -69,7 +69,7 @@ class SampleDecals extends Subcommand {
         if (decals.isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.sampleDecals.noDecalsFoundSomethingHas").build(Lang.of(event, null)));
+                    Msg.of("command.sampleDecals.noDecalsFoundSomethingHas").build(Lang.of(event, null)));
             return;
         }
 

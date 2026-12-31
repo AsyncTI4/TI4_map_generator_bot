@@ -17,10 +17,12 @@ import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
-import ti4.helpers.AgendaRiderHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.fow.PlanetTargetService;
 import ti4.service.fow.PlanetTargetService.PlanetTargetSpec;
@@ -29,36 +31,8 @@ import ti4.service.unit.AddUnitService;
 @UtilityClass
 public class SettlementsAcd2ButtonHandler {
 
-    private static final String CARD_NAME = "Settlements";
-
     private static String winnerKey(Player player) {
         return "settlementsWinner" + player.getFaction();
-    }
-
-    @ButtonHandler("resolveSettlements")
-    public static void resolveSettlements(Player player, Game game, ButtonInteractionEvent event) {
-        List<Button> buttons;
-        try {
-            buttons = AgendaRiderHelper.getAgendaButtons(CARD_NAME, game, player.factionButtonChecker());
-        } catch (Exception e) {
-            buttons = new ArrayList<>();
-        }
-        ButtonHelper.deleteMessage(event);
-        if (buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", could not generate outcome buttons for _Settlements_. Predict an outcome aloud, then"
-                            + " place up to 2 infantry into coexistence on voters' non-home planets after the agenda"
-                            + " resolves.");
-            return;
-        }
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", predict an outcome of this agenda for _Settlements_. If your prediction wins, you may"
-                        + " place up to 2 infantry into coexistence on voters' non-home planets.",
-                buttons);
     }
 
     public static void resolveWinningSettlements(Game game, Player winningR, String winningOutcome) {
@@ -120,8 +94,10 @@ public class SettlementsAcd2ButtonHandler {
         ButtonHelperAbilities.oceanBoundCheck(game);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " placed 1 infantry into coexistence on "
-                        + Helper.getPlanetRepresentation(planet, game) + " via _Settlements_.");
+                Msg.of("ac.settlementsAcd2.placed1InfantryIntoCoexistenceOn")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planet, game))
+                        .build(game));
 
         if (remaining > 1) {
             sendPlacementButtons(player, game, remaining - 1);
@@ -145,7 +121,7 @@ public class SettlementsAcd2ButtonHandler {
             // is checked when the placement resolves.
             List<Button> fogButtons = PlanetTargetService.targetButtons(
                     game, player, placeOnSpec(game, player, remaining), new ArrayList<>());
-            fogButtons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+            fogButtons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
             String fogRemaining = remaining == 1 ? "your last infantry" : "an infantry (" + remaining + " remaining)";
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
@@ -175,7 +151,7 @@ public class SettlementsAcd2ButtonHandler {
                     player.factionButtonChecker() + "settlementsPlaceOn_" + remaining + "_" + planet,
                     Helper.getPlanetRepresentation(planet, game)));
         }
-        buttons.add(Buttons.DONE_RED_DELETE_BUTTONS);
+        buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         String remainingText = remaining == 1 ? "your last infantry" : "an infantry (" + remaining + " remaining)";
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),

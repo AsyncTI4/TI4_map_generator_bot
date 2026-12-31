@@ -479,14 +479,26 @@ class PlanetTargetServiceTest extends BaseTi4Test {
     // ---- the shared fizzle pool ---------------------------------------------------------------
 
     @Test
+    void russianFizzleMessagesUseOneTranslatedPool() {
+        Game poolGame = new Game();
+        poolGame.newGameSetup();
+        poolGame.setLanguage("ru");
+        var messages = PlanetTargetService.messagePool(poolGame);
+        assertThat(messages).hasSize(20).allSatisfy(line -> assertThat(line).doesNotContainPattern("[a-zA-Z]"));
+        assertThat(messages).contains(PlanetTargetService.fizzleMessage(poolGame));
+    }
+
+    @Test
     void fizzleMessages_comeFromOneSharedPoolAndNeverNameAReason() {
-        assertThat(PlanetTargetService.messagePool()).isNotEmpty();
+        Game poolGame = new Game();
+        poolGame.newGameSetup();
+        assertThat(PlanetTargetService.messagePool(poolGame)).isNotEmpty();
         for (int i = 0; i < 30; i++) {
-            assertThat(PlanetTargetService.messagePool()).contains(PlanetTargetService.fizzleMessage());
+            assertThat(PlanetTargetService.messagePool(poolGame)).contains(PlanetTargetService.fizzleMessage(poolGame));
         }
         // The pool is drawn from for a genuine no-op as well as an illegal target, so no line may hint at
         // which of the two happened.
-        for (String message : PlanetTargetService.messagePool()) {
+        for (String message : PlanetTargetService.messagePool(poolGame)) {
             assertThat(message.toLowerCase())
                     .doesNotContain("invalid")
                     .doesNotContain("not valid")

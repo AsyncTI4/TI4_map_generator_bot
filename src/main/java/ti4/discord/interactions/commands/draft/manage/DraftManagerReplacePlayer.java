@@ -38,7 +38,7 @@ class DraftManagerReplacePlayer extends GameStateSubcommand {
                     event.getOption(Constants.UNKNOWN_DRAFT_USER_ID_OPTION).getAsString();
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.removePlayer").build(game));
+                    event.getChannel(), Msg.of("setup.mustProvidePlayerRemove").build(game));
             return;
         }
         String newPlayerUserId = event.getOption(Constants.PLAYER2).getAsUser().getId();
@@ -51,10 +51,7 @@ class DraftManagerReplacePlayer extends GameStateSubcommand {
                     event.getChannel(),
                     Msg.of("setup.draftManagerReplacePlayer.replacedPlayerDraft")
                             .with("oldPlayerUserId", String.valueOf(oldPlayerUserId))
-                            .with(
-                                    "game",
-                                    String.valueOf(
-                                            game.getPlayer(newPlayerUserId).getPing()))
+                            .with("game", game.getPlayer(newPlayerUserId).getPing())
                             .build(game));
         } catch (IllegalArgumentException e) {
             MessageHelper.sendMessageToChannel(

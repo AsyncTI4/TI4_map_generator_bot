@@ -99,7 +99,7 @@ public class TEOptionService {
 
     @ButtonHandler(value = "editTFHomebrew", save = false)
     private static void postTwilightFallHomebrewOptions(ButtonInteractionEvent event, Game game) {
-        String msg = Msg.of("setup.twilight.homebrew").build(game);
+        String msg = Msg.of("common.weirdGameSetup.options").build(game);
         List<ContainerChildComponent> sections = getTFHomebrewInfo(game);
         MessageV2Builder builder = new MessageV2Builder(homebrewChannel(game));
         builder.append(msg);
@@ -331,7 +331,7 @@ public class TEOptionService {
     public static void offerTEOptionButtons(Game game, MessageChannel channel) {
         List<Button> galacticEventButtons = getGalacticEventButtons(game);
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                channel, Msg.of("setup.events.prompt"), Lang.of(game), game, galacticEventButtons);
+                channel, Msg.of("setup.events.prompt"), game, galacticEventButtons);
 
         // String msg =
         //         "Thunder's Edge contains a new version of mecatol rex, which is legendary (it's ability allows you to
@@ -339,7 +339,7 @@ public class TEOptionService {
         // game, press this button and it will be added to the map when secrets are dealt.";
         // List<Button> buttons = new ArrayList<>();
         // buttons.add(Buttons.green("addLegendaryMecatol", "Use Legendary Mecatol Rex"));
-        // buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        // buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         // MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(channel, msg, buttons);
 
         // msg =
@@ -348,7 +348,7 @@ public class TEOptionService {
         // (and other TE tiles), press this button.";
         // buttons = new ArrayList<>();
         // buttons.add(Buttons.green("addEntropicScar", "Use Entropic Scar & Other Tiles"));
-        // buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        // buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         // MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(channel, msg, buttons);
 
         // msg =
@@ -359,249 +359,9 @@ public class TEOptionService {
 
     public static List<Button> getGalacticEventButtons(Game game) {
         List<Button> galacticEventButtons = new ArrayList<>();
-
-        if (game.isMinorFactionsMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_minorFactions_disable",
-                    Msg.of("setup.events.minorFactions.disable.button"),
-                    Lang.of(game)));
-        } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_minorFactions_enable",
-                    Msg.of("setup.events.minorFactions.enable.button"),
-                    Lang.of(game)));
+        for (GalacticEventToggle toggle : GalacticEventToggle.values()) {
+            galacticEventButtons.add(toggle.button(game));
         }
-        if (game.isHiddenAgendaMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_hiddenAgenda_disable",
-                    Msg.of("setup.events.hiddenAgenda.disable.button"),
-                    Lang.of(game)));
-        } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_hiddenAgenda_enable",
-                    Msg.of("setup.events.hiddenAgenda.enable.button"),
-                    Lang.of(game)));
-        }
-        if (game.isAgeOfExplorationMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_ageOfExploration_disable",
-                    Msg.of("setup.events.ageOfExploration.disable.button"),
-                    Lang.of(game)));
-        } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_ageOfExploration_enable",
-                    Msg.of("setup.events.ageOfExploration.enable.button"),
-                    Lang.of(game)));
-        }
-        if (game.isTotalWarMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_totalWar_disable", Msg.of("setup.events.totalWar.disable.button"), Lang.of(game)));
-        } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_totalWar_enable", Msg.of("setup.events.totalWar.enable.button"), Lang.of(game)));
-        }
-        if (game.isDangerousWildsMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_DangerousWilds_disable",
-                    Msg.of("setup.events.dangerousWilds.disable.button"),
-                    Lang.of(game)));
-        } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_DangerousWilds_enable",
-                    Msg.of("setup.events.dangerousWilds.enable.button"),
-                    Lang.of(game)));
-        }
-        if (game.isAgeOfFightersMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_AgeOfFighters_disable",
-                    Msg.of("setup.events.ageOfFighters.disable.button"),
-                    Lang.of(game)));
-        } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_AgeOfFighters_enable",
-                    Msg.of("setup.events.ageOfFighters.enable.button"),
-                    Lang.of(game)));
-        }
-        if (game.isMercenariesForHireMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_MercenariesForHire_disable",
-                    Msg.of("setup.events.mercenariesForHire.disable.button"),
-                    Lang.of(game)));
-        } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_MercenariesForHire_enable",
-                    Msg.of("setup.events.mercenariesForHire.enable.button"),
-                    Lang.of(game)));
-        }
-        if (game.isZealousOrthodoxyMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_ZealousOrthodoxy_disable",
-                    Msg.of("setup.events.zealousOrthodoxy.disable.button"),
-                    Lang.of(game)));
-        } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_ZealousOrthodoxy_enable",
-                    Msg.of("setup.events.zealousOrthodoxy.enable.button"),
-                    Lang.of(game)));
-        }
-        if (game.isCulturalExchangeProgramMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_CulturalExchangeProgram_disable",
-                    Msg.of("setup.events.culturalExchangeProgram.disable.button"),
-                    Lang.of(game)));
-        } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_CulturalExchangeProgram_enable",
-                    Msg.of("setup.events.culturalExchangeProgram.enable.button"),
-                    Lang.of(game)));
-        }
-        if (game.isRapidMobilizationMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_RapidMobilization_disable",
-                    Msg.of("setup.events.rapidMobilization.disable.button"),
-                    Lang.of(game)));
-        } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_RapidMobilization_enable",
-                    Msg.of("setup.events.rapidMobilization.enable.button"),
-                    Lang.of(game)));
-        }
-        if (game.isCosmicPhenomenaeMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_Cosmic_disable", Msg.of("setup.events.cosmic.disable.button"), Lang.of(game)));
-        } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_Cosmic_enable", Msg.of("setup.events.cosmic.enable.button"), Lang.of(game)));
-        }
-        if (game.isMonumentToTheAgesMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_Monument_disable", Msg.of("setup.events.monument.disable.button"), Lang.of(game)));
-        } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_Monument_enable", Msg.of("setup.events.monument.enable.button"), Lang.of(game)));
-        }
-        if (game.isWeirdWormholesMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_WeirdWormholes_disable",
-                    Msg.of("setup.events.weirdWormholes.disable.button"),
-                    Lang.of(game)));
-        } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_WeirdWormholes_enable",
-                    Msg.of("setup.events.weirdWormholes.enable.button"),
-                    Lang.of(game)));
-        }
-        if (game.isCosmicConvergenceMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_CosmicConvergence_disable",
-                    Msg.of("setup.events.cosmicConvergence.disable.button"),
-                    Lang.of(game)));
-        } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_CosmicConvergence_enable",
-                    Msg.of("setup.events.cosmicConvergence.enable.button"),
-                    Lang.of(game)));
-        }
-        if (game.isWildWildGalaxyMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_WildGalaxy_disable",
-                    Msg.of("setup.events.wildGalaxy.disable.button"),
-                    Lang.of(game)));
-        } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_WildGalaxy_enable",
-                    Msg.of("setup.events.wildGalaxy.enable.button"),
-                    Lang.of(game)));
-        }
-        if (game.isCallOfTheVoidMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_CallOfTheVoid_disable",
-                    Msg.of("setup.events.callOfTheVoid.disable.button"),
-                    Lang.of(game)));
-        } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_CallOfTheVoid_enable",
-                    Msg.of("setup.events.callOfTheVoid.enable.button"),
-                    Lang.of(game)));
-        }
-        if (game.isConventionsOfWarAbandonedMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_Conventions_disable",
-                    Msg.of("setup.events.conventions.disable.button"),
-                    Lang.of(game)));
-        } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_Conventions_enable",
-                    Msg.of("setup.events.conventions.enable.button"),
-                    Lang.of(game)));
-        }
-        if (game.isAdventOfTheWarsunMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_AdventOfTheWarsun_disable",
-                    Msg.of("setup.events.adventOfTheWarsun.disable.button"),
-                    Lang.of(game)));
-        } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_AdventOfTheWarsun_enable",
-                    Msg.of("setup.events.adventOfTheWarsun.enable.button"),
-                    Lang.of(game)));
-        }
-        if (game.isCivilizedSocietyMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_CivilizedSociety_disable",
-                    Msg.of("setup.events.civilizedSociety.disable.button"),
-                    Lang.of(game)));
-        } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_CivilizedSociety_enable",
-                    Msg.of("setup.events.civilizedSociety.enable.button"),
-                    Lang.of(game)));
-        }
-        if (game.isStellarAtomicsMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_StellarAtomics_disable",
-                    Msg.of("setup.events.stellarAtomics.disable.button"),
-                    Lang.of(game)));
-        } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_StellarAtomics_enable",
-                    Msg.of("setup.events.stellarAtomics.enable.button"),
-                    Lang.of(game)));
-        }
-        if (game.isAgeOfCommerceMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_ageOfCommerce_disable",
-                    Msg.of("setup.events.ageOfCommerce.disable.button"),
-                    Lang.of(game)));
-        } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_ageOfCommerce_enable",
-                    Msg.of("setup.events.ageOfCommerce.enable.button"),
-                    Lang.of(game)));
-        }
-        if (game.isPlayersChoiceMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_PlayersChoice_disable",
-                    Msg.of("setup.events.playersChoice.disable.button"),
-                    Lang.of(game)));
-        } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_PlayersChoice_enable",
-                    Msg.of("setup.events.playersChoice.enable.button"),
-                    Lang.of(game)));
-        }
-        if (game.isArtificialGodsMode()) {
-            galacticEventButtons.add(Buttons.red(
-                    "enableDaneMode_artificialGods_disable",
-                    Msg.of("setup.events.artificialGods.disable.button"),
-                    Lang.of(game)));
-        } else {
-            galacticEventButtons.add(Buttons.green(
-                    "enableDaneMode_artificialGods_enable",
-                    Msg.of("setup.events.artificialGods.enable.button"),
-                    Lang.of(game)));
-        }
-
         galacticEventButtons.add(Buttons.doneDeleteButtons(Lang.of(game)));
 
         return galacticEventButtons;

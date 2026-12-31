@@ -102,6 +102,7 @@ public class TestBedScript {
         private String state;
         private String equals;
         private String since;
+        private boolean includeEdits;
         private String matches;
         private String attachment;
 

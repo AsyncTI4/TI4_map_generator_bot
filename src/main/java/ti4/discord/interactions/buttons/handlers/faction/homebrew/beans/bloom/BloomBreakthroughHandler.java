@@ -15,6 +15,8 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.unit.AddUnitService;
@@ -38,7 +40,9 @@ public class BloomBreakthroughHandler {
             }
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + PRODUCE_INFANTRY + productionTile.getPosition() + "|" + planetName,
-                    "Produce 1 Infantry on " + Helper.getPlanetRepresentation(planetName, game),
+                    Msg.of("common.argent.infantry.button")
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game),
                     FactionEmojis.bloom));
         }
         if (buttons.size() > initialButtonCount) {
@@ -85,8 +89,10 @@ public class BloomBreakthroughHandler {
         ThurvialiAbilityHandler.checkRadiantGrafting(game);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " placed 1 infantry into coexistence on "
-                        + Helper.getPlanetRepresentation(planetName, game) + " with _Mycelial Bridges_.");
+                Msg.of("homebrew.bloomBreakthrough.placed1InfantryIntoCoexistenceOn")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         event.getMessage()
                 .editMessage(Helper.buildProducedUnitsMessage(player, game))
                 .queue();

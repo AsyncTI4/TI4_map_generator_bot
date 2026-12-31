@@ -55,7 +55,7 @@ public class FactionTopColorsStatisticsService {
 
         MessageHelper.sendMessageToThread(
                 event.getChannel(),
-                Msg.of("common.factionTopColorsStatistics.top8ColorsByFaction"),
+                Msg.of("stats.factionTopColorsStatistics.top8ColorsByFaction"),
                 Lang.of(event, null),
                 message);
     }

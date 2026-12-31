@@ -5,7 +5,6 @@ import ti4.discord.interactions.buttons.handlers.agenda.AgendaTexts;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.RelicHelper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 
 public class MinisterAntiquitiesAgendaResolver implements AgendaResolver {
@@ -21,8 +20,7 @@ public class MinisterAntiquitiesAgendaResolver implements AgendaResolver {
         AgendaTexts.toChannel(
                 event.getChannel(),
                 game,
-                AgendaTexts.withPlayer(
-                        Msg.of("agenda.resolve.ministerAntiquities.drawing"), player2, PlayerForm.REPRESENTATION));
+                Msg.of("agenda.resolve.ministerAntiquities.drawing").withPlayer(player2));
         RelicHelper.drawRelicAndNotify(player2, event, game);
     }
 }

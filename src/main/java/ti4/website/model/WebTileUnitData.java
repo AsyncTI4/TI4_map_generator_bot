@@ -398,6 +398,7 @@ public final class WebTileUnitData {
             case Aurelion -> "aurelion";
             case Cavalry -> "cavalry";
             case StarfallPds -> "starfallpds";
+            case Deep -> "thedeep";
             default -> null;
         };
     }

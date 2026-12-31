@@ -139,7 +139,7 @@ public class AddTileListService {
         if (!game.isBaseGameMode()) {
             AddFrontierTokensService.addFrontierTokens(event, game);
             MessageHelper.sendMessageToChannel(
-                    channel, Msg.of("setup.map.frontier").with("emoji", ExploreEmojis.Frontier.toString()), game);
+                    channel, Msg.of("setup.map.frontier").with("emoji", ExploreEmojis.Frontier), game);
         }
         if (!game.isOrdinianC1Mode() && !game.isLiberationC4Mode()) {
             MessageHelper.sendMessageToChannelWithButtons(

@@ -14,6 +14,8 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
 import ti4.model.Mapper;
@@ -82,8 +84,10 @@ public class VaettirPromissoryHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + ", please choose the Root token to place on "
-                        + Helper.getPlanetRepresentation(planetId, game) + ".",
+                Msg.of("homebrew.vaettirPromissory.pleaseChooseTheRootTokenTo")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planetId, game))
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -113,8 +117,11 @@ public class VaettirPromissoryHandler {
         if (exploreCards.isEmpty() || tile == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing() + " placed a " + payload[1] + " Root token on "
-                            + Helper.getPlanetRepresentation(payload[0], game) + " with _Ratatoskr's Guidance_.");
+                    Msg.of("homebrew.vaettirPromissory.placedARootTokenOnWith")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("payload", payload[1])
+                            .with("planet", Helper.getPlanetRepresentation(payload[0], game))
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -127,9 +134,11 @@ public class VaettirPromissoryHandler {
                 .toList();
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " placed a " + payload[1] + " Root token on "
-                        + Helper.getPlanetRepresentation(payload[0], game)
-                        + " with _Ratatoskr's Guidance_. Please choose 1 exploration card to resolve.",
+                Msg.of("homebrew.vaettirPromissory.placedARootTokenOnWith2")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("payload", payload[1])
+                        .with("planet", Helper.getPlanetRepresentation(payload[0], game))
+                        .build(game),
                 embeds,
                 buttons);
         ButtonHelper.deleteMessage(event);

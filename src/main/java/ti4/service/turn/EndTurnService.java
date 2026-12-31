@@ -53,6 +53,9 @@ import ti4.message.GameMessageManager;
 import ti4.message.GameMessageType;
 import ti4.message.MessageHelper;
 import ti4.service.actioncard.DisableService;
+import ti4.service.breakthrough.AxisBreakthroughService;
+import ti4.service.breakthrough.FlorzenBreakthroughService;
+import ti4.service.breakthrough.GheminaBreakthroughService;
 import ti4.service.fow.FowCommunicationThreadService;
 import ti4.service.fow.GMService;
 import ti4.service.game.EndPhaseService;
@@ -148,6 +151,9 @@ public class EndTurnService {
     }
 
     private static void resetStoredValuesEndOfTurn(GenericInteractionCreateEvent event, Game game, Player player) {
+        FlorzenBreakthroughService.clearOnTurnEnd(game, player);
+        AxisBreakthroughService.returnBorrowedTechnologies(game, player);
+        GheminaBreakthroughService.clearSelection(game, player);
         ValhavnPromissoryHandler.returnEinherjarAtEndOfTurn(event, game, player);
         AtokeraHeroButton.returnCommittedShips(event, game, player);
         AeternaAbilityHandler.clearCycleOfReclamationActionCaptures(game);
@@ -206,7 +212,7 @@ public class EndTurnService {
             buttons.add(Buttons.green("sandbagPref_bot", TurnMessages.sandbagAllowButton(), lang));
             buttons.add(Buttons.red("sandbagPref_manual", TurnMessages.sandbagManualButton(), lang));
             MessageHelper.sendMessageToChannelWithButtons(
-                    mainPlayer.getCardsInfoThread(), TurnMessages.sandbagPrompt(mainPlayer), lang, game, buttons);
+                    mainPlayer.getCardsInfoThread(), TurnMessages.sandbagPrompt(mainPlayer), lang, buttons);
         }
 
         if (mainPlayer.hasTech("tf-treasurehunters")) {
@@ -235,8 +241,7 @@ public class EndTurnService {
             MessageHelper.sendMessageToChannel(
                     mainPlayer.getPrivateChannel(),
                     TurnMessages.fogEndOfTurnHeader(mainPlayer, mainPlayer.getInRoundTurnCount(), game.getRound()),
-                    Lang.of(mainPlayer),
-                    game);
+                    Lang.of(mainPlayer));
         } else {
             MessageHelper.sendMessageToChannel(game.getMainGameChannel(), TurnMessages.endedTurn(mainPlayer), game);
             if ("statushomework".equalsIgnoreCase(game.getPhaseOfGame())) {
@@ -292,7 +297,7 @@ public class EndTurnService {
             if (puppeteer != null && puppeteer.getPlayableActionCards().contains("puppetsonastring")) {
                 game.removeStoredValue("Puppets On A String");
                 ActionCardHelper.playAC(event, game, puppeteer, "puppetsonastring", game.getMainGameChannel());
-                SupportedLanguage lang = Lang.forCorrectChannel(puppeteer);
+                SupportedLanguage lang = Lang.of(puppeteer);
                 List<Button> buttons = new ArrayList<>();
                 buttons.add(Buttons.red("startScoring", TurnMessages.puppetsSabotagedButton(), lang));
                 buttons.add(Buttons.gray("deleteButtons", TurnMessages.puppetsNotSabotagedButton(), lang));

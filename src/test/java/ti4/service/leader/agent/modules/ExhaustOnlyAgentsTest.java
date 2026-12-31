@@ -3,6 +3,7 @@ package ti4.service.leader.agent.modules;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
+import ti4.i18n.SupportedLanguage;
 import ti4.service.leader.agent.ExhaustOnlyAgent;
 import ti4.service.leader.agent.ExhaustOnlyAgent.Choice;
 import ti4.testUtils.BaseTi4Test;
@@ -27,7 +28,9 @@ class ExhaustOnlyAgentsTest extends BaseTi4Test {
         Choice onTarget = saar.decode(fixture.game, fixture.user, "pi_hacan").orElseThrow();
 
         assertThat(saar.resolve(fixture.use(saar, onTarget)).messages()).isEmpty();
-        assertThat(saar.exhaustAnnouncementAfterName(fixture.use(saar, onTarget)))
+        assertThat(saar.exhaustAnnouncement(fixture.use(saar, onTarget))
+                        .with("player", "")
+                        .build(SupportedLanguage.EN))
                 .contains("has exhausted Captain Mendosa, the Saar agent on")
                 .endsWith(fixture.target.getRepresentationNoPing() + ".");
     }

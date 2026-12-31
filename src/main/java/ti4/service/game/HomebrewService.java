@@ -18,6 +18,7 @@ import ti4.helpers.omega_phase.PriorityTrackHelper.PriorityTrackMode;
 import ti4.helpers.omega_phase.VoiceOfTheCouncilHelper;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
+import ti4.message.EmbedMessages;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.CardEmojis;
@@ -71,7 +72,7 @@ public class HomebrewService {
         homebrewButtons.add(Buttons.green("getHomebrewButtons", Msg.of("setup.homebrew.yes.button"), Lang.of(game)));
         homebrewButtons.add(Buttons.red("deleteButtons", Msg.of("setup.homebrew.no.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                channel, Msg.of("setup.homebrew.ask"), Lang.of(game), game, homebrewButtons);
+                channel, Msg.of("setup.homebrew.ask"), game, homebrewButtons);
     }
 
     @ButtonHandler(value = "getHomebrewButtons", save = false)
@@ -223,17 +224,14 @@ public class HomebrewService {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(), Msg.of("setup.homebrew.result.refracture"), game);
                 if (reference != null) {
-                    event.getMessageChannel()
-                            .sendMessageEmbeds(reference.getRepresentationEmbed(true))
+                    EmbedMessages.create(
+                                    event.getMessageChannel(), reference.getRepresentationEmbed(true, Lang.of(game)))
                             .queue();
                 }
             }
             case HBACDECK2 -> {
-                String acd2 = "action_deck_2";
-                String suffix = game.isThundersEdge() && game.isProphecyOfKings()
-                        ? "_pok_te"
-                        : game.isThundersEdge() ? "_te" : game.isProphecyOfKings() ? "_pok" : "";
-                game.validateAndSetActionCardDeck(event, Mapper.getDeck(acd2 + suffix));
+                String acd2 = ActionCardDeckAliases.actionDeck2(game.isProphecyOfKings(), game.isThundersEdge());
+                game.validateAndSetActionCardDeck(event, Mapper.getDeck(acd2));
                 MessageHelper.sendMessageToChannel(event.getMessageChannel(), Msg.of("setup.homebrew.result.ac"), game);
             }
             case HBDSFACTIONS -> {

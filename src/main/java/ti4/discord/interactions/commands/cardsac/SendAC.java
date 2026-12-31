@@ -11,7 +11,6 @@ import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
-import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.CardEmojis;
@@ -49,7 +48,8 @@ class SendAC extends GameStateSubcommand {
         Game game = getGame();
         Player playerToSendTo = CommandHelper.getOtherPlayerFromEvent(game, event);
         if (playerToSendTo == null) {
-            MessageHelper.replyToMessage(event, "Unable to determine who the target player is.");
+            MessageHelper.replyToMessage(
+                    event, Msg.of("common.unableDetermineWhoTargetPlayer").build(getGame()));
             return;
         }
 
@@ -59,8 +59,7 @@ class SendAC extends GameStateSubcommand {
                     game,
                     player,
                     playerToSendTo,
-                    Msg.of("transaction.fow.object.actionCardWithEmoji")
-                            .with("emoji", Arg.raw(String.valueOf(CardEmojis.getACEmoji(game)))));
+                    Msg.of("transaction.fow.object.actionCardWithEmoji").with("emoji", CardEmojis.getACEmoji(game)));
         }
 
         ActionCardHelper.sendActionCard(event, game, player, playerToSendTo, acID);

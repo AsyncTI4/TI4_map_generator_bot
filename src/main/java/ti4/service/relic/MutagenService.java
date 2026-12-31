@@ -68,16 +68,17 @@ public class MutagenService {
         }
         if (volatileMutagenics && !player.hasRelic("volatile_mutagenics")) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.mutagenics").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("explore.doNotVolatileMutagenics").build(game));
             return;
         }
 
-        List<String> options = drawMutagenOptions(game, player, !volatileMutagenics);
-        if (options.isEmpty()) {
+        List<String> options = drawMutagenOptions(game, player);
+        FactionModel faction = Mapper.getFaction(game.getStoredValue(FACTION_KEY + player.getFaction()));
+        if (faction == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing()
-                            + ", no unused _Mutagen_ components are currently available to gain.");
+                    player.getRepresentationNoPing() + ", there are no unused factions to draw.");
             return;
         }
 
@@ -104,14 +105,20 @@ public class MutagenService {
         StonebornLeadersHandler.resolveTempusAfterNonActionCardComponentPurge(game, player);
         DeepAbilityHandler.offerEnergySiphon(player);
 
+        String source = volatileMutagenics ? "_Volatile Mutagenics_" : "your _Mutagen_ cards";
+        String reveal =
+                player.getRepresentationNoPing() + " drew " + faction.getFactionName() + " with " + source + ".";
+        if (options.isEmpty()) {
+            game.removeStoredValue(FACTION_KEY + player.getFaction());
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(), reveal + " No eligible components are available.");
+            return;
+        }
+        int remaining = Math.min(volatileMutagenics ? 2 : 1, options.size());
         game.setStoredValue(OPTIONS_KEY + player.getFaction(), String.join(",", options));
-        game.setStoredValue(REMAINING_KEY + player.getFaction(), volatileMutagenics ? "2" : "1");
-        FactionModel faction = Mapper.getFaction(game.getStoredValue(FACTION_KEY + player.getFaction()));
-        String message = volatileMutagenics
-                ? player.getRepresentationNoPing() + ", choose 2 components to gain from _Volatile Mutagenics_."
-                : player.getRepresentationNoPing() + " revealed unused components from "
-                        + (faction == null ? "a random faction" : faction.getFactionName())
-                        + ". Choose 1 component to gain from your _Mutagen_ cards.";
+        game.setStoredValue(REMAINING_KEY + player.getFaction(), Integer.toString(remaining));
+        String message = reveal + " Choose " + remaining + " component" + (remaining == 1 ? "" : "s") + " to gain."
+                + (volatileMutagenics && remaining < 2 ? " Only 1 eligible component is available." : "");
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 player.getCorrectChannel(),
                 message,
@@ -168,14 +175,14 @@ public class MutagenService {
                 PlayerTechService.addTech(event, game, player, id);
                 MessageHelper.sendMessageToChannelWithEmbed(
                         event.getMessageChannel(),
-                        player.getRepresentationNoPing() + " gained a faction technology from _Mutagen_ cards.",
+                        player.getRepresentationNoPing() + " gained a faction technology.",
                         Mapper.getTech(id).getRepresentationEmbed());
             }
             case "agent" -> {
                 player.addLeader(id);
                 MessageHelper.sendMessageToChannelWithEmbed(
                         event.getMessageChannel(),
-                        player.getRepresentationNoPing() + " gained an agent from _Mutagen_ cards.",
+                        player.getRepresentationNoPing() + " gained an agent.",
                         Mapper.getLeader(id).getRepresentationEmbed());
             }
             case "commander" -> {
@@ -205,68 +212,35 @@ public class MutagenService {
                 getMutagenOptionButtons(player, options));
     }
 
-    private static List<String> drawMutagenOptions(Game game, Player player, boolean factionScoped) {
+    private static List<String> drawMutagenOptions(Game game, Player player) {
         List<FactionModel> factions = new ArrayList<>(Mapper.getFactionsValues().stream()
                 .filter(faction -> faction.getSource().isOfficial()
                         || (game.isDiscordantStarsMode() && faction.getSource().isDs())
                         || (game.isBlueReverieMode() && faction.getSource().isBr())
                         || faction.getSource() == ComponentSource.theodisi)
                 .toList());
-        if (!factionScoped) {
-            List<String> options = new ArrayList<>();
-            String factionTech = getRandom(factions.stream()
-                    .filter(faction -> !game.getFactions().contains(faction.getAlias()))
-                    .flatMap(faction -> faction.getFactionTech().stream())
-                    .filter(Mapper::isValidTech)
-                    .filter(techID -> {
-                        TechnologyModel tech = Mapper.getTech(techID);
-                        return tech.isFactionTech() && !tech.isUnitUpgrade() && isFactionTechAvailable(game, techID);
-                    })
-                    .distinct()
-                    .toList());
-            if (factionTech != null) {
-                options.add("tech|" + factionTech);
-            }
-            String agent = getRandom(getEligibleLeaders(game, factions, "agent"));
-            if (agent != null) {
-                options.add("agent|" + agent);
-            }
-            String commander = getRandom(getEligibleLeaders(game, factions, "commander"));
-            if (commander != null) {
-                options.add("commander|" + commander);
-            }
-            return options;
-        }
-
         factions.removeIf(faction -> game.getFactions().contains(faction.getAlias()));
+        if (factions.isEmpty()) return List.of();
         Collections.shuffle(factions, RandomHelper.current());
-        for (FactionModel faction : factions) {
-            List<String> options = new ArrayList<>();
-            String factionTech = getRandom(faction.getFactionTech().stream()
-                    .filter(Mapper::isValidTech)
-                    .filter(techID -> {
-                        TechnologyModel tech = Mapper.getTech(techID);
-                        return tech.isFactionTech() && !tech.isUnitUpgrade() && isFactionTechAvailable(game, techID);
-                    })
-                    .toList());
-            if (factionTech != null) {
-                options.add("tech|" + factionTech);
-            }
-
-            String agent = getRandom(getEligibleLeaders(game, List.of(faction), "agent"));
-            if (agent != null) {
-                options.add("agent|" + agent);
-            }
-            String commander = getRandom(getEligibleLeaders(game, List.of(faction), "commander"));
-            if (commander != null) {
-                options.add("commander|" + commander);
-            }
-            if (!options.isEmpty()) {
-                game.setStoredValue(FACTION_KEY + player.getFaction(), faction.getAlias());
-                return options;
-            }
-        }
-        return List.of();
+        FactionModel faction = factions.getFirst();
+        game.setStoredValue(FACTION_KEY + player.getFaction(), faction.getAlias());
+        List<String> options = new ArrayList<>();
+        faction.getFactionTech().stream()
+                .filter(Mapper::isValidTech)
+                .filter(techID -> {
+                    TechnologyModel tech = Mapper.getTech(techID);
+                    return tech.isFactionTech() && !tech.isUnitUpgrade() && isFactionTechAvailable(game, techID);
+                })
+                .distinct()
+                .map(techID -> "tech|" + techID)
+                .forEach(options::add);
+        getEligibleLeaders(game, List.of(faction), "agent").stream()
+                .map(id -> "agent|" + id)
+                .forEach(options::add);
+        getEligibleLeaders(game, List.of(faction), "commander").stream()
+                .map(id -> "commander|" + id)
+                .forEach(options::add);
+        return options;
     }
 
     private static List<String> getEligibleLeaders(Game game, List<FactionModel> factions, String type) {
@@ -281,9 +255,7 @@ public class MutagenService {
                             && Helper.getPlayerFromLeader(game, leaderID) == null
                             && !"unknown".equalsIgnoreCase(leader.getAbilityText())
                             && !game.getStoredValue("agent".equals(type) ? "fakeAgents" : "mercCommander")
-                                    .contains(leaderID)
-                            && !("commander".equals(type)
-                                    && leader.getAbilityText().toLowerCase().contains("fracture"));
+                                    .contains(leaderID);
                 })
                 .distinct()
                 .toList();
@@ -332,14 +304,5 @@ public class MutagenService {
                             : Mapper.getLeader(choiceParts[1]).getRepresentationEmbed();
                 })
                 .toList();
-    }
-
-    private static String getRandom(List<String> choices) {
-        if (choices.isEmpty()) {
-            return null;
-        }
-        List<String> shuffledChoices = new ArrayList<>(choices);
-        Collections.shuffle(shuffledChoices, RandomHelper.current());
-        return shuffledChoices.getFirst();
     }
 }

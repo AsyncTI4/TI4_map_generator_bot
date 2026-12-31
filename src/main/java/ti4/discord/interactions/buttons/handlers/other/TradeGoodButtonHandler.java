@@ -9,6 +9,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.button.ReactionService;
 
@@ -23,12 +24,14 @@ class TradeGoodButtonHandler {
         String label = event.getButton().getLabel();
 
         if (label.contains("inf") && label.contains("mech")) {
-            String message = "Please resolve removing infantry manually, if applicable.";
+            String message = Msg.of("common.tradeGoods.removeInfantryManually").build(game);
             ReactionService.addReaction(event, game, player, message);
             return;
         }
 
-        String message = "Gained 1 trade good " + player.gainTG(1, true) + ".";
+        String message = Msg.of("common.tradeGoods.gainedOne")
+                .with("gain", player.gainTG(1, true))
+                .build(game);
         ButtonHelperAgents.resolveArtunoCheck(player, 1);
         ReactionService.addReaction(event, game, player, message);
 
@@ -41,8 +44,7 @@ class TradeGoodButtonHandler {
 
     @ButtonHandler("gain1tgFromLetnevCommander")
     public static void gain1tgFromLetnevCommander(ButtonInteractionEvent event, Player player, Game game) {
-        String message = player.getRepresentation() + " gained 1 trade good " + player.gainTG(1)
-                + " from Rear Admiral Farran, the Letnev commander.";
+        String message = gainFromCommander(player, game, "letnev");
         ButtonHelperAbilities.pillageCheck(player, game);
         ButtonHelperAgents.resolveArtunoCheck(player, 1);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
@@ -51,8 +53,7 @@ class TradeGoodButtonHandler {
 
     @ButtonHandler("gain1tgFromMuaatCommander")
     public static void gain1tgFromMuaatCommander(ButtonInteractionEvent event, Player player, Game game) {
-        String message = player.getRepresentation() + " gained 1 trade good " + player.gainTG(1)
-                + " from Magmus, the Muaat commander.";
+        String message = gainFromCommander(player, game, "muaat");
         ButtonHelperAbilities.pillageCheck(player, game);
         ButtonHelperAgents.resolveArtunoCheck(player, 1);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
@@ -63,11 +64,18 @@ class TradeGoodButtonHandler {
     @ButtonHandler("gain1tgFromCommander")
     public static void gain1tgFromCommander(ButtonContext context) {
         Player player = context.getPlayer();
-        String message =
-                player.getRepresentation() + " gained 1 trade good " + player.gainTG(1) + " from their commander.";
+        String message = gainFromCommander(player, context.getGame(), "unnamed");
         ButtonHelperAbilities.pillageCheck(player, context.getGame());
         ButtonHelperAgents.resolveArtunoCheck(player, 1);
         MessageHelper.sendMessageToChannel(context.getMainGameChannel(), message);
         ButtonHelper.deleteMessage(context.getEvent());
+    }
+
+    private static String gainFromCommander(Player player, Game game, String commander) {
+        return Msg.of("leader.commanderTradeGood.gained")
+                .withPlayer(player)
+                .with("commander", commander)
+                .with("gain", player.gainTG(1))
+                .build(game);
     }
 }

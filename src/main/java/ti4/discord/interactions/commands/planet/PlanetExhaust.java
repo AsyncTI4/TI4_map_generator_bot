@@ -5,6 +5,9 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.DiscordantStarsHelper;
+import ti4.helpers.Helper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 public class PlanetExhaust extends PlanetAddRemove {
@@ -26,7 +29,10 @@ public class PlanetExhaust extends PlanetAddRemove {
         if (!player.getPlanets().contains(planet)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " the bot doesn't think you have planet by the name of " + planet);
+                    Msg.of("planet.planets.notOwned")
+                            .withPlayer(player)
+                            .with("planet", Helper.getPlanetName(planet, Lang.of(game)))
+                            .build(game));
         }
         if (!player.hasPlanetReady(planet)) return;
         if (triggerOlradin) {

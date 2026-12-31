@@ -19,6 +19,9 @@ import ti4.game.Game;
 import ti4.helpers.Constants;
 import ti4.helpers.DateTimeHelper;
 import ti4.helpers.Storage;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.logging.LogOrigin;
 
@@ -32,6 +35,7 @@ public class GameUndoNameService {
             Comparator.comparingInt(file -> getUndoNumberFromFileName(file.getName()));
 
     public static Map<String, String> getUndoNamesToCommandText(Game game, int limit) {
+        SupportedLanguage language = Lang.of(game);
         Path undoPath = Storage.getGameUndoDirectory(game.getName());
         try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(undoPath, game.getName() + "_*")) {
             return StreamSupport.stream(directoryStream.spliterator(), false)
@@ -39,14 +43,14 @@ public class GameUndoNameService {
                     .sorted(fileComparator.reversed())
                     .limit(limit)
                     .collect(Collectors.toMap(
-                            File::getName, GameUndoNameService::getLastModifiedDateAndLastCommandTextFromFile));
+                            File::getName, file -> getLastModifiedDateAndLastCommandTextFromFile(file, language)));
         } catch (IOException e) {
             BotLogger.error(new LogOrigin(game), "Error listing files in directory: " + undoPath, e);
             return Collections.emptyMap();
         }
     }
 
-    private static String getLastModifiedDateAndLastCommandTextFromFile(File file) {
+    private static String getLastModifiedDateAndLastCommandTextFromFile(File file, SupportedLanguage language) {
         long dateTime = System.currentTimeMillis();
         long fileLastModifiedDate = file.lastModified();
 
@@ -57,8 +61,8 @@ public class GameUndoNameService {
             latestCommand = fileLines.stream()
                     .filter(line -> lastestCommandPattern.matcher(line).matches())
                     .findFirst()
-                    .map(s -> StringUtils.substringAfter(s, " "))
-                    .orElse("Latest Command not Found");
+                    .map(s -> SavedCommandText.display(StringUtils.substringAfter(s, " "), language))
+                    .orElseGet(() -> Msg.of("game.undo.entry.noCommand").build(language));
 
             lastModifiedDateString = fileLines.stream()
                     .filter(line -> lastModifiedPattern.matcher(line).matches())
@@ -71,7 +75,11 @@ public class GameUndoNameService {
             BotLogger.error("Could not get AutoComplete data from undo file: " + file.getName(), e);
         }
 
-        return file.getName() + " (" + lastModifiedDateString + " ago):  " + latestCommand;
+        return Msg.of("game.undo.entry")
+                .with("file", file.getName())
+                .with("time", lastModifiedDateString)
+                .with("command", latestCommand)
+                .build(language);
     }
 
     public static int getUndoNumberFromFileName(String name) {

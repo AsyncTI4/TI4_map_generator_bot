@@ -3,8 +3,9 @@ package ti4.image.playerarea;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Stroke;
-import org.apache.commons.lang3.StringUtils;
 import ti4.game.Player;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.OutlinedText;
 import ti4.image.draw.PaImage;
 import ti4.image.draw.Strokes;
@@ -37,8 +38,8 @@ final class UnitValues {
         leftSide += ROW_HEIGHT + 10;
 
         drawDividers(g2, leftSide, y);
-        drawColumn(g2, player, "space", leftSide + (SPACE_WIDTH / 2), y);
-        drawColumn(g2, player, "ground", leftSide + SPACE_WIDTH + (GROUND_WIDTH / 2) + 2, y);
+        drawColumn(g2, player, ctx.language(), "space", leftSide + (SPACE_WIDTH / 2), y);
+        drawColumn(g2, player, ctx.language(), "ground", leftSide + SPACE_WIDTH + (GROUND_WIDTH / 2) + 2, y);
         return xDeltaFromRight + BLOCK_WIDTH;
     }
 
@@ -58,15 +59,18 @@ final class UnitValues {
         g2.drawLine(left, y + ROW_HEIGHT, left + SPACE_WIDTH + GROUND_WIDTH, y + ROW_HEIGHT);
     }
 
-    private static void drawColumn(Graphics2D g2, Player player, String type, int xCenter, int yTop) {
+    private static void drawColumn(
+            Graphics2D g2, Player player, SupportedLanguage language, String type, int xCenter, int yTop) {
         float resources = player.getTotalResourceValueOfUnits(type);
         String totResValue =
                 resources == Math.floor(resources) ? String.valueOf((int) resources) : String.valueOf(resources);
         String healthValue = String.valueOf(player.getTotalHPValueOfUnits(type));
         String combatValue = String.valueOf(player.getTotalCombatValueOfUnits(type));
 
+        String title =
+                ("space".equals(type) ? Msg.of("image.fleet.space") : Msg.of("image.fleet.ground")).build(language);
         g2.setFont(Fonts.ti(18));
-        OutlinedText.drawCenteredWhiteOnBlack(g2, StringUtils.capitalize(type), xCenter, yTop + 32);
+        OutlinedText.drawCenteredWhiteOnBlack(g2, title, xCenter, yTop + 32);
         g2.setFont(Fonts.ti(24));
         OutlinedText.drawCenteredWhiteOnBlack(g2, totResValue, xCenter, yTop + ROW_HEIGHT + 20);
         OutlinedText.drawCenteredWhiteOnBlack(g2, healthValue, xCenter, yTop + ROW_HEIGHT * 2 + 20);

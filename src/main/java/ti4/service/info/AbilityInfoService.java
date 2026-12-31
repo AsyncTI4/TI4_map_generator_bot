@@ -18,7 +18,7 @@ public class AbilityInfoService {
 
     public static void sendAbilityInfo(Player player) {
         MessageHelper.sendMessageEmbedsToCardsInfoThread(
-                player, Msg.of("cardsinfo.hand.abilities").build(player), getAbilityMessageEmbeds(player));
+                player, Msg.of("common.abilities").build(player), getAbilityMessageEmbeds(player));
     }
 
     private static List<MessageEmbed> getAbilityMessageEmbeds(Player player) {

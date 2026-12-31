@@ -30,15 +30,18 @@ public class SpeakerService {
         }
         if (newSpeaker.isSpeaker()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("common.game.speaker").build(game));
+                    player.getCorrectChannel(),
+                    Msg.of("game.playerAlreadySpeaker").build(game));
             return;
         }
         game.setStoredValue("hasntSetSpeaker", "");
         for (Player player_ : game.getPlayers().values()) {
             if (player_.getFaction().equals(faction)) {
                 game.setSpeakerUserID(player_.getUserID());
-                String message = MiscEmojis.SpeakerToken + " Speaker has been assigned to "
-                        + player_.getRepresentation(false, true) + ".";
+                String message = Msg.of("game.speaker.assigned")
+                        .with("emoji", MiscEmojis.SpeakerToken)
+                        .withPlayer(player_)
+                        .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
                 if (game.isFowMode() && player != player_) {
                     MessageHelper.sendMessageToChannel(player_.getPrivateChannel(), message);
@@ -52,7 +55,7 @@ public class SpeakerService {
 
         if (game.isTwilightsFallMode()) {
             String assignSpeakerMessage =
-                    player.getRepresentation() + ", please choose a faction below to receive the Tyrant token.";
+                    Msg.of("game.tyrant.choose").withPlayer(player).build(game);
             List<Button> assignSpeakerActionRow = getTyrannusAssignTyrantButtons(game, player);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(), assignSpeakerMessage, assignSpeakerActionRow);
@@ -65,7 +68,7 @@ public class SpeakerService {
         if (MegagameGroupService.isGroupSpeaker(game, newSpeaker)) {
             MessageHelper.sendMessageToChannel(
                     politicsHolder.getCorrectChannel(),
-                    Msg.of("common.speaker.playerAlreadySpeakerTheirGroup").build(game));
+                    Msg.of("game.speaker.playerAlreadySpeakerTheirGroup").build(game));
             return;
         }
         MegagameGroupService.setGroupSpeaker(game, group, newSpeaker);

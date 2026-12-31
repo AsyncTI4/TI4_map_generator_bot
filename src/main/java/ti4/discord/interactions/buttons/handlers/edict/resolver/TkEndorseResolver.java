@@ -38,9 +38,7 @@ public class TkEndorseResolver implements EdictResolver {
         game.addLaw("tk-endorse", p2.getFaction());
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
-                Msg.of("agenda.edict.endorse")
-                        .with("player", p2.getRepresentation())
-                        .build(game));
+                Msg.of("agenda.edict.endorse").withPlayer(p2).build(game));
 
         ButtonHelper.deleteMessage(event);
     }

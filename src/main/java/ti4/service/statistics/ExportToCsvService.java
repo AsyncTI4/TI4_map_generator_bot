@@ -43,7 +43,7 @@ public class ExportToCsvService {
         if (output.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.exportToCsv.noGamesFoundMatchingFilter").build(Lang.of(event, null)));
+                    Msg.of("stats.exportToCsv.noGamesFoundMatchingFilter").build(Lang.of(event, null)));
             return;
         }
 
@@ -68,7 +68,7 @@ public class ExportToCsvService {
             } else {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        Msg.of("common.exportToCsv.exportedDataTooLargeSend").build(Lang.of(event, null)));
+                        Msg.of("stats.exportToCsv.exportedDataTooLargeSend").build(Lang.of(event, null)));
             }
         } catch (Exception e) {
             MessageHelper.sendMessageToEventChannel(event, "Something broke. Ping jazz");

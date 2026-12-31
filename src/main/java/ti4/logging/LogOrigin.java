@@ -40,6 +40,12 @@ public class LogOrigin {
         gameInfo = null;
     }
 
+    LogOrigin(@Nonnull SlashCommandInteractionEvent event, @Nonnull Message commandResponse) {
+        eventString = buildSlashCommandText(
+                event, buildInteractionLocationText(event.getChannel().getName(), commandResponse));
+        gameInfo = null;
+    }
+
     public LogOrigin(@Nullable Game game) {
         gameInfo = buildGameInfo(game);
         eventString = null;
@@ -78,14 +84,14 @@ public class LogOrigin {
 
     @NotNull
     private static String buildEventString(@Nonnull GenericInteractionCreateEvent event) {
+        if (event instanceof SlashCommandInteractionEvent slashEvent) {
+            return buildSlashCommandText(slashEvent, "");
+        }
+
         StringBuilder builder =
                 new StringBuilder().append(event.getUser().getEffectiveName()).append(' ');
 
         switch (event) {
-            case SlashCommandInteractionEvent sEvent ->
-                builder.append("used command `")
-                        .append(sEvent.getCommandString())
-                        .append("`\n");
             case ButtonInteractionEvent bEvent ->
                 builder.append("pressed button ")
                         .append(ButtonHelper.getButtonRepresentation(bEvent.getButton()))
@@ -107,6 +113,12 @@ public class LogOrigin {
         }
 
         return builder.toString();
+    }
+
+    @Nonnull
+    private static String buildSlashCommandText(SlashCommandInteractionEvent event, String locationText) {
+        return event.getUser().getEffectiveName() + " used command `" + event.getCommandString() + "`" + locationText
+                + "\n";
     }
 
     @Nonnull

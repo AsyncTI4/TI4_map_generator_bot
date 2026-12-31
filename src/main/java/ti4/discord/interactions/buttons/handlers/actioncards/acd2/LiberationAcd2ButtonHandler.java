@@ -1,5 +1,6 @@
 package ti4.discord.interactions.buttons.handlers.actioncards.acd2;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
@@ -13,6 +14,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.planet.PlanetService;
@@ -58,23 +60,53 @@ class LiberationAcd2ButtonHandler {
         }
 
         AddUnitService.addUnits(event, tile, game, player.getColor(), "2 inf " + planet);
-        PlanetService.refreshPlanet(player, planet);
-
-        List<Button> buttons = ButtonHelper.getPlanetExplorationButtons(
-                game, ButtonHelper.getUnitHolderFromPlanetName(planet, game), player);
-        if (buttons != null && !buttons.isEmpty()) {
-            MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(),
-                    player.getFactionEmoji() + ", please press the button to explore "
-                            + Helper.getPlanetRepresentation(planet, game) + ".",
-                    buttons);
-        }
-
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " placed 2 infantry on and readied "
-                        + Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game)
-                        + " via _Liberation_.");
+                Msg.of("ac.liberationAcd2.placed2InfantryOn")
+                        .withPlayer(player)
+                        .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game))
+                        .build(game));
+
+        List<Button> exploreButtons = ButtonHelper.getPlanetExplorationButtons(
+                game, ButtonHelper.getUnitHolderFromPlanetName(planet, game), player);
+        if (exploreButtons == null || exploreButtons.isEmpty()) {
+            readyPlanet(player, game, planet);
+            return;
+        }
+
+        // Exploring deletes this message, so the player can only take one of the two options.
+        String planetName = Helper.getPlanetRepresentation(planet, game);
+        List<Button> buttons = new ArrayList<>();
+        buttons.add(Buttons.green(
+                player.factionButtonChecker() + "liberationReady_" + planet,
+                Msg.of("common.ready.button").with("name", planetName),
+                game));
+        buttons.addAll(exploreButtons);
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCorrectChannel(),
+                Msg.of("ac.liberationAcd2.readyOrExplore")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("planet", planetName)
+                        .build(game),
+                buttons);
+    }
+
+    @ButtonHandler("liberationReady_")
+    public static void resolveLiberationReady(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
+        String planet = buttonID.substring("liberationReady_".length());
+        ButtonHelper.deleteMessage(event);
+        if (!player.hasPlanet(planet)) return;
+        readyPlanet(player, game, planet);
+    }
+
+    private static void readyPlanet(Player player, Game game, String planet) {
+        PlanetService.refreshPlanet(player, planet);
+        MessageHelper.sendMessageToChannel(
+                player.getCorrectChannel(),
+                Msg.of("ac.liberationAcd2.readied")
+                        .withPlayer(player)
+                        .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planet, game))
+                        .build(game));
     }
 }

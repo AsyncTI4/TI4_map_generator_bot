@@ -30,6 +30,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ColorChangeHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
 import ti4.i18n.Collation;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -151,7 +152,7 @@ final class FowSetupPanelPlayers {
         buttons.add(Buttons.blue(DICE_MODAL, Msg.of("fow.roster.dice.button"), Lang.of(game)));
         if (!state.getDiceRolls().isEmpty()) {
             buttons.add(Buttons.green(RESOLVE_LOWEST, Msg.of("fow.roster.low.button"), Lang.of(game)));
-            buttons.add(Buttons.green(RESOLVE_MIDDLE, Msg.of("fow.roster.closest.button"), Lang.of(game)));
+            buttons.add(Buttons.green(RESOLVE_MIDDLE, Msg.of("fow.order.closest.button"), Lang.of(game)));
         }
         rows.add(ActionRow.of(buttons));
         return PanelView.of(List.of(TextDisplay.of(text.toString())), rows);
@@ -188,7 +189,7 @@ final class FowSetupPanelPlayers {
                     null)));
         }
         rows.add(ActionRow.of(
-                Buttons.gray(MANUAL_ORDER, Msg.of("fow.roster.reset.button"), Lang.of(game)),
+                Buttons.gray(MANUAL_ORDER, Msg.of("common.hacanFlagship.startOver.button"), Lang.of(game)),
                 FowSetupPanel.backButton(game)));
         return PanelView.subView(List.of(TextDisplay.of(text.toString())), rows, false);
     }
@@ -347,7 +348,11 @@ final class FowSetupPanelPlayers {
         String color = event.getValues().getFirst();
         game.setupNeutralPlayer(color);
         FowSetupPanel.show(
-                event, game, Msg.of("fow.roster.chosen").with("color", color).build(game));
+                event,
+                game,
+                Msg.of("common.neutralPlayerSet")
+                        .with("color", Arg.color(color))
+                        .build(game));
     }
 
     @ButtonHandler(NEUTRAL_PAGE_PREFIX)
@@ -363,6 +368,10 @@ final class FowSetupPanelPlayers {
         String color = SetupNeutralPlayer.pickNeutralColor(game);
         game.setupNeutralPlayer(color);
         FowSetupPanel.show(
-                event, game, Msg.of("fow.roster.chosen").with("color", color).build(game));
+                event,
+                game,
+                Msg.of("common.neutralPlayerSet")
+                        .with("color", Arg.color(color))
+                        .build(game));
     }
 }

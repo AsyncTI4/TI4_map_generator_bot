@@ -41,7 +41,7 @@ class MostWinningColorStatisticsService {
                         .append('\n'));
         MessageHelper.sendMessageToThread(
                 (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.mostWinningColorStatistics.winsPerColour"),
+                Msg.of("stats.mostWinningColorStatistics.winsPerColour"),
                 Lang.of(event, null),
                 sb.toString());
     }

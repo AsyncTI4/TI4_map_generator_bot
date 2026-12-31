@@ -9,6 +9,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.image.io.ImageResources;
 import ti4.logging.BotLogger;
@@ -48,14 +49,18 @@ public class RemoveCommandCounterService {
         if (ccPath == null) {
             MessageHelper.sendMessageToChannel(
                     game.getMainGameChannel(),
-                    Msg.of("common.commandCounter.commandCounterNotValidAndNot")
+                    Msg.of("common.commandCounter.commandCounterNotValidAnd")
                             .with("color", String.valueOf(color))
                             .build(game));
         }
         if (game.isFowMode()) {
-            String colorMention = ColorEmojis.getColorEmojiWithName(color);
+            String colorMention = ColorEmojis.getColorEmojiWithName(color, Lang.of(game));
             FoWHelper.pingSystem(
-                    game, tile.getPosition(), colorMention + " command token has been removed from the system.");
+                    game,
+                    tile.getPosition(),
+                    Msg.of("fow.commandToken.removed")
+                            .with("color", colorMention)
+                            .build(game));
         }
         tile.removeCC(ccID);
     }

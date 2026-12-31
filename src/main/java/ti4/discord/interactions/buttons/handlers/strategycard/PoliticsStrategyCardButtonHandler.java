@@ -7,6 +7,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.MiscEmojis;
 import ti4.service.game.SpeakerService;
@@ -26,8 +27,10 @@ class PoliticsStrategyCardButtonHandler {
         for (Player player_ : game.getPlayers().values()) {
             if (player_.getFaction().equals(faction)) {
                 game.setTyrantUserID(player_.getUserID());
-                String message = MiscEmojis.BenedictionToken + " Tyrant has been assigned to "
-                        + player_.getRepresentation(false, true) + ".";
+                String message = Msg.of("game.tyrant.assigned")
+                        .with("emoji", MiscEmojis.BenedictionToken)
+                        .withPlayer(player_)
+                        .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
                 if (game.isFowMode() && player != player_) {
                     MessageHelper.sendMessageToChannel(player_.getPrivateChannel(), message);

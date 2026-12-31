@@ -61,18 +61,13 @@ public class SendPromissoryService {
             if (alias.endsWith("sftt")
                     && sender.getPromissoryNotesInPlayArea().contains(receiver.getColor() + "_sftt")) {
                 MessageHelper.sendMessageToCorrectChannel(
-                        sender,
-                        Msg.of("transaction.pn.send.noThroneSwaps")
-                                .with("player", Arg.player(sender, PlayerForm.REPRESENTATION)));
+                        sender, Msg.of("transaction.pn.send.noThroneSwaps").withPlayer(sender));
                 return false;
             }
         }
         if (!sender.getPromissoryNotes().containsKey(alias)) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Msg.of("transaction.pn.send.error"),
-                    Lang.forCorrectChannel(sender),
-                    game);
+                    event.getMessageChannel(), Msg.of("transaction.pn.send.error"), Lang.of(sender));
             return false;
         }
         if (HubrisAllianceRule.refuses(receiver, alias)) {
@@ -84,10 +79,7 @@ public class SendPromissoryService {
             Player owner = game.getPNOwner(alias);
             if (owner == null || owner == receiver) return true;
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(),
-                    Msg.of("transaction.pn.send.playAreaOwnerOnly"),
-                    Lang.forCorrectChannel(sender),
-                    game);
+                    event.getMessageChannel(), Msg.of("transaction.pn.send.playAreaOwnerOnly"), Lang.of(sender));
             return false;
         }
         return true;
@@ -117,34 +109,31 @@ public class SendPromissoryService {
     private static void reportSentProm(
             Game game, Player sender, Player receiver, PromissoryNoteModel model, boolean reportLost) {
         Msg report = model.isPlayedDirectlyToPlayArea() && !sender.isPlayerMemberOfAlliance(receiver)
-                ? Msg.of("transaction.pn.send.toPlayArea").with("pn", Arg.raw(model.getNameRepresentation()))
+                ? Msg.of("transaction.pn.send.toPlayArea").with("pn", model.getNameRepresentation(Lang.of(game)))
                 : Msg.of("transaction.pn.send.toHand");
         report = report.with("sender", Arg.player(sender, PlayerForm.REPRESENTATION));
         MessageHelper.sendMessageToCorrectChannel(
                 receiver, report.with("receiver", Arg.player(receiver, PlayerForm.REPRESENTATION)));
         if (game.isFowMode()) {
             MessageHelper.sendMessageToCorrectChannel(
-                    sender, report.with("receiver", Arg.raw(receiver.getColorIfCanSeeStats(sender))));
+                    sender, report.with("receiver", receiver.getColorIfCanSeeStats(sender)));
             Msg extra = model.getAlias().endsWith("_sftt") ? Msg.of("transaction.fow.scoresChanged") : null;
             Msg whatSent = model.isPlayedDirectlyToPlayArea()
                     ? Msg.of("transaction.fow.object.promissoryNoteName")
-                            .with("emoji", Arg.raw(String.valueOf(CardEmojis.PN)))
-                            .with("name", Arg.raw(model.getName()))
-                    : Msg.of("transaction.fow.object.faceDownPromissoryNote")
-                            .with("emoji", Arg.raw(String.valueOf(CardEmojis.PN)));
+                            .with("emoji", CardEmojis.PN)
+                            .with("name", model.localizedName(Lang.of(game)))
+                    : Msg.of("transaction.fow.object.faceDownPromissoryNote").with("emoji", CardEmojis.PN);
             FoWHelper.pingPlayersTransaction(game, sender, receiver, whatSent, extra);
         }
         if (reportLost) {
             MessageHelper.sendMessageToChannel(
                     sender.getCardsInfoThread(),
-                    PromissoryNoteHelper.lostMessage(sender, model.getName()),
-                    Lang.of(sender),
-                    game);
+                    PromissoryNoteHelper.lostMessage(sender, model.localizedName(Lang.of(sender))),
+                    Lang.of(sender));
             MessageHelper.sendMessageToChannel(
                     receiver.getCardsInfoThread(),
-                    PromissoryNoteHelper.gainedMessage(receiver, model.getName()),
-                    Lang.of(receiver),
-                    game);
+                    PromissoryNoteHelper.gainedMessage(receiver, model.localizedName(Lang.of(receiver))),
+                    Lang.of(receiver));
         }
     }
 
@@ -170,7 +159,7 @@ public class SendPromissoryService {
     private static void reportReturnedProm(Game game, Player sender, Player receiver, PromissoryNoteModel model) {
         Msg reportMsg = Msg.of("transaction.pn.send.returned")
                 .with("sender", Arg.player(sender, PlayerForm.REPRESENTATION))
-                .with("pn", Arg.raw(model.getNameRepresentation()))
+                .with("pn", model.getNameRepresentation(Lang.of(game)))
                 .with("receiver", Arg.player(receiver, PlayerForm.REPRESENTATION));
         MessageHelper.sendMessageToCorrectChannel(receiver, reportMsg);
         if (game.isFowMode()) {
@@ -181,8 +170,8 @@ public class SendPromissoryService {
                     sender,
                     receiver,
                     Msg.of("transaction.fow.object.promissoryNoteName")
-                            .with("emoji", Arg.raw(String.valueOf(CardEmojis.PN)))
-                            .with("name", Arg.raw(model.getName())),
+                            .with("emoji", CardEmojis.PN)
+                            .with("name", model.localizedName(Lang.of(game))),
                     extra);
         }
     }

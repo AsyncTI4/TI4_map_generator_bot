@@ -4,6 +4,7 @@ import java.util.List;
 import net.dv8tion.jda.api.components.buttons.Button;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Msg;
 import ti4.service.emoji.MiscEmojis;
 import ti4.service.tactical.PostMovementAbilityButton;
 import ti4.service.tactical.PostMovementButtonContext;
@@ -22,7 +23,7 @@ public final class MoveIllustrionButton implements PostMovementAbilityButton {
         return List.of(Buttons.blue(
                 ctx.player().factionButtonChecker() + "moveIllustrion_"
                         + ctx.game().getActiveSystem(),
-                "Move Illustrion Into This System",
+                Msg.of("common.alluringThrone.move.button").build(ctx.game()),
                 MiscEmojis.LegendaryPlanet));
     }
 }

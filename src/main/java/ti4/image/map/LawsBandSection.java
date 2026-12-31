@@ -24,6 +24,7 @@ import ti4.model.EventModel;
 import ti4.model.Mapper;
 import ti4.model.PlanetModel;
 import ti4.model.SecretObjectiveModel;
+import ti4.service.objectives.ObjectiveNames;
 import ti4.settings.users.PlayerAreaStyle;
 
 final class LawsBandSection {
@@ -61,7 +62,7 @@ final class LawsBandSection {
             return y;
         }
         PlayerAreaStyle bandStyle = style == PlayerAreaStyle.GLANCE ? PlayerAreaStyle.EMOJI : style;
-        LawsBand.Drawn drawn = LawsBand.draw(g2, bandStyle, cards, x, y, width);
+        LawsBand.Drawn drawn = LawsBand.draw(g2, bandStyle, cards, x, y, width, Lang.of(game));
         for (int index = 0; index < Math.min(agendas.size(), drawn.cardBounds().size()); index++) {
             AgendaModel agenda = agendas.get(index);
             Rectangle box = drawn.cardBounds().get(index);
@@ -88,7 +89,8 @@ final class LawsBandSection {
             if (localized != null) {
                 title = localized.toUpperCase(Locale.ROOT);
             }
-            String text = Mapper.getAgendaText(lawId);
+            AgendaModel agenda = Mapper.getAgenda(lawId);
+            String text = agenda == null ? null : agenda.localizedMapText(language);
             if (text == null) {
                 text = Mapper.getAgendaForOnly(lawId);
             }
@@ -106,12 +108,12 @@ final class LawsBandSection {
                     electsPlayer && !hidden ? electedPlayer : null,
                     hidden,
                     tokensOnAgenda(game, fog, law.getValue())));
-            agendas.add(Mapper.getAgenda(lawId));
+            agendas.add(agenda);
         }
     }
 
     @Nullable
-    private static String electedLabel(@Nullable String elected, SupportedLanguage language) {
+    static String electedLabel(@Nullable String elected, SupportedLanguage language) {
         if (elected == null || elected.isEmpty()) {
             return null;
         }
@@ -120,7 +122,7 @@ final class LawsBandSection {
             return planet.localizedName(language);
         }
         SecretObjectiveModel secret = Mapper.getSecretObjective(elected);
-        return secret == null ? elected : secret.localizedName(language);
+        return secret == null ? ObjectiveNames.secretName(elected, language) : secret.localizedName(language);
     }
 
     private static List<Token> tokensOnAgenda(Game game, FogView fog, int lawNumber) {

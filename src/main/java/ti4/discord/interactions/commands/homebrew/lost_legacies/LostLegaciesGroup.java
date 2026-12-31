@@ -21,7 +21,8 @@ public class LostLegaciesGroup extends SubcommandGroup {
                     new RemoveFragmentumToken(),
                     new AddCryptToken(),
                     new RemoveCryptToken(),
-                    new StonebornUnleash())
+                    new StonebornUnleash(),
+                    new ResetTightScheduling())
             .collect(Collectors.toMap(Subcommand::getName, subcommand -> subcommand));
 
     public LostLegaciesGroup() {

@@ -42,6 +42,7 @@ public class UnitModelValueInjectionService {
             return injectedUnit;
         }
         return combineDuplicateUnits(
+                player,
                 injectedUnit,
                 matchingUnits.stream()
                         .map(ownedUnit -> injectSingleUnitValues(player, ownedUnit))
@@ -49,9 +50,15 @@ public class UnitModelValueInjectionService {
     }
 
     private UnitModel injectSingleUnitValues(Player player, UnitModel unit) {
-
         UnitValueInjection values = getPlayerUnitValueInjection(player, unit);
         UnitModel injectedUnit = values.isEmpty() ? unit : injectValues(unit, values);
+        if (player.hasTech("resraly")
+                && unit.isNonFighterShip()
+                && unit.getCapacityValue() < 1
+                && injectedUnit.getCapacityValue() < 1) {
+            if (injectedUnit == unit) injectedUnit = copyUnit(unit);
+            injectedUnit.setCapacityValue(1);
+        }
         if (RefractureRulesService.hasDoubledDemeterCapacity(player.getGame(), player)
                 && injectedUnit.getCapacityValue() > 0) {
             if (injectedUnit == unit) {
@@ -290,7 +297,7 @@ public class UnitModelValueInjectionService {
         return enhancedSpaceDock;
     }
 
-    private UnitModel combineDuplicateUnits(UnitModel representative, List<UnitModel> units) {
+    private UnitModel combineDuplicateUnits(Player player, UnitModel representative, List<UnitModel> units) {
         UnitModel combined = copyUnit(representative);
         List<UnitModel> displayedUnits =
                 units.stream().filter(unit -> unit.getFaction().isPresent()).toList();
@@ -310,8 +317,22 @@ public class UnitModelValueInjectionService {
                 .filter(Objects::nonNull)
                 .findFirst()
                 .orElse(combined.getBasicProduction()));
-        combined.setCapacityValue(
-                units.stream().mapToInt(UnitModel::getCapacityValue).max().orElse(combined.getCapacityValue()));
+        int combinedCapacity = combined.getCapacityValue();
+        int bestOtherCapacity = Integer.MIN_VALUE;
+        boolean hasAeternaFlagship = false;
+        for (UnitModel unit : units) {
+            combinedCapacity = Math.max(combinedCapacity, unit.getCapacityValue());
+            if ("aeterna_flagship".equals(unit.getId())) {
+                hasAeternaFlagship = true;
+            } else {
+                bestOtherCapacity = Math.max(bestOtherCapacity, unit.getCapacityValue());
+            }
+        }
+        if (hasAeternaFlagship && bestOtherCapacity != Integer.MIN_VALUE) {
+            int cryptCapacityBonus = 2 * AeternaUnitsHandler.getCryptTokenCount(player.getGame(), player);
+            combinedCapacity = Math.max(combinedCapacity, bestOtherCapacity + cryptCapacityBonus);
+        }
+        combined.setCapacityValue(combinedCapacity);
         combined.setFleetSupplyBonus(
                 units.stream().mapToInt(UnitModel::getFleetSupplyBonus).max().orElse(combined.getFleetSupplyBonus()));
         combined.setCapacityUsed(

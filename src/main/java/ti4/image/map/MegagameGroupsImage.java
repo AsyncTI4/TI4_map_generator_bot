@@ -13,6 +13,7 @@ import java.awt.image.BufferedImage;
 import java.util.List;
 import lombok.experimental.UtilityClass;
 import ti4.game.Game;
+import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.FactionIcons;
 import ti4.image.draw.HorizontalAlign;
 import ti4.image.draw.MegagameGroupTokens;
@@ -69,7 +70,7 @@ public class MegagameGroupsImage {
         int x = page.left();
         int top = page.top() + TITLE_HEIGHT;
         for (MegagameGroupsView.Group group : view.groups()) {
-            drawGroup(g2, group, x, top, height - TITLE_HEIGHT, view.showCards());
+            drawGroup(g2, group, x, top, height - TITLE_HEIGHT, view.showCards(), view.language());
             x += COLUMN_WIDTH;
         }
         return page.crop(page.left() + width, page.top() + height);
@@ -95,7 +96,13 @@ public class MegagameGroupsImage {
     }
 
     private static void drawGroup(
-            Graphics2D g2, MegagameGroupsView.Group group, int left, int top, int height, boolean showCards) {
+            Graphics2D g2,
+            MegagameGroupsView.Group group,
+            int left,
+            int top,
+            int height,
+            boolean showCards,
+            SupportedLanguage language) {
         Color colour = MegagameGroupService.colour(group.id());
         g2.setPaint(new GradientPaint(0, top, withAlpha(colour, 90), 0, top + height, withAlpha(colour, 10)));
         g2.fillRect(left + TINT_INSET, top, COLUMN_WIDTH - 2 * TINT_INSET, height);
@@ -103,7 +110,7 @@ public class MegagameGroupsImage {
         List<MegagameGroupsView.Member> members = group.members();
         for (int row = 0; row < members.size(); row++) {
             int rowTop = top + HEADER_HEIGHT + row * ROW_HEIGHT;
-            drawMember(g2, group.id(), colour, members.get(row), left, rowTop, showCards);
+            drawMember(g2, group.id(), colour, members.get(row), left, rowTop, showCards, language);
         }
     }
 
@@ -134,7 +141,8 @@ public class MegagameGroupsImage {
             MegagameGroupsView.Member member,
             int left,
             int top,
-            boolean showCards) {
+            boolean showCards,
+            SupportedLanguage language) {
         if (member.picking()) {
             drawGlow(g2, colour, left + 10, top + 4, COLUMN_WIDTH - 20, ROW_HEIGHT - 8);
         }
@@ -145,7 +153,7 @@ public class MegagameGroupsImage {
             g2.drawImage(icon, factionLeft, factionTop, null);
         }
         if (member.speaker()) {
-            drawSpeakerToken(g2, group, left + 6, top + 8);
+            drawSpeakerToken(g2, group, language, left + 6, top + 8);
         }
         if (!showCards) {
             return;
@@ -163,8 +171,8 @@ public class MegagameGroupsImage {
         }
     }
 
-    private static void drawSpeakerToken(Graphics2D g2, String group, int x, int y) {
-        BufferedImage token = MegagameGroupTokens.plainSpeakerToken(group);
+    private static void drawSpeakerToken(Graphics2D g2, String group, SupportedLanguage language, int x, int y) {
+        BufferedImage token = MegagameGroupTokens.plainSpeakerToken(group, language);
         if (token == null) {
             return;
         }

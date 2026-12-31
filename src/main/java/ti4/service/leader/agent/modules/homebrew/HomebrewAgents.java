@@ -56,6 +56,7 @@ public final class HomebrewAgents implements AgentCatalog {
                             new AugersAgent(),
                             new BentorAgent(),
                             new CymiaeAgent(),
+                            new GheminaAgent(),
                             new GledgeAgent(),
                             new KhraskAgent(),
                             new KortaliAgent(),

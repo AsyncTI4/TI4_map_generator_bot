@@ -1,8 +1,6 @@
 package ti4.discord.interactions.commands.game;
 
-import java.util.ArrayList;
 import java.util.List;
-import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.User;
@@ -11,16 +9,19 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
-import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.commands.Subcommand;
+import ti4.executors.ExecutionLockManager;
+import ti4.executors.ExecutionLockType;
+import ti4.game.Game;
 import ti4.game.persistence.GameManager;
 import ti4.game.persistence.ManagedGame;
 import ti4.helpers.Constants;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.game.CreateGameService;
+import ti4.service.game.ObserverAccessService;
+import ti4.service.game.ObserverRequestService;
 
 class Observer extends Subcommand {
 
@@ -45,27 +46,22 @@ class Observer extends Subcommand {
         if (!GameManager.isValid(gameName)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.action.observer.missing")
-                            .with("gameName", gameName)
-                            .build(Lang.of(event, null)));
+                    Msg.of("game.observer.missing").with("gameName", gameName).build(Lang.of(event, null)));
             return;
         }
 
         if (!"add".equals(addOrRemove) && !"remove".equals(addOrRemove)) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(),
-                    Msg.of("common.action.observer.operation").build(Lang.of(event, null)));
+                    event.getChannel(), Msg.of("game.observer.operation").build(Lang.of(event, null)));
             return;
         }
 
-        ManagedGame game = GameManager.getManagedGame(gameName);
-        Guild guild = game.getGuild();
+        ManagedGame managedGame = GameManager.getManagedGame(gameName);
+        Guild guild = managedGame.getGuild();
         if (guild == null) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.action.observer.server")
-                            .with("gameName", gameName)
-                            .build(Lang.of(event, null)));
+                    Msg.of("game.observer.server").with("gameName", gameName).build(Lang.of(event, null)));
             return;
         }
 
@@ -81,77 +77,44 @@ class Observer extends Subcommand {
                         .isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.action.observer.join")
-                            .with("name", guild.getName())
-                            .build(Lang.of(event, null)));
+                    Msg.of("game.observer.join").with("name", guild.getName()).build(Lang.of(event, null)));
             return;
         }
 
-        List<GuildChannel> channels = new ArrayList<>(guild.getChannels());
+        Member observer = member;
+        boolean add = "add".equals(addOrRemove);
+        ExecutionLockManager.wrapWithLockAndRelease(gameName, ExecutionLockType.WRITE, () -> {
+                    Game game = managedGame.getGame();
+                    if (add) {
+                        addObserver(event, game, observer);
+                    } else {
+                        removeObserver(event, game, observer);
+                    }
+                    GameManager.save(game, event.getCommandString());
+                })
+                .run();
+    }
 
-        // ADD TO GAME's SET CHANNELS
-        GuildChannel tableTalkChannel = game.getTableTalkChannel();
-        GuildChannel mainGameChannel = game.getMainGameChannel();
-        if ("add".equals(addOrRemove)) {
-            addObserver(event, member.getUser().getId(), tableTalkChannel, false);
-            addObserver(event, member.getUser().getId(), mainGameChannel, false);
-        } else {
-            removeObserver(event, member.getUser().getId(), tableTalkChannel, false);
-            removeObserver(event, member.getUser().getId(), mainGameChannel, false);
-        }
-
-        channels.remove(tableTalkChannel);
-        channels.remove(mainGameChannel);
-
-        // ADD TO ALL OTHER CHANNELS
-        for (GuildChannel channel : channels) {
-            if (channel.getName().contains(gameName)) {
-                if ("add".equals(addOrRemove)) {
-                    addObserver(event, member.getUser().getId(), channel, game.isFowMode());
-                } else {
-                    removeObserver(event, member.getUser().getId(), channel, game.isFowMode());
-                }
-            }
+    private static void addObserver(SlashCommandInteractionEvent event, Game game, Member observer) {
+        ObserverRequestService.Outcome outcome = ObserverRequestService.request(event, game, observer);
+        if (outcome == ObserverRequestService.Outcome.GRANTED) {
+            reportChannels(event, game, observer, "game.observer.grant");
         }
     }
 
-    private static void addObserver(
-            SlashCommandInteractionEvent event, String userID, GuildChannel channel, boolean skipMessage) {
-        if (channel == null) return;
-        Guild guild = channel.getGuild();
-        Member user = guild.getMemberById(userID);
-        channel.getPermissionContainer()
-                .upsertPermissionOverride(user)
-                .grant(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND)
-                .queue(Consumers.nop(), BotLogger::catchRestError);
-        if (!skipMessage) {
-            MessageHelper.sendMessageToEventChannel(
-                    event,
-                    Msg.of("common.action.observer.grant")
-                            .with("player", user.getAsMention())
-                            .with("name", channel.getName())
-                            .with("detail", channel.getJumpUrl())
-                            .build(Lang.of(event, null)));
-        }
+    private static void removeObserver(SlashCommandInteractionEvent event, Game game, Member observer) {
+        ObserverRequestService.forgetApproval(game, observer.getId());
+        ObserverAccessService.resetToDefault(game, observer);
+        reportChannels(event, game, observer, "game.observer.revoke");
     }
 
-    private static void removeObserver(
-            SlashCommandInteractionEvent event, String userID, GuildChannel channel, boolean skipMessage) {
-        if (channel == null) return;
-        // clear permissions instead of revoking permissions.
-        // This resets the member's perms to the default value,
-        //   -> -> ->  SO IF THE USER IS IN THE GAME, THEY DON'T GET REMOVED
-        Guild guild = channel.getGuild();
-        Member user = guild.getMemberById(userID);
-        channel.getPermissionContainer()
-                .upsertPermissionOverride(user)
-                .clear(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND)
-                .queue(Consumers.nop(), BotLogger::catchRestError);
-        if (!skipMessage) {
+    private static void reportChannels(
+            SlashCommandInteractionEvent event, Game game, Member observer, String messageKey) {
+        for (GuildChannel channel : ObserverAccessService.channelsToReport(game)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.action.observer.revoke")
-                            .with("player", user.getAsMention())
+                    Msg.of(messageKey)
+                            .with("player", observer.getAsMention())
                             .with("name", channel.getName())
                             .with("detail", channel.getJumpUrl())
                             .build(Lang.of(event, null)));

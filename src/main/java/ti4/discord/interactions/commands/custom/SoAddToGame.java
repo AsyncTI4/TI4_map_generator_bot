@@ -25,14 +25,15 @@ class SoAddToGame extends GameStateSubcommand {
         String soID = event.getOption(Constants.SO_ID).getAsString();
         if (!Mapper.getSecretObjectives().containsKey(soID)) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.secretId").build(game));
+                    event.getChannel(), Msg.of("game.invalidSecretObjectiveId").build(game));
             return;
         }
 
         game.addSOToGame(soID);
         if (game.getSecretObjectives().contains(soID)) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.secretAdded").build(game));
+                    event.getChannel(),
+                    Msg.of("game.secretObjectiveAddedGameDeck").build(game));
         } else {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),

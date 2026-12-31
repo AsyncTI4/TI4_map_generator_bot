@@ -27,11 +27,9 @@ public class AgendaSummaryHelper {
 
     static String getSummaryOfVotes(Game game, boolean capitalize, boolean overwriteFog, boolean redactFactionInfo) {
         SupportedLanguage lang = Lang.of(game);
-        String header = text(
-                Msg.of("agenda.summary.header")
-                        .with("agenda", Arg.raw(resolveAgendaName(game.getCurrentAgendaInfo(), lang, game))),
-                lang,
-                game);
+        String header = Msg.of("agenda.summary.header")
+                .with("agenda", resolveAgendaName(game.getCurrentAgendaInfo(), lang, game))
+                .build(lang);
         return header + "\n" + getVotesWithoutHeader(game, capitalize, overwriteFog, redactFactionInfo);
     }
 
@@ -41,14 +39,18 @@ public class AgendaSummaryHelper {
 
     private static String getVotesWithoutHeader(
             Game game, boolean capitalize, boolean overwriteFog, boolean redactFactionInfo) {
-        Map<String, String> outcomes = game.getCurrentAgendaVotes();
+        Map<String, String> outcomes = new LinkedHashMap<>(game.getCurrentAgendaVotes());
+        String supported = game.getStoredValue("publicSupportOutcome");
+        if (!supported.isEmpty() && outcomes.keySet().stream().noneMatch(supported::equalsIgnoreCase)) {
+            outcomes.put(supported, "");
+        }
         SupportedLanguage lang = Lang.of(game);
         if (outcomes.isEmpty()) {
-            return text(Msg.of("agenda.summary.noVotes"), lang, game);
+            return Msg.of("agenda.summary.noVotes").build(lang);
         }
 
         StringBuilder summaryBuilder =
-                new StringBuilder(text(Msg.of("agenda.summary.currentStatus"), lang, game) + " \n");
+                new StringBuilder(Msg.of("agenda.summary.currentStatus").build(lang) + " \n");
 
         for (Entry<String, String> entry : outcomes.entrySet()) {
             String outcome = entry.getKey();
@@ -69,18 +71,29 @@ public class AgendaSummaryHelper {
                 }
             }
 
+            if (outcome.equalsIgnoreCase(supported) && !supported.isEmpty()) {
+                String supporter = game.getStoredValue("publicSupportPlayer");
+                String card = Mapper.getActionCard("public_support").localizedName(lang);
+                if (capitalize) {
+                    outcomeSummaryBuilder
+                            .append(voteLabel(game, overwriteFog, supporter, lang))
+                            .append("-")
+                            .append(card)
+                            .append(", ");
+                } else {
+                    outcomeSummaryBuilder.append(card);
+                }
+            }
             String outcomeSummary = outcomeSummaryBuilder.toString();
 
             if (capitalize) {
                 appendCapitalizedOutcome(
                         game, summaryBuilder, outcome, outcomeName, totalVotes, outcomeSummary, redactFactionInfo);
             } else {
-                summaryBuilder.append(text(
-                        Msg.of("agenda.summary.plainOutcome")
-                                .with("outcome", Arg.raw(outcomeName))
-                                .with("votes", Arg.count(totalVotes)),
-                        lang,
-                        game));
+                summaryBuilder.append(Msg.of("agenda.summary.plainOutcome")
+                        .with("outcome", outcomeName)
+                        .with("votes", totalVotes)
+                        .build(lang));
                 if (!redactFactionInfo) {
                     summaryBuilder.append(". ").append(outcomeSummary);
                 }
@@ -136,14 +149,10 @@ public class AgendaSummaryHelper {
         }
     }
 
-    private static String text(Msg msg, SupportedLanguage lang, Game game) {
-        return msg.build(lang);
-    }
-
     private static String resolveAgendaName(String agendaDetails, SupportedLanguage lang, Game game) {
         int underscores = StringUtils.countMatches(agendaDetails, "_");
         if (underscores <= 2) {
-            return text(Msg.of("agenda.summary.notTracked"), lang, game);
+            return Msg.of("agenda.summary.notTracked").build(lang);
         }
         if (underscores > 3) {
             return Mapper.getAgendaTitleNoCap(
@@ -160,15 +169,7 @@ public class AgendaSummaryHelper {
             String vote,
             SupportedLanguage lang) {
         Player p2 = game.getPlayerFromColorOrFaction(faction);
-        String factionLabel = FactionEmojis.getFactionIcon(faction).toString();
-        if (p2 != null) {
-            factionLabel = p2.getFactionEmoji();
-        }
-        if (game.isFowMode() && !overwriteFog) {
-            factionLabel = text(Msg.of(Arg.FOG_SOMEONE_CAPITAL), lang, game);
-        }
-
-        builder.append(factionLabel).append("-").append(vote);
+        builder.append(voteLabel(game, overwriteFog, faction, lang)).append("-").append(vote);
 
         if (!game.isFowMode() && p2 != null) {
             if (NumberUtils.isDigits(vote) && p2.hasTech("dskyrog")) {
@@ -188,16 +189,20 @@ public class AgendaSummaryHelper {
         builder.append(", ");
     }
 
+    private static String voteLabel(Game game, boolean overwriteFog, String faction, SupportedLanguage lang) {
+        if (game.isFowMode() && !overwriteFog) {
+            return Msg.of(Arg.FOG_SOMEONE_CAPITAL).build(lang);
+        }
+        Player player = game.getPlayerFromColorOrFaction(faction);
+        return player == null ? FactionEmojis.getFactionIcon(faction).toString() : player.getFactionEmoji();
+    }
+
     private static void appendPlainVote(
             Game game, SupportedLanguage lang, StringBuilder builder, String faction, String vote) {
         Msg msg = NumberUtils.isDigits(vote)
-                ? Msg.of("agenda.summary.plainVote")
-                        .with("faction", Arg.raw(faction))
-                        .with("votes", Arg.count(Long.parseLong(vote)))
-                : Msg.of("agenda.summary.plainRider")
-                        .with("faction", Arg.raw(faction))
-                        .with("rider", Arg.raw(vote));
-        builder.append(text(msg, lang, game)).append(' ');
+                ? Msg.of("agenda.summary.plainVote").with("faction", faction).with("votes", Long.parseLong(vote))
+                : Msg.of("agenda.summary.plainRider").with("faction", faction).with("rider", vote);
+        builder.append(msg.build(lang)).append(' ');
     }
 
     private static void appendCapitalizedOutcome(

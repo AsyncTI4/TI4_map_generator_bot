@@ -25,6 +25,10 @@ import ti4.helpers.RegexHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -50,7 +54,8 @@ public final class TeHelperAgents {
                 .toList();
         for (String ac : newACs) {
             ActionCardModel model = Mapper.getActionCard(ac);
-            buttons.add(Buttons.red("handleRalNelAgent_" + ac, model.getName(), CardEmojis.getACEmoji(game)));
+            buttons.add(Buttons.red(
+                    "handleRalNelAgent_" + ac, model.localizedName(Lang.of(game)), CardEmojis.getACEmoji(game)));
         }
         return buttons;
     }
@@ -60,8 +65,10 @@ public final class TeHelperAgents {
         String part1 = "handleRalNelAgent_" + RegexHelper.acRegex(game, player);
         RegexService.runMatcher(part1, buttonID, matcher -> {
             String acID = matcher.group("ac");
-            String msg = player.getRepresentation(true, true) + ", please choose the player you wish to give _"
-                    + Mapper.getActionCard(acID).getName() + "_ to.";
+            String msg = Msg.of("faction.ralnelAgent.chooseRecipient")
+                    .withPlayer(player, PlayerForm.UNFOGGED)
+                    .with("card", Arg.model(ModelType.ACTION_CARD, acID))
+                    .build(game);
             List<Button> buttons = new ArrayList<>();
             String prefix = "handleRalNelAgentPt2_" + acID + "_";
             for (Player p2 : game.getRealPlayers()) {
@@ -89,17 +96,24 @@ public final class TeHelperAgents {
                 ActionCardHelper.sendActionCard(event, game, player, game.getPlayerFromColorOrFaction(faction), acID);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        player.getRepresentation(true, true) + " sent an action card to " + p2.getRepresentation()
-                                + ".");
+                        Msg.of("faction.ralnelAgent.sentCard")
+                                .withPlayer(player, PlayerForm.UNFOGGED)
+                                .with("target", Arg.player(p2))
+                                .build(game));
                 if (game.isFowMode())
                     MessageHelper.sendMessageToChannel(
                             p2.getCorrectChannel(),
-                            FoWHelper.identityOrColorIfCanSeeStats(game, player, p2, player.getRepresentation())
-                                    + " sent an action card to " + p2.getRepresentation(true, true) + ".");
+                            Msg.of("faction.ralnelAgent.sentCard")
+                                    .with(
+                                            "player",
+                                            FoWHelper.identityOrColorIfCanSeeStats(
+                                                    game, player, p2, player.getRepresentation()))
+                                    .with("target", Arg.player(p2, PlayerForm.UNFOGGED))
+                                    .build(game));
             } else {
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Msg.of("common.game.secondMissing").build(game));
+                        Msg.of("leader.errorPlayer2Null").build(game));
             }
             ButtonHelper.deleteMessage(event);
         });
@@ -121,8 +135,10 @@ public final class TeHelperAgents {
         List<Button> newButtons = new ArrayList<>();
         if ((matcher = Pattern.compile(part2).matcher(buttonID)).matches()) {
             Tile from = game.getTileByPosition(matcher.group("tileA"));
-            newMessage = player.getRepresentation() + ", you are swapping from "
-                    + from.getRepresentationForButtons(game, player) + ". Please choose the ship you wish to swap.";
+            newMessage = Msg.of("leader.youAreSwappingFromPleaseChoose")
+                    .withPlayer(player)
+                    .with("system", from.getRepresentationForButtons(game, player))
+                    .build(game);
 
             UnitHolder space = from.getSpaceUnitHolder();
             Set<UnitKey> keys = space.getUnitsByState().keySet().stream()
@@ -138,9 +154,16 @@ public final class TeHelperAgents {
             Tile from = game.getTileByPosition(matcher.group("tileA"));
             UnitType unitType = Units.findUnitType(matcher.group("unitA"));
 
-            newMessage = player.getRepresentation() + ", you are swapping a " + unitType.humanReadableName() + " from "
-                    + from.getRepresentationForButtons(game, player) + ".";
-            newMessage += "\nPlease choose the other system from which you wish to swap a ship.";
+            newMessage = Msg.of("leader.youAreSwappingAFrom")
+                    .withPlayer(player)
+                    .with(
+                            "unit",
+                            Msg.of("common.unitType.name")
+                                    .with("unit", unitType.plainName())
+                                    .with("name", unitType.humanReadableName()))
+                    .with("system", from.getRepresentationForButtons(game, player))
+                    .build(game);
+            newMessage += Msg.of("leader.otherSystem").build(game);
             newButtons = ButtonHelper.getTilesWithPredicateForAction(player, game, buttonID, pred, false);
 
         } else if ((matcher = Pattern.compile(part4).matcher(buttonID)).matches()) {
@@ -148,10 +171,18 @@ public final class TeHelperAgents {
             UnitType unitType = Units.findUnitType(matcher.group("unitA"));
             Tile to = game.getTileByPosition(matcher.group("tileB"));
 
-            newMessage = player.getRepresentation() + " you are swapping a " + unitType.humanReadableName() + " from "
-                    + from.getRepresentationForButtons(game, player) + ".";
-            newMessage += "\nYou are swapping to " + to.getRepresentationForButtons(game, player)
-                    + ". Please choose the ship you wish to swap.";
+            newMessage = Msg.of("leader.youAreSwappingAFrom")
+                    .withPlayer(player)
+                    .with(
+                            "unit",
+                            Msg.of("common.unitType.name")
+                                    .with("unit", unitType.plainName())
+                                    .with("name", unitType.humanReadableName()))
+                    .with("system", from.getRepresentationForButtons(game, player))
+                    .build(game);
+            newMessage += Msg.of("leader.nyouAreSwappingToPleaseChoose")
+                    .with("system", to.getRepresentationForButtons(game, player))
+                    .build(game);
 
             UnitHolder space = to.getSpaceUnitHolder();
             Set<UnitKey> keys = space.getUnitsByState().keySet().stream()
@@ -179,11 +210,23 @@ public final class TeHelperAgents {
             AddUnitService.addUnits(event, tileB, game, player.getColor(), unitA);
             AddUnitService.addUnits(event, tileA, game, player.getColor(), unitB);
 
-            String message = player.getRepresentation() + " swapped two ships using Ahk Ravin.";
-            message +=
-                    "\n> " + unitTypeA.humanReadableName() + " at " + tileA.getRepresentationForButtons(game, player);
-            message +=
-                    "\n> " + unitTypeB.humanReadableName() + " at " + tileB.getRepresentationForButtons(game, player);
+            String message = Msg.of("leader.swapped").withPlayer(player).build(game);
+            message += Msg.of("leader.shipLocation")
+                    .with(
+                            "unit",
+                            Msg.of("common.unitType.name")
+                                    .with("unit", unitTypeA.plainName())
+                                    .with("name", unitTypeA.humanReadableName()))
+                    .with("system", tileA.getRepresentationForButtons(game, player))
+                    .build(game);
+            message += Msg.of("leader.shipLocation")
+                    .with(
+                            "unit",
+                            Msg.of("common.unitType.name")
+                                    .with("unit", unitTypeB.plainName())
+                                    .with("name", unitTypeB.humanReadableName()))
+                    .with("system", tileB.getRepresentationForButtons(game, player))
+                    .build(game);
 
             MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message);
             ButtonHelper.deleteMessage(event);

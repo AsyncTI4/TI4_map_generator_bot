@@ -31,6 +31,9 @@ import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.StringHelper;
 import ti4.helpers.thirtyk.ThirtyKExploreHooks;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -54,7 +57,9 @@ class SpendingButtonHandler {
         String message;
 
         if (tgLoss > player.getCommodities()) {
-            message = "You don't have " + tgLoss + " commodit" + (tgLoss == 1 ? "y" : "ies") + ". No change made.";
+            message = Msg.of("common.payment.notEnoughCommodities")
+                    .with("count", tgLoss)
+                    .build(game);
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
         } else {
             player.setCommodities(player.getCommodities() - tgLoss);
@@ -79,7 +84,9 @@ class SpendingButtonHandler {
             whatIsItFor = buttonID.split("_")[2];
         }
         if (tgLoss > player.getTg()) {
-            String message = "You don't have " + StringHelper.pluralize(tgLoss, "trade good") + ". No change made.";
+            String message = Msg.of("common.payment.notEnoughTradeGoods")
+                    .with("count", tgLoss)
+                    .build(game);
             MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
         } else {
             player.setTg(player.getTg() - tgLoss);
@@ -109,8 +116,10 @@ class SpendingButtonHandler {
         if (uH != null) {
             if (uH.getTokenList().contains("attachment_arcane_citadel.png")) {
                 Tile tile = game.getTileFromPlanet(planetName);
-                String msg = player.getRepresentation() + " added 1 infantry to "
-                        + Helper.getPlanetRepresentation(planetName, game) + " due to the _Arcane Citadel_.";
+                String msg = Msg.of("common.spending.added1InfantryToDueTo")
+                        .withPlayer(player)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game);
                 AddUnitService.addUnits(event, tile, game, player.getColor(), "1 infantry " + planetName);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             }
@@ -119,19 +128,21 @@ class SpendingButtonHandler {
                 LostLegciesExploreHandler.offerPolymorphism(event, game, player, planetName);
             }
             if (uH.getTokenList().contains("attachment_facilitylogisticshub.png")) {
-                String msg = player.getRepresentation() + " gained 1 commodity due to exhausting "
-                        + Helper.getPlanetRepresentation(planetName, game)
-                        + " while it had a _Logistics Hub Facility_.";
+                String msg = Msg.of("common.spending.gained1CommodityDueToExhausting")
+                        .withPlayer(player)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game);
                 player.setCommodities(player.getCommodities() + 1);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             }
             if (uH.getTokenList().contains("attachment_facilityresearchlab.png")) {
                 int amountThereNow = game.changeCommsOnPlanet(1, planetName);
 
-                String msg =
-                        player.getRepresentation() + " gained 1 trade good on the _Research Lab_ due to exhausting "
-                                + Helper.getPlanetRepresentation(planetName, game)
-                                + ". It now has " + StringHelper.pluralize(amountThereNow, "trade good") + " on it.";
+                String msg = Msg.of("common.spending.gained1TradeGoodOnThe")
+                        .withPlayer(player)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .with("stringHelper", StringHelper.pluralize(amountThereNow, "trade good"))
+                        .build(game);
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
             }
         }
@@ -146,11 +157,11 @@ class SpendingButtonHandler {
                         + planetName
                         + ") for its technology speciality.";
                 List<Button> buttons = new ArrayList<>();
-                buttons.add(Buttons.GAIN_1_COMMODITY);
+                buttons.add(Buttons.gainOneCommodity(Lang.of(game)));
                 buttons.add(Buttons.red("deleteButtons", "N/A"));
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        player.getFactionEmoji()
+                        player.fogSafeEmoji()
                                 + " may have the opportunity to gain a commodity from their **Ancient Knowledge** ability due to exhausting a technology speciality planet.");
                 MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), msg, buttons);
             }
@@ -218,7 +229,7 @@ class SpendingButtonHandler {
         event.getMessage()
                 .editMessage(message)
                 .setComponents(ButtonHelper.turnButtonListIntoActionRowList(
-                        spendButtonPage(spendButtons, fixedButtons, whatIsItFor, page)))
+                        spendButtonPage(spendButtons, fixedButtons, whatIsItFor, page, Lang.of(game))))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -239,9 +250,13 @@ class SpendingButtonHandler {
     }
 
     private static List<Button> spendButtonPage(
-            List<Button> spendButtons, List<Button> fixedButtons, String whatIsItFor, int page) {
+            List<Button> spendButtons,
+            List<Button> fixedButtons,
+            String whatIsItFor,
+            int page,
+            SupportedLanguage lang) {
         List<Button> paged = NewStuffHelper.paginateWithPinnedButtons(
-                spendButtons, fixedButtons, SPEND_PAGE_PREFIX + whatIsItFor + "_", MAX_BUTTONS_PER_MESSAGE, page);
+                spendButtons, fixedButtons, SPEND_PAGE_PREFIX + whatIsItFor + "_", MAX_BUTTONS_PER_MESSAGE, page, lang);
         if (!paged.isEmpty()) {
             return paged;
         }

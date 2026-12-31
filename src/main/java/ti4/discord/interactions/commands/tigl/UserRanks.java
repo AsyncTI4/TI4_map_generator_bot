@@ -50,7 +50,7 @@ class UserRanks extends Subcommand {
         } catch (UltimateStatisticsApiException e) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.userRanks.couldNotLookUpTigl")
+                    Msg.of("stats.userRanks.couldNotLookUpTigl")
                             .with("error", String.valueOf(e.getMessage()))
                             .build(Lang.of(event, null)));
             return;
@@ -58,7 +58,7 @@ class UserRanks extends Subcommand {
 
         if (includeHistory) {
             MessageHelper.sendMessageToThread(
-                    event.getChannel(), Msg.of("common.userRanks.tiglRanks"), Lang.of(event, null), message);
+                    event.getChannel(), Msg.of("stats.userRanks.tiglRanks"), Lang.of(event, null), message);
         } else {
             MessageHelper.sendMessageToChannel(event.getChannel(), message);
         }

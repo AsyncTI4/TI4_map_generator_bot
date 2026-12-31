@@ -24,14 +24,14 @@ public class TfSpliceResolver implements EdictResolver {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 id + "7_all",
-                Msg.of("agenda.edict.abilities.button"),
+                Msg.of("common.initiateAbilitySplice.button"),
                 Lang.of(player.getGame()),
                 MiscEmojis.tf_ability));
         buttons.add(Buttons.gray(
                 id + "2_all", Msg.of("agenda.edict.genomes.button"), Lang.of(player.getGame()), MiscEmojis.tf_genome));
         buttons.add(Buttons.blue(
                 id + "6_all",
-                Msg.of("agenda.edict.upgrades.button"),
+                Msg.of("common.initiateUnitUpgradeSplice.button"),
                 Lang.of(player.getGame()),
                 TechEmojis.UnitUpgradeTech));
         return buttons;

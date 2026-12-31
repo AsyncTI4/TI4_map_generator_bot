@@ -15,9 +15,11 @@ import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
+import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.image.map.CompactOverviewGenerator;
 import ti4.image.map.MapSegment;
+import ti4.image.tile.PlanetShields;
 import ti4.service.fow.FogGameSummaryService;
 import ti4.service.fow.FogPreset;
 import ti4.service.fow.FogPresetService;
@@ -34,8 +36,9 @@ public class TestBedStateResolver {
     public static final String GAME_PREFIX = "game.";
     public static final String TILE_PREFIX = "tile.";
     public static final String PLANET_PREFIX = "planet.";
-    public static final List<String> TILE_FIELDS = List.of("units", "ccs", "tokens", "planets");
-    public static final List<String> PLANET_FIELDS = List.of("owner", "units", "tokens");
+    public static final List<String> TILE_FIELDS = List.of("units", "ccs", "tokens", "planets", "activeProduction");
+    public static final List<String> PLANET_FIELDS =
+            List.of("owner", "units", "tokens", "influence", "planetaryShield");
     public static final List<String> GAME_FIELDS = List.of(
             "activeSystem",
             "phase",
@@ -294,6 +297,10 @@ public class TestBedStateResolver {
                 joinSorted(tile.getPlanetUnitHolders().stream()
                         .map(Planet::getName)
                         .toList());
+            case "activeProduction" ->
+                game.getActivePlayer() == null
+                        ? "<no active player>"
+                        : Integer.toString(Helper.getProductionValue(game.getActivePlayer(), game, tile, false));
             default -> "<unknown " + positionAndField + ">";
         };
     }
@@ -307,6 +314,8 @@ public class TestBedStateResolver {
             case "owner" -> factionOf(game.getPlayerThatControlsPlanet(planetId));
             case "units" -> joinSorted(units(planet));
             case "tokens" -> joinSorted(planet.getTokenList());
+            case "influence" -> Integer.toString(planet.getInfluence());
+            case "planetaryShield" -> Boolean.toString(PlanetShields.shouldHaveShield(planet, game));
             default -> "<unknown " + planetAndField + ">";
         };
     }

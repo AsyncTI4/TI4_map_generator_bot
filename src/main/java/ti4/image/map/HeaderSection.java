@@ -6,6 +6,7 @@ import java.awt.RenderingHints;
 import java.util.List;
 import ti4.game.Game;
 import ti4.helpers.DateTimeHelper;
+import ti4.i18n.Msg;
 import ti4.image.draw.ImageText;
 import ti4.image.io.Fonts;
 
@@ -46,7 +47,8 @@ final class HeaderSection {
 
         g2.setColor(Color.WHITE);
         g2.setFont(Fonts.ti(64));
-        String roundString = "ROUND: " + game.getRound();
+        String roundString =
+                Msg.of("image.header.round").with("round", game.getRound()).build(ctx.language());
         int roundLen = ImageText.stringWidth(g2, roundString);
 
         TurnOrderTracker.Order turnOrder = TurnOrderTracker.order(ctx);

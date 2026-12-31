@@ -60,9 +60,9 @@ public class IntegerSetting extends SettingInterface {
     }
 
     protected List<Button> buttons(String idPrefix) {
-        Button inc = Buttons.green(idPrefix + "inc" + id, control("setup.control.increase"))
+        Button inc = Buttons.green(idPrefix + "inc" + id, control("setup.control.increase.button"))
                 .withEmoji(emojiUp);
-        Button dec = Buttons.red(idPrefix + "dec" + id, control("setup.control.decrease"))
+        Button dec = Buttons.red(idPrefix + "dec" + id, control("setup.control.decrease.button"))
                 .withEmoji(emojiDown);
         List<Button> ls = new ArrayList<>();
         if (val + delta <= max) ls.add(inc);

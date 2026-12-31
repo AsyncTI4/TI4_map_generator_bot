@@ -25,7 +25,7 @@ class RelicTextTest extends BaseTi4Test {
             assertThat(en(Msg.of("explore.relic.fragments.sent")
                             .with("sender", Arg.raw(P))
                             .with("receiver", Arg.raw("<@2> Other"))
-                            .with("count", Arg.count(count))
+                            .with("count", count)
                             .with("trait", Arg.raw("cultural"))
                             .with("emoji", Arg.raw("<:cf:1>"))))
                     .isEqualTo(old);
@@ -251,7 +251,7 @@ class RelicTextTest extends BaseTi4Test {
     private static Msg purged(String units) {
         return Msg.of("explore.relic.silverFlame.purged")
                 .with("relic", Arg.raw("Flame"))
-                .with("emoji", Arg.raw("<:f:1>"))
+                .with("faction", Arg.raw("<:f:1>"))
                 .with("game", Arg.raw("pbd1"))
                 .with("units", units);
     }

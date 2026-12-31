@@ -1,5 +1,7 @@
 package ti4.i18n;
 
+import java.util.Collection;
+import java.util.List;
 import javax.annotation.Nullable;
 import ti4.model.LeaderModel;
 import ti4.model.ModelInterface;
@@ -32,8 +34,22 @@ public final class LocalizedText {
     }
 
     @Nullable
-    public String exactRussianId(ModelType type, String name) {
-        return SearchText.hasCyrillic(name) ? translations.exactId(type, name, SupportedLanguage.RU) : null;
+    public String exactRussianId(ModelType type, @Nullable String name) {
+        return name != null && SearchText.hasCyrillic(name)
+                ? translations.exactId(type, name, SupportedLanguage.RU)
+                : null;
+    }
+
+    @Nullable
+    public String exactRussianId(ModelType type, String name, Collection<String> preferredIds) {
+        if (!SearchText.hasCyrillic(name)) return null;
+        String normalized = SearchText.normalize(name);
+        List<String> matches = preferredIds.stream()
+                .distinct()
+                .filter(id -> normalized.equals(
+                        SearchText.normalize(translatedField(type, id, "name", SupportedLanguage.RU))))
+                .toList();
+        return matches.size() == 1 ? matches.getFirst() : exactRussianId(type, name);
     }
 
     @Nullable
@@ -64,6 +80,26 @@ public final class LocalizedText {
         return !query.isEmpty()
                 && SearchText.normalize(translatedField(type, id, field, SupportedLanguage.RU))
                         .contains(query);
+    }
+
+    @Nullable
+    public String flavorText(
+            ModelType type, @Nullable String id, @Nullable String english, SupportedLanguage language) {
+        return flavorText(type, id, "flavorText", "text", english, language);
+    }
+
+    @Nullable
+    public String flavorText(
+            ModelType type,
+            @Nullable String id,
+            String field,
+            String fieldOfTranslatedCard,
+            @Nullable String english,
+            SupportedLanguage language) {
+        String translated = translatedField(type, id, field, language);
+        if (english == null || translated != null) return translated;
+        boolean cardIsTranslated = translatedField(type, id, fieldOfTranslatedCard, language) != null;
+        return cardIsTranslated ? null : english;
     }
 
     @Nullable

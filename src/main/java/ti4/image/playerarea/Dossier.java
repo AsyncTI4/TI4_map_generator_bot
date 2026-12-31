@@ -26,6 +26,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.BountyMarker;
 import ti4.image.draw.ColorUtil;
@@ -36,7 +37,6 @@ import ti4.image.io.Fonts;
 import ti4.image.io.ImageHelper;
 import ti4.image.io.ImageResources;
 import ti4.model.BreakthroughModel;
-import ti4.model.ColorModel;
 import ti4.model.LeaderModel;
 import ti4.model.Mapper;
 import ti4.model.PlanetModel;
@@ -50,6 +50,7 @@ import ti4.service.playerarea.PlayerAreaFacts.Category;
 import ti4.service.playerarea.PlayerAreaFacts.Header;
 import ti4.service.playerarea.PlayerAreaFacts.Item;
 import ti4.service.playerarea.PlayerAreaFacts.State;
+import ti4.service.playerarea.PlayerAreaText;
 import ti4.settings.users.PlayerAreaStyle;
 
 final class Dossier {
@@ -162,21 +163,25 @@ final class Dossier {
     private record Slot(Group group, int row, int left, int width) {}
 
     private enum Group {
-        STRATEGY("STRATEGY CARD", "STRATEGY"),
-        TOKENS("COMMAND TOKENS T/F/S · SUPPLY", "TOKENS T/F/S · SUPPLY"),
-        HAND("SECRETS · ACTIONS · PROMISSORIES", "SECRETS · ACTIONS · PNS"),
-        TRADE("TRADE GOODS · COMMODITIES", "TG · COMMODITIES"),
-        READY("READY TO SPEND", "READY"),
-        FRAGMENTS("FRAGMENTS", "FRAGMENTS"),
-        STATUS("STATUS", "STATUS"),
-        VICTORY_POINTS("VICTORY POINTS", "VP");
+        STRATEGY(Msg.of("image.dossier.strategy"), Msg.of("image.dossier.strategyShort")),
+        TOKENS(Msg.of("image.dossier.tokens"), Msg.of("image.dossier.tokensShort")),
+        HAND(Msg.of("image.dossier.hand"), Msg.of("image.dossier.handShort")),
+        TRADE(Msg.of("image.dossier.trade"), Msg.of("image.dossier.tradeShort")),
+        READY(Msg.of("image.dossier.readyToSpend"), Msg.of("image.dossier.ready")),
+        FRAGMENTS(Msg.of("image.dossier.fragments"), Msg.of("image.dossier.fragments")),
+        STATUS(Msg.of("image.dossier.status"), Msg.of("image.dossier.status")),
+        VICTORY_POINTS(Msg.of("image.dossier.victoryPoints"), Msg.of("image.stats.vp"));
 
-        private final String caption;
-        private final String compactCaption;
+        private final Msg caption;
+        private final Msg compactCaption;
 
-        Group(String caption, String compactCaption) {
+        Group(Msg caption, Msg compactCaption) {
             this.caption = caption;
             this.compactCaption = compactCaption;
+        }
+
+        private String label(boolean compact, SupportedLanguage language) {
+            return (compact ? compactCaption : caption).build(language);
         }
     }
 
@@ -223,7 +228,8 @@ final class Dossier {
         this.extras = player.isEliminated()
                 ? DossierExtras.of(ctx, player, style, 0)
                 : DossierExtras.of(ctx, player, style, this.width - 2 * PAD);
-        this.footer = DossierFooter.of(ctx.g2(), extras, facts.in(Category.ABILITIES), this.width - 2 * PAD);
+        this.footer =
+                DossierFooter.of(ctx.g2(), game, extras, facts.in(Category.ABILITIES), this.width - 2 * PAD, language);
     }
 
     static Dossier of(PlayerAreaContext ctx, Player player, PlayerAreaStyle style, int width, boolean besideOthers) {
@@ -549,7 +555,7 @@ final class Dossier {
                     content += STRATEGY_NAME_ROOM;
                 }
                 if (style != PlayerAreaStyle.EMOJI) {
-                    String caption = compact ? group.compactCaption : group.caption;
+                    String caption = group.label(compact, language);
                     content = Math.max(content, DossierPaint.width(measuring, caption, 14));
                 }
                 widths.put(group, content + GROUP_PADDING);
@@ -643,7 +649,12 @@ final class Dossier {
             List<Item> spent = spent(Category.PLANETS);
             g2.setColor(DossierPaint.EDGE);
             g2.drawLine(x + PAD, stripTop, x + width - PAD, stripTop);
-            heading(g2, "PLANETS SPENT", String.valueOf(spent.size()), x + PAD, stripTop + 8);
+            heading(
+                    g2,
+                    Msg.of("image.dossier.planetsSpent").build(language),
+                    String.valueOf(spent.size()),
+                    x + PAD,
+                    stripTop + 8);
             drawSpentChips(g2, spent, x + PAD, stripTop + 8 + HEADER_HEIGHT, stripWidth());
         }
         if (extras.height() > 0) {
@@ -687,10 +698,10 @@ final class Dossier {
         }
         int stripWidth = RIBBON - 4;
         int tokenThickness = stripWidth - 8;
-        BufferedImage token = EmojiImages.getWithHeight("SpeakerToken", tokenThickness);
+        BufferedImage token = EmojiImages.speakerTokenWithHeight(language, tokenThickness);
         int tokenLength = token == null ? 0 : token.getWidth();
         int tokenX = x + inset + (stripWidth - tokenThickness) / 2;
-        String label = "SPEAKER";
+        String label = Msg.of("image.dossier.speaker").build(language);
         int labelLength = DossierPaint.width(g2, label, RIBBON_LABEL_SIZE);
         int top = y + 12;
         int bottom = y + height - 12;
@@ -764,7 +775,7 @@ final class Dossier {
             g2.setColor(DossierPaint.CHIP);
             g2.fillRoundRect(left - 8, rowTop + 10, slot.width() - 6, barHeight - 20, 14, 14);
         }
-        drawCaption(g2, captions, compactBar ? slot.group().compactCaption : slot.group().caption, left, rowTop);
+        drawCaption(g2, captions, slot.group().label(compactBar, language), left, rowTop);
         drawGroupContent(g2, header, slot.group(), left, barMiddle(rowTop), slot.width() - 10);
     }
 
@@ -806,7 +817,7 @@ final class Dossier {
         int influence = ready.stream().mapToInt(Item::influence).sum();
         int cursor = readyValue(g2, x, middle, "resources", resources);
         cursor = readyValue(g2, cursor + 14, middle, "influence", influence);
-        String optimal = optimalSpend(ready);
+        String optimal = optimalSpend(ready, language);
         if (optimal.isEmpty()) {
             return cursor;
         }
@@ -820,7 +831,7 @@ final class Dossier {
         return DossierPaint.centredText(g2, String.valueOf(value), 28, colour, cursor, middle);
     }
 
-    static String optimalSpend(List<Item> readyPlanets) {
+    static String optimalSpend(List<Item> readyPlanets, SupportedLanguage language) {
         int resources = 0;
         int influence = 0;
         int flexible = 0;
@@ -836,7 +847,8 @@ final class Dossier {
         if (resources + influence + flexible == 0) {
             return "";
         }
-        return "OPTIMAL " + resources + "/" + influence + (flexible > 0 ? " +" + flexible : "");
+        String spend = resources + "/" + influence + (flexible > 0 ? " +" + flexible : "");
+        return Msg.of("image.dossier.optimal").with("spend", spend).build(language);
     }
 
     private int drawCommandTokens(Graphics2D g2, Header header, int left, int middle) {
@@ -845,7 +857,14 @@ final class Dossier {
         int end = DossierPaint.text(g2, tokens, 30, DossierPaint.TEXT, left, baseline);
         if (header.extraFleetSupply() > 0) {
             end = DossierPaint.text(
-                    g2, "+" + header.extraFleetSupply() + " FS", 14, DossierPaint.MUTED, end + 6, baseline);
+                    g2,
+                    Msg.of("image.supply.extraFleet")
+                            .with("count", header.extraFleetSupply())
+                            .build(language),
+                    14,
+                    DossierPaint.MUTED,
+                    end + 6,
+                    baseline);
         }
         return drawReinforcementTokens(g2, end + 14, middle);
     }
@@ -865,7 +884,7 @@ final class Dossier {
 
     private void drawIdentity(Graphics2D g2, int x, int baseline) {
         String name = game.hideUserNames()
-                ? PlayerNames.factionDisplayName(player)
+                ? PlayerNames.factionDisplayName(player, language)
                 : PlayerNames.discordName(game, player, player.getUserID());
         g2.setColor(DossierPaint.TEXT);
         int textWidth = identityWidth - IDENTITY_TEXT_INSET;
@@ -873,7 +892,7 @@ final class Dossier {
                 g2, fitShrinking(g2, name.toUpperCase(Locale.ROOT), textWidth, NAME_SIZE, MIN_NAME_SIZE), x, baseline);
         String faction = player.getFactionModel() == null
                 ? player.getFaction()
-                : player.getFactionModel().getFactionName();
+                : ImageLabels.factionName(player, player.getFactionModel().getFactionName(), language);
         g2.setFont(Fonts.ti(14));
         g2.setColor(DossierPaint.MUTED);
         ImageText.drawString(
@@ -881,12 +900,10 @@ final class Dossier {
                 DossierPaint.fit(g2.getFontMetrics(), faction.toUpperCase(Locale.ROOT), textWidth),
                 x,
                 baseline + 20);
-        ColorModel colour = Mapper.getColor(player.getColor());
         g2.setColor(ColorUtil.getPlayerMainColor(player));
         g2.fillOval(x, baseline + 28, 12, 12);
         g2.setColor(DossierPaint.MUTED);
-        String colourName = colour == null ? player.getColor() : colour.getDisplayName();
-        ImageText.drawString(g2, colourName.toUpperCase(Locale.ROOT), x + 18, baseline + 39);
+        ImageText.drawString(g2, player.getColorDisplayName().toUpperCase(Locale.ROOT), x + 18, baseline + 39);
     }
 
     private void drawCaption(Graphics2D g2, boolean captions, String caption, int x, int y) {
@@ -923,7 +940,7 @@ final class Dossier {
             cursor += 6;
             if (shown.size() == 1 && strategyNames && !compactBar) {
                 String name = game.getStrategyCardModelByInitiative(strategyCard)
-                        .map(model -> model.getName().toUpperCase(Locale.ROOT))
+                        .map(model -> model.localizedName(language).toUpperCase(Locale.ROOT))
                         .orElse("");
                 g2.setFont(Fonts.ti(16));
                 String fitted = DossierPaint.fit(g2.getFontMetrics(), name, x + maxWidth - cursor);
@@ -965,14 +982,19 @@ final class Dossier {
             cursor = pill(g2, ImageLabels.passed(language), DossierPaint.MUTED, cursor, middle);
         }
         if (header.speaker() && ribbon == 0) {
-            cursor += EmojiImages.draw(g2, EmojiImages.get("SpeakerToken", 54), cursor, middle - 27, false) + 8;
+            cursor += EmojiImages.draw(g2, EmojiImages.speakerToken(language, 54), cursor, middle - 27, false) + 8;
         }
         int end = cursor;
         if (!header.needsToFollow().isEmpty()) {
-            String follow = "FOLLOW "
-                    + String.join(
-                            " ",
-                            header.needsToFollow().stream().map(String::valueOf).toList());
+            String follow = Msg.of("image.dossier.follow")
+                    .with(
+                            "cards",
+                            String.join(
+                                    " ",
+                                    header.needsToFollow().stream()
+                                            .map(String::valueOf)
+                                            .toList()))
+                    .build(language);
             end = Math.max(end, DossierPaint.text(g2, follow, 14, DossierPaint.WARNING, x, middle + SUB_LINE));
         }
         if (end == x) {
@@ -1045,10 +1067,22 @@ final class Dossier {
             }
         }
         drawPlanets(g2, lefts[0], top, columnWidths[0]);
-        drawList(g2, facts.in(Category.LEADERS), "LEADERS", lefts[1], top, columnWidths[1]);
+        drawList(
+                g2,
+                facts.in(Category.LEADERS),
+                Msg.of("image.dossier.leaders").build(language),
+                lefts[1],
+                top,
+                columnWidths[1]);
         drawTechnology(g2, lefts[2], top, columnWidths[2]);
         if (columnWidths[CARDS_COLUMN] > 0) {
-            drawList(g2, facts.in(Category.CARDS), "RELICS & PNS", lefts[3], top, columnWidths[3]);
+            drawList(
+                    g2,
+                    facts.in(Category.CARDS),
+                    Msg.of("image.dossier.relicsAndPromissories").build(language),
+                    lefts[3],
+                    top,
+                    columnWidths[3]);
         }
         drawSecretsAndFleet(g2, lefts[4], top, columnWidths[4]);
         drawUnits(g2, lefts[5], top, columnWidths[5]);
@@ -1058,8 +1092,16 @@ final class Dossier {
         List<Item> secrets = facts.in(Category.SECRETS);
         long scored = secrets.stream().filter(secret -> !secret.isSpent()).count();
         long held = secrets.size() - scored;
-        String count = secrets.isEmpty() ? "-" : scored + (held > 0 ? " · " + held + " held, Search Warrant" : "");
-        heading(g2, "SCORED SECRETS", count, x, top);
+        String count = secrets.isEmpty()
+                ? "-"
+                : scored
+                        + (held > 0
+                                ? " · "
+                                        + Msg.of("image.dossier.heldSecrets")
+                                                .with("count", String.valueOf(held))
+                                                .build(language)
+                                : "");
+        heading(g2, Msg.of("image.dossier.scoredSecrets").build(language), count, x, top);
         for (int index = 0; index < secrets.size(); index++) {
             drawRow(g2, secrets.get(index), x, top + HEADER_HEIGHT + index * rowHeight, columnWidth - 6);
         }
@@ -1084,7 +1126,18 @@ final class Dossier {
                 .filter(item -> item.state() != State.PURGED)
                 .toList();
         long exhausted = owned.stream().filter(Item::isSpent).count();
-        heading(g2, "TECHNOLOGY", owned.size() + (exhausted > 0 ? " · " + exhausted + " exhausted" : ""), x, top);
+        heading(
+                g2,
+                Msg.of("image.dossier.technology").build(language),
+                owned.size()
+                        + (exhausted > 0
+                                ? " · "
+                                        + Msg.of("image.dossier.exhausted")
+                                                .with("count", String.valueOf(exhausted))
+                                                .build(language)
+                                : ""),
+                x,
+                top);
         int perColumn = Math.max(1, ceilDiv(techs.size(), techColumns()));
         int subWidth = columnWidth / techColumns();
         for (int index = 0; index < techs.size(); index++) {
@@ -1103,14 +1156,19 @@ final class Dossier {
                 drawPlanetLane(g2, ready, x, top, columnWidth, 1);
                 int chipsTop = top + HEADER_HEIGHT + ready.size() * rowHeight;
                 if (!spent.isEmpty() && !spentStrip) {
-                    heading(g2, "SPENT", String.valueOf(spent.size()), x, chipsTop - 4);
+                    heading(
+                            g2,
+                            Msg.of("image.dossier.spent").build(language),
+                            String.valueOf(spent.size()),
+                            x,
+                            chipsTop - 4);
                     drawSpentChips(g2, spent, x, chipsTop + rowHeight, columnWidth);
                 }
             }
             case CHIPS_BESIDE -> {
                 int half = columnWidth / 2;
                 drawPlanetLane(g2, ready, x, top, half, 1);
-                heading(g2, "SPENT", String.valueOf(spent.size()), x + half, top);
+                heading(g2, Msg.of("image.dossier.spent").build(language), String.valueOf(spent.size()), x + half, top);
                 drawSpentChips(g2, spent, x + half, top + HEADER_HEIGHT, half);
             }
             default -> {
@@ -1118,7 +1176,7 @@ final class Dossier {
                 int subWidth = columnWidth / lanes;
                 int readyColumns = lanes == 3 && ready.size() >= spent.size() ? 2 : 1;
                 int spentX = x + readyColumns * subWidth;
-                heading(g2, "SPENT", String.valueOf(spent.size()), spentX, top);
+                heading(g2, Msg.of("image.dossier.spent").build(language), String.valueOf(spent.size()), spentX, top);
                 drawPlanetLane(g2, ready, x, top, subWidth, readyColumns);
                 drawPlanetLane(g2, spent, spentX, top, subWidth, lanes - readyColumns);
             }
@@ -1156,10 +1214,10 @@ final class Dossier {
                 readyInfluence + "/" + all.stream().mapToInt(Item::influence).sum();
         int totalsWidth = 2 * (18 + 4) + DossierPaint.width(g2, resources + influence, 15) + 14;
         String count = String.valueOf(ready.size());
-        String title = "PLANETS READY";
+        String title = Msg.of("image.dossier.planetsReady").build(language);
         int titleWidth = DossierPaint.width(g2, title, 17) + 8 + DossierPaint.width(g2, count, 15) + 12;
         if (titleWidth + totalsWidth > laneWidth - 10) {
-            title = "READY";
+            title = Msg.of("image.dossier.ready").build(language);
             titleWidth = DossierPaint.width(g2, title, 17) + 8 + DossierPaint.width(g2, count, 15) + 12;
         }
         int end = DossierPaint.text(g2, title, 17, DossierPaint.READY, x, top + 20);
@@ -1214,7 +1272,7 @@ final class Dossier {
     }
 
     private void drawUnits(Graphics2D g2, int x, int top, int columnWidth) {
-        heading(g2, "UNITS LEFT", null, x, top);
+        heading(g2, Msg.of("image.dossier.unitsLeft").build(language), null, x, top);
         List<Item> units = facts.in(Category.UNITS);
         int unitColumns = unitColumns();
         int cellWidth = columnWidth / unitColumns;
@@ -1332,8 +1390,8 @@ final class Dossier {
         int valueWidth = (columnWidth - FLEET_EDGE - FLEET_ICON_COLUMN) / 2;
         int spaceRight = x + FLEET_ICON_COLUMN + valueWidth;
         int groundRight = spaceRight + valueWidth;
-        rightAligned(g2, "SPACE", 12, DossierPaint.MUTED, spaceRight, y + 14);
-        rightAligned(g2, "GROUND", 12, DossierPaint.MUTED, groundRight, y + 14);
+        rightAligned(g2, Msg.of("image.dossier.space").build(language), 12, DossierPaint.MUTED, spaceRight, y + 14);
+        rightAligned(g2, Msg.of("image.dossier.ground").build(language), 12, DossierPaint.MUTED, groundRight, y + 14);
         PlayerAreaFacts.FleetStats space = facts.header().space();
         PlayerAreaFacts.FleetStats ground = facts.header().ground();
         int baseline = y + 14 + FLEET_ROW;
@@ -1404,10 +1462,10 @@ final class Dossier {
         drawRightSide(g2, item, x + rowWidth - 4, y, markersShown);
     }
 
-    private static String rowName(Item item) {
+    private String rowName(Item item) {
         return item.kind() == PlayerAreaFacts.Kind.SECRET && item.amount() > 0
-                ? "(" + item.amount() + ") " + item.name()
-                : item.name();
+                ? "(" + item.amount() + ") " + PlayerAreaText.itemName(game, item)
+                : PlayerAreaText.itemName(game, item);
     }
 
     private void drawMarkersOnIcon(Graphics2D g2, Item item, int markersShown, int x, int iconTop) {

@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import ti4.service.emoji.TI4Emoji;
 
 class MsgTest {
 
@@ -46,7 +47,10 @@ class MsgTest {
     @Test
     void nullKeyOrValueIsRejected() {
         assertThatThrownBy(() -> Msg.of(null)).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> Msg.of("common.sample").with("a", null)).isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> Msg.of("common.sample").with("a", (String) null))
+                .isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> Msg.of("common.sample").with("a", (TI4Emoji) null))
+                .isInstanceOf(NullPointerException.class);
     }
 
     @Test
@@ -57,21 +61,21 @@ class MsgTest {
 
     @Test
     void buildMatchesTexts() {
-        Msg msg = Msg.of("common.arvaxiEngine.current").with("where", "Mecatol Rex");
+        Msg msg = Msg.of("homebrew.arvaxiEngine.current").with("where", "Mecatol Rex");
 
         assertThat(msg.build(SupportedLanguage.RU)).isEqualTo(Texts.getBean().build(msg, SupportedLanguage.RU));
     }
 
     @Test
     void nestedMessageIsBuiltInTheOuterLanguage() {
-        Msg current = Msg.of("common.arvaxiEngine.current").with("where", "Mecatol Rex");
-        Msg outer = Msg.of("common.arvaxiEngine.choose")
+        Msg current = Msg.of("homebrew.arvaxiEngine.current").with("where", "Mecatol Rex");
+        Msg outer = Msg.of("homebrew.arvaxiEngine.choose")
                 .with("player", "P")
                 .with("engine", "E")
                 .with("current", current);
 
         for (SupportedLanguage lang : new SupportedLanguage[] {SupportedLanguage.EN, SupportedLanguage.RU}) {
-            String flat = Msg.of("common.arvaxiEngine.choose")
+            String flat = Msg.of("homebrew.arvaxiEngine.choose")
                     .with("player", "P")
                     .with("engine", "E")
                     .with("current", current.build(lang))
@@ -84,7 +88,7 @@ class MsgTest {
 
     @Test
     void emptyNestedMessageLeavesNoTrace() {
-        Msg outer = Msg.of("common.arvaxiEngine.choose")
+        Msg outer = Msg.of("homebrew.arvaxiEngine.choose")
                 .with("player", "P")
                 .with("engine", "E")
                 .with("current", Msg.EMPTY);

@@ -12,6 +12,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.AgendaRiderHelper;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.service.leader.LeaderAgents;
 import ti4.service.leader.agent.AgentOutcome.Message;
 
@@ -65,8 +67,11 @@ public abstract class PlayerPickerAgent extends AgentModule<PlayerPickerAgent.Ch
         Player user = use.user();
         return Message.plain(
                 user,
-                user.getFactionEmojiOrColor() + " selected " + use.payload().getFactionEmojiOrColor() + " as user of "
-                        + use.agentName() + ".");
+                Msg.of("leader.picker.selected")
+                        .withPlayer(user, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                        .with("target", use.payload().getFactionEmojiOrColor())
+                        .with("agent", use.agentName())
+                        .build(user));
     }
 
     @ButtonHandler(PICK_STEP)
@@ -79,7 +84,8 @@ public abstract class PlayerPickerAgent extends AgentModule<PlayerPickerAgent.Ch
         Optional<Pick> pick = parsePick(game, buttonID);
         if (pick.isEmpty()) {
             AgentLifecycle.deliver(
-                    AgentOutcome.of(Message.plain(player, "Could not find that player, please resolve manually.")),
+                    AgentOutcome.of(Message.plain(
+                            player, Msg.of("leader.picker.notFound").build(game))),
                     event,
                     player);
             return;
@@ -129,7 +135,7 @@ public abstract class PlayerPickerAgent extends AgentModule<PlayerPickerAgent.Ch
                 AgendaRiderHelper.getPlayerOutcomeButtons(use.game(), null, PICK_STEP + agentId(), null).stream()
                         .map(button -> button.withCustomId(ownedStepId(user, button.getCustomId(), use.viaYssaril())))
                         .toList();
-        return AgentOutcome.of(Message.addressedTo(
-                user, ", please choose the faction on which you wish to use " + use.agentName() + ".", players));
+        return AgentOutcome.of(
+                Message.addressedTo(user, Msg.of("leader.picker.choose").with("agent", use.agentName()), players));
     }
 }

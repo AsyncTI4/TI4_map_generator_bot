@@ -14,12 +14,10 @@ import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.buttons.ids.ActionCardButtonRefs;
-import ti4.discord.utility.DiscordChannelUtility;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.AgendaHelper;
 import ti4.helpers.Helper;
-import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -29,13 +27,12 @@ import ti4.message.GameMessageManager;
 import ti4.message.GameMessageType;
 import ti4.message.MessageHelper;
 import ti4.service.fow.GMService;
+import ti4.service.strategycard.StrategyCardCompletionService;
 
 @UtilityClass
 public class ReactionService {
 
     private static final Pattern LEGACY_CARD_PATTERN = Pattern.compile("card\\s_(.+?)_");
-    private static final long STRATEGY_CARD_FALLBACK_REPLY_DELAY_SECONDS = 1;
-    private static final long STRATEGY_CARD_THREAD_REPLY_DELAY_SECONDS = 10;
     private static final String FOW_STATUS_DONE = "fowStatusDone";
 
     public static void addReaction(
@@ -216,6 +213,11 @@ public class ReactionService {
             return;
         }
 
+        if (gameMessage.type() == GameMessageType.STRATEGY_CARD) {
+            handleAllPlayersReactingToStrategyCard(gameMessage, game);
+            return;
+        }
+
         var message = game.getMainGameChannel()
                 .retrieveMessageById(gameMessage.messageId())
                 .complete();
@@ -223,23 +225,19 @@ public class ReactionService {
             handleAllPlayersReactingNoAfters(message, game);
         } else if (gameMessage.type() == GameMessageType.AGENDA_WHEN) {
             handleAllPlayersReactingNoWhens(message, game);
-        } else if (gameMessage.type() == GameMessageType.STRATEGY_CARD) {
-            handleAllPlayersReactingToStrategyCard(message, game);
         } else {
             handleAllPlayersReactingNoSabotage(message, game, gameMessage);
         }
     }
 
     public static void handleAllPlayersReactingNoAfters(Message message, Game game) {
-        message.reply(text(game, Lang.of(game), Msg.of("agenda.afters.allNoAfters")))
-                .queueAfter(100, TimeUnit.MILLISECONDS);
+        message.reply(Msg.of("agenda.afters.allNoAfters").build(Lang.of(game))).queueAfter(100, TimeUnit.MILLISECONDS);
         AgendaHelper.startTheVoting(game);
         GameMessageManager.remove(game.getName(), message.getId());
     }
 
     public static void handleAllPlayersReactingNoWhens(Message message, Game game) {
-        message.reply(text(game, Lang.of(game), Msg.of("agenda.whens.allNoWhens")))
-                .queueAfter(100, TimeUnit.MILLISECONDS);
+        message.reply(Msg.of("agenda.whens.allNoWhens").build(Lang.of(game))).queueAfter(100, TimeUnit.MILLISECONDS);
         GameMessageManager.remove(game.getName(), message.getId());
     }
 
@@ -249,20 +247,14 @@ public class ReactionService {
         handleAllPlayersReactingNoSabotage(message, game, gameMessage);
     }
 
-    public static void handleAllPlayersReactingToStrategyCard(Message message, Game game) {
-        String response = text(game, Lang.of(game), Msg.of("scs.allReacted"));
-        DiscordChannelUtility.retrieveThreadChannelById(message.getGuild(), message.getId())
-                .queue(
-                        thread -> thread.sendMessage(response)
-                                .queueAfter(STRATEGY_CARD_THREAD_REPLY_DELAY_SECONDS, TimeUnit.SECONDS),
-                        error -> message.reply(response)
-                                .queueAfter(STRATEGY_CARD_FALLBACK_REPLY_DELAY_SECONDS, TimeUnit.SECONDS));
-        GameMessageManager.remove(game.getName(), message.getId());
+    static void handleAllPlayersReactingToStrategyCard(GameMessage gameMessage, Game game) {
+        StrategyCardCompletionService.complete(game, gameMessage);
+        GameMessageManager.remove(game.getName(), gameMessage.messageId());
     }
 
     private static void handleAllPlayersReactingNoSabotage(Message message, Game game, GameMessage gameMessage) {
-        String card = sabotageWindowCardName(gameMessage, message.getContentRaw());
-        String msg2 = text(game, Lang.of(game), noSabotageMessage(card, null));
+        String card = sabotageWindowCardName(gameMessage, message.getContentRaw(), Lang.of(game));
+        String msg2 = noSabotageMessage(card, null).build(Lang.of(game));
         if (gameMessage != null) {
             String factionToPing = gameMessage.factionsThatReacted().getFirst();
             Player playerToPing = game.getPlayerFromColorOrFaction(factionToPing);
@@ -272,9 +264,9 @@ public class ReactionService {
                 if (game.isFowMode()) {
                     MessageHelper.sendMessageToChannel(
                             playerToPing.getPrivateChannel(),
-                            text(game, Lang.of(playerToPing), noSabotageMessage(card, representation)));
+                            noSabotageMessage(card, representation).build(Lang.of(playerToPing)));
                 } else {
-                    msg2 = text(game, Lang.of(game), noSabotageMessage(card, representation));
+                    msg2 = noSabotageMessage(card, representation).build(Lang.of(game));
                 }
             }
         }
@@ -282,9 +274,10 @@ public class ReactionService {
         GameMessageManager.remove(game.getName(), message.getId());
     }
 
-    static String sabotageWindowCardName(@Nullable GameMessage gameMessage, String legacyContent) {
+    static String sabotageWindowCardName(
+            @Nullable GameMessage gameMessage, String legacyContent, SupportedLanguage language) {
         if (gameMessage != null && ActionCardButtonRefs.isCardId(gameMessage.key())) {
-            return ActionCardButtonRefs.cardName(gameMessage.key());
+            return ActionCardButtonRefs.cardName(gameMessage.key(), language);
         }
         Matcher legacyCard = LEGACY_CARD_PATTERN.matcher(legacyContent == null ? "" : legacyContent);
         return legacyCard.find() ? legacyCard.group(1) : null;
@@ -294,17 +287,13 @@ public class ReactionService {
         String key = playerRepresentation == null ? "ac.sabotage.allNoSabotage" : "ac.sabotage.allNoSabotage.ping";
         Msg msg = Msg.of(card == null ? key : key + "To");
         if (card != null) {
-            msg = msg.with("card", Arg.raw(card));
+            msg = msg.with("card", card);
         }
-        return playerRepresentation == null ? msg : msg.with("player", Arg.raw(playerRepresentation));
+        return playerRepresentation == null ? msg : msg.with("player", playerRepresentation);
     }
 
     private static String you(Game game, Player player) {
-        return text(game, Lang.of(player), Msg.of("common.reaction.you"));
-    }
-
-    private static String text(Game game, SupportedLanguage lang, Msg msg) {
-        return msg.build(lang);
+        return Msg.of("common.reaction.you").build(Lang.of(player));
     }
 
     private static boolean checkForSpecificPlayerReact(Player player, GameMessage gameMessage) {

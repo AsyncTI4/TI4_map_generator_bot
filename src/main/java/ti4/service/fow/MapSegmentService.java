@@ -17,6 +17,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.DisplayType;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.image.map.MapSegment;
 import ti4.message.MessageHelper;
 import ti4.model.SegmentNames;
@@ -68,7 +70,10 @@ public class MapSegmentService {
                         MapSegment::name, segment -> segment.displayName(game), (first, second) -> first));
         labels.put(MapSegment.MAIN, MapSegment.mainDisplayName(game));
         return names.stream()
-                .map(name -> Buttons.gray(SWITCH_PREFIX + name, "Map: " + labels.getOrDefault(name, name)))
+                .map(name -> Buttons.gray(
+                        SWITCH_PREFIX + name,
+                        Msg.of("fow.map.segment.button").with("name", labels.getOrDefault(name, name)),
+                        Lang.of(game)))
                 .toList();
     }
 
@@ -104,7 +109,8 @@ public class MapSegmentService {
         String name = buttonID.substring(SWITCH_PREFIX.length());
         boolean foggedView = isFoggedView(game, event);
         if (!viewableNames(game, viewerId(game, event), foggedView).contains(name)) {
-            MessageHelper.sendEphemeralMessageToEventChannel(event, "That part of the map is not available to you.");
+            MessageHelper.sendEphemeralMessageToEventChannel(
+                    event, Msg.of("fow.map.denied").build(game));
             return;
         }
         ShowGameService.simpleShowGame(game, event, DisplayType.all, name);

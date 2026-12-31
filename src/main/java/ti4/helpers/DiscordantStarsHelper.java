@@ -16,8 +16,11 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
+import ti4.message.EmbedMessages;
 import ti4.message.MessageHelper;
 import ti4.model.GenericCardModel;
 import ti4.model.Mapper;
@@ -169,30 +172,31 @@ public final class DiscordantStarsHelper {
         }
     }
 
-    public static void checkUltimateAuthority(Game activeMap) {
-        for (Player player : activeMap.getPlayers().values()) {
-            String tokenToAdd;
-            String tokenToRemove;
-            if (player.hasAbility("ultimate_authority")) {
-                tokenToAdd = Constants.OLRADIN_MECH_INF_PNG;
-                tokenToRemove = Constants.OLRADIN_MECH_INF_PNG;
-            } else {
-                continue;
-            }
-
-            for (Tile tile : activeMap.getTileMap().values()) {
+    public static void checkUltimateAuthority(Game game) {
+        for (Player player : game.getPlayers().values()) {
+            if (!player.hasAbility("ultimate_authority")) continue;
+            for (Tile tile : game.getTileMap().values()) {
                 for (UnitHolder unitHolder : tile.getUnitHolders().values()) {
-                    if (unitHolder instanceof Planet planet) {
-                        if (planet.getUnitCount(player.getColorID()) > 2
-                                && player.getPlanetsAllianceMode().contains(planet.getName())) {
-                            planet.addToken(tokenToAdd);
-                        } else {
-                            planet.removeToken(tokenToRemove);
-                        }
+                    if (!(unitHolder instanceof Planet planet)) continue;
+                    removeTokenFromBeforeUltimateAuthorityHadItsOwn(player, planet);
+                    if (planet.getUnitCount(player.getColorID()) > 2
+                            && player.getPlanetsAllianceMode().contains(planet.getName())) {
+                        planet.addToken(Constants.ULTIMATE_AUTHORITY_INF_PNG);
+                    } else {
+                        planet.removeToken(Constants.ULTIMATE_AUTHORITY_INF_PNG);
                     }
                 }
             }
         }
+    }
+
+    private static void removeTokenFromBeforeUltimateAuthorityHadItsOwn(Player player, Planet planet) {
+        if (ownsOlradinMech(player) || !player.getPlanets().contains(planet.getName())) return;
+        planet.removeToken(Constants.OLRADIN_MECH_INF_PNG);
+    }
+
+    private static boolean ownsOlradinMech(Player player) {
+        return player.ownsUnit("olradin_mech_positive") || player.ownsUnit("olradin_mech_negative");
     }
 
     private static boolean oneMechCheck(String planetName, Game activeMap, Player player) {
@@ -257,7 +261,9 @@ public final class DiscordantStarsHelper {
             List<Button> buttons = new ArrayList<>(
                     Helper.getTileWithShipsPlaceUnitButtons(player, game, "ff", "placeOneNDone_skipbuild"));
             MessageHelper.sendMessageToChannelWithButtons(
-                    player.getCorrectChannel(), Msg.of("common.game.resolve").build(game), buttons);
+                    player.getCorrectChannel(),
+                    Msg.of("homebrew.resolveAbility").build(game),
+                    buttons);
         }
     }
 
@@ -275,7 +281,7 @@ public final class DiscordantStarsHelper {
             List<Button> buttons = ButtonHelperAbilities.offerOlradinConnectButtons(player, game, planetModel.getId());
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Msg.of("common.game.resolveAbility").build(game),
+                    Msg.of("homebrew.resolveAbility").build(game),
                     buttons);
         }
     }
@@ -289,7 +295,7 @@ public final class DiscordantStarsHelper {
             Button getCommButton = Buttons.GAIN_1_COMMODITY;
             MessageHelper.sendMessageToChannelWithButton(
                     player.getCorrectChannel(),
-                    Msg.of("common.game.applyAbility").build(player.getGame()),
+                    Msg.of("homebrew.resolveAbility").build(player.getGame()),
                     getCommButton);
         }
     }
@@ -305,7 +311,7 @@ public final class DiscordantStarsHelper {
                 MessageHelper.sendMessageToChannel(player.getCorrectChannel(), msg);
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCorrectChannel(),
-                        Msg.of("common.game.resolve").build(game),
+                        Msg.of("homebrew.resolveAbility").build(game),
                         buttons);
             }
         }
@@ -363,7 +369,8 @@ public final class DiscordantStarsHelper {
 
         if (tilesToPullFrom.size() < count) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.tilesShort").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.notEnoughTilesDraw").build(game));
             return;
         }
 
@@ -380,7 +387,7 @@ public final class DiscordantStarsHelper {
                 player.getRepresentation() + " drew " + count + " red back tiles from this list:\n> "
                         + tileToPullFromUnshuffled);
 
-        event.getMessageChannel().sendMessageEmbeds(tileEmbeds).queue(Consumers.nop(), BotLogger::catchRestError);
+        EmbedMessages.create(event.getMessageChannel(), tileEmbeds).queue(Consumers.nop(), BotLogger::catchRestError);
         if (ids.size() == 1) {
             ButtonHelper.starChartStep1(game, player, ids.getFirst());
         }
@@ -396,7 +403,8 @@ public final class DiscordantStarsHelper {
 
         if (unusedBlueTiles.size() < count) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.tilesShort").build(game));
+                    event.getMessageChannel(),
+                    Msg.of("homebrew.notEnoughTilesDraw").build(game));
             return;
         }
 
@@ -418,9 +426,9 @@ public final class DiscordantStarsHelper {
                 player.getRepresentation() + " drew " + count + " blue back tiles from this list:\n> " + tileString);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.discordantStars.useMapAddTileAdd").build(game));
+                Msg.of("homebrew.discordantStars.useMapAddTileAdd").build(game));
 
-        event.getMessageChannel().sendMessageEmbeds(tileEmbeds).queue(Consumers.nop(), BotLogger::catchRestError);
+        EmbedMessages.create(event.getMessageChannel(), tileEmbeds).queue(Consumers.nop(), BotLogger::catchRestError);
         if (ids.size() == 1) {
             ButtonHelper.starChartStep1(game, player, ids.getFirst());
 
@@ -443,13 +451,17 @@ public final class DiscordantStarsHelper {
         player.setTrapCard(trap);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " put a trap on the planet "
-                        + Helper.getPlanetRepresentation(planetName, game));
+                Msg.of("homebrew.discordantStars.putATrapOnThePlanet")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
-                player.getRepresentationUnfogged() + " set the trap "
-                        + ButtonHelperAbilities.translateNameIntoTrapIDOrReverse(trap) + " on the planet "
-                        + Helper.getPlanetRepresentation(planetName, game));
+                Msg.of("homebrew.discordantStars.setTheTrapOnThePlanet")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("buttonHelperAbilities", ButtonHelperAbilities.translateNameIntoTrapIDOrReverse(trap))
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .build(game));
         CommanderUnlockCheckService.checkPlayer(player, "lizho");
     }
 
@@ -463,8 +475,10 @@ public final class DiscordantStarsHelper {
         if (!player.getTrapCardsPlanets().containsValue(planetName) && planetName != null) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged() + " could not find a trap for the planet "
-                            + Helper.getPlanetRepresentation(planetName, game));
+                    Msg.of("homebrew.discordantStars.couldNotFindATrapFor")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game));
             return;
         }
         Map<String, String> trapCardsPlanets = player.getTrapCardsPlanets();
@@ -495,7 +509,7 @@ public final class DiscordantStarsHelper {
                         }
                         MessageHelper.sendMessageToChannel(
                                 player.getCorrectChannel(),
-                                Msg.of("common.discordantStars.destroyedUp2EnemyInfantry")
+                                Msg.of("homebrew.discordantStars.destroyedUp2EnemyInfantry")
                                         .with("representation", String.valueOf(representation))
                                         .build(game));
                     }
@@ -556,17 +570,14 @@ public final class DiscordantStarsHelper {
             if (hasAdjacentGloryToken) {
                 AddUnitService.addUnits(
                         event, planetTile, game, player.getColor(), mechsOnPlanet + " infantry " + planetId);
-                sb.append(player.getRepresentationNoPing())
-                        .append(" added ")
-                        .append(mechsOnPlanet)
-                        .append(UnitEmojis.infantry)
-                        .append(" to ")
-                        .append(planet.getPlanetModel().getName())
-                        .append(" due to ")
-                        .append(mechsOnPlanet)
-                        .append(" Skald ")
-                        .append(UnitEmojis.mech)
-                        .append(" being adjacent to a **Glory** token.\n");
+                sb.append(Msg.of("homebrew.skald.placed")
+                                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                                .with("count", mechsOnPlanet)
+                                .with("infantry", UnitEmojis.infantry)
+                                .with("planet", planet.getPlanetModel().localizedName(Lang.of(game)))
+                                .with("mech", UnitEmojis.mech)
+                                .build(game))
+                        .append('\n');
             }
         }
 

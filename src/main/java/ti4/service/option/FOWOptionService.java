@@ -395,8 +395,8 @@ public class FOWOptionService {
         boolean enabled = isEnabled(game, option);
         String id = togglePrefix + tab + "_" + !enabled + "_" + option;
         return enabled
-                ? Buttons.red(id, Msg.of("fow.panel.off.button"), Lang.of(game))
-                : Buttons.green(id, Msg.of("fow.panel.on.button"), Lang.of(game));
+                ? Buttons.red(id, Msg.of("common.turnOff.button"), Lang.of(game))
+                : Buttons.green(id, Msg.of("common.turn.button"), Lang.of(game));
     }
 
     private static List<Button> utilityButtons(Game game, FOWOptionCategory tab) {

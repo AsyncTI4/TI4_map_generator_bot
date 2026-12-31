@@ -38,7 +38,7 @@ public class PurgePN extends GameStateSubcommand {
         }
 
         if (id == null) {
-            MessageHelper.sendMessageToEventChannel(event, Msg.of("transaction.command.noSuchIdNoPeriod"), getGame());
+            MessageHelper.sendMessageToEventChannel(event, Msg.of("transaction.command.noSuchId"), getGame());
             return;
         }
 

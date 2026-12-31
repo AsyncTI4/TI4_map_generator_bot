@@ -15,7 +15,6 @@ import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.service.emoji.UnitEmojis;
-import ti4.service.tactical.TacticalMessages;
 import ti4.testUtils.BaseTi4Test;
 
 /**
@@ -41,7 +40,7 @@ class ProductionMessagesTest extends BaseTi4Test {
     }
 
     private String en(Msg msg) {
-        return TacticalMessages.build(msg, SupportedLanguage.EN);
+        return msg.build(SupportedLanguage.EN);
     }
 
     private Msg withPlayer(String key, PlayerForm form) {
@@ -84,26 +83,24 @@ class ProductionMessagesTest extends BaseTi4Test {
         int remaining = 3;
         String suffix = " (" + remaining + ")";
         for (String[] pair : List.of(
-                new String[] {"produceWarSun", "Produce War Sun"},
-                new String[] {"produceFlagship", "Produce Flagship"},
-                new String[] {"produceDreadnought", "Produce Dreadnought"},
-                new String[] {"produceCarrier", "Produce Carrier"},
-                new String[] {"produceCruiser", "Produce Cruiser"},
-                new String[] {"produceDestroyer", "Produce Destroyer"})) {
-            assertThat(en(Msg.of("tactical.production." + pair[0] + ".button")
-                            .with("remaining", String.valueOf(remaining))))
+                new String[] {"tactical.production.produceWarSun.button", "Produce War Sun"},
+                new String[] {"tactical.production.produceFlagship.button", "Produce Flagship"},
+                new String[] {"tactical.production.produceDreadnought.button", "Produce Dreadnought"},
+                new String[] {"tactical.production.produceCarrier.button", "Produce Carrier"},
+                new String[] {"tactical.production.produceCruiser.button", "Produce Cruiser"},
+                new String[] {"tactical.production.produceDestroyer.button", "Produce Destroyer"})) {
+            assertThat(en(Msg.of(pair[0]).with("remaining", String.valueOf(remaining))))
                     .isEqualTo(pair[1] + suffix);
         }
         assertThat(en(Msg.of("tactical.production.produceOneFighter.button"))).isEqualTo("Produce 1 Fighter");
         assertThat(en(Msg.of("tactical.production.produceTwoFighters.button"))).isEqualTo("Produce 2 Fighters");
         for (String[] pair : List.of(
-                new String[] {"placeSpaceDockOn", "Place 1 Space Dock on "},
-                new String[] {"placePdsOn", "Place 1 PDS on "},
-                new String[] {"produceOneInfantryOn", "Produce 1 Infantry on "},
-                new String[] {"produceTwoInfantryOn", "Produce 2 Infantry on "},
-                new String[] {"produceMechOn", "Produce Mech on "})) {
-            assertThat(en(Msg.of("tactical.production." + pair[0] + ".button").with("planet", Arg.raw(PLANET))))
-                    .isEqualTo(pair[1] + PLANET);
+                new String[] {"common.blueReverieTech.place1SpaceDock.button", "Place 1 Space Dock on "},
+                new String[] {"common.blueReverieTech.place1PdsOn.button", "Place 1 PDS on "},
+                new String[] {"common.argent.infantry.button", "Produce 1 Infantry on "},
+                new String[] {"tactical.production.produceTwoInfantryOn.button", "Produce 2 Infantry on "},
+                new String[] {"common.argent.mech.button", "Produce Mech on "})) {
+            assertThat(en(Msg.of(pair[0]).with("planet", Arg.raw(PLANET)))).isEqualTo(pair[1] + PLANET);
         }
         assertThat(en(Msg.of("tactical.production.produceOneInfantryInSpace.button")))
                 .isEqualTo("Produce 1 Infantry in space");
@@ -139,7 +136,7 @@ class ProductionMessagesTest extends BaseTi4Test {
                 .isEqualTo("And is producing units in " + SYSTEM + " on the planet " + PLANET + ".");
         for (int cost : new int[] {0, 1, 2, 15}) {
             String resources = " resource" + (cost == 1 ? "" : "s");
-            assertThat(en(Msg.of("tactical.production.summary.cost").with("cost", Arg.count(cost))))
+            assertThat(en(Msg.of("tactical.production.summary.cost").with("cost", cost)))
                     .isEqualTo("For a cost of " + cost + resources + ".");
             int units = 5;
             assertThat(en(total("tactical.production.summary.total", units, cost)))
@@ -161,7 +158,7 @@ class ProductionMessagesTest extends BaseTi4Test {
     }
 
     private static Msg total(String key, int units, int cost) {
-        return Msg.of(key).with("count", Arg.count(units)).with("cost", Arg.count(cost));
+        return Msg.of(key).with("count", units).with("cost", cost);
     }
 
     @Test
@@ -220,7 +217,7 @@ class ProductionMessagesTest extends BaseTi4Test {
             for (int properGain : new int[] {1, 3}) {
                 // The old text said "bot thinks"; it now says "the bot thinks".
                 assertThat(en(withPlayer("tactical.done.tokens.expectedGain", PlayerForm.UNFOGGED)
-                                .with("count", Arg.count(properGain))
+                                .with("count", properGain)
                                 .with("reasons", Arg.raw("**Versatile**"))))
                         .isEqualTo(player.getRepresentationUnfogged()
                                 + ", heads up, the bot thinks you should have gained "
@@ -244,7 +241,7 @@ class ProductionMessagesTest extends BaseTi4Test {
                 .with("initial", Arg.raw(initial))
                 .with("final", Arg.raw(fin))
                 .with("showGain", showGain ? "yes" : "no")
-                .with("gain", Arg.count(gain));
+                .with("gain", gain);
     }
 
     private Msg placedMsg(String key, boolean placed, String count, String unit) {

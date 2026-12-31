@@ -21,7 +21,7 @@ class IgnisStrategyCardButtonHandler {
         if (!player.getSCs().contains(2)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.ignisStrategyCard.donTAntiquitiesStrategyCard")
+                    Msg.of("homebrew.ignisStrategyCard.donTAntiquitiesStrategyCard")
                             .build(game));
             return;
         }

@@ -32,7 +32,7 @@ class StartFrankenDraft extends GameStateSubcommand {
         FrankenDraftMode draftMode = FrankenDraftMode.fromString(draftOption);
         if (!"".equals(draftOption) && draftMode == null) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("common.game.draftMode").build(game));
+                    event.getMessageChannel(), Msg.of("setup.invalidDraftMode").build(game));
             return;
         }
         if (draftMode == FrankenDraftMode.AUCTION) {

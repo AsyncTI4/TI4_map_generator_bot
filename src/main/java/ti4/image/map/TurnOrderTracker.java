@@ -11,6 +11,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.ColorUtil;
 import ti4.image.draw.FactionIcons;
@@ -29,7 +30,6 @@ final class TurnOrderTracker {
     private static final int NEXT_UP_LABEL_X = 112;
     private static final int LABEL_GAP = 24;
     private static final int LABELS_TRAILING_GAP = 2;
-    private static final String NEXT_UP_LABEL = "NEXT UP";
 
     record Icon(Player player, BufferedImage image) {}
 
@@ -81,7 +81,13 @@ final class TurnOrderTracker {
     static int width(SupportedLanguage language, Graphics2D g2, @Nullable Order order) {
         return order == null
                 ? 0
-                : Math.max(order.iconsWidth(), labelsWidth(language, g2, ImageLabels.active(language)));
+                : Math.max(
+                        order.iconsWidth(),
+                        labelsWidth(language, g2, ImageLabels.active(language), nextUpLabel(language)));
+    }
+
+    private static String nextUpLabel(SupportedLanguage language) {
+        return Msg.of("image.header.nextUp").build(language);
     }
 
     static int nextUpOffset(SupportedLanguage language, Graphics2D g2, String activeLabel) {
@@ -89,13 +95,13 @@ final class TurnOrderTracker {
                 language, NEXT_UP_LABEL_X, g2, Fonts.ti(20), activeLabel, ACTIVE_LABEL_X + LABEL_GAP);
     }
 
-    static int labelsWidth(SupportedLanguage language, Graphics2D g2, String activeLabel) {
+    static int labelsWidth(SupportedLanguage language, Graphics2D g2, String activeLabel, String nextUpLabel) {
         return ImageLayout.atLeast(
                 language,
                 LABELS_WIDTH,
                 g2,
                 Fonts.ti(16),
-                NEXT_UP_LABEL,
+                nextUpLabel,
                 nextUpOffset(language, g2, activeLabel) + LABELS_TRAILING_GAP);
     }
 
@@ -110,7 +116,7 @@ final class TurnOrderTracker {
         ImageText.drawString(g2, activeLabel, x + ACTIVE_LABEL_X, y + 35);
         g2.setFont(Fonts.ti(16));
         g2.setColor(Color.LIGHT_GRAY);
-        ImageText.drawString(g2, NEXT_UP_LABEL, x + nextUpOffset(language, g2, activeLabel), y + 34);
+        ImageText.drawString(g2, nextUpLabel(language), x + nextUpOffset(language, g2, activeLabel), y + 34);
         String passedLabel = ImageLabels.passed(language);
 
         for (Icon icon : order.upNext()) {

@@ -32,9 +32,9 @@ class CompareActivityTimesTest {
     private final MessageChannelUnion channel = mock(MessageChannelUnion.class);
 
     @Test
-    void translatesTheHeadingAndKeepsTheThreadNameInEnglish() {
+    void namesTheThreadInTheRequestedLanguage() {
         MessageChannel destination = channel;
-        Msg title = Msg.of("common.compareActivityTimes.compareActivityTimes");
+        Msg title = Msg.of("stats.compareActivityTimes.compareActivityTimes");
         try (var messages = mockStatic(MessageHelper.class)) {
             for (SupportedLanguage language : List.of(SupportedLanguage.EN, SupportedLanguage.RU)) {
                 messages.when(() -> MessageHelper.sendMessageToThread(destination, title, language, "comparison"))
@@ -43,8 +43,8 @@ class CompareActivityTimesTest {
             }
             messages.verify(
                     () -> MessageHelper.sendMessageToThread(destination, "Compare Activity Times", "comparison"));
-            messages.verify(() -> MessageHelper.sendMessageToThread(
-                    destination, "Compare Activity Times", "## Сравнить время активности\ncomparison"));
+            messages.verify(
+                    () -> MessageHelper.sendMessageToThread(destination, "Сравнить время активности", "comparison"));
         }
     }
 
@@ -80,15 +80,15 @@ class CompareActivityTimesTest {
         try (var generator = mockStatic(CreateGameButtonHandler.class);
                 var messages = mockStatic(MessageHelper.class)) {
             generator
-                    .when(() -> CreateGameButtonHandler.generateMemberListMessage(members, "Activity Times", false))
+                    .when(() -> CreateGameButtonHandler.describePlayersWithoutPinging(members, "Activity Times"))
                     .thenReturn("comparison");
 
             command.execute(event);
 
-            generator.verify(() -> CreateGameButtonHandler.generateMemberListMessage(members, "Activity Times", false));
+            generator.verify(() -> CreateGameButtonHandler.describePlayersWithoutPinging(members, "Activity Times"));
             messages.verify(() -> MessageHelper.sendMessageToThread(
                     channel,
-                    Msg.of("common.compareActivityTimes.compareActivityTimes"),
+                    Msg.of("stats.compareActivityTimes.compareActivityTimes"),
                     SupportedLanguage.EN,
                     "comparison"));
             messages.verifyNoMoreInteractions();
@@ -144,12 +144,12 @@ class CompareActivityTimesTest {
         try (var generator = mockStatic(CreateGameButtonHandler.class);
                 var messages = mockStatic(MessageHelper.class)) {
             generator
-                    .when(() -> CreateGameButtonHandler.generateMemberListMessage(members, "Activity Times", false))
+                    .when(() -> CreateGameButtonHandler.describePlayersWithoutPinging(members, "Activity Times"))
                     .thenReturn("comparison");
 
             command.execute(event);
 
-            generator.verify(() -> CreateGameButtonHandler.generateMemberListMessage(members, "Activity Times", false));
+            generator.verify(() -> CreateGameButtonHandler.describePlayersWithoutPinging(members, "Activity Times"));
             messages.verify(() -> MessageHelper.sendMessageToChannel(channel, "comparison"));
             messages.verifyNoMoreInteractions();
         }

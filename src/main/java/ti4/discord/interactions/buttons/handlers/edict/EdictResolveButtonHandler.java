@@ -86,11 +86,11 @@ public class EdictResolveButtonHandler {
         boolean isOrangeBonusResolution = buttonID.contains("orangetf");
         String fogPhrase = !isOrangeBonusResolution && player.isTyrant()
                 ? Msg.of("agenda.edict.tyrant").build(game)
-                : Msg.of("agenda.edict.someone").build(game);
+                : Msg.of("fow.someoneCapital").build(game);
         String resolverRep = FoWHelper.actorOrAnon(game, player, fogPhrase);
         String message = Msg.of("agenda.edict.resolving")
                 .with("player", resolverRep)
-                .with("edict", model.getName())
+                .with("edict", model.localizedName(Lang.of(game)))
                 .build(game);
         MessageHelper.sendMessageToChannelWithEmbed(
                 game.getMainGameChannel(), message, model.getRepresentationEmbed(Lang.of(game)));
@@ -112,9 +112,7 @@ public class EdictResolveButtonHandler {
                     }
 
                     orangeResolving = true;
-                    String msg = Msg.of("agenda.edict.flagship")
-                            .with("player", aur.getRepresentation())
-                            .build(game);
+                    String msg = Msg.of("agenda.edict.flagship").withPlayer(aur).build(game);
 
                     List<String> edicts = EdictPhaseHandler.getEdictDeck(game);
                     removeFromRemaining.forEach(edicts::remove);
@@ -131,9 +129,7 @@ public class EdictResolveButtonHandler {
                 }
             }
             if (!orangeResolving) {
-                String msg2 = Msg.of("agenda.edict.proceed")
-                        .with("player", player.getRepresentation())
-                        .build(game);
+                String msg2 = Msg.of("agenda.edict.proceed").withPlayer(player).build(game);
                 Button proceed =
                         Buttons.green("proceed_to_strategy", Msg.of("agenda.edict.proceed.button"), Lang.of(game));
                 MessageHelper.sendMessageToChannelWithButton(event.getChannel(), msg2, proceed);

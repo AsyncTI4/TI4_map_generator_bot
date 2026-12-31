@@ -90,6 +90,19 @@ class PlayerAreaWarningServiceTest extends BaseTi4Test {
     }
 
     @Test
+    void russianWarningsKeepTheSameSystemButtonId() {
+        game.setLanguage("ru");
+        placeBreaches(8);
+        PlayerAreaWarningService.warnPlayer(game, player);
+        ArgumentCaptor<List<Button>> buttons = ArgumentCaptor.captor();
+        messages.verify(() -> MessageHelper.sendMessageToChannelWithButtons(
+                any(), Mockito.contains("слишком много жетонов бреши"), buttons.capture()));
+        assertEquals(
+                "showWarningSystems_blue_breach", buttons.getValue().getFirst().getCustomId());
+        assertEquals("Показать системы", buttons.getValue().getFirst().getLabel());
+    }
+
+    @Test
     void warnsAPlayerWithTooManyTokensAndOffersToShowTheSystems() {
         placeBreaches(8);
 

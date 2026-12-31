@@ -72,7 +72,9 @@ import ti4.service.actioncard.SabotageService;
 import ti4.service.agenda.IsPlayerElectedService;
 import ti4.service.button.ReactionService;
 import ti4.service.emoji.ApplicationEmojiService;
+import ti4.service.game.ActionsChannelNames;
 import ti4.service.game.GameNameService;
+import ti4.service.game.GameThreadNames;
 import ti4.service.game.GameUndoNameService;
 import ti4.service.testbed.TestBedService;
 
@@ -102,55 +104,54 @@ public class MessageHelper {
     }
 
     public static void sendMessageToChannel(MessageChannel channel, Msg message, @Nullable Game game) {
-        sendMessageToChannel(channel, buildForGame(message, game));
+        sendMessageToChannel(channel, message.build(game));
     }
 
     public static void sendMessageToChannel(
             MessageChannel channel, Msg message, @Nullable Game game, List<Button> buttons) {
-        sendMessageToChannel(channel, buildForGame(message, game), buttons);
+        sendMessageToChannel(channel, message.build(game), buttons);
     }
 
     public static void sendMessageToChannelWithButtons(
             MessageChannel channel, Msg message, @Nullable Game game, List<Button> buttons) {
-        sendMessageToChannelWithButtons(channel, buildForGame(message, game), buttons);
+        sendMessageToChannelWithButtons(channel, message.build(game), buttons);
     }
 
-    public static void sendMessageToChannel(
-            MessageChannel channel, Msg message, SupportedLanguage lang, @Nullable Game game) {
-        sendMessageToChannel(channel, build(message, lang));
+    public static void sendMessageToChannel(MessageChannel channel, Msg message, SupportedLanguage lang) {
+        sendMessageToChannel(channel, message.build(lang));
     }
 
     public static void sendMessageToChannelWithButtons(
-            MessageChannel channel, Msg message, SupportedLanguage lang, @Nullable Game game, List<Button> buttons) {
-        sendMessageToChannelWithButtons(channel, build(message, lang), buttons);
+            MessageChannel channel, Msg message, SupportedLanguage lang, List<Button> buttons) {
+        sendMessageToChannelWithButtons(channel, message.build(lang), buttons);
     }
 
     public static void sendMessageToChannelWithButtonsAndNoUndo(
-            MessageChannel channel, Msg message, SupportedLanguage lang, @Nullable Game game, List<Button> buttons) {
-        sendMessageToChannelWithButtonsAndNoUndo(channel, build(message, lang), buttons);
+            MessageChannel channel, Msg message, @Nullable Game game, List<Button> buttons) {
+        sendMessageToChannelWithButtonsAndNoUndo(channel, message.build(game), buttons);
     }
 
     public static void sendTurnButtonsToChannel(
-            MessageChannel channel, Msg message, SupportedLanguage lang, @Nullable Game game, List<Button> buttons) {
-        sendTurnButtonsToChannel(channel, build(message, lang), buttons);
+            MessageChannel channel, Msg message, SupportedLanguage lang, List<Button> buttons) {
+        sendTurnButtonsToChannel(channel, message.build(lang), buttons);
     }
 
     public static void sendMessageToCorrectChannel(Player player, Msg message) {
-        sendMessageToChannel(player.getCorrectChannel(), buildForCorrectChannel(message, player));
+        sendMessageToChannel(player.getCorrectChannel(), message.build(player));
     }
 
     public static void sendMessageToCorrectChannelWithButtons(Player player, Msg message, List<Button> buttons) {
-        sendMessageToChannelWithButtons(player.getCorrectChannel(), buildForCorrectChannel(message, player), buttons);
+        sendMessageToChannelWithButtons(player.getCorrectChannel(), message.build(player), buttons);
     }
 
     public static void sendMessageToEventChannel(
             GenericInteractionCreateEvent event, Msg message, @Nullable Game game) {
-        sendMessageToEventChannel(event, buildForGame(message, game));
+        sendMessageToEventChannel(event, message.build(game));
     }
 
     public static void sendEphemeralMessageToEventChannel(
             GenericInteractionCreateEvent event, Msg message, @Nullable Game game) {
-        sendEphemeralMessageToEventChannel(event, build(message, ephemeralLanguage(event, game)));
+        sendEphemeralMessageToEventChannel(event, message.build(ephemeralLanguage(event, game)));
     }
 
     static SupportedLanguage ephemeralLanguage(GenericInteractionCreateEvent event, @Nullable Game game) {
@@ -161,27 +162,15 @@ public class MessageHelper {
     }
 
     public static void sendMessageToPlayerCardsInfoThread(@NotNull Player player, Msg message) {
-        sendMessageToPlayerCardsInfoThread(player, buildForPlayer(message, player));
+        sendMessageToPlayerCardsInfoThread(player, message.build(player));
+    }
+
+    public static void sendMessageToPlayerCardsInfoThread(@NotNull Player player, Msg message, List<Button> buttons) {
+        sendMessageToChannelWithButtons(player.getCardsInfoThread(), message.build(player), buttons);
     }
 
     public static boolean sendPrivateMessageToPlayer(Player player, Game game, Msg message) {
-        return sendPrivateMessageToPlayer(player, game, build(message, Lang.of(player)));
-    }
-
-    private static String buildForGame(Msg message, @Nullable Game game) {
-        return build(message, Lang.of(game));
-    }
-
-    private static String buildForPlayer(Msg message, Player player) {
-        return build(message, Lang.of(player));
-    }
-
-    private static String buildForCorrectChannel(Msg message, Player player) {
-        return build(message, Lang.forCorrectChannel(player));
-    }
-
-    private static String build(Msg message, SupportedLanguage lang) {
-        return message.build(lang);
+        return sendPrivateMessageToPlayer(player, game, message.build(player));
     }
 
     public static void sendMessageToEventChannelWithButtons(
@@ -275,7 +264,7 @@ public class MessageHelper {
                 && buttons instanceof ArrayList
                 && !buttons.isEmpty()
                 && !(channel instanceof ThreadChannel)
-                && channel.getName().contains("actions")) {
+                && ActionsChannelNames.isActionsChannel(channel.getName())) {
             buttons = addUndoButtonToList(buttons, gameName);
         }
         splitAndSentWithAction(messageText, channel, null, null, buttons, managedType);
@@ -555,6 +544,12 @@ public class MessageHelper {
                                 error));
     }
 
+    private static String imageCaption(ButtonInteractionEvent button) {
+        boolean activeSystem = button.getButton().getCustomId().contains("ringTile");
+        return Msg.of(activeSystem ? "common.image.activeSystem" : "common.image.requested")
+                .build(ephemeralLanguage(button, null));
+    }
+
     public static void sendEphemeralFileInResponseToButtonPress(
             FileUpload fileUpload, GenericInteractionCreateEvent event) {
         if (fileUpload == null) {
@@ -562,10 +557,7 @@ public class MessageHelper {
             return;
         }
         if (event instanceof ButtonInteractionEvent button) {
-            String msg = "Here is your requested image";
-            if (button.getButton().getCustomId().contains("ringTile")) {
-                msg = "Here is a picture of the active system";
-            }
+            String msg = imageCaption(button);
             button.getHook()
                     .sendMessage(msg)
                     .addFiles(fileUpload)
@@ -573,7 +565,7 @@ public class MessageHelper {
                     .queue(Consumers.nop(), BotLogger::catchRestError);
         } else if (event instanceof SlashCommandInteractionEvent slash)
             slash.getHook()
-                    .sendMessage("Here is your requested image")
+                    .sendMessage(Msg.of("common.image.requested").build(ephemeralLanguage(event, null)))
                     .addFiles(fileUpload)
                     .setEphemeral(true)
                     .queue(Consumers.nop(), BotLogger::catchRestError);
@@ -593,10 +585,7 @@ public class MessageHelper {
             return;
         }
         if (event instanceof ButtonInteractionEvent button) {
-            String msg = "Here is your requested image";
-            if (button.getButton().getCustomId().contains("ringTile")) {
-                msg = "Here is a picture of the active system";
-            }
+            String msg = imageCaption(button);
             try {
                 // Use of complete() is intentional here to keep the image before the movement buttons.
                 button.getHook()
@@ -609,7 +598,7 @@ public class MessageHelper {
             }
         } else if (event instanceof SlashCommandInteractionEvent slash)
             slash.getHook()
-                    .sendMessage("Here is your requested image")
+                    .sendMessage(Msg.of("common.image.requested").build(ephemeralLanguage(event, null)))
                     .addFiles(fileUpload)
                     .setEphemeral(true)
                     .queue(Consumers.nop(), BotLogger::catchRestError);
@@ -617,7 +606,7 @@ public class MessageHelper {
 
     public static void sendFileToChannelAndAddLinkToButtons(
             MessageChannel channel, FileUpload fileUpload, String message, List<Button> buttons) {
-        sendFileToChannelAndAddLinkToButtons(channel, fileUpload, message, buttons, null);
+        sendFileToChannelAndAddLinkToButtons(channel, fileUpload, message, buttons, null, Lang.forChannel(channel));
     }
 
     public static void sendFileToChannelAndAddLinkToButtons(
@@ -625,7 +614,8 @@ public class MessageHelper {
             FileUpload fileUpload,
             String message,
             List<Button> buttons,
-            @Nullable Consumer<Message> onSuccess) {
+            @Nullable Consumer<Message> onSuccess,
+            SupportedLanguage language) {
         if (fileUpload == null) {
             BotLogger.error("FileUpload null");
             return;
@@ -638,7 +628,9 @@ public class MessageHelper {
                                 onSuccess.accept(msg);
                             }
                             String link = msg.getAttachments().getFirst().getUrl();
-                            realButtons.add(Button.link(link, "Open in browser"));
+                            realButtons.add(Button.link(
+                                    link,
+                                    Msg.of("common.mapImage.browser.button").build(language)));
                             realButtons.addAll(buttons);
                             splitAndSent(message, channel, null, realButtons);
                         },
@@ -691,7 +683,8 @@ public class MessageHelper {
     public static void editMessageWithActionRowsAndFiles(
             ButtonInteractionEvent event, String message, List<ActionRow> rows, List<FileUpload> files) {
         if (message.length() > 2000) {
-            message = message.substring(0, 1920) + "\nMessage shortened due to exceeding max char limit. Sorry.";
+            message = message.substring(0, 1900) + "\n"
+                    + Msg.of("common.messageShortened").build(ephemeralLanguage(event, null));
         }
         event.getHook()
                 .editOriginal(message)
@@ -806,11 +799,11 @@ public class MessageHelper {
             String messageText,
             boolean pinMessage,
             boolean overrideActionChannel) {
-        if (overrideActionChannel && channel.getName().contains("-actions")) {
-            String threadName = channel.getName().replace("-actions", "") + "-bot-map-updates";
+        if (overrideActionChannel && ActionsChannelNames.isActionsChannel(channel.getName())) {
+            String gameName = ActionsChannelNames.gameNameOf(channel.getName());
             List<ThreadChannel> threadChannels = ((IThreadContainer) channel).getThreadChannels();
             for (ThreadChannel threadChannel_ : threadChannels) {
-                if (threadChannel_.getName().equals(threadName)) {
+                if (GameThreadNames.isBotMapOf(gameName, threadChannel_.getName())) {
                     channel = threadChannel_;
                 }
             }
@@ -837,11 +830,11 @@ public class MessageHelper {
             String messageText,
             boolean pinMessage,
             boolean overrideActionChannel) {
-        if (overrideActionChannel && channel.getName().contains("-actions")) {
-            String threadName = channel.getName().replace("-actions", "") + "-bot-map-updates";
+        if (overrideActionChannel && ActionsChannelNames.isActionsChannel(channel.getName())) {
+            String gameName = ActionsChannelNames.gameNameOf(channel.getName());
             List<ThreadChannel> threadChannels = ((IThreadContainer) channel).getThreadChannels();
             for (ThreadChannel threadChannel_ : threadChannels) {
-                if (threadChannel_.getName().equals(threadName)) {
+                if (GameThreadNames.isBotMapOf(gameName, threadChannel_.getName())) {
                     channel = threadChannel_;
                 }
             }
@@ -896,7 +889,7 @@ public class MessageHelper {
             return;
         }
 
-        EnglishLeakCounter.check(channel, messageText, buttons);
+        EnglishLeakCounter.check(channel, messageText, buttons, embeds);
 
         if (channel instanceof GuildMessageChannel guildChannel) {
             try {
@@ -1563,23 +1556,11 @@ public class MessageHelper {
 
     public static void sendMessageToThread(
             MessageChannel channel, Msg title, SupportedLanguage language, List<String> blocks) {
-        String threadName = title.build(SupportedLanguage.EN);
-        if (language == SupportedLanguage.EN || blocks == null || blocks.isEmpty()) {
-            sendMessageToThread(channel, threadName, blocks);
-            return;
-        }
-        List<String> translated = new ArrayList<>();
-        translated.add("## " + title.build(language) + "\n");
-        translated.addAll(blocks);
-        sendMessageToThread(channel, threadName, translated);
+        sendMessageToThread(channel, title.build(language), blocks);
     }
 
     public static void sendMessageToThread(MessageChannel channel, Msg title, SupportedLanguage language, String body) {
-        String threadName = title.build(SupportedLanguage.EN);
-        String message = language == SupportedLanguage.EN || body == null || body.isEmpty()
-                ? body
-                : "## " + title.build(language) + "\n" + body;
-        sendMessageToThread(channel, threadName, message);
+        sendMessageToThread(channel, title.build(language), body);
     }
 
     public static void sendMessageToThread(MessageChannel channel, String threadName, String messageToSend) {

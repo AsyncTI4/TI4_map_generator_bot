@@ -18,7 +18,7 @@ public final class GyraxisButton implements MoveAbilityButton {
     public List<Button> build(MoveContext ctx) {
         return List.of(Buttons.gray(
                 "planetAbilityExhaust_gyraxis",
-                Msg.of("tactical.gyraxisButton.exhaustThroneGreed.button"),
+                Msg.of("tactical.gyraxis.exhaustThroneGreed.button"),
                 Lang.of(ctx.game),
                 MiscEmojis.LegendaryPlanet));
     }

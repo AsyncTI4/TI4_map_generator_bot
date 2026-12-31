@@ -28,7 +28,7 @@ class Rematch extends GameStateSubcommand {
             RematchService.rematch(game, event);
         } else {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.yes").build(game));
+                    event, Msg.of("command.typeYes").build(game));
         }
     }
 }

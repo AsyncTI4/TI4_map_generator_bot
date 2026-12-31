@@ -58,7 +58,7 @@ public class XytherisUnitHandler {
         if (planetName == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.game.planetMissing").build(game));
+                    Msg.of("homebrew.couldNotFindPlanet").build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -72,9 +72,10 @@ public class XytherisUnitHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation() + " replaced an infantry on "
-                        + Helper.getPlanetRepresentation(planetName, game)
-                        + " with 1 mech from your reinforcements. A trade good has already been deducted and you now have "
-                        + player.getTg() + " trade goods.");
+                Msg.of("homebrew.xytherisUnit.replacedAnInfantryOnWith1")
+                        .withPlayer(player)
+                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
+                        .with("player2", player.getTg())
+                        .build(game));
     }
 }

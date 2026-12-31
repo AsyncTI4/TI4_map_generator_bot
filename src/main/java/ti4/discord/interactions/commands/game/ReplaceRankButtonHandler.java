@@ -17,6 +17,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.TIGLHelper;
 import ti4.helpers.TIGLHelper.TIGLRank;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -29,7 +30,7 @@ public class ReplaceRankButtonHandler {
             MessageChannel channel, Game game, Player replacedPlayer, User replacementUser, TIGLRank incomingRank) {
         TIGLRank gameRank = game.getMinimumTIGLRankAtGameStart();
 
-        String message = Msg.of("common.action.replaceRankButtonHandler.rank")
+        String message = Msg.of("game.replaceRank.rank")
                 .with("actor", ti4.service.emoji.MiscEmojis.TIGL)
                 .with("name", replacementUser.getName())
                 .with("detail", incomingRank.getShortName())
@@ -42,8 +43,12 @@ public class ReplaceRankButtonHandler {
                 channel,
                 message,
                 List.of(
-                        Buttons.red(buttonId, "Yes - lower the game to " + incomingRank.getShortName()),
-                        Buttons.CANCEL));
+                        Buttons.red(
+                                buttonId,
+                                Msg.of("game.replaceRank.lower.button")
+                                        .with("rank", incomingRank.getShortName())
+                                        .build(game)),
+                        Buttons.cancel(Lang.of(game))));
     }
 
     public static void warnRankUnverified(MessageChannel channel, Game game, User replacementUser) {
@@ -52,7 +57,7 @@ public class ReplaceRankButtonHandler {
 
         MessageHelper.sendMessageToChannel(
                 channel,
-                Msg.of("common.action.replaceRankButtonHandler.unavailable")
+                Msg.of("game.replaceRank.unavailable")
                         .with("name", replacementUser.getName())
                         .with("required", required)
                         .with("detail", Helper.getDateRepresentation(game.getCreationDateTime()))

@@ -25,6 +25,10 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.DisplayType;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
+import ti4.image.draw.ImageLabels;
 import ti4.image.io.ImageUploads;
 import ti4.image.playerarea.DossierAreas;
 import ti4.image.playerarea.PlayerAreaGlance;
@@ -271,7 +275,7 @@ public final class CompactOverviewGenerator {
                 new HashMap<>(game.getTileMap()),
                 TileLayers.of(game, null, displayTypeFor(overlay)),
                 withOverlay(withDistances(game, STEPS), overlay),
-                header(game, "GM overview", overlay),
+                header(game, Msg.of("image.overview.gm").build(Lang.of(game)), overlay),
                 options);
     }
 
@@ -291,8 +295,14 @@ public final class CompactOverviewGenerator {
                 tiles,
                 layers,
                 withOverlay(withDistances(game, STEPS), overlay),
-                header(game, player.getFaction() + " overview", overlay),
+                header(game, playerView(player, Lang.of(game)), overlay),
                 options);
+    }
+
+    private static String playerView(Player player, SupportedLanguage language) {
+        return Msg.of("image.overview.player")
+                .with("faction", ImageLabels.factionShortName(player, player.getFaction(), language))
+                .build(language);
     }
 
     private static DisplayType displayTypeFor(@Nullable DisplayType overlay) {

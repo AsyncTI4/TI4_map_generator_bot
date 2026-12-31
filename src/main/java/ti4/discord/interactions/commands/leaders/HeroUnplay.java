@@ -31,10 +31,10 @@ class HeroUnplay extends GameStateSubcommand {
         if (playerLeader != null) {
             playerLeader.setActive(false);
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.inactive").build(player.getGame()));
+                    event, Msg.of("leader.leaderDeactivatedUnplayed").build(player.getGame()));
         } else {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.leaderMissing").build(player.getGame()));
+                    event, Msg.of("leader.leaderNotFound").build(player.getGame()));
         }
     }
 }

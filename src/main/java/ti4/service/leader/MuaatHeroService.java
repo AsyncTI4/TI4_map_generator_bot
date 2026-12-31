@@ -11,6 +11,7 @@ import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
 import ti4.helpers.DisasterWatchHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -52,17 +53,20 @@ public class MuaatHeroService {
 
         if (muaat.hasLeaderUnlocked("muaathero")) {
             Leader playerLeader = muaat.getLeader("muaathero").orElse(null);
-            StringBuilder message = new StringBuilder(muaat.getRepresentation())
-                    .append(" played ")
-                    .append(Helper.getLeaderFullRepresentation(playerLeader));
+
+            String heroRepresentation = Helper.getLeaderFullRepresentation(playerLeader, Lang.of(game));
             boolean purged = muaat.removeLeader(playerLeader);
             if (purged) {
                 MessageHelper.sendMessageToChannel(
-                        event.getMessageChannel(), message + " - Adjudicator Ba'al, the Muaat hero, has been purged.");
+                        event.getMessageChannel(),
+                        Msg.of("leader.muaatHero.playedAndPurged")
+                                .withPlayer(muaat)
+                                .with("leader", heroRepresentation)
+                                .build(game));
             } else {
                 MessageHelper.sendMessageToChannel(
                         event.getMessageChannel(),
-                        Msg.of("common.muaatHero.adjudicatorBaAlMuaatHero").build(game));
+                        Msg.of("leader.muaatHero.adjudicatorBaAlMuaatHero").build(game));
             }
         }
     }

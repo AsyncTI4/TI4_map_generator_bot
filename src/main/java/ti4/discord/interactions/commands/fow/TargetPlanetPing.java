@@ -9,6 +9,7 @@ import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.fow.PlanetTargetService;
 
@@ -28,7 +29,7 @@ class TargetPlanetPing extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         Game game = getGame();
         if (!game.isFowMode()) {
-            MessageHelper.replyToMessage(event, "This command is only for Fog of War games.");
+            MessageHelper.replyToMessage(event, Msg.of("fow.ping.fogOnly").build(game));
             return;
         }
         String planetId =
@@ -37,7 +38,7 @@ class TargetPlanetPing extends GameStateSubcommand {
         String cardTitle = event.getOption(Constants.ACTION_CARD, "", OptionMapping::getAsString);
 
         if (!ActionCardPingButtonHandler.pingPlanetTarget(game, getPlayer(), planetId, isPublic, cardTitle)) {
-            MessageHelper.replyToMessage(event, PlanetTargetService.fizzleMessage());
+            MessageHelper.replyToMessage(event, PlanetTargetService.fizzleMessage(game));
         }
     }
 }

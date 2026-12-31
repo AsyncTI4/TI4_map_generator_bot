@@ -10,6 +10,7 @@ import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
+import ti4.i18n.Lang;
 import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
@@ -55,12 +56,16 @@ public class ActionCardModel implements ModelInterface, EmbeddableModel {
     }
 
     public String getNameRepresentation(Game game) {
-        return getNameRepresentation(game, SupportedLanguage.EN);
+        return getNameRepresentation(game, Lang.of(game));
     }
 
     private String getNameRepresentation(Game game, SupportedLanguage language) {
         return CardEmojis.getACEmoji(game) + (isWild(game) ? "" + CardEmojis.Event : "") + "_" + localizedName(language)
                 + "_";
+    }
+
+    public String localizedNotes(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.ACTION_CARD, alias, "notes", notes, language);
     }
 
     public String localizedName(SupportedLanguage language) {
@@ -72,7 +77,7 @@ public class ActionCardModel implements ModelInterface, EmbeddableModel {
     }
 
     public String getRepresentation(Game game) {
-        return getRepresentation(game, SupportedLanguage.EN);
+        return getRepresentation(game, Lang.of(game));
     }
 
     public String getRepresentation(Game game, SupportedLanguage language) {
@@ -84,19 +89,28 @@ public class ActionCardModel implements ModelInterface, EmbeddableModel {
     }
 
     public String getRepresentationJustText(Game game) {
-        return getRepresentationJustText(game, SupportedLanguage.EN);
+        return getRepresentationJustText(game, Lang.of(game));
     }
 
     public String getRepresentationJustText(Game game, SupportedLanguage language) {
-        String cardWindow = hasWildText(game) ? wildWildWindow : window;
-        return cardWindow + ": " + displayText(game, language);
+        return displayWindow(game, language) + ": " + displayText(game, language);
     }
 
     private String displayText(Game game, SupportedLanguage language) {
         if (game != null && game.isTwilightKart() && "tf-starflare".equalsIgnoreCase(alias)) {
             return Texts.getBean().format("ac.card.twilightKartStarflare", null, language);
         }
-        return hasWildText(game) ? wildWildText : text;
+        if (hasWildText(game)) {
+            return wildWildText;
+        }
+        return Mapper.getLocalizedText().field(ModelType.ACTION_CARD, alias, "text", text, language);
+    }
+
+    private String displayWindow(Game game, SupportedLanguage language) {
+        if (hasWildText(game)) {
+            return wildWildWindow;
+        }
+        return Mapper.getLocalizedText().field(ModelType.ACTION_CARD, alias, "window", window, language);
     }
 
     public String getRepresentationJustText() {
@@ -136,7 +150,7 @@ public class ActionCardModel implements ModelInterface, EmbeddableModel {
     }
 
     public MessageEmbed getRepresentationEmbed(boolean includeID, boolean includeFlavourText, Game game) {
-        return getRepresentationEmbed(includeID, includeFlavourText, game, SupportedLanguage.EN);
+        return getRepresentationEmbed(includeID, includeFlavourText, game, Lang.of(game));
     }
 
     public MessageEmbed getRepresentationEmbed(
@@ -150,19 +164,19 @@ public class ActionCardModel implements ModelInterface, EmbeddableModel {
         eb.setTitle(prefix + StringUtils.abbreviate(String.valueOf(localizedName(language)), nameLimit) + suffix);
 
         String cardText = displayText(game, language);
-        String cardWindow = hasWildText(game) ? wildWildWindow : window;
+        String cardWindow = displayWindow(game, language);
 
         // DESCRIPTION
         if (notes == null) {
             eb.setDescription("\n***" + cardWindow + ":***\n" + cardText);
         } else {
-            eb.setDescription("\n***" + cardWindow + ":***\n" + cardText + "\n-# [" + notes + "]");
+            eb.setDescription("\n***" + cardWindow + ":***\n" + cardText + "\n-# [" + localizedNotes(language) + "]");
         }
         if (automation != null) eb.appendDescription("\n" + automation.cardLine(automationNotes));
 
         // FLAVOUR TEXT
-        if (includeFlavourText && getFlavorText().isPresent())
-            eb.addField("", "*" + getFlavorText().get() + "*", true);
+        String flavor = Mapper.getLocalizedText().flavorText(ModelType.ACTION_CARD, alias, flavorText, language);
+        if (includeFlavourText && flavor != null) eb.addField("", "*" + flavor + "*", true);
 
         // FOOTER
         StringBuilder footer = new StringBuilder();

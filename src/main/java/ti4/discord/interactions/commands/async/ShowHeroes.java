@@ -50,7 +50,7 @@ class ShowHeroes extends Subcommand {
 
         MessageHelper.sendMessageToThread(
                 event.getMessageChannel(),
-                Msg.of("common.showHeroes.asyncRankReigningHeroes"),
+                Msg.of("command.showHeroes.asyncRankReigningHeroes"),
                 Lang.of(event, null),
                 sb.toString());
     }

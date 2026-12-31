@@ -11,6 +11,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.AliasHandler;
 import ti4.helpers.Constants;
+import ti4.i18n.FracturePositions;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -60,7 +61,7 @@ class SetupStartingFleet extends GameStateSubcommand {
         }
 
         String positionHS = StringUtils.substringBefore(
-                event.getOption(Constants.POSITION, "", OptionMapping::getAsString),
+                FracturePositions.canonical(event.getOption(Constants.POSITION, "", OptionMapping::getAsString)),
                 " "); // Substring to grab "305" from "305 Moll Primus (Mentak)" autocomplete
         Tile tile = game.getTileByPosition(positionHS);
         if (tile != null) {
@@ -69,8 +70,8 @@ class SetupStartingFleet extends GameStateSubcommand {
         } else {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.setupStartingFleet.positionNotValidSelectValid")
-                            .with("positionHS", String.valueOf(positionHS))
+                    Msg.of("tf.setupStartingFleet.positionNotValidSelectValid")
+                            .with("positionHS", positionHS)
                             .build(game));
         }
     }

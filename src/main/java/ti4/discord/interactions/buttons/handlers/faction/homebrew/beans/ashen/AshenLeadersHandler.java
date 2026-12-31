@@ -93,7 +93,7 @@ public class AshenLeadersHandler {
                 .isEmpty()) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.ashenLeaders.noUnitsBombardmentAvailableRoll")
+                    Msg.of("homebrew.ashenLeaders.noUnitsBombardmentAvailableRoll")
                             .build(game));
             ButtonHelper.deleteMessage(event);
             return;
@@ -101,8 +101,10 @@ public class AshenLeadersHandler {
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentation() + " is resolving _Asera, the Ashen hero_ against "
-                        + targetTile.getRepresentationForButtons(game, player) + ".");
+                Msg.of("homebrew.ashenLeaders.isResolvingAseraTheAshenHero")
+                        .withPlayer(player)
+                        .with("system", targetTile.getRepresentationForButtons(game, player))
+                        .build(game));
         AshenUnitHandler.clearFlagshipBombardmentContexts(game);
         game.setStoredValue(getHeroBombardmentKey(player), "true");
         try {
@@ -175,7 +177,9 @@ public class AshenLeadersHandler {
         return targetTiles.stream()
                 .map(tile -> Buttons.red(
                         player.factionButtonChecker() + HERO_TARGET_SYSTEM_PREFIX + tile.getPosition(),
-                        "Bombard " + tile.getRepresentationForButtons(game, player),
+                        Msg.of("homebrew.ashenLeaders.bombard.button")
+                                .with("system", tile.getRepresentationForButtons(game, player))
+                                .build(game),
                         FactionEmojis.ashen))
                 .toList();
     }

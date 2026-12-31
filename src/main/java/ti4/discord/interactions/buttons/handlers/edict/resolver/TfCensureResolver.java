@@ -38,9 +38,7 @@ public class TfCensureResolver implements EdictResolver {
         game.addLaw("tf-censure", p2.getFaction());
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
-                Msg.of("agenda.edict.censure")
-                        .with("player", p2.getRepresentation())
-                        .build(game));
+                Msg.of("agenda.edict.censure").withPlayer(p2).build(game));
 
         ButtonHelper.deleteMessage(event);
     }

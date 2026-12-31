@@ -12,10 +12,12 @@ import ti4.game.Player;
 import ti4.helpers.MapTemplateHelper;
 import ti4.helpers.settingsFramework.menus.DraftSystemSettings;
 import ti4.helpers.settingsFramework.menus.SettingsMenu;
+import ti4.i18n.Msg;
 import ti4.model.MapTemplateModel;
 import ti4.model.Mapper;
 import ti4.service.draft.DraftChoice;
 import ti4.service.draft.DraftManager;
+import ti4.service.draft.DraftMessages;
 import ti4.service.draft.DraftableType;
 import ti4.service.draft.NucleusImageGeneratorService;
 import ti4.service.draft.PlayerDraftState;
@@ -68,7 +70,7 @@ public class SeatDraftable extends SinglePickDraftable {
     public String handleCustomCommand(
             GenericInteractionCreateEvent event, DraftManager draftManager, String playerUserId, String commandKey) {
 
-        return "Unknown command: " + commandKey;
+        return DraftMessages.unknownCommand(draftManager, commandKey);
     }
 
     @Override
@@ -105,20 +107,26 @@ public class SeatDraftable extends SinglePickDraftable {
     public String validateState(DraftManager draftManager) {
         int numPlayers = draftManager.getPlayerStates().size();
         if (numSeats < numPlayers) {
-            return "Number of seats (" + numSeats + ") is less than number of players (" + numPlayers + ")";
+            return Msg.of("setup.draft.problem.fewSeats")
+                    .with("count", numSeats)
+                    .with("players", numPlayers)
+                    .build(draftManager.getGame());
         }
 
         // Ensure seat count is consistent with map template
         MapTemplateModel mapTemplate =
                 Mapper.getMapTemplate(draftManager.getGame().getMapTemplateID());
         if (mapTemplate == null) {
-            return "Map template ID is not set or invalid: "
-                    + draftManager.getGame().getMapTemplateID() + ". Set it with `/game set_map_template`.";
+            return Msg.of("setup.draft.problem.seatTemplate")
+                    .with("template", String.valueOf(draftManager.getGame().getMapTemplateID()))
+                    .build(draftManager.getGame());
         }
         if (mapTemplate.getPlayerCount() < numSeats) {
-            return "Map template " + mapTemplate.getAlias() + " only supports " + mapTemplate.getPlayerCount()
-                    + " players, but draft has " + numSeats
-                    + " seats. Change the map template with `/game set_map_template` or reduce the number of seats with `/draft seat set_num_seats`.";
+            return Msg.of("setup.draft.problem.manySeats")
+                    .with("template", mapTemplate.getAlias())
+                    .with("players", mapTemplate.getPlayerCount())
+                    .with("seats", numSeats)
+                    .build(draftManager.getGame());
         }
 
         return super.validateState(draftManager);
@@ -148,11 +156,11 @@ public class SeatDraftable extends SinglePickDraftable {
     @Override
     public String applySetupMenuChoices(GenericInteractionCreateEvent event, SettingsMenu menu) {
         if (!(menu instanceof DraftSystemSettings draftSystemSettings)) {
-            return "Error: Could not find parent draft system settings.";
+            return DraftMessages.missingSettings(event);
         }
         Game game = draftSystemSettings.getGame();
         if (game == null) {
-            return "Error: Could not find game instance.";
+            return DraftMessages.missingGame(event);
         }
 
         // Seat count comes from map template on the draft settings, falling back to map template on the game, then just

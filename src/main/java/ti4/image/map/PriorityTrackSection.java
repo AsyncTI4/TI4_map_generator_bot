@@ -7,6 +7,7 @@ import java.awt.image.BufferedImage;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.omega_phase.PriorityTrackHelper;
+import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.image.draw.ColorUtil;
 import ti4.image.draw.ImageLayout;
@@ -40,7 +41,10 @@ final class PriorityTrackSection {
 
     static int draw(RenderContext ctx, Graphics2D g2, int x, int y) {
         Game game = ctx.game();
-        String trackName = game.isOmegaPhaseMode() ? "PRIORITY:" : "SPEAKER:";
+        String trackName = (game.isOmegaPhaseMode()
+                        ? Msg.of("image.priorityTrack.priority")
+                        : Msg.of("image.priorityTrack.speaker"))
+                .build(ctx.language());
         g2.setStroke(Strokes.STROKE_5);
         g2.setFont(Fonts.ti(50));
         var priorityTrack = PriorityTrackHelper.getPriorityTrack(game);

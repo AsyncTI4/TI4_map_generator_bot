@@ -92,13 +92,13 @@ class LangTest extends BaseTi4Test {
         try (var settings = mockStatic(UserSettingsManager.class)) {
             assertThat(Lang.of(event, game)).isEqualTo(SupportedLanguage.EN);
             assertThat(Lang.of(player)).isEqualTo(SupportedLanguage.EN);
-            assertThat(Lang.forCorrectChannel(player)).isEqualTo(SupportedLanguage.EN);
+            assertThat(Lang.of(player)).isEqualTo(SupportedLanguage.EN);
             game.setLanguage("ru");
             game.setFowMode(true);
             when(event.getUserLocale()).thenReturn(DiscordLocale.ENGLISH_US);
             assertThat(Lang.of(event, game)).isEqualTo(SupportedLanguage.RU);
             assertThat(Lang.of(player)).isEqualTo(SupportedLanguage.RU);
-            assertThat(Lang.forCorrectChannel(player)).isEqualTo(SupportedLanguage.RU);
+            assertThat(Lang.of(player)).isEqualTo(SupportedLanguage.RU);
             game.addPlayer("7100000123456789", "AI seat");
             assertThat(Lang.of(event, game)).isEqualTo(SupportedLanguage.EN);
             assertThat(Lang.of(player)).isEqualTo(SupportedLanguage.EN);

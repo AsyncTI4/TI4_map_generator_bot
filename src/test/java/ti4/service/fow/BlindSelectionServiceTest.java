@@ -7,6 +7,7 @@ import ti4.game.Game;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.game.persistence.TestGameHarness;
+import ti4.i18n.SupportedLanguage;
 import ti4.testUtils.BaseTi4Test;
 
 /**
@@ -40,14 +41,28 @@ class BlindSelectionServiceTest extends BaseTi4Test {
      */
     @Test
     void everyBlindPromptLabelFitsDiscordsModalLimit() {
-        for (String type : new String[] {POSITION, PLANET, UNIT_HOLDER}) {
-            assertThat(BlindSelectionService.blindPromptLabel(type))
-                    .as("label for type %s", type)
-                    .hasSizeLessThanOrEqualTo(45);
-            assertThat(BlindSelectionService.blindPromptPlaceholder(type))
-                    .as("placeholder for type %s", type)
-                    .hasSizeLessThanOrEqualTo(100);
+        for (var language : new SupportedLanguage[] {SupportedLanguage.EN, SupportedLanguage.RU}) {
+            for (String type : new String[] {POSITION, PLANET, UNIT_HOLDER}) {
+                assertThat(BlindSelectionService.blindPromptLabel(type, language))
+                        .as("label for type %s", type)
+                        .hasSizeLessThanOrEqualTo(45);
+                assertThat(BlindSelectionService.blindPromptPlaceholder(type, language))
+                        .as("placeholder for type %s", type)
+                        .hasSizeLessThanOrEqualTo(100);
+            }
         }
+    }
+
+    @Test
+    void blindTargetKeepsTheEncodedActionAndType() {
+        Game game = new Game();
+        game.newGameSetup();
+        var en = BlindSelectionService.blindTargetButton(game, "action_with_underscores", true);
+        game.setLanguage("ru");
+        var ru = BlindSelectionService.blindTargetButton(game, "action_with_underscores", true);
+        assertThat(en.getLabel()).isEqualTo("Blind Target");
+        assertThat(ru.getLabel()).isEqualTo("Выбор вслепую");
+        assertThat(ru.getCustomId()).isEqualTo(en.getCustomId()).endsWith("_P");
     }
 
     @Test

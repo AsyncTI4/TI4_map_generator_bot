@@ -33,6 +33,8 @@ import ti4.game.UnitHolder;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.helpers.adjacency.Adjacency;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.json.JsonMapperManager;
 import ti4.model.AbilityModel;
 import ti4.model.AgendaModel;
@@ -134,7 +136,8 @@ public class CombatModHelper {
                             opponentUnitsByQuantity,
                             game)) {
                 AbilityModel abilityModel = Mapper.getAbility(ability);
-                modifiers.add(new NamedCombatModifierModel(relevantMod.get(), abilityModel.getRepresentation()));
+                modifiers.add(
+                        new NamedCombatModifierModel(relevantMod.get(), abilityModel.getRepresentation(Lang.of(game))));
             }
         }
 
@@ -153,7 +156,8 @@ public class CombatModHelper {
                             opponentUnitsByQuantity,
                             game)) {
                 TechnologyModel technologyModel = Mapper.getTech(tech);
-                modifiers.add(new NamedCombatModifierModel(relevantMod.get(), technologyModel.getRepresentation(true)));
+                modifiers.add(new NamedCombatModifierModel(
+                        relevantMod.get(), technologyModel.getRepresentation(true, Lang.of(game))));
             }
         }
 
@@ -176,8 +180,8 @@ public class CombatModHelper {
                                 opponentUnitsByQuantity,
                                 game)) {
                     TechnologyModel technologyModel = Mapper.getTech(tech);
-                    modifiers.add(
-                            new NamedCombatModifierModel(relevantMod.get(), technologyModel.getRepresentation(true)));
+                    modifiers.add(new NamedCombatModifierModel(
+                            relevantMod.get(), technologyModel.getRepresentation(true, Lang.of(game))));
                 }
             }
         }
@@ -198,8 +202,8 @@ public class CombatModHelper {
                             game)) {
                 RelicModel relicModel = Mapper.getRelic(relic);
                 String relicName = "specialized_augmentations".equals(relic)
-                        ? relicModel.getSimpleRepresentation(false)
-                        : relicModel.getSimpleRepresentation();
+                        ? relicModel.getSimpleRepresentation(false, Lang.of(game))
+                        : relicModel.getSimpleRepresentation(true, Lang.of(game));
                 modifiers.add(new NamedCombatModifierModel(relevantMod.get(), relicName));
             }
         }
@@ -223,8 +227,8 @@ public class CombatModHelper {
                             unitsByQuantity,
                             opponentUnitsByQuantity,
                             game)) {
-                modifiers.add(
-                        new NamedCombatModifierModel(relevantMod.get(), CardEmojis.Agenda + " " + agenda.getName()));
+                modifiers.add(new NamedCombatModifierModel(
+                        relevantMod.get(), CardEmojis.Agenda + " " + agenda.localizedName(Lang.of(game))));
             }
         }
 
@@ -244,7 +248,7 @@ public class CombatModHelper {
                             opponentUnitsByQuantity,
                             unitHolder,
                             game)) {
-                String unitHeader = unit.getUnitEmoji() + " **__" + unit.getName() + "__**";
+                String unitHeader = unit.getUnitEmoji() + " **__" + unit.localizedName(Lang.of(game)) + "__**";
                 String unitModName = relevantMod.get().getRelated().stream()
                         .filter(r -> Constants.UNIT.equals(r.getType())
                                 && unit.getAlias().equals(r.getAlias())
@@ -296,8 +300,8 @@ public class CombatModHelper {
                             unitsByQuantity,
                             opponentUnitsByQuantity,
                             game)) {
-                modifiers.add(
-                        new NamedCombatModifierModel(relevantMod.get(), Helper.getLeaderFullRepresentation(leader)));
+                modifiers.add(new NamedCombatModifierModel(
+                        relevantMod.get(), Helper.getLeaderFullRepresentation(leader, Lang.of(game))));
             }
         }
         for (BreakthroughModel model : player.getBreakthroughModels()) {
@@ -307,7 +311,7 @@ public class CombatModHelper {
             for (CombatModifierModel mod : relevantMods) {
                 if (checkModPassesCondition(
                         mod, tile, player, opponent, unitsByQuantity, opponentUnitsByQuantity, game)) {
-                    modifiers.add(new NamedCombatModifierModel(mod, model.getRepresentation(true)));
+                    modifiers.add(new NamedCombatModifierModel(mod, model.getRepresentation(true, Lang.of(game))));
                 }
             }
         }
@@ -325,11 +329,16 @@ public class CombatModHelper {
                     opponentUnitsByQuantity,
                     "beans_fortifications".equals(relevantMod.getCondition()) ? unitHolder : null,
                     game)) {
-                String displayName = relevantMod.getRelated().getFirst().getMessage();
+                String displayName = switch (relevantMod.getAlias()) {
+                    case "letnev_agent" -> Msg.of("combat.rollNote.letnevAgent").build(game);
+                    case "sol_agent" -> Msg.of("combat.rollNote.solAgent").build(game);
+                    case null, default -> relevantMod.getRelated().getFirst().getMessage();
+                };
                 if (relevantMod.getDisplayUnitAlias() != null) {
                     UnitModel unitModel = Mapper.getUnit(relevantMod.getDisplayUnitAlias());
                     if (unitModel != null) {
-                        displayName = unitModel.getUnitEmoji() + " **__" + unitModel.getName() + "__**: " + displayName;
+                        displayName = unitModel.getUnitEmoji() + " **__" + unitModel.localizedName(Lang.of(game))
+                                + "__**: " + displayName;
                     }
                 }
                 modifiers.add(new NamedCombatModifierModel(relevantMod, displayName));
@@ -432,6 +441,9 @@ public class CombatModHelper {
             condition = modifier.getCondition();
         }
         switch (condition) {
+            case "own_warsun_in_system" ->
+                meetsCondition =
+                        combatTile != null && combatTile.getSpaceUnitHolder().getUnitCount(UnitType.Warsun, player) > 0;
             case "beans_fortifications" -> {
                 Tile source = unitHolder == null
                         ? combatTile
@@ -988,7 +1000,7 @@ public class CombatModHelper {
                     }
                     scalingCount += round;
                 }
-
+                case "scored_secrets" -> scalingCount = player.getSoScored();
                 case "adjacent_mech" -> {
                     for (String pos :
                             FoWHelper.getAdjacentTiles(game, activeSystem.getPosition(), player, false, true)) {

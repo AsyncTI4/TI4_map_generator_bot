@@ -3,6 +3,7 @@ package ti4.service.leader.genome;
 import java.util.Optional;
 import ti4.game.Game;
 import ti4.game.Player;
+import ti4.i18n.Msg;
 import ti4.service.leader.agent.AgentModule;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentUse;
@@ -41,8 +42,8 @@ public class LeaningGenome<P> extends Genome<P> {
     }
 
     @Override
-    public String exhaustAnnouncementAfterName(AgentUse<P> use) {
-        return delegate.exhaustAnnouncementAfterName(use);
+    public Msg exhaustAnnouncement(AgentUse<P> use) {
+        return delegate.exhaustAnnouncement(use);
     }
 
     @Override

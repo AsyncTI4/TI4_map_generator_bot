@@ -45,7 +45,7 @@ class PurgeLeader extends GameStateSubcommand {
             MessageHelper.sendMessageToEventChannel(event, message);
         } else {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.game.leaderMissing").build(player.getGame()));
+                    event, Msg.of("leader.leaderNotFound").build(player.getGame()));
         }
     }
 }

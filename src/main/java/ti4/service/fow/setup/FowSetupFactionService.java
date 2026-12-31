@@ -34,6 +34,7 @@ import ti4.helpers.ColorChangeHelper;
 import ti4.helpers.PatternHelper;
 import ti4.helpers.RandomHelper;
 import ti4.i18n.Collation;
+import ti4.i18n.FracturePositions;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
@@ -428,9 +429,7 @@ final class FowSetupFactionService {
             }
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    Msg.of("fow.factions.pick")
-                            .with("player", player.getRepresentation())
-                            .build(game),
+                    Msg.of("fow.factions.pick").withPlayer(player).build(game),
                     factionButtons);
         }
         FowSetupWizardService.saveState(game, state);
@@ -472,7 +471,7 @@ final class FowSetupFactionService {
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
                 Msg.of("fow.factions.choice")
-                        .with("player", player.getRepresentation())
+                        .withPlayer(player)
                         .with("faction", Mapper.getFaction(alias).getFactionName())
                         .build(game));
         GMService.sendMessageToGMChannel(
@@ -711,7 +710,8 @@ final class FowSetupFactionService {
         String userId = event.getModalId().replace("fowSetupPositionResolve_", "");
         Player player = game.getPlayer(userId);
         if (player == null) return;
-        String position = event.getValue("position").getAsString().trim();
+        String position = FracturePositions.canonical(event.getValue("position").getAsString())
+                .trim();
         // Validate up front - PlayerSetupService.setupPlayer already assigns faction/color and clears the
         // player's planets/techs/leaders before it checks position validity, so an invalid position here would
         // leave the player half-configured instead of just failing cleanly.
@@ -941,7 +941,8 @@ final class FowSetupFactionService {
                 event,
                 game,
                 game.getPlayer(userId),
-                event.getValue("position").getAsString().trim());
+                FracturePositions.canonical(event.getValue("position").getAsString())
+                        .trim());
     }
 
     private static void placeGateHomeSystem(

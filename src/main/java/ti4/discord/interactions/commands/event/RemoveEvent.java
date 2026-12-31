@@ -25,10 +25,10 @@ class RemoveEvent extends GameStateSubcommand {
         boolean success = game.removeEventInEffect(eventID);
         if (success) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.eventRemoved").build(game));
+                    event.getChannel(), Msg.of("homebrew.eventRemoved").build(game));
         } else {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.eventIdMissing").build(game));
+                    event.getChannel(), Msg.of("homebrew.eventIdNotFound").build(game));
         }
     }
 }

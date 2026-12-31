@@ -185,19 +185,19 @@ public class PublicSnakeDraftOrchestrator extends DraftOrchestrator {
 
         // Send announcement of pick
         Player player = draftManager.getGame().getPlayer(playerUserId);
-        StringBuilder sb = new StringBuilder();
-        sb.append(player.getPing())
-                .append(" " + Msg.of("setup.draft.snake.picked").build(draftManager.getGame()) + " ");
-        if (source == CommandSource.DETERMINISTIC_PICK) {
-            sb.append(Msg.of("setup.draft.snake.auto").build(draftManager.getGame()) + " ");
-        } else if (source == CommandSource.SLASH_COMMAND) {
-            sb.append(Msg.of("setup.draft.snake.forced").build(draftManager.getGame()) + " ");
-        } else if (source == CommandSource.QUEUED_PICK) {
-            sb.append(Msg.of("setup.draft.snake.queued").build(draftManager.getGame()) + " ");
-        }
-
-        sb.append(DraftMessages.choice(draftManager.getGame(), choice)).append("!");
-        MessageHelper.sendMessageToChannel(draftManager.getGame().getMainGameChannel(), sb.toString());
+        String how = switch (source) {
+            case DETERMINISTIC_PICK -> "auto";
+            case SLASH_COMMAND -> "forced";
+            case QUEUED_PICK -> "queued";
+            default -> "other";
+        };
+        MessageHelper.sendMessageToChannel(
+                draftManager.getGame().getMainGameChannel(),
+                Msg.of("setup.draft.snake.announcePick")
+                        .with("player", player.getPing())
+                        .with("how", how)
+                        .with("pick", DraftMessages.choice(draftManager.getGame(), choice))
+                        .build(draftManager.getGame()));
 
         // Move the draft to the next player
         advanceToNextPlayer(playerOrder);
@@ -324,8 +324,9 @@ public class PublicSnakeDraftOrchestrator extends DraftOrchestrator {
     public String validateState(DraftManager draftManager) {
         if (currentPlayerIndex < 0
                 || currentPlayerIndex >= draftManager.getPlayerStates().size()) {
-            return "Invalid 'current player' index: " + currentPlayerIndex
-                    + ". Fix it with `/draft public_snake set_current_player`.";
+            return Msg.of("setup.draft.problem.currentPlayer")
+                    .with("index", currentPlayerIndex)
+                    .build(draftManager.getGame());
         }
         // Ensure all players have a valid State, with unique and valid order indices.
         Set<Integer> distinctOrderIndices = new HashSet<>();
@@ -335,22 +336,26 @@ public class PublicSnakeDraftOrchestrator extends DraftOrchestrator {
             PlayerDraftState playerState = entry.getValue();
             OrchestratorState orchestratorState = playerState.getOrchestratorState();
             if (!(orchestratorState instanceof State state)) {
-                return "Player " + playerUserId
-                        + " has invalid draft state (missing or weird type). Try `/draft manage set_orchestrator public_snake` (this will reset the draft order).";
+                return Msg.of("setup.draft.problem.playerState")
+                        .with("userId", playerUserId)
+                        .build(draftManager.getGame());
             }
             if (state.getOrderIndex() < 0
                     || state.getOrderIndex() >= draftManager.getPlayerStates().size()) {
-                return "Player " + playerUserId + " has out of bounds order index: " + state.getOrderIndex()
-                        + ". Fix it with `/draft public_snake set_order`.";
+                return Msg.of("setup.draft.problem.orderBounds")
+                        .with("userId", playerUserId)
+                        .with("index", state.getOrderIndex())
+                        .build(draftManager.getGame());
             }
             if (distinctOrderIndices.contains(state.getOrderIndex())) {
-                return "Duplicate order index found: " + state.getOrderIndex()
-                        + ". Fix it with `/draft public_snake set_order`.";
+                return Msg.of("setup.draft.problem.orderDuplicate")
+                        .with("index", state.getOrderIndex())
+                        .build(draftManager.getGame());
             }
             distinctOrderIndices.add(state.getOrderIndex());
         }
         if (distinctOrderIndices.size() != draftManager.getPlayerStates().size()) {
-            return "Player order indices are not unique. Fix it with `/draft public_snake set_order`.";
+            return Msg.of("setup.draft.problem.orderNotUnique").build(draftManager.getGame());
         }
 
         return null;
@@ -394,7 +399,7 @@ public class PublicSnakeDraftOrchestrator extends DraftOrchestrator {
             return updateQueue(draftManager, playerUserId, PublicSnakePickQueue.clearQueue(draftManager, playerUserId));
         }
 
-        return "Unknown button action: " + buttonId;
+        return DraftMessages.unknownButton(draftManager, buttonId);
     }
 
     private static String updateQueue(DraftManager draftManager, String playerUserId, String queueError) {
@@ -449,11 +454,11 @@ public class PublicSnakeDraftOrchestrator extends DraftOrchestrator {
     @Override
     public String applySetupMenuChoices(GenericInteractionCreateEvent event, SettingsMenu menu) {
         if (!(menu instanceof DraftSystemSettings draftSystemSettings)) {
-            return "Error: Could not find parent draft system settings.";
+            return DraftMessages.missingSettings(event);
         }
         Game game = draftSystemSettings.getGame();
         if (game == null) {
-            return "Error: Could not find game instance.";
+            return DraftMessages.missingGame(event);
         }
         PublicSnakeDraftSettings snakeSettings = draftSystemSettings.getPublicSnakeDraftSettings();
         if (snakeSettings.getPresetDraftOrder().isVal()) {
@@ -461,7 +466,7 @@ public class PublicSnakeDraftOrchestrator extends DraftOrchestrator {
             if (presetOrder == null
                     || presetOrder.size()
                             != draftSystemSettings.getPlayerUserIds().size()) {
-                return "Error: Preset draft order is enabled, but the order is incomplete.";
+                return Msg.of("setup.draft.problem.presetOrder").build(game);
             }
 
             initialize(game.getDraftManager(), presetOrder);

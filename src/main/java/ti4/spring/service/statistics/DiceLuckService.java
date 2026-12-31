@@ -51,7 +51,7 @@ public class DiceLuckService {
 
         MessageHelper.sendMessageToThread(
                 event.getChannel(),
-                Msg.of("common.diceLuck.diceLuckRecord"),
+                Msg.of("stats.diceLuck.diceLuckRecord"),
                 Lang.of(event, null),
                 toResultString(sortedResults));
     }

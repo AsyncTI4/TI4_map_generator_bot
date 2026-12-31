@@ -147,7 +147,7 @@ class SecretObjectiveWinChanceStatisticsService {
         }
         MessageHelper.sendMessageToThread(
                 event.getChannel(),
-                Msg.of("common.secretObjectiveWinChanceStatistics.secretObjectiveWinChance"),
+                Msg.of("stats.secretObjectiveWinChanceStatistics.secretObjectiveWinChance"),
                 Lang.of(event, null),
                 secretObjectiveSb.toString());
     }

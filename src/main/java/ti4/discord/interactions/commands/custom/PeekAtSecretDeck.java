@@ -11,6 +11,7 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -36,7 +37,7 @@ class PeekAtSecretDeck extends GameStateSubcommand {
         Integer peekedSoIndexToDraw = event.getOption("index_to_draw", null, OptionMapping::getAsInt);
         if (peekedSoIndexToDraw == null) {
             var embeds = peekedObjectives.stream()
-                    .map(secretId -> Mapper.getSecretObjective(secretId).getRepresentationEmbed(true))
+                    .map(secretId -> Mapper.getSecretObjective(secretId).getRepresentationEmbed(true, Lang.of(game)))
                     .toList();
             MessageHelper.sendMessageEmbedsToCardsInfoThread(getPlayer(), "", embeds);
             MessageHelper.sendMessageToChannel(
@@ -46,7 +47,8 @@ class PeekAtSecretDeck extends GameStateSubcommand {
             peekedSoIndexToDraw -= 1;
             if (peekedSoIndexToDraw < 0) {
                 MessageHelper.sendMessageToChannel(
-                        event.getChannel(), Msg.of("common.game.drawIndex").build(game));
+                        event.getChannel(),
+                        Msg.of("game.drawIndexMustGreaterThan").build(game));
                 return;
             } else if (peekedSoIndexToDraw >= peekedObjectives.size()) {
                 MessageHelper.sendMessageToChannel(

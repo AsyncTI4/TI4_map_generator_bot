@@ -59,7 +59,7 @@ public class ScoringStatisticsService {
         if (pokOnly && pokCompare) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.scoringStatistics.chooseEitherPokOnlyOr").build(Lang.of(event, null)));
+                    Msg.of("stats.scoringStatistics.chooseEitherPokOnlyOr").build(Lang.of(event, null)));
             return;
         }
         ScoringView view = pokOnly ? ScoringView.POK_ONLY : pokCompare ? ScoringView.POK_COMPARE : ScoringView.TE;
@@ -87,7 +87,7 @@ public class ScoringStatisticsService {
                 buildReport(thundersEdgeWinners, Optional.of(new Sample(prophecyOfKingsWinners)), THUNDERS_EDGE_GAMES);
         };
         MessageHelper.sendMessageToThread(
-                event.getChannel(), Msg.of("common.scoringStatistics.scoringStatistics"), Lang.of(event, null), report);
+                event.getChannel(), Msg.of("stats.scoringStatistics.scoringStatistics"), Lang.of(event, null), report);
     }
 
     private static void addWinner(Game game, List<WinningPathBreakdown> winners) {

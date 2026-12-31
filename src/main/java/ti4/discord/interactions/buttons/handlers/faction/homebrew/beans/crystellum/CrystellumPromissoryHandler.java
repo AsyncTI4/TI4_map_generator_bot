@@ -12,6 +12,8 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.unit.AddUnitService;
@@ -68,9 +70,11 @@ public class CrystellumPromissoryHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), fighters + " fighter " + Constants.SPACE);
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " resolved _Fracture_, placed " + fighters + " fighter"
-                        + (fighters == 1 ? "" : "s") + " in " + tile.getRepresentationForButtons(game, player)
-                        + ".");
+                Msg.of("homebrew.crystellumPromissory.placeFighters")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("fighters", fighters)
+                        .with("system", tile.getRepresentationForButtons(game, player))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 }

@@ -18,7 +18,7 @@ public class CommandTokenChangeMessage {
 
     static String render(Game game, Player player, String originalCCs, int netGain) {
         return Msg.of("common.tokens.change")
-                .with("player", player.getRepresentation())
+                .withPlayer(player)
                 .with("original", originalCCs)
                 .with("current", player.getCCRepresentation())
                 .with("gain", netGain)

@@ -7,7 +7,6 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.model.Mapper;
@@ -52,20 +51,16 @@ public final class ExploreHelper {
             return "";
         }
         String planetName = Mapper.getPlanet(planetID) == null
-                ? "`error?`"
-                : Mapper.getPlanet(planetID).getName();
+                ? Msg.of("explore.command.unknownPlanet").build(lang)
+                : Mapper.getPlanet(planetID).localizedName(lang);
         String unitList = planet.getPlayersUnitListEmojisOnHolder(player);
         Msg units = unitList.isEmpty()
                 ? Msg.of("explore.units.none")
-                : Msg.of("explore.units.list").with("units", Arg.raw(unitList));
-        String message = build(units.with("planet", Arg.raw(planetName)), lang);
+                : Msg.of("explore.units.list").with("units", unitList);
+        String message = units.with("planet", planetName).build(lang);
         if (message.length() > 100) {
-            return build(Msg.of("explore.units.many").with("planet", Arg.raw(planetName)), lang);
+            return Msg.of("explore.units.many").with("planet", planetName).build(lang);
         }
         return message;
-    }
-
-    private static String build(Msg msg, SupportedLanguage lang) {
-        return msg.build(lang);
     }
 }

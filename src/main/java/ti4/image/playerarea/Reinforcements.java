@@ -29,7 +29,7 @@ final class Reinforcements {
 
     static int draw(PlayerAreaContext ctx, AreaSlot slot, Player player, int xDeltaFromRight, int y) {
         int x = slot.rightEdge() - SHEET_OFFSET - xDeltaFromRight;
-        PaImage.draw(ctx.g2(), x, y, "pa_reinforcements.png");
+        PaImage.draw(ctx.g2(), x, y, "pa_reinforcements.png", ctx.language());
         Map<UnitKey, Integer> unitsOnBoard = ctx.unitsOnBoard();
         for (String unitID : Mapper.getUnitIDList()) {
             drawUnit(ctx, player, unitID, unitsOnBoard, x, y);

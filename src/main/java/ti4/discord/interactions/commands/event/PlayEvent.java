@@ -15,6 +15,7 @@ import ti4.helpers.Constants;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
+import ti4.message.EmbedMessages;
 import ti4.message.MessageHelper;
 import ti4.model.EventModel;
 import ti4.model.Mapper;
@@ -42,7 +43,7 @@ class PlayEvent extends GameStateSubcommand {
             eventNumericalID = Integer.parseInt(eventIDOption);
         } catch (Exception e) {
             MessageHelper.sendMessageToEventChannel(
-                    event, Msg.of("common.playEvent.eventIdMustBeNumeric").build(getGame()));
+                    event, Msg.of("homebrew.playEvent.eventIdMustBeNumeric").build(getGame()));
             return;
         }
 
@@ -50,7 +51,7 @@ class PlayEvent extends GameStateSubcommand {
         if (!player.getEvents().containsValue(eventNumericalID)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.playEvent.playerDoesNotEventHand")
+                    Msg.of("homebrew.playEvent.playerDoesNotEventHand")
                             .with("eventNumericalID", String.valueOf(eventNumericalID))
                             .build(getGame()));
             return;
@@ -66,7 +67,7 @@ class PlayEvent extends GameStateSubcommand {
         if (eventModel == null) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.playEvent.eventIdCouldNotBe")
+                    Msg.of("homebrew.playEvent.eventIdCouldNotBe")
                             .with("eventID", String.valueOf(eventID))
                             .build(getGame()));
             return;
@@ -80,8 +81,7 @@ class PlayEvent extends GameStateSubcommand {
         game.discardEvent(eventModel.getAlias());
         player.removeEvent(eventModel.getAlias());
 
-        game.getActionsChannel()
-                .sendMessageEmbeds(eventModel.getRepresentationEmbed(false, null, Lang.of(game)))
+        EmbedMessages.create(game.getActionsChannel(), eventModel.getRepresentationEmbed(false, null, Lang.of(game)))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
 
         Integer discardedEventNumericalID = game.getDiscardedEvents().get(eventModel.getAlias());
@@ -90,7 +90,7 @@ class PlayEvent extends GameStateSubcommand {
             game.addEventInEffect(discardedEventNumericalID);
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.playEvent.eventNowEffect")
+                    Msg.of("homebrew.playEvent.eventNowEffect")
                             .with("eventModel", String.valueOf(eventModel.getAlias()))
                             .build(game));
         }

@@ -113,6 +113,11 @@ public class AgendaModel implements ModelInterface, EmbeddableModel {
         return Optional.ofNullable(mapText).orElse("");
     }
 
+    public String localizedMapText(SupportedLanguage language) {
+        String translated = Mapper.getLocalizedText().field(ModelType.AGENDA, alias, "text1", null, language);
+        return translated == null ? getMapText() : translated.replace('\n', ' ');
+    }
+
     public String footnote() {
         return switch (alias) {
             case "mutiny" ->
@@ -125,6 +130,14 @@ public class AgendaModel implements ModelInterface, EmbeddableModel {
                 "Use this command to change the electee: `/homebrew omegaphase elect_voice_of_the_council`\n";
             default -> null;
         };
+    }
+
+    private String localizedTarget(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.AGENDA, alias, "target", String.valueOf(target), language);
+    }
+
+    public String localizedNotes(SupportedLanguage language) {
+        return Mapper.getLocalizedText().field(ModelType.AGENDA, alias, "notes", notes, language);
     }
 
     public String localizedName(SupportedLanguage language) {
@@ -147,18 +160,16 @@ public class AgendaModel implements ModelInterface, EmbeddableModel {
         sb.append('\n');
 
         sb.append("> ")
-                .append(heading(String.valueOf(type), String.valueOf(target), language))
+                .append(heading(String.valueOf(type), localizedTarget(language), language))
                 .append('\n');
         if (!getText1().isEmpty()) {
-            String arg = getText1().replace("For:", "**For:**");
-            sb.append("> ").append(arg).append('\n');
+            sb.append("> ").append(displayText1(language, "**")).append('\n');
         }
         if (!getText2().isEmpty()) {
-            String arg = getText2().replace("Against:", "**Against:**");
-            sb.append("> ").append(arg).append('\n');
+            sb.append("> ").append(displayText2(language, "**")).append('\n');
         }
         if (notes != null) {
-            sb.append("> -# [").append(notes).append("]\n");
+            sb.append("> -# [").append(localizedNotes(language)).append("]\n");
         }
         if (footnote() != null) sb.append(footnote());
 
@@ -194,17 +205,15 @@ public class AgendaModel implements ModelInterface, EmbeddableModel {
         }
 
         // DESCRIPTION
-        StringBuilder text = new StringBuilder(heading(getType(), getTarget(), language)).append('\n');
+        StringBuilder text = new StringBuilder(heading(getType(), localizedTarget(language), language)).append('\n');
         if (!getText1().isEmpty()) {
-            String arg = getText1().replace("For:", "__**For:**__");
-            text.append(arg).append('\n');
+            text.append(displayText1(language, "__**")).append('\n');
         }
         if (!getText2().isEmpty()) {
-            String arg = getText2().replace("Against:", "__**Against:**__");
-            text.append(arg).append('\n');
+            text.append(displayText2(language, "__**")).append('\n');
         }
         if (notes != null) {
-            text.append("-# [").append(notes).append("]\n");
+            text.append("-# [").append(localizedNotes(language)).append("]\n");
         }
         eb.setDescription(text.toString());
 
@@ -214,6 +223,27 @@ public class AgendaModel implements ModelInterface, EmbeddableModel {
                     .with("source", String.valueOf(source))
                     .build(language));
         return eb.build();
+    }
+
+    private String displayText1(SupportedLanguage language, String bold) {
+        return displayOutcome(getText1(), "text1", "For:", "agenda.card.for", language, bold);
+    }
+
+    private String displayText2(SupportedLanguage language, String bold) {
+        return displayOutcome(getText2(), "text2", "Against:", "agenda.card.against", language, bold);
+    }
+
+    private String displayOutcome(
+            String english, String field, String label, String labelKey, SupportedLanguage language, String bold) {
+        String closing = new StringBuilder(bold).reverse().toString();
+        String translated = Mapper.getLocalizedText().field(ModelType.AGENDA, alias, field, null, language);
+        if (translated == null) {
+            return english.replace(label, bold + label + closing);
+        }
+        if (!english.startsWith(label)) {
+            return translated;
+        }
+        return bold + Msg.of(labelKey).build(language) + closing + " " + translated;
     }
 
     private static String heading(String type, String target, SupportedLanguage language) {

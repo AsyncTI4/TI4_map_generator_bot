@@ -14,6 +14,7 @@ import org.apache.commons.lang3.StringUtils;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
+import ti4.i18n.Msg;
 import ti4.image.draw.ColorUtil;
 import ti4.image.draw.FactionIcons;
 import ti4.image.draw.HexOverlays;
@@ -148,7 +149,7 @@ final class HexTileStats {
         point.translate(statTileMid.x, statTileMid.y);
         String factionText = player.getFactionModel() == null
                 ? StringUtils.capitalize(player.getFaction())
-                : player.getFactionModel().getShortName();
+                : ImageLabels.factionShortName(player, player.getFactionModel().getShortName(), ctx.language());
         if (player.getDisplayName() != null && !"null".equals(player.getDisplayName())) {
             factionText = player.getDisplayName();
         }
@@ -158,7 +159,10 @@ final class HexTileStats {
     private void drawVictoryPoints(Player player, Point statTileMid, HorizontalAlign center) {
         Point point;
         g2.setFont(Fonts.ti(32));
-        String vpCount = "VP: " + player.getTotalVictoryPoints() + " / " + game.getVp();
+        String vpCount = Msg.of("image.stats.vpOfGoal")
+                .with("vp", player.getTotalVictoryPoints())
+                .with("goal", game.getVp())
+                .build(ctx.language());
         point = MapPositionMapper.getPlayerStats("newvp");
         point.translate(statTileMid.x, statTileMid.y);
         OutlinedText.draw(g2, vpCount, point.x, point.y, Color.WHITE, center, null, Strokes.STROKE_5, Color.BLACK);
@@ -173,8 +177,9 @@ final class HexTileStats {
                 : (int) player.getSecretsScored().keySet().stream()
                         .filter(so -> !soToPoList.contains(so))
                         .count();
-        int secretsEmpty = Math.max(0, player.getMaxSOCount() - unscoredSOs - scoredSOs);
-        int soOffset = (15 + 35 * player.getMaxSOCount()) / 2 - 50;
+        int maxSOs = player.getMaxSOCount();
+        int secretsEmpty = Math.max(0, maxSOs - unscoredSOs - scoredSOs);
+        int soOffset = (15 + 35 * maxSOs) / 2 - 50;
 
         String soHand = "pa_so-icon_hand.png";
         String soScored = "pa_so-icon_scored.png";
@@ -290,75 +295,44 @@ final class HexTileStats {
     }
 
     private void drawPassedActiveOrAfk(Player player, Point miscTile, HorizontalAlign center) {
-        Point point;
-        String activePlayerID = game.getActivePlayerID();
-        String phase = game.getPhaseOfGame();
         if (player.isPassed()) {
-            point = MapPositionMapper.getPlayerStats("newpassed");
-            point.translate(miscTile.x, miscTile.y);
-            OutlinedText.draw(
-                    g2,
-                    ImageLabels.passed(ctx.language()),
-                    point.x,
-                    point.y,
-                    ColorUtil.PassedColor,
-                    center,
-                    null,
-                    Strokes.STROKE_4,
-                    Color.BLACK);
-        } else if (player.getUserID().equals(activePlayerID) && "action".equals(phase)) {
-            point = MapPositionMapper.getPlayerStats("newpassed");
-            point.translate(miscTile.x, miscTile.y);
-            OutlinedText.draw(
-                    g2,
-                    ImageLabels.active(ctx.language()),
-                    point.x,
-                    point.y,
-                    ColorUtil.ActiveColor,
-                    center,
-                    null,
-                    Strokes.STROKE_4,
-                    Color.BLACK);
+            drawStatusLabel("newpassed", ImageLabels.passed(ctx.language()), ColorUtil.PassedColor, miscTile, center);
+        } else if (player.getUserID().equals(game.getActivePlayerID()) && "action".equals(game.getPhaseOfGame())) {
+            drawStatusLabel("newpassed", ImageLabels.active(ctx.language()), ColorUtil.ActiveColor, miscTile, center);
         }
         if (player.isAFK()) {
-            point = MapPositionMapper.getPlayerStats("newafk");
-            point.translate(miscTile.x, miscTile.y);
-            OutlinedText.draw(
-                    g2,
-                    ImageLabels.afk(ctx.language()),
-                    point.x,
-                    point.y,
-                    Color.gray,
-                    center,
-                    null,
-                    Strokes.STROKE_4,
-                    Color.BLACK);
+            drawStatusLabel("newafk", ImageLabels.afk(ctx.language()), Color.gray, miscTile, center);
         }
         g2.setColor(Color.WHITE);
     }
 
+    private void drawStatusLabel(String positionId, String label, Color color, Point miscTile, HorizontalAlign center) {
+        Point point = MapPositionMapper.getPlayerStats(positionId);
+        point.translate(miscTile.x, miscTile.y);
+        OutlinedText.draw(g2, label, point.x, point.y, color, center, null, Strokes.STROKE_4, Color.BLACK);
+    }
+
     private void drawSpeaker(Player player, Point miscTile, int offBoardHighlighting) {
-        Point point;
-        BufferedImage groupSpeakerToken = SpeakerOffset.groupSpeakerToken(player);
-        if (player.isSpeaker() || groupSpeakerToken != null) {
-            BufferedImage img = groupSpeakerToken != null
-                    ? groupSpeakerToken
-                    : ImageHelper.read(ImageResources.token(Mapper.getTokenID(Constants.SPEAKER)));
-            if (img != null) {
-                point = MapPositionMapper.getPlayerStats("newspeaker");
-                point.translate(miscTile.x - (img.getWidth() / 2), miscTile.y - (img.getHeight() / 2));
-                g2.drawImage(img, point.x, point.y - (offBoardHighlighting > 0 ? 30 : 0), null);
-            }
+        BufferedImage groupSpeakerToken = SpeakerOffset.groupSpeakerToken(player, ctx.language());
+        if (groupSpeakerToken != null) {
+            drawSpeakerToken(groupSpeakerToken, miscTile, offBoardHighlighting);
+        } else if (player.isSpeaker()) {
+            drawSpeakerToken(readToken(Constants.SPEAKER), miscTile, offBoardHighlighting);
         }
         if (player.isTyrant()) {
-            String speakerFile = ImageResources.token(Mapper.getTokenID("tyrant"));
-            BufferedImage img = ImageHelper.read(speakerFile);
-            if (img != null) {
-                point = MapPositionMapper.getPlayerStats("newspeaker");
-                point.translate(miscTile.x - (img.getWidth() / 2), miscTile.y - (img.getHeight() / 2));
-                g2.drawImage(img, point.x, point.y - (offBoardHighlighting > 0 ? 30 : 0), null);
-            }
+            drawSpeakerToken(readToken("tyrant"), miscTile, offBoardHighlighting);
         }
+    }
+
+    private BufferedImage readToken(String tokenId) {
+        return ImageHelper.read(ImageResources.token(Mapper.getTokenID(tokenId), ctx.language()));
+    }
+
+    private void drawSpeakerToken(BufferedImage token, Point miscTile, int offBoardHighlighting) {
+        if (token == null) return;
+        Point point = MapPositionMapper.getPlayerStats("newspeaker");
+        point.translate(miscTile.x - (token.getWidth() / 2), miscTile.y - (token.getHeight() / 2));
+        g2.drawImage(token, point.x, point.y - (offBoardHighlighting > 0 ? 30 : 0), null);
     }
 
     private void drawPAImage(int x, int y, String resourceName) {

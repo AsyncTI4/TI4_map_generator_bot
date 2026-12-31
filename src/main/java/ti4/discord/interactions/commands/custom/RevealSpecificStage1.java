@@ -7,8 +7,10 @@ import org.apache.commons.lang3.function.Consumers;
 import ti4.discord.interactions.commands.GameStateSubcommand;
 import ti4.game.Game;
 import ti4.helpers.Constants;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
+import ti4.message.EmbedMessages;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PublicObjectiveModel;
@@ -39,14 +41,14 @@ class RevealSpecificStage1 extends GameStateSubcommand {
         boolean revealed = game.revealSpecificStage1(objectiveId);
         if (!revealed) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.publicMissing").build(game));
+                    event.getChannel(), Msg.of("game.publicObjectiveNotFound").build(game));
             return;
         }
 
         MessageHelper.sendMessageToChannel(
-                event.getChannel(), "### " + game.getPing() + " **Stage 1 Public Objective Revealed**");
-        event.getChannel()
-                .sendMessageEmbeds(po.getRepresentationEmbed())
+                event.getChannel(),
+                Msg.of("status.reveal.stage1").with("ping", game.getPing()).build(game));
+        EmbedMessages.create(event.getChannel(), po.getRepresentationEmbed(Lang.of(game)))
                 .queue(m -> m.pin().queue(Consumers.nop(), BotLogger::catchRestError));
     }
 }

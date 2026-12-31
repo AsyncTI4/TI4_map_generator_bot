@@ -102,7 +102,7 @@ class PlayerAverageOpponentMmrStatisticsService {
 
         MessageHelper.sendMessageToThread(
                 (MessageChannelUnion) event.getMessageChannel(),
-                Msg.of("common.playerAverageOpponentMmrStatistics.playerAverageOpponentMmr"),
+                Msg.of("stats.playerAverageOpponentMmrStatistics.playerAverageOpponentMmr"),
                 Lang.of(event, null),
                 sb.toString());
     }

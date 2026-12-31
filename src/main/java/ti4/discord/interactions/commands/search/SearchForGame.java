@@ -28,7 +28,7 @@ class SearchForGame extends GameStateSubcommand {
                 : game.getTableTalkChannel().getAsMention();
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                Msg.of("common.searchForGame.hereSRequestedChannels")
+                Msg.of("command.searchForGame.hereSRequestedChannels")
                         .with("tableTalkLink", String.valueOf(tableTalkLink))
                         .with("gameChannelLink", String.valueOf(gameChannelLink))
                         .build(game));

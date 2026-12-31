@@ -70,24 +70,21 @@ public class XinHeroHandler {
             return;
         }
 
-        switch (values[1]) {
-            case "secondary" -> offerSecondaryButtons(event, game, player, target);
-            case "secrets" -> {
-                if (XinTechHandler.hasAstromanticCloakSteel(target)) {
-                    ButtonHelper.deleteMessage(event);
-                    return;
-                }
-                resolveTarget(player, target);
-                SecretObjectiveHelper.showAll(target, player, game);
-                offerTargetButtons(game, player);
-            }
-            case "skip" -> {
-                resolveTarget(player, target);
-                offerTargetButtons(game, player);
-            }
-            default -> {
+        if ("secondary".equals(values[1])) {
+            offerSecondaryButtons(event, game, player, target);
+        } else if ("secrets".equals(values[1])) {
+            if (XinTechHandler.hasAstromanticCloakSteel(target)) {
+                ButtonHelper.deleteMessage(event);
                 return;
             }
+            resolveTarget(player, target);
+            SecretObjectiveHelper.showAll(target, player, game);
+            offerTargetButtons(game, player);
+        } else if ("skip".equals(values[1])) {
+            resolveTarget(player, target);
+            offerTargetButtons(game, player);
+        } else {
+            return;
         }
         ButtonHelper.deleteMessage(event);
     }

@@ -71,7 +71,7 @@ class CounterfeitAcd2ButtonHandlerTest extends BaseTi4Test {
             assertThat(drawer.getSecrets()).isEmpty();
             messages.verify(() -> MessageHelper.sendMessageToChannel(
                     eq(mainChannel), argThat(msg -> "explore.relic.counterfeit.window".equals(msg.key())), eq(game)));
-            String resume = offeredButton(messages, drawer, "resume", "resolveDrawnRelic_");
+            String resume = offeredButton(messages, drawer, "explore.relic.counterfeit.resume", "resolveDrawnRelic_");
 
             CounterfeitAcd2ButtonHandler.resumeDraw(other, game, event, resume);
             assertThat(drawer.getSecrets()).isEmpty();
@@ -83,15 +83,16 @@ class CounterfeitAcd2ButtonHandlerTest extends BaseTi4Test {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"different deck", "absent", "discarded", "purged"})
+    @ValueSource(strings = {"different deck", "absent", "discarded", "explore.relic.counterfeit.purged"})
     void relicResolvesImmediatelyWhenCounterfeitIsUnavailable(String condition) {
         switch (condition) {
             case "different deck" -> game.setAcDeckID("action_cards_pok");
             case "absent" -> game.getActionCards().clear();
-            case "discarded", "purged" -> {
+            case "discarded", "explore.relic.counterfeit.purged" -> {
                 game.getActionCards().clear();
                 game.getDiscardActionCards().put("counterfeit", 1);
-                if ("purged".equals(condition)) game.getDiscardACStatus().put("counterfeit", ACStatus.purged);
+                if ("explore.relic.counterfeit.purged".equals(condition))
+                    game.getDiscardACStatus().put("counterfeit", ACStatus.purged);
             }
             default -> throw new IllegalArgumentException(condition);
         }
@@ -113,20 +114,21 @@ class CounterfeitAcd2ButtonHandlerTest extends BaseTi4Test {
         try (var messages = mockStatic(MessageHelper.class);
                 var buttons = mockStatic(ButtonHelper.class)) {
             RelicHelper.drawRelicAndNotify(drawer, event, game);
-            String resume = offeredButton(messages, drawer, "resume", "resolveDrawnRelic_");
+            String resume = offeredButton(messages, drawer, "explore.relic.counterfeit.resume", "resolveDrawnRelic_");
             drawer.addRelic("shard");
             game.discardActionCard(other.getUserID(), 1, true);
 
             CounterfeitAcd2ButtonHandler.resolveCounterfeit(other, game, event);
-            String target = offeredButton(messages, other, "chooseDraw", "counterfeitTarget_");
+            String target =
+                    offeredButton(messages, other, "explore.relic.counterfeit.chooseDraw", "counterfeitTarget_");
             CounterfeitAcd2ButtonHandler.resolveCounterfeitTarget(other, game, event, target);
-            String purge = offeredButton(messages, drawer, "choice", "counterfeitPurge_");
+            String purge = offeredButton(messages, drawer, "explore.relic.counterfeit.choice", "counterfeitPurge_");
             CounterfeitAcd2ButtonHandler.counterfeitPurge(drawer, game, event, purge);
             CounterfeitAcd2ButtonHandler.resumeDraw(drawer, game, event, resume);
 
             assertThat(drawer.getRelics()).containsExactly("shard");
             assertThat(drawer.getSecrets()).isEmpty();
-            offeredButton(messages, drawer, "purged", "drawRelic");
+            offeredButton(messages, drawer, "explore.relic.counterfeit.purged", "drawRelic");
         }
     }
 
@@ -137,15 +139,16 @@ class CounterfeitAcd2ButtonHandlerTest extends BaseTi4Test {
                 var secrets = mockStatic(SecretObjectiveInfoService.class)) {
             drawer.setFleetCC(2);
             RelicHelper.drawRelicAndNotify(drawer, event, game);
-            String resume = offeredButton(messages, drawer, "resume", "resolveDrawnRelic_");
+            String resume = offeredButton(messages, drawer, "explore.relic.counterfeit.resume", "resolveDrawnRelic_");
             CounterfeitAcd2ButtonHandler.resolveCounterfeit(other, game, event);
-            String target = offeredButton(messages, other, "chooseDraw", "counterfeitTarget_");
+            String target =
+                    offeredButton(messages, other, "explore.relic.counterfeit.chooseDraw", "counterfeitTarget_");
             CounterfeitAcd2ButtonHandler.resolveCounterfeitTarget(other, game, event, target);
 
             CounterfeitAcd2ButtonHandler.resumeDraw(drawer, game, event, resume);
             assertThat(drawer.getSecrets()).isEmpty();
 
-            String keep = offeredButton(messages, drawer, "choice", "counterfeitKeep_");
+            String keep = offeredButton(messages, drawer, "explore.relic.counterfeit.choice", "counterfeitKeep_");
             CounterfeitAcd2ButtonHandler.counterfeitKeep(drawer, game, event, keep);
             CounterfeitAcd2ButtonHandler.counterfeitKeep(drawer, game, event, keep);
             assertThat(drawer.getFleetCC()).isEqualTo(1);
@@ -157,9 +160,7 @@ class CounterfeitAcd2ButtonHandlerTest extends BaseTi4Test {
             MockedStatic<MessageHelper> messages, Player recipient, String messageKey, String idPrefix) {
         ArgumentCaptor<List<Button>> buttons = ArgumentCaptor.captor();
         messages.verify(() -> MessageHelper.sendMessageToCorrectChannelWithButtons(
-                eq(recipient),
-                argThat(msg -> msg.key().equals("explore.relic.counterfeit." + messageKey)),
-                buttons.capture()));
+                eq(recipient), argThat(msg -> msg.key().equals(messageKey)), buttons.capture()));
         String qualifiedPrefix = recipient.factionButtonChecker() + idPrefix;
         return buttons.getValue().stream()
                 .map(Button::getCustomId)

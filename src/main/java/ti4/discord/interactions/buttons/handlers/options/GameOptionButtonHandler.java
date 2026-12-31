@@ -14,6 +14,7 @@ import ti4.i18n.Msg;
 import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
+import ti4.service.game.LanguageHelperAccessService;
 import ti4.service.option.GameOptionService;
 
 final class GameOptionButtonHandler {
@@ -99,6 +100,7 @@ final class GameOptionButtonHandler {
             return;
         }
         game.setLanguage(language.tag());
+        LanguageHelperAccessService.moveToCurrentLanguage(game);
         event.editComponents(ButtonHelper.turnButtonListIntoActionRowList(GameOptionService.languageButtons(game)))
                 .queue(Consumers.nop(), BotLogger::catchRestError);
         MessageChannel announceChannel =
@@ -154,7 +156,9 @@ final class GameOptionButtonHandler {
                 game,
                 java.util.List.of(
                         Buttons.red(
-                                "setupBaseGameMode_confirm", Msg.of("setup.options.continue.button"), Lang.of(game)),
+                                "setupBaseGameMode_confirm",
+                                Msg.of("common.continueBaseGameSetup.button"),
+                                Lang.of(game)),
                         Buttons.cancel(Lang.of(game))));
     }
 

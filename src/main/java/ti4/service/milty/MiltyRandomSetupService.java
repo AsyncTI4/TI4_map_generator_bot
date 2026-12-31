@@ -14,6 +14,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.settingsFramework.menus.MiltySettings;
+import ti4.i18n.Arg;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -28,33 +29,29 @@ public class MiltyRandomSetupService {
     private static final int AGE_OF_EXPLORATION_RED_ROLL_MAX = 4;
     private static final int TRUE_RANDOM_GALAXY_MAX_ATTEMPTS = 200;
 
-    private record RandomGalacticEvent(String alias, String name, Consumer<Game> enable) {}
+    private record RandomGalacticEvent(String alias, Consumer<Game> enable) {}
 
     private static final List<RandomGalacticEvent> RANDOM_GALACTIC_EVENTS = List.of(
-            new RandomGalacticEvent("age_commerce", "Age of Commerce", game -> game.setAgeOfCommerceMode(true)),
-            new RandomGalacticEvent("call_of_the_void", "Call of the Void", game -> game.setCallOfTheVoidMode(true)),
-            new RandomGalacticEvent("hidden_agenda", "Hidden Agenda", game -> game.setHiddenAgendaMode(true)),
-            new RandomGalacticEvent(
-                    "age_exploration", "Age of Exploration", game -> game.setAgeOfExplorationMode(true)),
-            new RandomGalacticEvent(
-                    "civilized_society", "Civilized Society", game -> game.setCivilizedSocietyMode(true)),
-            new RandomGalacticEvent("total_war", "Total War", game -> game.setTotalWarMode(true)),
-            new RandomGalacticEvent("wild_wild_galaxy", "Wild, Wild Galaxy", game -> game.setWildWildGalaxyMode(true)),
-            new RandomGalacticEvent("weird_wormholes", "Weird Wormholes", game -> game.setWeirdWormholesMode(true)),
-            new RandomGalacticEvent(
-                    "cosmic_phenomenae", "Cosmic Phenomenae", game -> game.setCosmicPhenomenaeMode(true)),
-            new RandomGalacticEvent(
-                    "zealous_orthodoxy", "Zealous Orthodoxy", game -> game.setZealousOrthodoxyMode(true)),
-            new RandomGalacticEvent(
-                    "advent_war_sun", "Advent of the War Sun", game -> game.setAdventOfTheWarsunMode(true)),
-            new RandomGalacticEvent(
-                    "cowabunga", "Conventions of War Abandoned", game -> game.setConventionsOfWarAbandonedMode(true)));
+            new RandomGalacticEvent("age_commerce", game -> game.setAgeOfCommerceMode(true)),
+            new RandomGalacticEvent("call_of_the_void", game -> game.setCallOfTheVoidMode(true)),
+            new RandomGalacticEvent("hidden_agenda", game -> game.setHiddenAgendaMode(true)),
+            new RandomGalacticEvent("age_exploration", game -> game.setAgeOfExplorationMode(true)),
+            new RandomGalacticEvent("civilized_society", game -> game.setCivilizedSocietyMode(true)),
+            new RandomGalacticEvent("total_war", game -> game.setTotalWarMode(true)),
+            new RandomGalacticEvent("wild_wild_galaxy", game -> game.setWildWildGalaxyMode(true)),
+            new RandomGalacticEvent("weird_wormholes", game -> game.setWeirdWormholesMode(true)),
+            new RandomGalacticEvent("cosmic_phenomenae", game -> game.setCosmicPhenomenaeMode(true)),
+            new RandomGalacticEvent("zealous_orthodoxy", game -> game.setZealousOrthodoxyMode(true)),
+            new RandomGalacticEvent("advent_war_sun", game -> game.setAdventOfTheWarsunMode(true)),
+            new RandomGalacticEvent("cowabunga", game -> game.setConventionsOfWarAbandonedMode(true)));
 
     public static String randomSetupFromSettings(GenericInteractionCreateEvent event, MiltySettings settings) {
         Game game = settings.getGame();
 
         boolean success = game.loadGameSettingsFromSettings(event, settings);
         if (!success) return "Fix the game settings before continuing";
+        game.setRestrategisingMode(
+                settings.getSourceSettings().getRestrategising().isVal());
         game.setStoredValue(
                 Constants.INCLUDE_ECHOES_OF_YGGDRASIL_TILES,
                 Boolean.toString(
@@ -82,7 +79,7 @@ public class MiltyRandomSetupService {
         Game game = specs.game;
 
         if (specs.presetSlices != null && specs.presetSlices.size() < specs.playerIDs.size()) {
-            return "Not enough slices for the number of players. Please remove the preset slice string or include enough slices";
+            return Msg.of("setup.milty.run.few").build(game);
         }
 
         MiltyDraftManager draftManager = game.getMiltyDraftManager();
@@ -121,8 +118,7 @@ public class MiltyRandomSetupService {
         List<String> factionDraft = MiltyService.createFactionDraft(
                 specs.numFactions, unbannedFactions, specs.priorityFactions, specs.sourceConstraints);
         if (factionDraft.size() < specs.playerIDs.size()) {
-            return "Not enough factions are available for the number of players. "
-                    + "Please reduce faction bans or enable more faction sources.";
+            return Msg.of("setup.miltyRandomSetup.notEnoughFactions").build(game);
         }
         draftManager.setFactionDraft(factionDraft);
 
@@ -131,30 +127,32 @@ public class MiltyRandomSetupService {
         if (trueRandomGalaxy) {
             int neededTiles = specs.numSlices * (specs.template.bluePerPlayer() + specs.template.redPerPlayer());
             if (redTiles + blueTiles < neededTiles) {
-                String msg = "True random galaxy setup needs **" + neededTiles + "** tiles, but only **"
-                        + (redTiles + blueTiles) + "** are available with the selected sources.";
+                String msg = Msg.of("setup.miltyRandomSetup.notEnoughTiles")
+                        .with("needed", neededTiles)
+                        .with("available", redTiles + blueTiles)
+                        .build(game);
                 MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
-                return "Could not start random setup, fix the error and try again";
+                return Msg.of("setup.miltyRandomSetup.notStarted").build(specs.game);
             }
         } else {
             int maxSlices = Math.min(redTiles / 2, blueTiles / 3);
             if (specs.numSlices > maxSlices) {
-                String msg = "Random setup in this bot does not support " + specs.numSlices
-                        + " slices. You can enable DS to allow building additional slices";
-                msg += "\n> The options you have selected enable a maximum of `" + maxSlices + "` slices. [" + blueTiles
-                        + "blue/" + redTiles + "red]";
+                String msg = Msg.of("setup.miltyRandomSetup.tooManySlices")
+                        .with("requested", specs.numSlices)
+                        .with("limit", maxSlices)
+                        .with("blue", blueTiles)
+                        .with("red", redTiles)
+                        .build(game);
                 MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
-                return "Could not start random setup, fix the error and try again";
+                return Msg.of("setup.miltyRandomSetup.notStarted").build(specs.game);
             }
         }
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                "## Generating random setup\n - Also clearing out any tiles that may have already been on the map "
-                        + "so setup can fill in tiles properly."
-                        + (trueRandomGalaxy
-                                ? "\n - True Random Galaxy is enabled, so tile slots will roll red/blue independently."
-                                : ""));
+                Msg.of("setup.miltyRandomSetup.generating")
+                        .with("trueRandom", Arg.yesNo(trueRandomGalaxy))
+                        .build(game));
         game.clearTileMap();
         boolean mapChanged = false;
         try {
@@ -174,7 +172,9 @@ public class MiltyRandomSetupService {
             presetRandomKeleresFlavorIfNeeded(draftManager, game);
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    game.getPing() + " random setup generated. Applying factions, speaker order, and map now.");
+                    Msg.of("setup.miltyRandomSetup.applying")
+                            .with("ping", game.getPing())
+                            .build(game));
             mapChanged |= FinishDraftService.finishDraft(event, draftManager, game);
             applyRandomGalacticEvents(event, game, randomEventCount);
             game.updateActivePlayer(null);
@@ -198,12 +198,12 @@ public class MiltyRandomSetupService {
         } else {
             GenerateSlicesService.Result result = GenerateSlicesService.generateSlices(event, draftManager, specs);
             if (result.impossibleReason() != null) {
-                return result.impossibleSettingsMessage(specs.numSlices);
+                return result.impossibleSettingsMessage(specs.numSlices).build(specs.game);
             }
             slicesCreated = result.slicesCreated();
         }
         if (!slicesCreated) {
-            return "Generating slices was too hard so I gave up.... Please try again.";
+            return Msg.of("setup.miltyRandomSetup.slicesFailed").build(specs.game);
         }
         return null;
     }
@@ -314,11 +314,15 @@ public class MiltyRandomSetupService {
             selectedEvent.enable().accept(game);
         }
 
-        String appliedEvents = selected.stream().map(RandomGalacticEvent::name).collect(Collectors.joining(", "));
+        String appliedEvents = selected.stream()
+                .map(selectedEvent ->
+                        Mapper.getGalacticEvent(selectedEvent.alias()).localizedName(Lang.of(game)))
+                .collect(Collectors.joining(", "));
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                "## Random Galactic Events Applied\n" + appliedEvents
-                        + "\n-# Events that require substantial manual setup are excluded from this random pool.");
+                Msg.of("setup.miltyRandomSetup.eventsApplied")
+                        .with("events", appliedEvents)
+                        .build(game));
     }
 
     private static void assignRandomPicks(MiltyDraftManager draftManager, MiltyDraftSpec specs) {
@@ -436,20 +440,20 @@ public class MiltyRandomSetupService {
         if (sumMins > specs.numFactions) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.miltyRandomSetup.factionSourceMinimumsSumWhich")
+                    Msg.of("setup.miltyRandomSetup.factionSourceMinimumsSumWhich")
                             .with("sumMins", String.valueOf(sumMins))
                             .with("specs", String.valueOf(specs.numFactions))
                             .build(Lang.of(event, null)));
-            return "Could not start random setup, fix the error and try again";
+            return Msg.of("setup.miltyRandomSetup.notStarted").build(specs.game);
         }
         if (sumMaxes < specs.numFactions) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("common.miltyRandomSetup.factionSourceMaximumsSumWhich")
+                    Msg.of("setup.miltyRandomSetup.factionSourceMaximumsSumWhich")
                             .with("sumMaxes", String.valueOf(sumMaxes))
                             .with("specs", String.valueOf(specs.numFactions))
                             .build(Lang.of(event, null)));
-            return "Could not start random setup, fix the error and try again";
+            return Msg.of("setup.miltyRandomSetup.notStarted").build(specs.game);
         }
         return null;
     }

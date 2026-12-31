@@ -14,10 +14,6 @@ import ti4.i18n.SupportedLanguage;
 @UtilityClass
 class StrategyCardFollowMessages {
 
-    static String build(Msg msg, SupportedLanguage lang) {
-        return msg.build(lang);
-    }
-
     static Msg notFollowing() {
         return Msg.of("scs.follow.notFollowing");
     }
@@ -27,7 +23,7 @@ class StrategyCardFollowMessages {
     }
 
     static Msg holdsCard(Player player) {
-        return Msg.of("scs.follow.holdsCard").with("player", representation(player));
+        return Msg.of("scs.follow.holdsCard").withPlayer(player);
     }
 
     static Msg reactFailed() {
@@ -39,7 +35,7 @@ class StrategyCardFollowMessages {
     }
 
     static Msg followToken(String key, String card) {
-        return Msg.of(key).with("anyCard", card == null ? "yes" : "no").with("card", card == null ? "" : card);
+        return Msg.of(key).with("anyCard", Arg.yesNo(card == null)).with("card", card == null ? "" : card);
     }
 
     static Msg noFollowToken() {
@@ -65,56 +61,56 @@ class StrategyCardFollowMessages {
     static Button dontFollow(int sc, String card, SupportedLanguage lang) {
         return Buttons.red(
                 "preDeclineSC_" + sc + "_yes",
-                Msg.of("scs.preDecline.dontFollow.button").with("card", card),
+                Msg.of("common.dontFollow.button").with("card", card),
                 lang);
     }
 
     static Button decideLater(int sc, SupportedLanguage lang) {
-        return Buttons.gray("preDeclineSC_" + sc + "_no", Msg.of("scs.preDecline.decideLater.button"), lang);
+        return Buttons.gray("preDeclineSC_" + sc + "_no", Msg.of("common.decideLater.button"), lang);
     }
 
     static Msg currentCommandTokens(Player player) {
-        return Msg.of("scs.commandTokens.current")
-                .with("player", unfogged(player))
-                .with("tokens", Arg.raw(player.getCCRepresentation()));
+        return Msg.of("common.currentCommandTokensGainCommandTokens")
+                .withPlayer(player, PlayerForm.UNFOGGED)
+                .with("tokens", player.getCCRepresentation());
     }
 
     static List<Button> gainCommandTokenButtons(String prefix, SupportedLanguage lang) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.green(prefix + "increase_tactic_cc", Msg.of("scs.commandTokens.gainTactic.button"), lang));
-        buttons.add(Buttons.green(prefix + "increase_fleet_cc", Msg.of("scs.commandTokens.gainFleet.button"), lang));
-        buttons.add(
-                Buttons.green(prefix + "increase_strategy_cc", Msg.of("scs.commandTokens.gainStrategy.button"), lang));
+        buttons.add(Buttons.green(prefix + "increase_tactic_cc", Msg.of("common.gain1TacticToken.button"), lang));
+        buttons.add(Buttons.green(prefix + "increase_fleet_cc", Msg.of("common.gain1FleetToken.button"), lang));
+        buttons.add(Buttons.green(prefix + "increase_strategy_cc", Msg.of("common.gain1StrategyToken.button"), lang));
         return buttons;
     }
 
     static Button resetCommandTokens(Player player, SupportedLanguage lang) {
-        return Buttons.gray(player.factionButtonChecker() + "resetCCs", Msg.of("scs.commandTokens.reset.button"), lang);
+        return Buttons.gray(
+                player.factionButtonChecker() + "resetCCs", Msg.of("common.resetCommandTokens.button"), lang);
     }
 
     static Msg choosePlanetsToExhaust(Player player) {
-        return Msg.of("scs.leadership.choosePlanetsToExhaust").with("player", unfogged(player));
+        return Msg.of("common.choosePlanetsExhaust").withPlayer(player, PlayerForm.UNFOGGED);
     }
 
     static Msg reinforcements(int commandTokens, int tradeGoods) {
         return Msg.of("scs.leadership.reinforcements")
-                .with("tokens", Arg.count(commandTokens))
-                .with("tradeGoods", Arg.count(tradeGoods));
+                .with("tokens", commandTokens)
+                .with("tradeGoods", tradeGoods);
     }
 
     static Msg choosePlanetsToReady(Player player) {
-        return Msg.of("scs.diplomacy.choosePlanetsToReady").with("player", unfogged(player));
+        return Msg.of("scs.diplomacy.choosePlanetsToReady").withPlayer(player, PlayerForm.UNFOGGED);
     }
 
     static Button doneReadying(Player player, SupportedLanguage lang) {
         return Buttons.red(
                 player.factionButtonChecker() + "deleteButtons_diplomacy",
-                Msg.of("scs.diplomacy.doneReadying.button"),
+                Msg.of("common.doneReadyingPlanets.button"),
                 lang);
     }
 
     static Msg peaceAccords(Player player) {
-        return Msg.of("scs.diplomacy.peaceAccords").with("player", unfogged(player));
+        return Msg.of("scs.diplomacy.peaceAccords").withPlayer(player, PlayerForm.UNFOGGED);
     }
 
     static Msg drewActionCards(boolean scheming) {
@@ -122,15 +118,15 @@ class StrategyCardFollowMessages {
     }
 
     static Msg autoneticMemory(Player player) {
-        return Msg.of("scs.politics.autoneticMemory").with("emoji", Arg.raw(player.getFactionEmoji()));
+        return Msg.of("scs.politics.autoneticMemory").withFaction(player);
     }
 
     static Button exhaustPlanets(SupportedLanguage lang) {
-        return Buttons.red("nekroTechExhaust", Msg.of("scs.technology.exhaustPlanets.button"), lang);
+        return Buttons.red("nekroTechExhaust", Msg.of("common.exhaustPlanets.button"), lang);
     }
 
     static Msg exhaustPlanetsPrompt(Player player) {
-        return Msg.of("scs.technology.exhaustPlanetsPrompt").with("player", representation(player));
+        return Msg.of("scs.technology.exhaustPlanetsPrompt").withPlayer(player);
     }
 
     static Msg notMecatolController() {
@@ -138,11 +134,11 @@ class StrategyCardFollowMessages {
     }
 
     static Msg drewSecret() {
-        return Msg.of("scs.imperial.drewSecret");
+        return Msg.of("common.drewSecretObjective");
     }
 
     static Msg drewSecondSecret() {
-        return Msg.of("scs.imperial.drewSecondSecret");
+        return Msg.of("common.drewSecondSecretObjectivePlausibleDeniability");
     }
 
     static Msg secretQueued() {
@@ -150,7 +146,7 @@ class StrategyCardFollowMessages {
     }
 
     static Msg secretQueueWaitingOn(Player blocker) {
-        return Msg.of("scs.imperial.queuedWaitingOn").with("player", unfogged(blocker));
+        return Msg.of("common.oneGameCurrentlyWaiting").withPlayer(blocker, PlayerForm.UNFOGGED);
     }
 
     static Msg secretQueueMustDiscard() {
@@ -158,8 +154,7 @@ class StrategyCardFollowMessages {
     }
 
     static Msg blockingSecretQueue(Player blocker) {
-        return Msg.of("scs.imperial.blockingQueue")
-                .with("player", Arg.player(blocker, PlayerForm.REPRESENTATION_NO_PING));
+        return Msg.of("scs.imperial.blockingQueue").withPlayer(blocker, PlayerForm.REPRESENTATION_NO_PING);
     }
 
     static Msg replenished() {
@@ -167,8 +162,7 @@ class StrategyCardFollowMessages {
     }
 
     static Msg replenishedWithoutTrade(Player player) {
-        return Msg.of("scs.trade.replenishedWithoutTrade")
-                .with("player", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING));
+        return Msg.of("scs.trade.replenishedWithoutTrade").withPlayer(player, PlayerForm.REPRESENTATION_NO_PING);
     }
 
     static Msg replenishingAndWashing() {
@@ -180,48 +174,44 @@ class StrategyCardFollowMessages {
     }
 
     static Msg washMilitaryIndustrialComplex(Player player) {
-        return Msg.of("scs.trade.washMilitaryIndustrialComplex").with("player", unfogged(player));
+        return Msg.of("scs.trade.washMilitaryIndustrialComplex").withPlayer(player, PlayerForm.UNFOGGED);
     }
 
     static Msg washWhileHoldingTrade(Player player) {
-        return Msg.of("scs.trade.washWhileHoldingTrade").with("player", unfogged(player));
+        return Msg.of("scs.trade.washWhileHoldingTrade").withPlayer(player, PlayerForm.UNFOGGED);
     }
 
     static Msg washWithoutTradeAgreement(Player player) {
-        return Msg.of("scs.trade.washWithoutTradeAgreement").with("player", unfogged(player));
+        return Msg.of("scs.trade.washWithoutTradeAgreement").withPlayer(player, PlayerForm.UNFOGGED);
     }
 
     static Msg commoditiesWashedSome(Player holder, int count, Player washer) {
         return Msg.of("scs.trade.commoditiesWashedSome")
-                .with("player", unfogged(holder))
+                .withPlayer(holder, PlayerForm.UNFOGGED)
                 .with("count", String.valueOf(count))
                 .with("washer", Arg.player(washer, PlayerForm.REPRESENTATION_NO_PING));
     }
 
     static Msg commoditiesWashed(Player holder, Player washer) {
         return Msg.of("scs.trade.commoditiesWashed")
-                .with("player", unfogged(holder))
-                .with("washer", Arg.raw(washer.getFactionEmojiOrColor()));
+                .withPlayer(holder, PlayerForm.UNFOGGED)
+                .with("washer", Arg.player(washer, PlayerForm.FACTION_EMOJI_OR_COLOR));
     }
 
     static Msg darkPactUndo(Player player) {
-        return Msg.of("scs.trade.darkPactUndo").with("player", unfogged(player));
+        return Msg.of("scs.trade.darkPactUndo").withPlayer(player, PlayerForm.UNFOGGED);
     }
 
     static Msg productionPromptConstruction(Player player, String spendable) {
-        return Msg.of("scs.production.promptConstruction")
-                .with("player", representation(player))
-                .with("spendable", Arg.raw(spendable));
+        return Msg.of("scs.production.promptConstruction").withPlayer(player).with("spendable", spendable);
     }
 
     static Msg productionPrompt(Player player, String spendable) {
-        return Msg.of("scs.production.prompt")
-                .with("player", representation(player))
-                .with("spendable", Arg.raw(spendable));
+        return Msg.of("scs.production.prompt").withPlayer(player).with("spendable", spendable);
     }
 
     static Msg productionPromptUnits(Player player) {
-        return Msg.of("scs.production.promptUnits").with("player", representation(player));
+        return Msg.of("common.units.produce").withPlayer(player);
     }
 
     static Msg productionValue(int value) {
@@ -241,26 +231,24 @@ class StrategyCardFollowMessages {
     }
 
     static Msg produceUnits() {
-        return Msg.of("scs.production.produceUnits");
+        return Msg.of("common.produceUnits");
     }
 
     static Msg productionBiomes(Player player) {
-        return Msg.of("scs.production.productionBiomes").with("player", representation(player));
+        return Msg.of("scs.production.productionBiomes").withPlayer(player);
     }
 
     static Msg chooseProductionSystem(Player player) {
-        return Msg.of("scs.construction.chooseProductionSystem").with("player", representation(player));
+        return Msg.of("scs.construction.chooseProductionSystem").withPlayer(player);
     }
 
     static Msg constructionBuilding(Player player, String system) {
-        return Msg.of("scs.construction.building")
-                .with("faction", Arg.raw(player.getFactionEmoji()))
-                .with("system", Arg.raw(system));
+        return Msg.of("scs.construction.building").withFaction(player).with("system", system);
     }
 
     static Msg constructionChoosePlanet(Player player, String unitName) {
         return Msg.of("scs.construction.choosePlanet")
-                .with("player", unfogged(player))
+                .withPlayer(player, PlayerForm.UNFOGGED)
                 .with("unit", unitName);
     }
 
@@ -277,14 +265,6 @@ class StrategyCardFollowMessages {
     }
 
     static Msg warfareNoHomeSystem(Player player) {
-        return Msg.of("scs.warfare.noHomeSystem").with("player", representation(player));
-    }
-
-    private static Arg.Value representation(Player player) {
-        return Arg.player(player, PlayerForm.REPRESENTATION);
-    }
-
-    private static Arg.Value unfogged(Player player) {
-        return Arg.player(player, PlayerForm.UNFOGGED);
+        return Msg.of("scs.warfare.noHomeSystem").withPlayer(player);
     }
 }

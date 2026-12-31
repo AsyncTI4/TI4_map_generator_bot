@@ -13,6 +13,7 @@ import ti4.helpers.Constants;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
+import ti4.message.EmbedMessages;
 import ti4.message.MessageHelper;
 import ti4.model.EventModel;
 import ti4.model.Mapper;
@@ -33,7 +34,7 @@ class RevealSpecificEvent extends GameStateSubcommand {
         if (!Mapper.isValidEvent(eventID)) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.revealSpecificEvent.noSuchEventIdFound").build(getGame()));
+                    Msg.of("homebrew.revealSpecificEvent.noSuchEventIdFound").build(getGame()));
             return;
         }
 
@@ -41,7 +42,8 @@ class RevealSpecificEvent extends GameStateSubcommand {
         boolean force = event.getOption(Constants.FORCE, Boolean.FALSE, OptionMapping::getAsBoolean);
         if (!game.revealEvent(eventID, force)) {
             MessageHelper.sendMessageToChannel(
-                    event.getChannel(), Msg.of("common.game.eventRetry").build(game));
+                    event.getChannel(),
+                    Msg.of("homebrew.eventNotFoundDeckRetry").build(game));
             return;
         }
 
@@ -51,7 +53,7 @@ class RevealSpecificEvent extends GameStateSubcommand {
     private static void revealEvent(GenericInteractionCreateEvent event, MessageChannel channel, String eventID) {
         EventModel eventModel = Mapper.getEvent(eventID);
         if (eventModel != null) {
-            channel.sendMessageEmbeds(eventModel.getRepresentationEmbed(false, null, Lang.of(event, null)))
+            EmbedMessages.create(channel, eventModel.getRepresentationEmbed(false, null, Lang.of(event, null)))
                     .queue(Consumers.nop(), BotLogger::catchRestError);
         } else {
             MessageHelper.sendMessageToEventChannel(

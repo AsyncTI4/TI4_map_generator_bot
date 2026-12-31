@@ -17,6 +17,8 @@ import ti4.helpers.CombatMessageHelper;
 import ti4.helpers.ComponentActionHelper;
 import ti4.helpers.DiceHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.CombatRollType;
@@ -30,7 +32,10 @@ public class VaettirTechHandler {
 
     public static Button getSacrificeButton(Player player) {
         return Buttons.red(
-                player.factionButtonChecker() + USE_SACRIFICE, "Use Yggdrasil's Sacrifice", FactionEmojis.vaettir);
+                player.factionButtonChecker() + USE_SACRIFICE,
+                Msg.of("common.actionMenu.use.button").with("name", "Yggdrasil's Sacrifice"),
+                player,
+                FactionEmojis.vaettir);
     }
 
     public static boolean canUseYggdrasilsSacrifice(Game game, Player player) {
@@ -60,8 +65,10 @@ public class VaettirTechHandler {
                                 .map(token -> Buttons.green(
                                         player.factionButtonChecker() + SELECT_SACRIFICE_ROOT + tile.getPosition() + "|"
                                                 + planet.getName() + "|" + token,
-                                        "Remove " + getRootType(token) + " Root from "
-                                                + Helper.getPlanetRepresentation(planet.getName(), game),
+                                        Msg.of("homebrew.vaettirAbility.removeRootFrom.button")
+                                                .with("root", getRootType(token))
+                                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                                                .build(game),
                                         FactionEmojis.vaettir))))
                 .toList();
         if (buttons.isEmpty()) {
@@ -94,9 +101,10 @@ public class VaettirTechHandler {
                 .ifPresent(planetController -> planetController.refreshPlanet(planet.getName()));
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + " removed a Root token from "
-                        + Helper.getPlanetRepresentation(planet.getName(), game)
-                        + " and readied it with _Yggdrasil's Sacrifice_.");
+                Msg.of("homebrew.vaettirTech.removedARootTokenFromAnd")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
         ComponentActionHelper.serveNextComponentActionButtons(event, game, player);
     }

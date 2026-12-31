@@ -5,7 +5,6 @@ import ti4.discord.interactions.buttons.handlers.agenda.AgendaTexts;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
-import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -26,17 +25,12 @@ public class RegulationsAgendaResolver implements ForAgainstAgendaResolver {
                 var buttons = ButtonHelper.getLoseFleetCCButtons(p);
                 MessageHelper.sendMessageToCorrectChannelWithButtons(
                         p,
-                        AgendaTexts.withRaw(
-                                AgendaTexts.withPlayer(
-                                        Msg.of("agenda.resolve.loseFleetTokensTo"), p, PlayerForm.REPRESENTATION),
-                                "limit",
-                                "4"),
+                        Msg.of("agenda.resolve.loseFleetTokensTo").withPlayer(p).with("limit", "4"),
                         buttons);
             }
         }
 
-        AgendaTexts.toGame(
-                game, AgendaTexts.withRaw(Msg.of("agenda.resolve.regulations.for"), "gamePing", game.getPing()));
+        AgendaTexts.toGame(game, Msg.of("agenda.resolve.regulations.for").with("gamePing", game.getPing()));
     }
 
     @Override
@@ -44,7 +38,6 @@ public class RegulationsAgendaResolver implements ForAgainstAgendaResolver {
         for (Player playerB : game.getRealPlayers()) {
             playerB.setFleetCC(playerB.getFleetCC() + 1);
         }
-        AgendaTexts.toGame(
-                game, AgendaTexts.withRaw(Msg.of("agenda.resolve.regulations.against"), "gamePing", game.getPing()));
+        AgendaTexts.toGame(game, Msg.of("agenda.resolve.regulations.against").with("gamePing", game.getPing()));
     }
 }

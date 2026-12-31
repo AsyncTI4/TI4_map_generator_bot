@@ -33,7 +33,7 @@ class AddAdjacencyOverrideList extends GameStateSubcommand {
             if (adjacencyTile.length < 3) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        Msg.of("common.addAdjacencyOverrideList.invalidAdjacencySettings")
+                        Msg.of("map.addAdjacencyOverrideList.invalidAdjacencySettings")
                                 .build(getGame()));
                 return;
             }
@@ -56,7 +56,7 @@ class AddAdjacencyOverrideList extends GameStateSubcommand {
             if (primaryTile.isBlank() || secondaryTile.isBlank() || direction == -1) {
                 MessageHelper.sendMessageToChannel(
                         event.getChannel(),
-                        Msg.of("common.addAdjacencyOverrideList.invalidAdjacencySettings")
+                        Msg.of("map.addAdjacencyOverrideList.invalidAdjacencySettings")
                                 .build(getGame()));
                 return;
             }

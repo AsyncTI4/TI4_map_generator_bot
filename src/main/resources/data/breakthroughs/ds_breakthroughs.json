@@ -73,7 +73,20 @@
             "PROPULSION",
             "CYBERNETIC"
         ],
-        "text": "Once per space combat, after 1 of your opponent's non-fighter ships is destroyed, you may exhaust this card to place 1 frontier token in the active system, or produce 1 or 2 non-fighter ship in that system to ready this card. You can produce ships in systems that contain both your ships and another player's ships.",
+        "text": "You can produce ships in systems that contain both your ships and another player's ships.\n\nAfter 1 of your opponent's non-fighter ships is destroyed, if this card has not yet been flipped during this combat, you may flip this card to place 1 frontier token in the active system.",
+        "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/breakthrough/dihmohnbt.webp?raw=true",
+        "source": "ds"
+    },
+    {
+        "alias": "dihmohnbtback",
+        "name": "Exodus Engineering",
+        "shortName": "Exodus\nEngineering",
+        "faction": "dihmohn",
+        "synergy": [
+            "PROPULSION",
+            "CYBERNETIC"
+        ],
+        "text": "You can produce ships in systems that contain both your ships and another player's ships.\n\nAfter 1 of your opponent's non-fighter ships is destroyed, if this card has not yet been flipped during this combat, you may produce 1 or 2 non-fighter ships in the active system to flip this card.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/breakthrough/dihmohnbt.webp?raw=true",
         "source": "ds"
     },
@@ -125,7 +138,7 @@
             "BIOTIC",
             "PROPULSION"
         ],
-        "text": "When you pass, you may exhaust this card to move 1 ingress token into an empty system, or move 1 of your ships to an adjacent system that contains your ships. Your units may retreat to any empty system that does not contain another player's ships.",
+        "text": "When you pass, you may exhaust this card to move 1 ingress token into a non-Fracture system that contains no planets, or move 1 of your ships to an adjacent system that contains your ships. Your units may retreat to any system that contains no other player's ships and no planets.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/breakthrough/ghotibt.webp?raw=true",
         "source": "ds"
     },
@@ -138,7 +151,7 @@
             "CYBERNETIC",
             "PROPULSION"
         ],
-        "text": "Planets you control that contain core tokens are also treated as stations except for the purposes of control; units can be committed to, produced on, and placed on these planets. Stations you control have SPACE CANNON 5.",
+        "text": "ACTION: Exhaust this card to resolve BOMBARDMENT 5(xY) against each player's units on a planet in a system adjacent to a system that contains a Core token, where Y is the number of structures you control.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/breakthrough/gledgebt.webp?raw=true",
         "source": "ds"
     },
@@ -203,14 +216,14 @@
             "PROPULSION",
             "BIOTIC"
         ],
-        "text": "At the end of your turn, you may exhaust this card and choose 1 other player; you and that player each secretly spend 0, 1, or 2 trade goods. Then, reveal the spent trade goods; if you spent a different number of trade goods, you may take 1 promissory note from that player's hand, at random, or explore 1 planet you control.",
+        "text": "After a system that contains 2 or more planets you control is activated, you may exhaust this card. If you do, you and the active player each secretly spend 0, 1, or 2 trade goods. Then, reveal the spent trade goods; if you spent the same number of trade goods, explore 1 planet you control; otherwise, end that player’s turn.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/breakthrough/florzenbt.webp?raw=true",
         "source": "ds"
     },
     {
         "alias": "kortalibt",
         "name": "The Queens’ Wrath",
-        "shortName": "The Queens’ \nrath",
+        "shortName": "The Queens’ \nWrath",
         "faction": "kortali",
         "synergy": [
             "PROPULSION",
@@ -242,7 +255,7 @@
             "BIOTIC",
             "WARFARE"
         ],
-        "text": "After another player purges 1 or more non-action card components, gain 1 command token or ready this card. During the action phase, you may exhaust this card to explore 1 planet you control.",
+        "text": "After another player purges 1 or more non-action card components, gain 2 commodities or ready this card. During the action phase, you may exhaust this card to explore 1 planet you control.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/breakthrough/lanefirbt.webp?raw=true",
         "source": "ds"
     },
@@ -307,7 +320,7 @@
             "BIOTIC",
             "CYBERNETIC"
         ],
-        "text": "Capture other player's infantry that are destroyed during combat on planets you control. After each round of ground combat on a planet you control, roll a die. On a result of 7 or greater, place up to 1 of your captured infantry onto that planet, as if it were your own.",
+        "text": "Capture other player's infantry that are destroyed during combat on planets you control, even if you are blockaded. After each round of ground combat on a planet you control, if that combat has not ended, roll a die. On a result of 7 or greater, place up to 1 of your captured infantry onto that planet, as if it were your own.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/breakthrough/mykomentoribt.webp?raw=true",
         "source": "ds"
     },
@@ -346,7 +359,7 @@
             "BIOTIC",
             "WARFARE"
         ],
-        "text": "Once per action, after you resolve a policy ability, you may spend 1 trade good to move 1 of your infantry on the game board into coexistence on a planet in an adjacent system. When you pass, you may purge this card to resolve invasion on all planets that contain your coexisting infantry.",
+        "text": "At the end of your turn, if you resolved a policy ability that turn, you may spend 1 trade good to move 1 of your infantry on the game board into coexistence on a planet in an adjacent system. When you pass, you may purge this card to resolve invasion on all planets that contain your coexisting infantry.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/breakthrough/olradinbt.webp?raw=true",
         "source": "ds"
     },
@@ -359,7 +372,7 @@
             "CYBERNETIC",
             "WARFARE"
         ],
-        "text": "After you gain control of a legendary or fracture planet, you may research 1 technology or remove 1 of your command tokens in that system and return it to your reinforcements.",
+        "text": "After you gain control of a legendary or relic planet, you may research 1 technology or remove 1 of your command tokens in that system and return it to your reinforcements.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/breakthrough/zealotsbt.webp?raw=true",
         "source": "ds"
     },
@@ -385,7 +398,7 @@
             "WARFARE",
             "PROPULSION"
         ],
-        "text": "At the end of a round of ground combat, you may discard 1 secret objective to have all your participating units enter coexistence. When a player ends your units' coexistence on a planet, you may draw 1 secret objective.",
+        "text": "At the end of a round of ground combat, you may discard 1 secret objective to have all your participating units enter coexistence; that combat ends in a draw. When another player ends your units' coexistence on a planet, you may draw 1 secret objective.",
         "imageURL": "https://cdn.statically.io/gh/AsyncTI4/TI4_map_generator_bot/master/src/main/resources/hover_images/breakthrough/tnelisbt.webp?raw=true",
         "source": "ds"
     },

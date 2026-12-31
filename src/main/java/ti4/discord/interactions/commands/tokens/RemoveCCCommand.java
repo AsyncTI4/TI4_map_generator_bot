@@ -10,6 +10,7 @@ import ti4.game.Tile;
 import ti4.helpers.Constants;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.image.io.ImageResources;
 import ti4.message.MessageHelper;
@@ -35,12 +36,12 @@ public class RemoveCCCommand extends AddRemoveTokenCommand {
             if (ccPath == null) {
                 MessageHelper.sendMessageToChannel(
                         game.getMainGameChannel(),
-                        Msg.of("common.removeCCCommand.commandTokenNotValidAnd")
+                        Msg.of("map.removeCCCommand.commandTokenNotValidAnd")
                                 .with("color", String.valueOf(color))
                                 .build(game));
             }
             if (game.isFowMode()) {
-                String colorMention = ColorEmojis.getColorEmojiWithName(color);
+                String colorMention = ColorEmojis.getColorEmojiWithName(color, Lang.of(game));
                 FoWHelper.pingSystem(
                         game, tile.getPosition(), colorMention + " has removed a command token in the system.");
             }

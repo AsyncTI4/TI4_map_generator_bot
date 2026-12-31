@@ -53,7 +53,7 @@ public class SupportWinRateStatisticsService {
 
         MessageHelper.sendMessageToThread(
                 event.getChannel(),
-                Msg.of("common.supportWinRateStatistics.supportThroneWinRates"),
+                Msg.of("stats.supportWinRateStatistics.supportThroneWinRates"),
                 Lang.of(event, null),
                 buildReport(stats));
     }

@@ -34,14 +34,15 @@ class ResetObjectives extends GameStateSubcommand {
         if (!game.isOmegaPhaseMode() && !force) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.resetObjectives.commandOnlyWorksOmegaPhase").build(game));
+                    Msg.of("homebrew.resetObjectives.commandOnlyWorksOmegaPhase")
+                            .build(game));
             return;
         }
         int revealedObjectiveCount = game.getRevealedPublicObjectives().size();
         if (revealedObjectiveCount > 1 && !force) {
             MessageHelper.sendMessageToChannel(
                     event.getChannel(),
-                    Msg.of("common.resetObjectives.thereAlreadyRevealedObjectivesUse")
+                    Msg.of("homebrew.resetObjectives.thereAlreadyRevealedObjectivesUse")
                             .build(game));
             return;
         }

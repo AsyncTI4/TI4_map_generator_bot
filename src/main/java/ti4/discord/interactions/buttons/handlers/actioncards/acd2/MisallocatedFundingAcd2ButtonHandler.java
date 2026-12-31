@@ -11,6 +11,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -41,7 +43,7 @@ class MisallocatedFundingAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("ac.effect.noTech")
-                            .with("player", player.getRepresentationUnfogged())
+                            .withPlayer(player, PlayerForm.UNFOGGED)
                             .with("card", CARD)
                             .build(game));
             return;
@@ -50,7 +52,7 @@ class MisallocatedFundingAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("ac.effect.returnWho")
-                        .with("player", player.getRepresentationUnfogged())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
                         .with("card", CARD)
                         .build(game),
                 buttons);
@@ -77,7 +79,7 @@ class MisallocatedFundingAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("ac.effect.techGone")
-                            .with("target", target.getRepresentationNoPing())
+                            .with("target", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
                             .with("card", CARD)
                             .build(game));
             return;
@@ -86,8 +88,8 @@ class MisallocatedFundingAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 Msg.of("ac.effect.returnTech")
-                        .with("player", player.getRepresentationUnfogged())
-                        .with("target", target.getRepresentationNoPing())
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("target", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
                         .with("card", CARD)
                         .build(game),
                 buttons);
@@ -109,9 +111,9 @@ class MisallocatedFundingAcd2ButtonHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("ac.effect.returned")
-                        .with("player", player.getRepresentationNoPing())
-                        .with("target", target.getRepresentationNoPing())
-                        .with("tech", returned.getNameRepresentation())
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("target", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
+                        .with("tech", returned.getNameRepresentation(Lang.of(game)))
                         .with("card", CARD)
                         .build(game));
         offerReplacementResearch(game, target, returned);
@@ -128,8 +130,8 @@ class MisallocatedFundingAcd2ButtonHandler {
             MessageHelper.sendMessageToChannel(
                     target.getCorrectChannel(),
                     Msg.of("ac.effect.noColor")
-                            .with("player", target.getRepresentationUnfogged())
-                            .with("tech", returned.getNameRepresentation())
+                            .withPlayer(target, PlayerForm.UNFOGGED)
+                            .with("tech", returned.getNameRepresentation(Lang.of(game)))
                             .with("card", CARD)
                             .build(game));
             return;
@@ -137,8 +139,8 @@ class MisallocatedFundingAcd2ButtonHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
                 Msg.of("ac.effect.research")
-                        .with("player", target.getRepresentationUnfogged())
-                        .with("tech", returned.getNameRepresentation())
+                        .withPlayer(target, PlayerForm.UNFOGGED)
+                        .with("tech", returned.getNameRepresentation(Lang.of(game)))
                         .with("card", CARD)
                         .build(game),
                 ListTechService.getTechButtons(options, target, "free"));

@@ -23,6 +23,15 @@ methods, and early returns rather than through prose explaining what the code do
 - Clear To-Do cases. Where there is a non critical bug or the suspicion of one.
   So it can be found at a later moment, or when someone wants to use similar code or wants to modify code touching the suspected code. Keep this information compact and condense.
 
+## Tests
+
+**Do not widen a method's visibility just so a test can call it.** A `private` method made package-private
+(or `public`) for a test is a smell: it exposes an implementation detail and ties the test to it.
+
+- Test through the entry point production code uses, such as the `@ButtonHandler` method, and assert on what it
+  does: game state, or the messages and buttons it sends (`mockStatic(MessageHelper.class)`).
+- If that is too awkward, the logic probably belongs in its own class with a real interface. Extract it and test that.
+
 ## Discord limits
 
 ### Slash commands
@@ -196,14 +205,34 @@ A single action row can hold **either** up to 5 buttons **or** one select menu â
 - **Localization (i18n).** The translation layer in `ti4.i18n` is dark (English only) until a flow is migrated.
   - Bot text for a migrated flow goes in `src/main/resources/i18n/messages/<area>.properties`, keyed
     `<area>.<flow>.<sentence>`: one whole sentence per key, never a fragment, and English text is never a key.
-  - Build text through `Msg` / `Arg` (`msg.build(game)`, `msg.build(player)` or `msg.build(lang)`), never Spring `getMessage`. Pass a `Msg` as an argument of another `Msg` instead of building it first; it is built in the same language. Use `Msg.EMPTY` for an optional part that is absent.
+    An optional clause goes inside its message (`{moved, select, yes{ (from {origin})} other{}}`), not in a key of its own.
+    Pick the branch with `Arg.yesNo(moved)`, `Arg.spaceOrPlanet(inSpace)` or a plain code (`"queue"`): codes that players never see
+    and that stay the same in every language.
+    `common` is only for text used in several areas; homebrew text goes in `homebrew`. Search the bundles for the English
+    text first and reuse its key. Name the flow after the feature or component, never a Java class or a catch-all like
+    `game`, and end button labels with `.button`. Put the player inside the sentence (`{player}, please choose ...` with
+    `withPlayer`, `withFaction(player)` for a `{faction}` icon that turns into the color in fog, or
+    `Arg.player(p2, PlayerForm.X)` for other names) instead of joining text onto `getRepresentation()`.
+    `MessageKeyHygieneTest` fails the build on duplicates, such names, half sentences and raw player text.
+  - Build text through `Msg` / `Arg` (`msg.build(game)`, `msg.build(player)` or `msg.build(lang)`), never Spring `getMessage`. Pass a `Msg` as an argument of another `Msg` instead of building it first; it is built in the same language. Use `Msg.EMPTY` for an optional part that is absent. Pass text, numbers and emoji to `with` as they are; use `Arg.raw` only where a conditional mixes text with a `Msg` or another `Arg`.
+    Do not add private `text` / `build` / `withPlayer` wrappers: use `msg.build(...)`, `msg.withPlayer(player)`
+    for a `{player}` argument (it pings, using `PlayerForm.REPRESENTATION`; pass a form as second argument for any other), `Buttons.green(id, msg, game)` (or a `Player`), and
+    `MessageHelper.sendMessageToPlayerCardsInfoThread(player, msg, buttons)`.
     Use `Plural` for counts in migrated code; `#` groups digits (1,000), so counts that can reach 1000 need
     `{count, number, ::group-off}`.
   - In patterns write a literal apostrophe as `''` and quote literal braces (`'{'`); a leading space needs `\u0020`.
   - Never edit `*_ru` or any other non-English bundle: missing keys fall back to English. The maintainer supplies
     translations.
-  - Never put display text in a `custom_id` or select value. Channel and thread names stay English, built from
-    English model names. Never localize `Constants` or slash option names.
+  - `BundleIntegrityTest`, `UsedKeysTest` and `DiscordLimitsI18nTest` fail the build on a broken pattern, a missing key
+    or an over-long label. Checks of translated text run only with `-Plocalization-tests`.
+  - Never put display text in a `custom_id` or select value. The actions channel and the
+    game threads (map, cards info, draft bag, combat, strategy cards, undo, fog) are named in the game's language. Their
+    words live in `DiscordLanguageConstants`; build and recognise names only through `ActionsChannelNames`,
+    `GameThreadNames`, `CombatThreadNames` and `StrategyCardThreads`. The `-private` ending never changes: fog checks
+    read it. Fog names use English colors. Other channel names stay English. Never localize `Constants` or slash option names.
+  - Show a color with `Arg.color(player.getColor())` in a `Msg`, or `Player.getColorDisplayName()` / `getColorEmojiWithName()`.
+    `getColor()` is the English id: use it for logic, custom ids and stored values, never as text. Translated names live in
+    `data/i18n/<lang>/colors` and must be one word, since players type them in whispers.
   - Pass `Game`/`Player` explicitly, also inside `.queue()` callbacks and cron jobs; there is no ThreadLocal locale.
   - Never call `Locale.setDefault`; pass `Locale.ROOT` (or the target `Locale`) to case changes of output text.
 

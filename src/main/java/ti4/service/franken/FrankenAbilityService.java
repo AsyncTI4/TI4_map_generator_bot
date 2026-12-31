@@ -23,7 +23,12 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperHeroes;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.AbilityModel;
 import ti4.model.GenericCardModel;
@@ -34,11 +39,17 @@ import ti4.service.unit.AddUnitService;
 public class FrankenAbilityService {
 
     public static void addAbilities(GenericInteractionCreateEvent event, Player player, List<String> abilityIDs) {
-        StringBuilder sb = new StringBuilder(player.getRepresentation()).append(" added abilities:\n");
+        SupportedLanguage language = Lang.of(player);
+        StringBuilder sb = new StringBuilder(
+                        Msg.of("setup.frankenAbility.added").withPlayer(player).build(player))
+                .append('\n');
         for (String abilityID : abilityIDs) {
             if (!Mapper.isValidAbility(abilityID)) continue;
             if (player.hasAbility(abilityID)) {
-                sb.append("> ").append(abilityID).append(" (player had this ability)");
+                sb.append("> ")
+                        .append(Msg.of("setup.frankenAbility.alreadyOwned")
+                                .with("id", abilityID)
+                                .build(player));
             } else {
                 AbilityModel abilityModel = Mapper.getAbility(abilityID);
                 sb.append("> ")
@@ -46,8 +57,8 @@ public class FrankenAbilityService {
                                 player.getGame(),
                                 DraftCategory.ABILITY,
                                 abilityID,
-                                abilityModel.getNameRepresentation(),
-                                abilityModel.getRepresentation()));
+                                abilityModel.getNameRepresentation(language),
+                                abilityModel.getRepresentation(language)));
             }
             sb.append('\n');
             player.addAbility(abilityID);
@@ -68,8 +79,9 @@ public class FrankenAbilityService {
                 player.setUnitCap(unitID, 12);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Msg.of("setup.frankenAbility.setDestroyerMax12Due")
-                                .with("player", String.valueOf(player.getRepresentation()))
+                        Msg.of("setup.abilitySetup.setDestroyerMax12Due")
+                                .with("ability", Arg.model(ModelType.ABILITY, "private_fleet"))
+                                .withPlayer(player)
                                 .build(player.getGame()));
             }
             if ("policies".equalsIgnoreCase(abilityID)) {
@@ -92,8 +104,9 @@ public class FrankenAbilityService {
                 player.setUnitCap(unitID, 4);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Msg.of("setup.frankenAbility.setSpaceDockMax4")
-                                .with("player", String.valueOf(player.getRepresentation()))
+                        Msg.of("setup.abilitySetup.setSpaceDockMax4")
+                                .with("ability", Arg.model(ModelType.ABILITY, "industrialists"))
+                                .withPlayer(player)
                                 .build(player.getGame()));
             }
             if ("teeming".equalsIgnoreCase(abilityID)) {
@@ -103,16 +116,18 @@ public class FrankenAbilityService {
                 player.setUnitCap(unitID, 5);
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Msg.of("setup.frankenAbility.setDreadnoughtUnitMax7")
-                                .with("player", String.valueOf(player.getRepresentation()))
+                        Msg.of("setup.abilitySetup.setDreadnoughtUnitMax7")
+                                .with("ability", Arg.model(ModelType.ABILITY, "teeming"))
+                                .withPlayer(player)
                                 .build(player.getGame()));
             }
             if ("diplomats".equalsIgnoreCase(abilityID)) {
                 ButtonHelperAbilities.resolveFreePeopleAbility(player.getGame());
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
-                        Msg.of("setup.frankenAbility.setUpFreePeopleAbility")
-                                .with("player", String.valueOf(player.getRepresentationUnfogged()))
+                        Msg.of("setup.abilitySetup.setUpFreePeopleAbility")
+                                .with("ability", Arg.model(ModelType.ABILITY, "free_people"))
+                                .withPlayer(player, PlayerForm.UNFOGGED)
                                 .build(player.getGame()));
             }
             if ("the_lady_and_the_lord".equalsIgnoreCase(abilityID)) {
@@ -165,11 +180,13 @@ public class FrankenAbilityService {
             }
             if ("harvest".equalsIgnoreCase(abilityID)) {
                 Tile tileHs = player.getHomeSystemTile();
-                for (Planet planet : tileHs.getPlanetUnitHolders()) {
-                    if (planet.getTechSpecialities().isEmpty()) {
-                        continue;
+                if (tileHs != null) {
+                    for (Planet planet : tileHs.getPlanetUnitHolders()) {
+                        if (planet.getTechSpecialities().isEmpty()) {
+                            continue;
+                        }
+                        MigoAbilityHandler.onPlanetGained(player, planet.getName());
                     }
-                    MigoAbilityHandler.onPlanetGained(player, planet.getName());
                 }
             }
             if ("origin_unknown".equalsIgnoreCase(abilityID)) {
@@ -183,10 +200,16 @@ public class FrankenAbilityService {
     }
 
     public static void removeAbilities(GenericInteractionCreateEvent event, Player player, List<String> abilityIDs) {
-        StringBuilder sb = new StringBuilder(player.getRepresentation()).append(" removed abilities:\n");
+        StringBuilder sb = new StringBuilder(Msg.of("setup.frankenAbility.removed")
+                        .withPlayer(player)
+                        .build(player))
+                .append('\n');
         for (String abilityID : abilityIDs) {
             if (!player.hasAbility(abilityID)) {
-                sb.append("> ").append(abilityID).append(" (player did not have this ability)");
+                sb.append("> ")
+                        .append(Msg.of("setup.frankenAbility.missing")
+                                .with("id", abilityID)
+                                .build(player));
             } else {
                 sb.append("> ").append(abilityID);
             }

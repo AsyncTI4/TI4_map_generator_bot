@@ -15,6 +15,7 @@ import ti4.game.Tile;
 import ti4.helpers.Constants;
 import ti4.helpers.EronousTiles;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.FracturePositions;
 import ti4.message.MessageHelper;
 import ti4.model.MapPositionMapper;
 import ti4.model.Source.ComponentSource;
@@ -37,7 +38,8 @@ class AddTileRandom extends GameStateSubcommand {
 
     @Override
     public void execute(SlashCommandInteractionEvent event) {
-        String positionString = event.getOption(Constants.POSITION).getAsString();
+        String positionString =
+                FracturePositions.canonical(event.getOption(Constants.POSITION).getAsString());
         String randomType =
                 event.getOption(Constants.RANDOM_TYPE).getAsString().trim().toUpperCase();
         boolean drawOnly = event.getOption(Constants.DRAW_ONLY, Boolean.FALSE, OptionMapping::getAsBoolean);

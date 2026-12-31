@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import ti4.discord.interactions.commands.GameStateSubcommand;
+import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Constants;
 import ti4.i18n.Lang;
@@ -28,11 +29,15 @@ class StasisInfantry extends GameStateSubcommand {
     public void execute(SlashCommandInteractionEvent event) {
         Player player = getPlayer();
         String count = event.getOption(Constants.COUNT).getAsString();
-        setValue(event, player::setStasisInfantry, player::getStasisInfantry, count);
+        setValue(event, getGame(), player::setStasisInfantry, player::getStasisInfantry, count);
     }
 
     private static void setValue(
-            SlashCommandInteractionEvent event, Consumer<Integer> consumer, Supplier<Integer> supplier, String value) {
+            SlashCommandInteractionEvent event,
+            Game game,
+            Consumer<Integer> consumer,
+            Supplier<Integer> supplier,
+            String value) {
         try {
             boolean setValue = !value.startsWith("+") && !value.startsWith("-");
             int number = Integer.parseInt(value);
@@ -40,22 +45,25 @@ class StasisInfantry extends GameStateSubcommand {
             String explanation = "";
             if (setValue) {
                 consumer.accept(number);
-                String messageToSend =
-                        PlayerStatsService.getSetValueMessage(Constants.COUNT, number, existingNumber, explanation);
-                MessageHelper.sendMessageToChannel(event.getMessageChannel(), messageToSend);
+                MessageHelper.sendMessageToChannel(
+                        event.getMessageChannel(),
+                        PlayerStatsService.valueSet(Constants.COUNT, number, existingNumber, explanation),
+                        game);
             } else {
                 int newNumber = existingNumber + number;
                 newNumber = Math.max(newNumber, 0);
                 consumer.accept(newNumber);
-                String messageToSend = PlayerStatsService.getChangeValueMessage(
-                        Constants.COUNT, number, existingNumber, newNumber, explanation);
-                MessageHelper.sendMessageToChannel(event.getMessageChannel(), messageToSend);
+                MessageHelper.sendMessageToChannel(
+                        event.getMessageChannel(),
+                        PlayerStatsService.valueChanged(
+                                Constants.COUNT, number, existingNumber, newNumber, explanation),
+                        game);
             }
         } catch (Exception e) {
             MessageHelper.sendMessageToEventChannel(
                     event,
-                    Msg.of("common.stasisInfantry.couldNotParseNumber")
-                            .with("constants", String.valueOf(Constants.COUNT))
+                    Msg.of("common.couldNotParseNumber")
+                            .with("option", PlayerStatsService.statName(Constants.COUNT))
                             .build(Lang.of(event, null)));
         }
     }

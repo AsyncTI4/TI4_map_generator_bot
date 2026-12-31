@@ -8,6 +8,9 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.UnitEmojis;
 import ti4.service.leader.agent.AgentOutcome;
@@ -51,18 +54,19 @@ public final class CabalAgent extends TargetedAgent {
     }
 
     @Override
-    public String exhaustAnnouncementAfterName(AgentUse<Player> use) {
-        return " has exhausted " + use.agentName() + " on " + use.payload().getFactionEmojiOrColor() + ".";
+    public Msg exhaustAnnouncement(AgentUse<Player> use) {
+        return Msg.of("common.exhausted")
+                .with("agent", use.agentName())
+                .with("targeted", Arg.yesNo(true))
+                .with("target", use.payload().getFactionEmojiOrColor());
     }
 
     @Override
     public AgentOutcome resolve(AgentUse<Player> use) {
         return AgentOutcome.offer(
                         Message.addressedTo(
-                                use.user(),
-                                ", please choose which unit you wish to capture.",
-                                captureButtons(use, use.payload())),
-                        Message.addressedTo(use.user(), ", there is no unit you can capture."))
+                                use.user(), Msg.of("common.cabal.chooseUnit"), captureButtons(use, use.payload())),
+                        Message.addressedTo(use.user(), Msg.of("leader.cabal.nothing")))
                 .deletingPressedMessage();
     }
 
@@ -75,7 +79,8 @@ public final class CabalAgent extends TargetedAgent {
                 .map(unit -> Buttons.red(
                         ownedStepId(
                                 use.user(), CAPTURE_PREFIX + unit.unit() + "_" + victim.getFaction(), use.viaYssaril()),
-                        "Capture " + unit.unit(),
+                        Msg.of("leader.cabal.capture.button").with("unit", unit.unit()),
+                        Lang.of(use.game()),
                         unit.emoji()))
                 .toList();
     }
