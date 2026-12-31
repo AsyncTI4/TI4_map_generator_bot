@@ -9,10 +9,13 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import ti4.game.Game;
+import ti4.game.Player;
 import ti4.i18n.DataTranslations;
 import ti4.i18n.Lang;
 import ti4.i18n.LocalizedText;
@@ -99,6 +102,51 @@ class LocalizedCardStripTest extends BaseTi4Test {
 
             mapper.when(Mapper::getLocalizedText).thenReturn(new LocalizedText(DataTranslations.empty()));
             assertThat(pixels(drawRelicAndNotes(russian), 0, 155)).isEqualTo(pixels(english, 0, 155));
+        }
+    }
+
+    // These cards have the English name baked into their picture, so a translated name has to replace the picture.
+    @Test
+    void fakeRelicsWithEnglishArtShowTheirTranslatedName(@TempDir Path overlays) throws IOException {
+        List<String> relics =
+                List.of("starchartcultural", "starcharthazardous", "starchartindustrial", "enigmaticdevice");
+        Files.writeString(Files.createDirectories(overlays.resolve("ru/relics")).resolve("test.json"), """
+                {"starchartcultural": {"shortName": "Звёздная Карта"},
+                 "starcharthazardous": {"shortName": "Звёздная Карта"},
+                 "starchartindustrial": {"shortName": "Звёздная Карта"},
+                 "enigmaticdevice": {"shortName": "Таинственное Устройство"}}
+                """);
+        var translations = new LocalizedText(DataTranslations.load(overlays));
+        Game russian = new Game();
+        BufferedImage english = drawRelics(new Game(), relics);
+
+        try (var mapper = mockStatic(Mapper.class, CALLS_REAL_METHODS);
+                var lang = mockStatic(Lang.class, CALLS_REAL_METHODS)) {
+            lang.when(() -> Lang.of(russian)).thenReturn(SupportedLanguage.RU);
+            mapper.when(Mapper::getLocalizedText).thenReturn(translations);
+            BufferedImage localized = drawRelics(russian, relics);
+            for (int card = 0; card < relics.size(); card++) {
+                assertThat(pixels(localized, 15 + card * 48, 46))
+                        .as(relics.get(card))
+                        .isNotEqualTo(pixels(english, 15 + card * 48, 46));
+            }
+            assertThat(pixels(localized, 15, 46)).isNotEqualTo(pixels(localized, 63, 46));
+
+            mapper.when(Mapper::getLocalizedText).thenReturn(new LocalizedText(DataTranslations.empty()));
+            assertThat(pixels(drawRelics(russian, relics), 0, 220)).isEqualTo(pixels(english, 0, 220));
+        }
+    }
+
+    private static BufferedImage drawRelics(Game game, List<String> relics) {
+        var image = new BufferedImage(220, 166, BufferedImage.TYPE_INT_ARGB);
+        var graphics = image.createGraphics();
+        try {
+            Player player = game.addPlayer("1", "Tester");
+            player.setRelics(new ArrayList<>(relics));
+            RelicCards.draw(PlayerAreaContext.publicView(graphics, game, new WebsiteOverlays()), player, 5, 8);
+            return image;
+        } finally {
+            graphics.dispose();
         }
     }
 

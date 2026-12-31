@@ -6,6 +6,7 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import ti4.discord.interactions.buttons.handlers.relics.theodisi.LostLegaciesRelicHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
 import ti4.game.Player;
@@ -31,6 +32,11 @@ final class RelicCards {
     private static final int AXIS_ORDER_WIDTH = 54;
     private static final int AXIS_ORDER_STEP = 58;
     private static final int GROUP_GAP = 10;
+    private static final int TRAIT_ICON_SIZE = 36;
+    private static final Map<String, String> STAR_CHART_TRAIT_ICONS = Map.of(
+            "starchartcultural", "pc_attribute_cultural.png",
+            "starcharthazardous", "pc_attribute_hazardous.png",
+            "starchartindustrial", "pc_attribute_industrial.png");
     private static final List<String> BOONS = List.of("economicboon", "naturesboon", "diplomaticboon", "cosmicboon");
 
     private RelicCards() {}
@@ -138,26 +144,7 @@ final class RelicCards {
         CardRect.draw(ctx, x - 2, y - 2, CardRect.WIDTH, CardRect.HEIGHT, relicModel);
         PaImage.draw(g2, x, y, "pa_relics_fakerelicicon.png");
 
-        String relicFileName = "pa_relics_" + relicID + statusSuffix(isExhausted) + ".png";
-        String resourcePath = ImageResources.playerArea(relicFileName);
-        try {
-            BufferedImage relicImage = ImageHelper.read(resourcePath);
-            if (relicImage == null) {
-                String english = relicModel.getShortName();
-                String name = Mapper.getLocalizedText().shortName(ModelType.RELIC, relicID, english, ctx.language());
-                Font font = Fonts.ti(20);
-                if (english.equals(name)) {
-                    g2.setFont(font);
-                    VerticalText.drawTwoLines(g2, english, x + 5, y + 140, 130);
-                } else {
-                    VerticalText.drawFitted(g2, name, x, y + 140, 130, CARD_STEP - 2, font);
-                }
-            } else {
-                g2.drawImage(relicImage, x, y, null);
-            }
-        } catch (Exception e) {
-            BotLogger.error(new LogOrigin(player), "Bad file: " + relicFileName, e);
-        }
+        drawFakeRelicLabel(ctx, player, relicModel, relicID, isExhausted, x, y);
         if (MonumentsBRButtonHandler.hasArmageddonProjectSuperweapon(ctx.game(), player, relicID)) {
             PlayerTokens.readAndDrawControlToken(g2, player, x + 10, y + 60, false, 0.5f);
         }
@@ -168,6 +155,48 @@ final class RelicCards {
                         g2, player, x + 2 + token % 3 * 14, y + 52 + token / 3 * 13, false, 0.25f);
             }
         }
+    }
+
+    private static void drawFakeRelicLabel(
+            PlayerAreaContext ctx,
+            Player player,
+            RelicModel relicModel,
+            String relicID,
+            boolean isExhausted,
+            int x,
+            int y) {
+        Graphics2D g2 = ctx.g2();
+        String english = relicModel.getShortName();
+        String name = Mapper.getLocalizedText().shortName(ModelType.RELIC, relicID, english, ctx.language());
+        if (!english.equals(name)) {
+            drawTranslatedFakeRelicName(g2, relicID, name, x, y);
+            return;
+        }
+
+        String relicFileName = "pa_relics_" + relicID + statusSuffix(isExhausted) + ".png";
+        try {
+            BufferedImage relicImage = ImageHelper.read(ImageResources.playerArea(relicFileName));
+            if (relicImage == null) {
+                g2.setFont(Fonts.ti(20));
+                VerticalText.drawTwoLines(g2, english, x + 5, y + 140, 130);
+            } else {
+                g2.drawImage(relicImage, x, y, null);
+            }
+        } catch (Exception e) {
+            BotLogger.error(new LogOrigin(player), "Bad file: " + relicFileName, e);
+        }
+    }
+
+    private static void drawTranslatedFakeRelicName(Graphics2D g2, String relicID, String name, int x, int y) {
+        String traitIcon = STAR_CHART_TRAIT_ICONS.get(relicID);
+        if (traitIcon == null) {
+            VerticalText.drawFitted(g2, name, x, y + 145, 138, CARD_STEP - 2, Fonts.ti(18));
+            return;
+        }
+        BufferedImage icon =
+                ImageHelper.readScaled(ImageResources.planetCard(traitIcon), TRAIT_ICON_SIZE, TRAIT_ICON_SIZE);
+        g2.drawImage(icon, x + 2, y + 112, null);
+        VerticalText.drawFitted(g2, name, x, y + 111, 100, CARD_STEP - 2, Fonts.ti(18));
     }
 
     private static void drawAxisOrderRelic(PlayerAreaContext ctx, Player player, String relicID, int x, int y) {
