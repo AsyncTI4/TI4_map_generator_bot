@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Set;
 import lombok.experimental.UtilityClass;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoUnitHandler;
@@ -49,6 +50,7 @@ class TransientGameInfoUpdater {
             VaettirAbilityHandler.syncOldGrowthRootCards(game);
             KeeperCarapaceHandler.syncAttachments(game);
             for (Player player : game.getRealPlayers()) {
+                ChoirAbilityHandler.syncMorbidHarmony(player);
                 RohdhnaBreakthroughService.syncStations(game, player);
                 BrynfolkAbilityHandler.syncBlotLegendaryAbility(player, game);
                 BloomAbilityHandler.syncCoexistingAbilities(game, player);

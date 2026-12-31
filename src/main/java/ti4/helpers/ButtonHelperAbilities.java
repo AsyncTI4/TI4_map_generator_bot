@@ -22,6 +22,7 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
 import ti4.ResourceHelper;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.SarcosaUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.TnelisUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.stoneborn.StonebornUnitHandler;
@@ -2860,7 +2861,10 @@ public final class ButtonHelperAbilities {
         if (player.hasUnit("yin_mech")
                 && ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "mech", true) < 4
                 && (!ButtonHelper.isLawInPlay(game, "articles_war") || player.hasTech("resjolr"))
-                && (!game.getTileFromPlanet(planet).isScar(game) || player.hasTech("resjolr"))) {
+                && (!game.getTileFromPlanet(planet).isScar(game)
+                        || player.hasTech("resjolr")
+                        || NatauAbilityHandler.commanderIgnoresAnomaly(
+                                game, player, game.getTileFromPlanet(planet), "scar"))) {
             options.add(Buttons.green(
                             "indoctrinate_" + planet + "_mech",
                             Msg.of("faction.indoctrinate1InfantryInto1.button"),

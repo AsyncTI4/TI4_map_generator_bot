@@ -17,6 +17,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
+import ti4.helpers.adjacency.Adjacency;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -274,28 +275,33 @@ public class DreamUnitsHandler {
 
         Tile tile = game.getTileByPosition(activeSystem);
         if (tile == null
-                || (!ButtonHelper.doesPlayerHaveUnitHere(LITURGY_I_UNIT, player, tile)
-                        && !ButtonHelper.doesPlayerHaveUnitHere(LITURGY_II_UNIT, player, tile))) {
+                || (!hasLiturgy(game, player, tile, LITURGY_I_UNIT)
+                        && !hasLiturgy(game, player, tile, LITURGY_II_UNIT))) {
             return null;
         }
         return tile;
     }
 
-    private static boolean hasLiturgyII(Player player, Tile tile) {
-        return ButtonHelper.doesPlayerHaveUnitHere(LITURGY_II_UNIT, player, tile)
-                || (player.hasTech(LITURGY_II_TECH)
-                        && ButtonHelper.doesPlayerHaveUnitHere(LITURGY_I_UNIT, player, tile));
+    private static boolean hasLiturgy(Game game, Player player, Tile tile, String unit) {
+        return Adjacency.of(game, player).forEffects().withSelf().into(tile.getPosition()).stream()
+                .map(game::getTileByPosition)
+                .anyMatch(
+                        candidate -> candidate != null && ButtonHelper.doesPlayerHaveUnitHere(unit, player, candidate));
+    }
+
+    private static boolean hasLiturgyII(Game game, Player player, Tile tile) {
+        return hasLiturgy(game, player, tile, LITURGY_II_UNIT)
+                || (player.hasTech(LITURGY_II_TECH) && hasLiturgy(game, player, tile, LITURGY_I_UNIT));
     }
 
     private static List<Tile> getLiturgyDestinations(Game game, Player player, Tile activeTile) {
-        if (!hasLiturgyII(player, activeTile)) {
+        if (!hasLiturgyII(game, player, activeTile)) {
             return activeTile.isHomeSystem(game) ? List.of() : List.of(activeTile);
         }
 
         return game.getTileMap().values().stream()
                 .filter(tile -> !tile.isHomeSystem(game))
-                .filter(tile -> FoWHelper.playerHasActualShipsInSystem(player, tile))
-                .filter(tile -> !FoWHelper.otherPlayersHaveShipsInSystem(player, tile, game))
+                .filter(tile -> FoWHelper.playerHasUnitsInSystem(player, tile))
                 .filter(tile -> !DreamAbilitiesHandler.hasNexusToken(tile))
                 .toList();
     }
@@ -368,12 +374,12 @@ public class DreamUnitsHandler {
             Game game,
             Player player,
             int amount,
-            String sourcePlanet,
+            String sourcePosition,
             UnitKey unitKey) {
         if (player == null || unitKey == null) return;
         var unitModel = player.getUnitFromUnitKey(unitKey);
         if (unitModel == null || !"dream_mech".equalsIgnoreCase(unitModel.getId())) return;
-        sendRecurringMechSpendButtons(event, game, player, amount, sourcePlanet);
+        sendRecurringMechSpendButtons(event, game, player, amount, sourcePosition);
     }
 
     private static void sendRecurringMechSpendButtons(
@@ -476,8 +482,12 @@ public class DreamUnitsHandler {
     private static List<Button> getRecurringMechPlanetButtons(
             Game game, Player player, int remaining, String sourcePlanet) {
         List<Button> buttons = new ArrayList<>();
+        Tile sourceTile = game.getTileByPosition(sourcePlanet);
+        if (sourceTile == null) sourceTile = game.getTileFromPlanet(sourcePlanet);
         for (Tile tile : game.getTileMap().values()) {
-            if (!DreamAbilitiesHandler.hasNexusToken(tile)) continue;
+            if (!DreamAbilitiesHandler.hasNexusToken(tile)
+                    && !ButtonHelper.doesPlayerHaveUnitHere("dream_flagship", player, tile)) continue;
+            if (sourceTile != null && sourceTile.getPosition().equals(tile.getPosition())) continue;
             for (var planet : tile.getPlanetUnitHolders()) {
                 if (!player.getPlanets().contains(planet.getName())) {
                     continue;

@@ -279,7 +279,7 @@ copy-paste templates.
 | `fogPreset` | Fog preset applied before `fowOptions`, like choosing one in the fog settings: `standard`, `plus`, `normal` (classic fog, FoW+ off) or `beginner`. Use it when a reused fog game must not keep FoW+ or other options. |
 | `fowOptions` | Fog options switched on at apply (names as in the FoW options, e.g. `map_connections`). `fow_plus` turns on full FoW+ mode, including the options it forces. |
 | `stored` | Game stored values set at apply. Unlike script `setStored`, values may contain `:` and `,` (sector definitions do). |
-| `gameOptions` | Game options set at apply. Supported keys: `wormhole_token_merge` (`0` off, `2`-`9` = merge from that many wormhole tokens), `sc_count_for_map` (strategy cards per player, `1`-`9`), `one_way_adjacency` (`true` or `false`) `secrets_only_mode` (`true` sets up the Secrets Only mode with its victory points, hand limit and cards, as `/game weird_game_setup` does) and `lore_mode` (`true` turns lore on in a normal game; fog games always have it). Add a key in `TestBedComponentService.NUMBER_GAME_OPTIONS` or `SWITCH_GAME_OPTIONS`. |
+| `gameOptions` | Game options set at apply. Supported keys: `wormhole_token_merge` (`0` off, `2`-`9` = merge from that many wormhole tokens), `sc_count_for_map` (strategy cards per player, `1`-`9`), `one_way_adjacency` (`true` or `false`), `secrets_only_mode` (`true` sets up the Secrets Only mode with its victory points, hand limit and cards, as `/game weird_game_setup` does), `monuments_mode` (`true` applies Monuments and grants each faction its monument), and `lore_mode` (`true` turns lore on in a normal game; fog games always have it). Add a key in `TestBedComponentService.NUMBER_GAME_OPTIONS` or `SWITCH_GAME_OPTIONS`. |
 | `strategyCardSet` | Strategy card set alias applied before the start phase, e.g. `pbd30k`. Seats then need `sc` from that set when `start` is `action`. |
 | `tags` | Game tags added at apply, e.g. `megagame_sc_groups`. |
 | `lore` | Lore entries in the stored format (see [Set up any component](#set-up-any-component)); replaces the game's lore and clears the lore cache so stale lore from an earlier run cannot fire. |
@@ -336,7 +336,9 @@ Every step may also have a `label` for the report.
   `megagameGroup` (the seat's SC group letter), `fogView` (`filter=default,ghostHexes=true,overview=boxes,islands=2,labels=codes`; islands is 1–4 or `unlimited`), `fogPlayerArea` (`map=ORIGINAL,overview=NONE`), `acs` (count), `acIds`, `sos` (count), `soIds`, `pns`, `pnsInPlay`,
   `sosScored`, `posScored`, `fragments`, `breakthroughs`, `leaders`, `techs`, `exhaustedTechs`, `purgedTechs`,
   `relics`, `exhaustedRelics`, `planets`, `exhaustedPlanets`, `exhaustedPlanetAbilities`, `commodityValue`
-  (commodity value, not the commodities held);
+  (commodity value, not the commodities held),
+  `abilities`, `exhaustedAbilities`, `unitsOwned`, `unitCaps` (`dn=7`), `capturedUnits` (nombox units), `availableVotes`,
+  `unitProfiles` (effective unit id, capacity, sustain damage and Direct Hit eligibility, e.g. `dreadnought:dreadnought:capacity=1:sustain=true:directHit=true`);
   `game.` + `activeSystem`, `phase`, `round`, `activePlayer`, `speaker`, `megagameSpeakers` (`A=sol,B=xxcha`),
   `playedScs`, `acDiscard`, `agendaDiscard`,
   `laws`, `revealedPos`, `purgedPns`, `exploreDiscard`, `exploreDeck`, `relicDeck`, `soDeck` (secret objectives
@@ -349,7 +351,9 @@ Every step may also have a `label` for the report.
   (`standard`, `plus`, `normal`, `beginner` or `custom`), `sectors` (every map sector as
   `<name>:<kind>:<positions with a system>`, e.g. `rim:shape:a101 a102`; kinds `circle`, `cluster`, `shape`,
   `auto`, `board`, `fracture`);
-  `tile.<position>.` + `units` (`space:blue_dd=2`), `ccs`, `tokens`, `planets`, `activeProduction` (the active player's PRODUCTION value);
+  `tile.<position>.` + `units` (`space:blue_dd=2`), `damagedUnits` (same format), `ccs`, `tokens`, `planets`,
+  `activeProduction` (the active player's PRODUCTION value), `anomaly`, `activeGravityRift`, and
+  `activeDistances` (movement distances from this tile for the active player, as `position=distance`);
   `planet.<id>.` + `owner`, `units`, `tokens`, `influence`, `planetaryShield`; `stored:<key>`. Lists are sorted and comma-joined.
 - **Placeholders:** `{ac:<id>}`, `{so:<id>}`, `{pn:<id>}` (the acting seat's hand number), `{<seat>.faction}`,
   `{<seat>.color}`. Seat placeholders resolve first, so they can sit inside card ones: `{pn:{hacan.color}_sftt}`.

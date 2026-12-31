@@ -544,6 +544,7 @@ public class TacticalActionOutputService {
                 && !RealityFieldImpactorService.nullifies(game, tile)
                 && !DreamAbilitiesHandler.ignoresNebula(player, game, tile)
                 && !DreamAgent.playerIgnoresAnomaly(game, player, tile)
+                && !NatauAbilityHandler.commanderIgnoresAnomaly(game, player, tile, "nebula")
                 && !NatauPromissoryHandler.ignoresAnomalies(player)
                 && !NivynPromissoryHandler.ignoresAnomalies(player)
                 && !BeansMonumentHandler.playerIgnoresNatauMonumentAnomaly(game, player, tile)

@@ -22,6 +22,7 @@ import ti4.discord.interactions.buttons.handlers.faction.discordantstars.ghoti.G
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.ghoti.GhotiUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.nokar.NokarTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.crystellum.CrystellumTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.IronBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoHarvestHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirAbilityHandler;
@@ -208,6 +209,7 @@ class DeleteButtonsButtonHandler {
                 ValdyrjurLeadersHandler.offerHeroProductionOrHallow(game, player);
             }
             if (kind == DoneButtonKind.PRODUCING) {
+                CrystellumTechHandler.offerAssimilation(game, player);
                 NokarTechHandler.finish(event, game, player, tile, buttonID);
                 CommanderUnlockCheckService.checkPlayer(player, "revenantponthous");
                 RevenantLeadersHandler.offerRevPonthousCommander(game, player, tile);
@@ -242,7 +244,6 @@ class DeleteButtonsButtonHandler {
                 int cost = Helper.calculateCostOfProducedUnits(player, game, true, false);
                 cost = ThurvialiLeadersHandler.applyThurvialiHeroProductionDiscount(game, player, cost);
                 cost = IronBreakthroughHandler.applyHyperstaticRelayProductionDiscount(game, player, cost);
-                cost = MigoHarvestHandler.applyYellowHarvestProductionDiscount(game, player, cost);
                 cost = VaettirRootCardHandler.applyIndustrialRootProductionDiscount(game, player, cost);
                 cost = ValdyrjurAbilityHandler.applyLonghouseProductionDiscount(game, player, cost);
                 cost = ThirtyKRelicHooks.applyProductionDiscount(player, cost);
@@ -294,6 +295,16 @@ class DeleteButtonsButtonHandler {
                         player.getSpentThingsThisWindow().contains(WarEconomiesHandler.PRODUCTION_MARKER);
 
                 List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
+                if (player.hasAbility("harvest_yellow")
+                        && !player.getExhaustedAbilities().contains("harvest_yellow")
+                        && !player.getCurrentProducedUnits().isEmpty()
+                        && MigoHarvestHandler.hasYellowHarvestWindow(game, player)) {
+                    buttons.add(Buttons.green(
+                            player.factionButtonChecker() + "migoYellowHarvestDiscount",
+                            "Biomechanical Splicing",
+                            FactionEmojis.migo));
+                }
+                MigoHarvestHandler.clearYellowHarvestProduction(game, player);
                 if (player.hasTech("resarby")
                         && !player.getCurrentProducedUnits().isEmpty()) {
                     buttons.add(MycoharmoniesHandler.paymentButton(player));
@@ -407,7 +418,7 @@ class DeleteButtonsButtonHandler {
                         && !"arboHeroBuild".equalsIgnoreCase(buttonID)) {
                     buttons.add(RohDhnaAgent.button(player));
                 }
-                ChoirTechHandler.addTombResonancePaymentButtons(buttons, game, player, tile);
+                ChoirTechHandler.addDreadnoughtProductionButtons(buttons, game, player, tile);
                 if (player.hasLeaderUnlocked("hacanhero")
                         && !"muaatagent".equalsIgnoreCase(buttonID)
                         && !"arboHeroBuild".equalsIgnoreCase(buttonID)

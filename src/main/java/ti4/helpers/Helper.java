@@ -56,6 +56,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.crystell
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.DreamLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoHarvestHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.KaltrimTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.SarcosaBreakthroughHandler;
@@ -1738,6 +1739,7 @@ public final class Helper {
                     && !thing.contains("warmachine")
                     && !WarEconomiesHandler.PRODUCTION_MARKER.equals(thing)
                     && !MycoharmoniesHandler.DISCOUNT.equals(thing)
+                    && !MigoHarvestHandler.YELLOW_HARVEST_DISCOUNT.equals(thing)
                     && !thing.startsWith("broodpod_")
                     && !AxisPromissoryHandler.PRODUCTION_MARKER.equals(thing)
                     && !thing.contains("hydromorphicTidesOfCreation")
@@ -1908,6 +1910,10 @@ public final class Helper {
                     msg.append("> Used _Mycoharmonies_ for a 3-resource discount\n");
                     res += 3;
                 }
+                if (MigoHarvestHandler.YELLOW_HARVEST_DISCOUNT.equals(thing)) {
+                    msg.append("> Used _Biomechanical Splicing_ for a 1-resource discount\n");
+                    res += 1;
+                }
                 if (thing.startsWith("hydromorphicTidesOfCreation_")) {
                     int discount = HydromorphicCardHandler.getTidesOfCreationCostDiscount(player);
                     appendPaymentLine(msg, Msg.of("common.payment.tides").with("count", discount), lang, game);
@@ -2030,7 +2036,7 @@ public final class Helper {
             if (tombResonanceDiscount > 0) {
                 appendPaymentLine(
                         msg,
-                        Msg.of("common.payment.tombResonance")
+                        Msg.of("common.payment.lastPassage")
                                 .with("count", tombResonanceDiscount)
                                 .with("emoji", TechEmojis.CyberneticTech),
                         lang,
@@ -2878,6 +2884,7 @@ public final class Helper {
             }
         }
         if (tile.isScar(game)
+                && !NatauAbilityHandler.commanderIgnoresAnomaly(game, player, tile, "scar")
                 && !player.hasTech("resjolr")
                 && !player.hasUnlockedBreakthrough("nivynbt")
                 && !player.hasTech("tf-singularitypoint")
@@ -3163,7 +3170,6 @@ public final class Helper {
                     cost = Math.max(0, cost - neighborDiscount);
                 }
             }
-            cost = Math.max(0, cost - MigoHarvestHandler.getYellowHarvestProductionDiscount(game, player));
             cost = Math.max(0, cost - VaettirRootCardHandler.getIndustrialRootProductionDiscount(game, player));
             cost = Math.max(0, cost - ValdyrjurAbilityHandler.getLonghouseProductionDiscount(game, player));
             cost = Math.max(0, cost - ThirtyKExploreHooks.productionDiscount(game, producedUnits));

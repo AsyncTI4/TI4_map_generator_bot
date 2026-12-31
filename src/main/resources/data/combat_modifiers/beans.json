@@ -100,9 +100,9 @@
     {
         "alias": "chained_bonus",
         "type": "mods",
-        "value": "+2",
+        "value": "+1",
+        "valueScalingType": "natau_anomaly_types",
         "persistenceType": "CONDITIONAL",
-        "condition": "fracture_anomaly_combat",
         "scope": "fs",
         "forCombatAbility": "combatround",
         "related": [
@@ -179,7 +179,7 @@
         "type": "extrarolls",
         "value": "+1",
         "persistenceType": "CONDITIONAL",
-        "condition": "sepulchre_more_damaged_than_undamaged",
+        "condition": "sepulchre_more_undamaged_than_damaged",
         "scope": "fs",
         "forCombatAbility": "combatround",
         "related": [
@@ -194,7 +194,7 @@
         "type": "mods",
         "value": "+1",
         "persistenceType": "CONDITIONAL",
-        "condition": "sepulchre_more_undamaged_than_damaged",
+        "condition": "sepulchre_more_damaged_than_undamaged",
         "scope": "fs",
         "forCombatAbility": "combatround",
         "related": [

@@ -22,9 +22,6 @@ import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.NewStuffHelper;
-import ti4.i18n.Arg;
-import ti4.i18n.ModelType;
-import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.CombatRollService;
@@ -35,6 +32,8 @@ import ti4.service.unit.UnitModelValueInjectionService;
 public class MigoHarvestHandler {
     private static final String USE_YELLOW_HARVEST = "useYellowHarvest_";
     private static final String YELLOW_HARVEST_PRODUCTION = "migoYellowHarvestProduction_";
+    private static final String YELLOW_HARVEST_WINDOW = "migoYellowHarvestWindow_";
+    public static final String YELLOW_HARVEST_DISCOUNT = "migoYellowHarvestDiscount";
     private static final String SELECT_RED_HARVEST = "selectRedHarvest_";
     private static final String RESOLVE_RED_HARVEST = "resolveRedHarvest";
     private static final String RED_HARVEST_PAGE = "redHarvestPage_";
@@ -49,11 +48,17 @@ public class MigoHarvestHandler {
                 || Helper.getProductionValue(player, game, tile, false) < 1) {
             return;
         }
-        buttons.add(Buttons.green(
-                player.factionButtonChecker() + USE_YELLOW_HARVEST + tile.getPosition(),
-                Msg.of("common.useAbility.button").with("ability", Arg.model(ModelType.ABILITY, "harvest_yellow")),
-                game,
-                FactionEmojis.migo));
+        game.setStoredValue(YELLOW_HARVEST_WINDOW + player.getFaction(), tile.getPosition());
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCorrectChannel(),
+                player.getRepresentation()
+                        + ", exhaust _Biomechanical Splicing_ to increase PRODUCTION by 1? If you decline, you may use it for a 1-resource discount when paying.",
+                List.of(
+                        Buttons.green(
+                                player.factionButtonChecker() + USE_YELLOW_HARVEST + tile.getPosition(),
+                                "Increase PRODUCTION by 1",
+                                FactionEmojis.migo),
+                        Buttons.DECLINE_DELETE_BUTTONS));
     }
 
     @ButtonHandler(USE_YELLOW_HARVEST)
@@ -70,47 +75,46 @@ public class MigoHarvestHandler {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 player.getRepresentationNoPing()
-                        + " exhausted _Biomechanical Splicing_. Their total PRODUCTION is increased by 1 and their combined production cost is reduced by 1.");
-        ButtonHelper.deleteTheOneButton(event);
+                        + " exhausted _Biomechanical Splicing_ to increase their total PRODUCTION by 1.");
+        ButtonHelper.deleteMessage(event);
     }
 
     public static int getYellowHarvestProductionBonus(Game game, Player player, Tile tile) {
         return tile != null
                         && tile.getPosition()
                                 .equals(game.getStoredValue(YELLOW_HARVEST_PRODUCTION + player.getFaction()))
-                        && player.getCurrentProducedUnits().keySet().stream()
-                                .anyMatch(unit -> unit.split("_", 3).length > 1
-                                        && tile.getPosition().equals(unit.split("_", 3)[1]))
                 ? 1
                 : 0;
     }
 
-    public static int applyYellowHarvestProductionDiscount(Game game, Player player, int cost) {
-        if (getYellowHarvestProductionDiscount(game, player) > 0) {
-            game.removeStoredValue(YELLOW_HARVEST_PRODUCTION + player.getFaction());
-        }
-        return cost;
-    }
-
-    public static int getYellowHarvestProductionDiscount(Game game, Player player) {
-        String productionPosition = game.getStoredValue(YELLOW_HARVEST_PRODUCTION + player.getFaction());
-        return !productionPosition.isBlank()
-                        && player.getCurrentProducedUnits().keySet().stream()
-                                .anyMatch(unit -> unit.split("_", 3).length > 1
-                                        && productionPosition.equals(unit.split("_", 3)[1]))
-                ? 1
-                : 0;
+    @ButtonHandler("migoYellowHarvestDiscount")
+    public static void useYellowHarvestDiscount(ButtonInteractionEvent event, Game game, Player player) {
+        if (!player.hasAbility("harvest_yellow")
+                || player.getExhaustedAbilities().contains("harvest_yellow")) return;
+        player.addExhaustedAbility("harvest_yellow");
+        player.addSpentThing(YELLOW_HARVEST_DISCOUNT);
+        MessageHelper.sendMessageToChannel(
+                player.getCorrectChannel(),
+                player.getRepresentationNoPing()
+                        + " exhausted _Biomechanical Splicing_ for a 1-resource production discount.");
+        ButtonHelper.deleteTheOneButton(event);
+        MessageHelper.sendMessageToChannel(
+                event.getMessageChannel(), Helper.buildSpentThingsMessage(player, game, "res"));
     }
 
     public static void clearYellowHarvestProduction(Game game, Player player) {
         game.removeStoredValue(YELLOW_HARVEST_PRODUCTION + player.getFaction());
+        game.removeStoredValue(YELLOW_HARVEST_WINDOW + player.getFaction());
+    }
+
+    public static boolean hasYellowHarvestWindow(Game game, Player player) {
+        return !game.getStoredValue(YELLOW_HARVEST_WINDOW + player.getFaction()).isEmpty();
     }
 
     public static void offerRedHarvest(Game game, Player player, CombatRollPayload payload, MessageChannel channel) {
         if (!player.hasAbility("harvest_red")
                 || player.getExhaustedAbilities().contains("harvest_red")
                 || payload.header() == null
-                || !"space".equalsIgnoreCase(payload.header().unitHolderName())
                 || payload.total() == null
                 || payload.total().diceRolled() < 1) {
             return;
@@ -153,7 +157,7 @@ public class MigoHarvestHandler {
 
         if (selectedCandidates.contains(candidateIndex)) {
             selectedCandidates.remove(candidateIndex);
-        } else if (selectedCandidates.size() < 2) {
+        } else if (selectedCandidates.size() < 1) {
             selectedCandidates.add(candidateIndex);
         } else {
             return;
@@ -188,7 +192,7 @@ public class MigoHarvestHandler {
                 continue;
             }
             UnitModel unit = player.getPriorityUnitByAsyncID(candidates.get(index), holder);
-            if (unit == null || !unit.getIsShip()) {
+            if (unit == null) {
                 continue;
             }
             UnitModel rerollUnit = UnitModelValueInjectionService.injectValues(
@@ -248,7 +252,7 @@ public class MigoHarvestHandler {
     private static String redHarvestMessage(Game game, Player player) {
         int selected = getSelectedRedHarvestCandidates(game, player).size();
         return player.getRepresentationNoPing()
-                + ", select up to 2 ships that rolled a miss, then press Done to reroll 1 die for each selected ship with _Tachyonic Reversion_."
+                + ", select 1 unit that rolled a miss, then press Done to reroll 1 die with _Tachyonic Reversion_."
                 + (selected == 0 ? "" : " Selected: " + selected + ".");
     }
 
@@ -270,7 +274,7 @@ public class MigoHarvestHandler {
         List<Button> buttons = new ArrayList<>();
         for (int index = 0; index < candidates.size(); index++) {
             UnitModel unit = player.getPriorityUnitByAsyncID(candidates.get(index), holder);
-            if (unit == null || !unit.getIsShip()) {
+            if (unit == null) {
                 continue;
             }
             boolean selected = selectedCandidates.contains(index);
@@ -325,39 +329,6 @@ public class MigoHarvestHandler {
     }
 
     private record RedHarvestContext(String tilePosition, String unitHolderName) {}
-
-    public static void offerBlueHarvest(Game game, Player player) {
-        if (!player.hasAbility("harvest_blue") || player.getExhaustedAbilities().contains("harvest_blue")) {
-            return;
-        }
-
-        List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.green(
-                player.factionButtonChecker() + "exhaustBlueHarvest", "Use Kinetic Morphology", FactionEmojis.migo));
-        buttons.add(Buttons.red("deleteButtons", "Decline"));
-
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                player.getRepresentation()
-                        + ", you may use _Kinetic Morphology_ to apply +1 to the MOVE value of 1 ship during this tactical action.",
-                buttons);
-    }
-
-    @ButtonHandler("exhaustBlueHarvest")
-    public static void exhaustBlueHarvest(ButtonInteractionEvent event, Game game, Player player) {
-        if (!player.hasAbility("harvest_blue") || player.getExhaustedAbilities().contains("harvest_blue")) {
-            return;
-        }
-
-        player.addExhaustedAbility("harvest_blue");
-
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
-                player.getRepresentation()
-                        + " used _Kinetic Morphology_ to give 1 of their ships +1 until the end of this tactical action.");
-
-        ButtonHelper.deleteMessage(event);
-    }
 
     public static void offerGreenHarvest(Player player) {
         if (!player.hasAbility("harvest_green")

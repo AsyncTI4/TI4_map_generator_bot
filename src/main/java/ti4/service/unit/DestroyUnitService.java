@@ -20,7 +20,6 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.Dr
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.IronSalvageRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.IronUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaUnitHandler;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.valhavn.ValhavnAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.UydaiUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.valdyrjur.ValdyrjurUnitHandler;
@@ -203,7 +202,6 @@ public class DestroyUnitService {
         if (combat) {
             NokarUnitHandler.resolveSabers(event, game, units);
             AeternaTechHandler.offerThanatocyteLattice(event, game, units);
-            ValhavnAbilityHandler.offerValhollsCall(event, game, units);
 
             for (Player player : game.getRealPlayers()) {
                 Tile tile = units.getFirst().tile();
@@ -310,7 +308,6 @@ public class DestroyUnitService {
         switch (unit.unitKey().unitType()) {
             case Infantry -> {
                 capturing.addAll(CaptureUnitService.listCapturingMechPlayers(game, allUnits, unit));
-                AshenUnitHandler.resolveFlagshipBombardmentInfantryDeath(event, game, player, unit);
             }
             case Fighter -> {
                 if (player != null && player.hasUnit("crystellum_fighter3")) {
@@ -333,7 +330,7 @@ public class DestroyUnitService {
                 }
                 if (player.hasUnit("dream_mech")) {
                     DreamUnitsHandler.offerRecurringMechButtons(
-                            event, game, player, totalAmount, unit.uh().getName(), unit.unitKey());
+                            event, game, player, totalAmount, unit.tile().getPosition(), unit.unitKey());
                 }
                 if (player.hasUnit("mykomentori_mech") || player.hasTech("tf-specops")) {
                     for (int x = 0; x < totalAmount; x++) {

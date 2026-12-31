@@ -17,6 +17,7 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
+import ti4.helpers.Units.UnitType;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
@@ -35,6 +36,48 @@ public class ChoirUnitHandler {
     private static final String ELEGY_START = "choirElegyStart_";
     private static final String ELEGY_PLANET = "choirElegyPlanet_";
     private static final String RESOLVE = "resolveElegy_";
+    private static final String LAST_PASSAGE_INFANTRY = "choirLastPassageInfantry_";
+
+    public static void offerLastPassageInfantry(Game game, Player player, Tile tile, UnitKey key) {
+        if (tile == null
+                || key == null
+                || key.unitType() != UnitType.Dreadnought
+                || !player.unitBelongsToPlayer(key)
+                || !player.hasUnit("choir_dreadnought2requiem")) return;
+        List<Button> buttons = new ArrayList<>();
+        buttons.add(Buttons.green(
+                player.factionButtonChecker() + LAST_PASSAGE_INFANTRY + tile.getPosition() + "|space",
+                "Place Infantry in Space"));
+        for (String planet : player.getPlanets()) {
+            if (tile.getUnitHolders().containsKey(planet)) {
+                buttons.add(Buttons.green(
+                        player.factionButtonChecker() + LAST_PASSAGE_INFANTRY + tile.getPosition() + "|" + planet,
+                        "Place Infantry on " + planet));
+            }
+        }
+        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCorrectChannel(),
+                player.getRepresentation()
+                        + ", you may place 1 infantry with _Last Passage II_ after repairing your dreadnought.",
+                buttons);
+    }
+
+    @ButtonHandler(LAST_PASSAGE_INFANTRY)
+    public static void placeLastPassageInfantry(
+            ButtonInteractionEvent event, Game game, Player player, String buttonID) {
+        String[] values = buttonID.substring(LAST_PASSAGE_INFANTRY.length()).split("\\|", 2);
+        Tile tile = values.length == 2 ? game.getTileByPosition(values[0]) : null;
+        if (tile == null
+                || (!"space".equals(values[1])
+                        && (!player.getPlanets().contains(values[1])
+                                || !tile.getUnitHolders().containsKey(values[1])))) return;
+        AddUnitService.addUnits(event, tile, game, player.getColor(), "1 infantry " + values[1]);
+        MessageHelper.sendMessageToChannel(
+                player.getCorrectChannel(),
+                player.getRepresentationNoPing() + " placed 1 infantry with _Last Passage II_.");
+        ButtonHelper.deleteMessage(event);
+    }
 
     public static void addElegyCombatButton(List<Button> buttons, Game game, Player player, Tile tile) {
         String side = getElegySide(player);
@@ -208,7 +251,7 @@ public class ChoirUnitHandler {
                 || target == null
                 || !isOpponent(game, player, target)
                 || unit == null
-                || !unit.getIsGroundForce()
+                || unitKey.unitType() != UnitType.Infantry
                 || planet.getUnitCount(unitKey) < 1) {
             ButtonHelper.deleteMessage(event);
             return;
@@ -231,7 +274,7 @@ public class ChoirUnitHandler {
         for (Player target : getOpponents(game, player)) {
             for (UnitKey unitKey : planet.getUnitKeysForPlayer(target)) {
                 UnitModel unit = target.getUnitFromUnitKey(unitKey);
-                if (unit == null || !unit.getIsGroundForce() || planet.getUnitCount(unitKey) < 1) {
+                if (unit == null || unitKey.unitType() != UnitType.Infantry || planet.getUnitCount(unitKey) < 1) {
                     continue;
                 }
                 buttons.add(Buttons.red(

@@ -14,6 +14,7 @@ public class MigoUnitHandler {
 
     public static boolean hasNevermenSpecialty(Player player, Planet planet) {
         return player.hasUnit(NEVERMEN)
+                && !planet.isLegendary()
                 && planet.getUnitCount(Mapper.getUnitKey(NEVERMEN_ASYNC_ID, player.getColor())) >= 2;
     }
 

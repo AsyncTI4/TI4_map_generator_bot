@@ -35,9 +35,10 @@ public class DreamLeadersHandler {
             return 0;
         }
         return game.getTileMap().values().stream()
-                .filter(tile -> DreamAbilitiesHandler.hasNexusTokenOrDreamFlagship(game, tile))
-                .mapToInt(tile -> tile.getPlanetUnitHolders().size())
-                .sum();
+                        .filter(tile -> DreamAbilitiesHandler.hasNexusTokenOrDreamFlagship(game, tile))
+                        .mapToInt(tile -> tile.getPlanetUnitHolders().size())
+                        .sum()
+                * 2;
     }
 
     // Xal'thuun, the Dreaming Throne agent

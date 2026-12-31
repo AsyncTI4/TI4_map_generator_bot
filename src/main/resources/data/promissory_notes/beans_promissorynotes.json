@@ -6,7 +6,7 @@
         "color": "",
         "playArea": true,
         "source": "beans",
-        "text": "When you gain this card, place it face up in your play area. While this card is in your play area, your ships' movement is not affected by nebulae. If you activate a system that contains 1 or more of the Dreaming Throne player's units, return this card to the Dreaming Throne player."
+        "text": "When you receive this card, if you are not the Dreaming Throne player, place it face up in your play area. While this card is in your play area, your ships' movement is not affected by nebulae. If you activate a system that contains 1 or more of the Dreaming Throne player's units, return this card to the Dreaming Throne player."
     },
     {
         "alias": "bepncryst",
@@ -103,7 +103,7 @@
         "color": "",
         "playArea": true,
         "playImmediately": false,
-        "text": "ACTION:\n\nPlace this card face up in your play area. You and another player may agree to place 1 infantry from each of your reinforcements into coexistence on a non-home planet the other player controls that contains their ground forces.\n\nAt the start of the status phase, return this card to the J'nahfa player.",
+        "text": "ACTION:\n\nPlace this card face up in your play area. When you do, you and another player may agree to place 1 infantry from each of your reinforcements into coexistence on a non-home planet the other player controls that contains their ground forces.\n\nAt the start of the status phase, return this card to the J'nahfa player.",
         "source": "beans"
     },
     {

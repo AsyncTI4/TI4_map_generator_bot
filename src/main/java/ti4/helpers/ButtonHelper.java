@@ -64,7 +64,9 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.Ch
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoPromissoryHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauLeadersHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.valhavn.ValhavnAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.valhavn.ValhavnUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.KaltrimTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.SarcosaBreakthroughHandler;
@@ -102,7 +104,6 @@ import ti4.discord.interactions.buttons.handlers.planet.IxthLegendaryButtonHandl
 import ti4.discord.interactions.buttons.handlers.planet.TheodisiLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.relics.theodisi.BlueReverieRelicHandler;
 import ti4.discord.interactions.buttons.handlers.relics.theodisi.LostLegaciesRelicHandler;
-import ti4.discord.interactions.buttons.handlers.unit.monuments.BeansMonumentHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TwilightsFallMonumentsButtonHandler;
@@ -339,7 +340,6 @@ public class ButtonHelper {
     }
 
     public static void resolveInfantryRemoval(Player player, int totalAmount, Tile tile) {
-
         if (player.hasUnit("tf-yinclone")) {
             sendToCorrectChannel(
                     player,
@@ -397,6 +397,10 @@ public class ButtonHelper {
 
     public static void resolveInfantryDestroy(Player player, int totalAmount, Tile tile) {
         resolveInfantryRemoval(player, totalAmount, tile);
+        if (totalAmount > 0 && player.hasUnit("valhavn_infantry3")) {
+            ValhavnAbilityHandler.offerValhollsCall(player, totalAmount);
+            return;
+        }
         if (totalAmount <= 0
                 || (!player.hasInf2Tech()
                         && !player.hasUnit("mahact_infantry")
@@ -431,9 +435,6 @@ public class ButtonHelper {
         }
 
         int reviveTarget = (player.hasTech("so2") || player.hasTech("tf-specops")) ? 5 : 6;
-        if (player.getGame().playerHasLeaderUnlockedOrAlliance(player, "valhavncommander")) {
-            reviveTarget -= getNumberOfUnitsOnTheBoard(player.getGame(), player, "pds", false);
-        }
         reviveTarget = Math.max(1, reviveTarget);
 
         if (totalAmount == 1) {
@@ -679,7 +680,6 @@ public class ButtonHelper {
         Tile tile = game.getTileFromPlanet(planet);
         UnitHolder planetHolder = game.getUnitHolderFromPlanet(planet);
         if (player.hasTech("dsqhetinf")
-                && !BeansMonumentHandler.isValhavnMonumentPlanet(game, player, planet)
                 && (planetHolder == null || planetHolder.getUnitCount(UnitType.Spacedock, player) == 0)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
@@ -760,7 +760,6 @@ public class ButtonHelper {
                 }
             }
         }
-        addValhavnMonumentInfantryRevivalButtons(buttons, game, player, infCount);
         if (player.ownsUnit("cymiae_infantry2") || player.ownsUnit("tf-yinclone")) {
             buttons = new ArrayList<>();
             for (String planet : player.getPlanets()) {
@@ -772,7 +771,6 @@ public class ButtonHelper {
                             lang));
                 }
             }
-            addValhavnMonumentInfantryRevivalButtons(buttons, game, player, 1);
         }
         if (player.hasTech("dsqhetinf")) {
             buttons = new ArrayList<>();
@@ -794,45 +792,12 @@ public class ButtonHelper {
                     }
                 }
             }
-            addValhavnMonumentInfantryRevivalButtons(buttons, game, player, infCount);
         }
         return buttons;
     }
 
     private static Msg placeRevivedLabel(int count, String planetName) {
         return Msg.of("common.infantry.placeOn.button").with("count", count).with("planet", planetName);
-    }
-
-    private static void addValhavnMonumentInfantryRevivalButtons(
-            List<Button> buttons, Game game, Player player, int infantryCount) {
-        Tile monumentTile = MonumentsService.getMonumentTile(game, player, "valhavn_monument");
-        if (monumentTile == null) {
-            return;
-        }
-        for (Planet planet : monumentTile.getPlanetUnitHolders()) {
-            if (!BeansMonumentHandler.isValhavnMonumentPlanet(game, player, planet.getName())) {
-                continue;
-            }
-            String prefix = player.factionButtonChecker() + "statusInfRevival_" + planet.getName() + "_";
-            if (buttons.stream().anyMatch(button -> button.getCustomId().startsWith(prefix))) {
-                continue;
-            }
-            String planetLabel = Helper.getPlanetRepresentation(planet.getName(), game);
-            buttons.add(Buttons.green(
-                    prefix + "1",
-                    Msg.of("common.infantry.placeOn.button")
-                            .with("count", 1)
-                            .with("planet", planetLabel)
-                            .build(game)));
-            if (infantryCount > 1) {
-                buttons.add(Buttons.green(
-                        prefix + infantryCount,
-                        Msg.of("common.infantry.placeOn.button")
-                                .with("count", infantryCount)
-                                .with("planet", planetLabel)
-                                .build(game)));
-            }
-        }
     }
 
     public static List<Button> getExhaustButtonsWithTG(Game game, Player player) {
@@ -3591,7 +3556,9 @@ public class ButtonHelper {
                     Lang.of(game)));
             if (getNumberOfUnitsOnTheBoard(game, player, "mech") < 4
                     && player.hasUnit("titans_mech")
-                    && (!tile.isScar(game) || player.hasTech("resjolr"))
+                    && (!tile.isScar(game)
+                            || player.hasTech("resjolr")
+                            || NatauAbilityHandler.commanderIgnoresAnomaly(game, player, tile, "scar"))
                     && (!isLawInPlay(game, "articles_war") || player.hasTech("resjolr"))) {
                 planetsWithSleepers.add(Buttons.green(
                         factionChecker + "replaceSleeperWith_mech_" + planet,
@@ -4992,12 +4959,6 @@ public class ButtonHelper {
                 UnitModel unit = entry.getKey();
                 if ("space".equalsIgnoreCase(capChecker.getName())) {
                     capacity += unit.getCapacityValue() * entry.getValue();
-                    if (game.playerHasLeaderUnlockedOrAlliance(player, "choircommander")
-                            && unit.getIsShip()
-                            && unit.getCapacityValue() > 0) {
-                        UnitKey unitKey = Units.getUnitKey(unit.getUnitType(), player.getColorID());
-                        capacity += Math.max(0, entry.getValue() - capChecker.getDamagedUnitCount(unitKey));
-                    }
                     capacity += TwilightsFallMonumentsButtonHandler.getBlueTfMonumentCapacity(
                                     game, player, unit.getUnitType(), unit.getCapacityValue())
                             * entry.getValue();
@@ -5069,12 +5030,6 @@ public class ButtonHelper {
                         UnitModel unit = entry.getKey();
                         if ("space".equalsIgnoreCase(capChecker.getName())) {
                             capacity += unit.getCapacityValue() * entry.getValue();
-                            if (game.playerHasLeaderUnlockedOrAlliance(p2, "choircommander")
-                                    && unit.getIsShip()
-                                    && unit.getCapacityValue() > 0) {
-                                UnitKey unitKey = Units.getUnitKey(unit.getUnitType(), p2.getColorID());
-                                capacity += Math.max(0, entry.getValue() - capChecker.getDamagedUnitCount(unitKey));
-                            }
                         }
                         if ("spacedock".equalsIgnoreCase(unit.getBaseType())
                                 && !"space".equalsIgnoreCase(capChecker.getName())) {
@@ -7489,6 +7444,7 @@ public class ButtonHelper {
         Tile tile = game.getTileByPosition(pos);
 
         if (tile.isScar(game)
+                && !NatauAbilityHandler.commanderIgnoresAnomaly(game, player, tile, "scar")
                 && !player.hasUnlockedBreakthrough("nivynbt")
                 && !player.hasTech("tf-singularitypoint")
                 && !player.hasTech("dsxinystar")) {
@@ -9341,6 +9297,8 @@ public class ButtonHelper {
 
         if (game.getTileByPosition(tilePos) != null
                 && game.getTileByPosition(tilePos).isScar(game)
+                && !NatauAbilityHandler.commanderIgnoresAnomaly(
+                        game, targetPlayer, game.getTileByPosition(tilePos), "scar")
                 && !targetPlayer.hasTech("dsxinystar")) {
             return playersWithPds2;
         }

@@ -5,7 +5,7 @@
         "thedeep"
     ],
     "resources": 3,
-    "influence": 1,
+    "influence": 2,
     "planetTypes": [
         "FAKE",
         "FACTION"

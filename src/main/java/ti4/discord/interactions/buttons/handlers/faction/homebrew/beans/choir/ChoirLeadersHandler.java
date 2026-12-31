@@ -165,6 +165,7 @@ public class ChoirLeadersHandler {
         }
 
         holder.removeDamagedUnit(unitKey, 1);
+        ChoirUnitHandler.offerLastPassageInfantry(game, target, tile, unitKey);
         MessageHelper.sendMessageToChannel(
                 target.getCorrectChannel(),
                 choirPlayer.getRepresentationNoPing() + " repaired 1 " + unit.getName()

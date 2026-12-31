@@ -53,7 +53,7 @@
         "commodities": 3,
         "factionTech": [
             "becrystrd",
-            "becrysta"
+            "becrystg"
         ],
         "startingTech": [
             "amd",
@@ -276,7 +276,7 @@
         "alias": "natau",
         "factionName": "The Natau Priesthood",
         "homeSystem": "be7",
-        "startingFleet": "1 cv, 2 cr, 3 ff, 1 inf decay, 1 inf demise, 1 inf disorder, sd disorder",
+        "startingFleet": "1 cv, 1 dn, 1 dd, 3 ff, 1 inf decay, 1 inf demise, 1 inf disorder, sd disorder",
         "commodities": 3,
         "factionTech": [
             "benataudm",
@@ -296,7 +296,8 @@
         ],
         "abilities": [
             "sacred_passage",
-            "amaluuns_wrath"
+            "amaluuns_wrath",
+            "sacrilege"
         ],
         "leaders": [
             "natauagent",
@@ -326,10 +327,10 @@
         "alias": "valhavn",
         "factionName": "The Valhavn Star-Reavers",
         "homeSystem": "be8",
-        "startingFleet": "1 cv, 1 dd, 2 ff, 2 inf valhavn, 2 inf vigrid, 1 sd valhavn, 1 pds vigrid, 1 pds valhavn",
+        "startingFleet": "1 cv, 1 dn, 2 ff, 2 inf valhavn, 2 inf vigrid, 1 sd valhavn, 1 pds vigrid, 1 pds valhavn",
         "commodities": 3,
         "factionTech": [
-            "bevalhavng",
+            "bevalhavnr",
             "bevalhavnpd"
         ],
         "startingTechOptions": [
@@ -342,7 +343,6 @@
             "vigrid"
         ],
         "abilities": [
-            "valholls_call",
             "reave",
             "bloodlust"
         ],
@@ -374,7 +374,7 @@
         "alias": "migo",
         "factionName": "Mi-Go Yth",
         "homeSystem": "be9",
-        "startingFleet": "2 cv, 1 dd, 2 ff, 4 inf yuggoth, 1 sd yuggoth",
+        "startingFleet": "1 cv, 1 dd, 1 cr, 2 ff, 4 inf yuggoth, 1 sd yuggoth",
         "commodities": 3,
         "factionTech": [
             "bemigob",
@@ -511,16 +511,12 @@
         "startingFleet": "1 cv, 1 dn, 2 ff, 1 inf o, 1 inf v, 1 inf c, 1 sd o",
         "commodities": 3,
         "factionTech": [
-            "bechoiry",
+            "bechoirdn",
             "bechoirr"
         ],
-        "startingTechOptions": [
-            "ps",
-            "aida",
-            "md",
-            "sar"
+        "startingTech": [
+            "sr"
         ],
-        "startingTechAmount": 1,
         "homePlanets": [
             "ossyra",
             "vigil",
@@ -529,7 +525,7 @@
         "abilities": [
             "deaths_refrain",
             "morbid_harmony",
-            "hallowed_notes"
+            "procession"
         ],
         "leaders": [
             "choiragent",
@@ -544,7 +540,7 @@
             "destroyer",
             "cruiser",
             "carrier",
-            "dreadnought",
+            "choir_dreadnought",
             "choir_flagship",
             "infantry",
             "choir_mech",

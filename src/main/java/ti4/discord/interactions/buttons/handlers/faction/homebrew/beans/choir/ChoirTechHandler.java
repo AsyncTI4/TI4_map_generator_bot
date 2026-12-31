@@ -13,68 +13,72 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.helpers.NewStuffHelper;
+import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
+import ti4.helpers.Units.UnitState;
+import ti4.helpers.Units.UnitType;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
-import ti4.service.combat.CombatRollService;
 import ti4.service.combat.StartCombatService;
 import ti4.service.emoji.TechEmojis;
 
 @UtilityClass
 public class ChoirTechHandler {
-    private static final String TOMB_LAMENT = "bechoirylament";
-    private static final String TOMB_REQUIEM = "bechoiryrequiem";
     private static final String ECHO_LAMENT = "bechoirrlament";
     private static final String ECHO_REQUIEM = "bechoirrrequiem";
     private static final String TOMB_DISCOUNT = "choirTombResonanceDiscount_";
-    private static final String TOMB_TARGET = "choirTombTarget_";
     private static final String ECHO_START = "choirEchoStart_";
     private static final String ECHO_TARGET = "choirEchoTarget_";
+    private static final String ECHO_HIT = "choirEchoHit_";
+    private static final String DREAD_PRODUCTION = "choirDreadProduction_";
 
-    public static void addTombResonancePaymentButtons(List<Button> buttons, Game game, Player player, Tile tile) {
-        if (buttons == null || game == null || player == null || tile == null || getTombSide(player) == null) {
+    public static void addDreadnoughtProductionButtons(List<Button> buttons, Game game, Player player, Tile tile) {
+        if (tile == null
+                || !(player.hasUnit("choir_dreadnought")
+                        || player.hasUnit("choir_dreadnought2lament")
+                        || player.hasUnit("choir_dreadnought2requiem")
+                        || player.hasUnit("choir_dreadnought2"))) {
             return;
         }
+        int count = player.getCurrentProducedUnits().entrySet().stream()
+                .filter(entry -> "dn".equals(entry.getKey().split("_")[0]))
+                .mapToInt(java.util.Map.Entry::getValue)
+                .sum();
         game.removeStoredValue(getTombDiscountKey(player));
-        String side = getTombSide(player);
-        buttons.addAll(getTombTargets(game, player, tile, side));
+        for (int i = 0; i < count; i++) {
+            buttons.add(Buttons.gray(
+                    player.factionButtonChecker() + DREAD_PRODUCTION + tile.getPosition() + "|" + i,
+                    "Damage Produced Dreadnought to Reduce Cost"));
+        }
     }
 
-    @ButtonHandler(TOMB_TARGET)
-    public static void resolveTombResonanceTarget(
+    @ButtonHandler(DREAD_PRODUCTION)
+    public static void damageProducedDreadnought(
             ButtonInteractionEvent event, Game game, Player player, String buttonID) {
-        String[] payload = buttonID.substring(TOMB_TARGET.length()).split("\\|", 4);
-        Tile tile = payload.length == 4 ? game.getTileByPosition(payload[0]) : null;
-        UnitHolder holder = tile == null ? null : tile.getSpaceUnitHolder();
-        UnitKey unitKey = payload.length == 4 ? getUnitKey(holder, payload[1], payload[2]) : null;
-        UnitModel unit = unitKey == null ? null : game.getUnitFromUnitKey(unitKey);
-        String side = payload.length == 4 ? payload[3] : null;
-        boolean requiem = TOMB_REQUIEM.equals(side);
-        if (tile == null
-                || holder == null
-                || unitKey == null
-                || unit == null
-                || !unit.getIsShip()
+        String[] values = buttonID.substring(DREAD_PRODUCTION.length()).split("\\|", 2);
+        Tile tile = game.getTileByPosition(values[0]);
+        if (tile == null) return;
+        UnitHolder holder = tile.getSpaceUnitHolder();
+        UnitKey key = holder.getUnitKeys().stream()
+                .filter(player::unitBelongsToPlayer)
+                .filter(unit -> unit.unitType() == UnitType.Dreadnought)
+                .filter(unit -> availableUndamagedShips(holder, unit) > 0)
+                .findFirst()
+                .orElse(null);
+        if (key == null
                 || game.getStoredValue("producedUnitCostFor" + player.getFaction())
-                        .isBlank()
-                || !isTombSide(side)
-                || !side.equals(getTombSide(player))) {
-            ButtonHelper.deleteTheOneButton(event);
-            return;
-        }
-        if (requiem ? holder.getDamagedUnitCount(unitKey) < 1 : availableUndamagedShips(holder, unitKey) < 1) {
-            ButtonHelper.deleteTheOneButton(event);
-            return;
-        }
-
-        if (requiem) {
-            holder.removeDamagedUnit(unitKey, 1);
-        } else {
-            holder.addDamagedUnit(unitKey, 1);
-        }
+                        .isBlank()) return;
+        holder.addDamagedUnit(key, 1);
         reduceProductionPaymentCost(game, player);
+        if (!player.hasUnit("choir_dreadnought")) reduceProductionPaymentCost(game, player);
+        MessageHelper.sendMessageToChannel(
+                player.getCorrectChannel(),
+                player.getRepresentationNoPing()
+                        + " damaged a produced dreadnought to reduce its cost with _Last Passage_.");
         ButtonHelper.deleteTheOneButton(event);
     }
 
@@ -84,7 +88,7 @@ public class ChoirTechHandler {
             return;
         }
         String side = getEchoSide(player);
-        if (side == null || !player.hasTechReady(side)) {
+        if (side == null) {
             return;
         }
         buttons.add(Buttons.red(
@@ -104,7 +108,6 @@ public class ChoirTechHandler {
         if (tile == null
                 || opponent == null
                 || side == null
-                || !player.hasTechReady(side)
                 || opponent != getCombatOpponent(game, player, combat, tile)) {
             ButtonHelper.deleteTheOneButton(event);
             return;
@@ -117,15 +120,13 @@ public class ChoirTechHandler {
             ButtonHelper.deleteTheOneButton(event);
             return;
         }
-        player.exhaustTech(side);
         buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
                 player.getRepresentationNoPing()
-                        + " exhausted _Oblivion's Echo_. Choose a ship to "
+                        + " used _Oblivion's Echo_. Choose a ship to "
                         + (ECHO_REQUIEM.equals(side) ? "repair." : "damage."),
                 buttons);
-        ButtonHelper.deleteTheOneButton(event);
     }
 
     @ButtonHandler(ECHO_TARGET)
@@ -154,7 +155,11 @@ public class ChoirTechHandler {
         }
 
         UnitModel targetModel = getUnitModel(game, target);
-        if (!isShip(targetModel, target) || (!requiem && !unitBelongsToPlayer(opponent, target))) {
+        if (!isShip(targetModel, target)
+                || (!requiem
+                        && (!unitBelongsToPlayer(opponent, target)
+                                || targetModel == null
+                                || !targetModel.getSustainDamage()))) {
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -164,11 +169,22 @@ public class ChoirTechHandler {
                 return;
             }
             holder.removeDamagedUnit(target, 1);
+            ChoirUnitHandler.offerLastPassageInfantry(game, player, tile, target);
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
                     player.getRepresentationNoPing() + " repaired 1 " + getUnitName(targetModel, target)
                             + " with _Oblivion's Echo_ and produced 1 hit.");
-            CombatRollService.sendSpaceAssignHitsButtons(event, game, opponent, tile, 1);
+            List<Button> buttons = getEchoHitTargets(player, opponent, tile);
+            if (!buttons.isEmpty()) {
+                NewStuffHelper.sendPaginated(
+                        event.getMessageChannel(),
+                        player.getRepresentationNoPing()
+                                + ", choose an opposing ship to assign the hit from _Oblivion's Echo_:",
+                        buttons,
+                        List.of(),
+                        player.factionButtonChecker() + ECHO_HIT + tile.getPosition() + "|"
+                                + FoWHelper.factionOrColorForButtonId(opponent) + "|");
+            }
         } else {
             if (availableUndamagedShips(holder, target) < 1) {
                 ButtonHelper.deleteMessage(event);
@@ -183,28 +199,63 @@ public class ChoirTechHandler {
         ButtonHelper.deleteMessage(event);
     }
 
-    private static List<Button> getTombTargets(Game game, Player player, Tile tile, String side) {
-        if (side == null || tile == null) {
-            return List.of();
-        }
-        boolean requiem = TOMB_REQUIEM.equals(side);
+    private static List<Button> getEchoHitTargets(Player player, Player opponent, Tile tile) {
         List<Button> buttons = new ArrayList<>();
-        UnitHolder holder = tile.getSpaceUnitHolder();
-        for (UnitKey unitKey : holder.getUnitKeys()) {
-            UnitModel unit = game.getUnitFromUnitKey(unitKey);
-            if (unit == null || !unit.getIsShip() || !unit.getSustainDamage()) {
-                continue;
+        UnitHolder space = tile.getSpaceUnitHolder();
+        for (UnitKey key : space.getUnitKeys()) {
+            if (!opponent.unitBelongsToPlayer(key)) continue;
+            UnitModel unit = opponent.getUnitFromUnitKey(key);
+            if (unit == null || !unit.getIsShip()) continue;
+            for (UnitState state : UnitState.values()) {
+                if (space.getUnitCountForState(key, state) < 1) continue;
+                buttons.add(Buttons.red(
+                        player.factionButtonChecker() + ECHO_HIT + tile.getPosition() + "|"
+                                + FoWHelper.factionOrColorForButtonId(opponent) + "|" + key.asyncID() + "|"
+                                + state.name(),
+                        "Assign Hit to " + unit.getName() + (state == UnitState.none ? "" : " (" + state.name() + ")"),
+                        unit.getUnitEmoji()));
             }
-            if (requiem ? holder.getDamagedUnitCount(unitKey) < 1 : availableUndamagedShips(holder, unitKey) < 1) {
-                continue;
-            }
-            buttons.add(Buttons.green(
-                    player.factionButtonChecker() + TOMB_TARGET + tile.getPosition() + "|" + unitKey.asyncID() + "|"
-                            + unitKey.colorID() + "|" + side,
-                    (requiem ? "Repair " : "Damage ") + unit.getName(),
-                    TechEmojis.CyberneticTech));
         }
         return buttons;
+    }
+
+    @ButtonHandler(ECHO_HIT)
+    public static void assignEchoHit(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
+        String[] values = buttonID.substring(ECHO_HIT.length()).split("\\|", 4);
+        Tile tile = values.length > 0 ? game.getTileByPosition(values[0]) : null;
+        Player opponent = values.length > 1 ? game.getPlayerFromColorOrFaction(values[1]) : null;
+        if (tile == null || opponent == null) return;
+        String message = player.getRepresentationNoPing()
+                + ", choose an opposing ship to assign the hit from _Oblivion's Echo_:";
+        if (NewStuffHelper.turnPage(
+                event,
+                buttonID,
+                message,
+                () -> getEchoHitTargets(player, opponent, tile),
+                List.of(),
+                player.factionButtonChecker() + ECHO_HIT + tile.getPosition() + "|"
+                        + FoWHelper.factionOrColorForButtonId(opponent) + "|")) return;
+        if (values.length != 4
+                || opponent != getCombatOpponent(game, player, StartCombatService.getCurrentCombat(game), tile)) return;
+        UnitState state = Units.findUnitState(values[3]);
+        UnitKey key = Units.getUnitKey(values[2], opponent.getColorID());
+        UnitHolder space = tile.getSpaceUnitHolder();
+        UnitModel unit = key == null ? null : opponent.getUnitFromUnitKey(key);
+        if (state == null || unit == null || !unit.getIsShip() || space.getUnitCountForState(key, state) < 1) return;
+        List<Button> buttons = new ArrayList<>();
+        Button destroy = ButtonHelper.buildAssignHitButton(opponent, tile, space, state, key, 1, false);
+        buttons.add(destroy.withCustomId(destroy.getCustomId() + "deleteThisMessage"));
+        if (!state.isDamaged() && ButtonHelper.unitCanSustainDamage(game, opponent, tile, unit)) {
+            Button sustain = ButtonHelper.buildAssignHitButton(opponent, tile, space, state, key, 1, true);
+            buttons.add(sustain.withCustomId(sustain.getCustomId() + "deleteThisMessage"));
+        }
+        buttons.add(Buttons.cancelTheHit(Lang.of(opponent)));
+        String targetMessage = opponent.getRepresentationNoPing()
+                + ", 1 hit from _Oblivion's Echo_ was assigned to your " + unit.getName() + ".";
+        String actorMessage = game.isFowMode() ? "A hit from _Oblivion's Echo_ was assigned." : targetMessage;
+        FoWHelper.sendButtonsToAffected(
+                game, event.getMessageChannel(), opponent, actorMessage, targetMessage, buttons);
+        ButtonHelper.deleteMessage(event);
     }
 
     private static List<Button> getEchoTargets(Game game, Player player, Player opponent, Tile tile, String side) {
@@ -222,6 +273,8 @@ public class ChoirTechHandler {
                             && holder.getDamagedUnitCount(unitKey) > 0
                     : unitBelongsToPlayer(opponent, unitKey)
                             && isShip(unit, unitKey)
+                            && unit != null
+                            && unit.getSustainDamage()
                             && availableUndamagedShips(holder, unitKey) > 0;
             if (!eligible) {
                 continue;
@@ -275,7 +328,6 @@ public class ChoirTechHandler {
     private static Player getCombatOpponent(
             Game game, Player player, StartCombatService.CurrentCombat combat, Tile tile) {
         if (combat == null
-                || !tile.getPosition().equals(game.getCurrentActiveSystem())
                 || !tile.getPosition().equals(combat.tilePosition())
                 || !combat.factions().contains(player.getFaction())) {
             return null;
@@ -327,16 +379,8 @@ public class ChoirTechHandler {
         game.removeStoredValue(getTombDiscountKey(player));
     }
 
-    private static String getTombSide(Player player) {
-        return player.hasTech(TOMB_LAMENT) ? TOMB_LAMENT : player.hasTech(TOMB_REQUIEM) ? TOMB_REQUIEM : null;
-    }
-
     private static String getEchoSide(Player player) {
         return player.hasTech(ECHO_LAMENT) ? ECHO_LAMENT : player.hasTech(ECHO_REQUIEM) ? ECHO_REQUIEM : null;
-    }
-
-    private static boolean isTombSide(String side) {
-        return TOMB_LAMENT.equals(side) || TOMB_REQUIEM.equals(side);
     }
 
     private static boolean isEchoSide(String side) {

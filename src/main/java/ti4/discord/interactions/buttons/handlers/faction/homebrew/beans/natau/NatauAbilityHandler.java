@@ -1,5 +1,6 @@
 package ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import lombok.experimental.UtilityClass;
@@ -15,6 +16,8 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Units.UnitKey;
+import ti4.helpers.Units.UnitType;
+import ti4.helpers.adjacency.Adjacency;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.CombatRollService;
@@ -23,6 +26,84 @@ import ti4.service.emoji.FactionEmojis;
 @UtilityClass
 public class NatauAbilityHandler {
     private static final String AMALUUNS_WRATH = "natauAmaluunsWrath_";
+    private static final String COMMANDER_ANOMALY = "natauCommanderAnomaly_";
+
+    public static boolean isSacrilegeAnomaly(Game game, Tile tile) {
+        return game != null
+                && tile != null
+                && !tile.isHomeSystem(game)
+                && game.getRealPlayersNNeutral().stream()
+                        .filter(player -> player.hasAbility("sacrilege"))
+                        .anyMatch(player -> tile.getUnitHolders().values().stream()
+                                .anyMatch(holder -> holder.getUnitCount(UnitType.Spacedock, player) > 0));
+    }
+
+    public static int countAnomalyTypes(Game game, Player player, Tile tile) {
+        if (tile == null) return 0;
+        var tiles = Adjacency.of(game, player).forEffects().withSelf().from(tile.getPosition()).stream()
+                .map(game::getTileByPosition)
+                .filter(java.util.Objects::nonNull)
+                .toList();
+        int count = 0;
+        if (tiles.stream().anyMatch(Tile::isAsteroidField)) count++;
+        if (tiles.stream().anyMatch(t -> t.isNebula(game))) count++;
+        if (tiles.stream().anyMatch(t -> t.isSupernova(game, player))) count++;
+        if (tiles.stream().anyMatch(t -> t.isGravityRift(game, player))) count++;
+        if (tiles.stream().anyMatch(t -> t.isScar(game))) count++;
+        return count;
+    }
+
+    public static void offerCommanderAnomaly(Game game, Player player) {
+        if (!game.playerHasLeaderUnlockedOrAlliance(player, "nataucommander")) return;
+        List<Button> choices = new ArrayList<>(List.of(
+                Buttons.green(player.factionButtonChecker() + COMMANDER_ANOMALY + "asteroid", "Asteroid Fields"),
+                Buttons.green(player.factionButtonChecker() + COMMANDER_ANOMALY + "nebula", "Nebulae"),
+                Buttons.green(player.factionButtonChecker() + COMMANDER_ANOMALY + "supernova", "Supernovae"),
+                Buttons.green(player.factionButtonChecker() + COMMANDER_ANOMALY + "rift", "Gravity Rifts"),
+                Buttons.green(player.factionButtonChecker() + COMMANDER_ANOMALY + "scar", "Entropic Scars")));
+        choices.add(Buttons.DECLINE_DELETE_BUTTONS);
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCorrectChannel(),
+                player.getRepresentation() + ", you may choose an anomaly type to ignore during this tactical action.",
+                choices);
+    }
+
+    @ButtonHandler(COMMANDER_ANOMALY)
+    public static void selectCommanderAnomaly(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
+        String choice = buttonID.substring(COMMANDER_ANOMALY.length());
+        String type = choice.contains("|") ? choice.substring(choice.indexOf('|') + 1) : choice;
+        String label = switch (type) {
+            case "asteroid" -> "asteroid fields";
+            case "nebula" -> "nebulae";
+            case "supernova" -> "supernovae";
+            case "rift" -> "gravity rifts";
+            case "scar" -> "entropic scars";
+            default -> null;
+        };
+        if (label == null || !game.playerHasLeaderUnlockedOrAlliance(player, "nataucommander")) return;
+        game.setStoredValue(COMMANDER_ANOMALY + player.getFaction(), type);
+        ButtonHelper.deleteMessage(event);
+        MessageHelper.sendMessageToChannel(
+                player.getCorrectChannel(),
+                player.getRepresentationNoPing()
+                        + " may ignore the effects of " + label
+                        + " during this tactical action using _Kaethos_.");
+    }
+
+    public static boolean commanderIgnoresAnomaly(Game game, Player player, Tile tile, String type) {
+        return game != null
+                && player != null
+                && tile != null
+                && game.getActivePlayer() == player
+                && game.playerHasLeaderUnlockedOrAlliance(player, "nataucommander")
+                && (type.equals(game.getStoredValue(COMMANDER_ANOMALY + player.getFaction()))
+                        || (tile.getPosition() + "|" + type)
+                                .equals(game.getStoredValue(COMMANDER_ANOMALY + player.getFaction())));
+    }
+
+    public static void clearCommanderAnomaly(Game game, Player player) {
+        game.removeStoredValue(COMMANDER_ANOMALY + player.getFaction());
+    }
 
     public static void addAmaluunsWrathCombatButton(
             List<Button> buttons, Player player, Player opponent, Tile tile, String combatType, String unitHolderName) {

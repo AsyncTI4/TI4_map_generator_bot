@@ -15,6 +15,7 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.NewStuffHelper;
 import ti4.helpers.Units.UnitKey;
+import ti4.helpers.Units.UnitType;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
@@ -44,7 +45,7 @@ public class ChoirAbilityHandler {
                     }
 
                     UnitModel unit = player.getUnitFromUnitKey(unitKey);
-                    if (unit == null || !unit.getSustainDamage()) {
+                    if (unit == null || unitKey.unitType() != UnitType.Dreadnought) {
                         continue;
                     }
 
@@ -69,7 +70,7 @@ public class ChoirAbilityHandler {
         for (UnitHolder unitHolder : tile.getUnitHolders().values()) {
             for (UnitKey unitKey : unitHolder.getUnitKeys()) {
                 UnitModel unitModel = game.getUnitFromUnitKey(unitKey);
-                if (unitModel == null || !unitModel.isNonFighterShip()) {
+                if (unitModel == null || unitKey.unitType() != UnitType.Dreadnought) {
                     continue;
                 }
 
@@ -93,7 +94,7 @@ public class ChoirAbilityHandler {
         for (UnitHolder unitHolder : tile.getUnitHolders().values()) {
             for (UnitKey unitKey : unitHolder.getUnitKeys()) {
                 UnitModel unitModel = game.getUnitFromUnitKey(unitKey);
-                if (unitModel == null || !unitModel.isNonFighterShip()) {
+                if (unitModel == null || unitKey.unitType() != UnitType.Dreadnought) {
                     continue;
                 }
 
@@ -103,7 +104,7 @@ public class ChoirAbilityHandler {
             }
         }
 
-        return undamaged > damaged;
+        return damaged <= undamaged;
     }
 
     public static void syncMorbidHarmony(Player player) {
@@ -115,9 +116,9 @@ public class ChoirAbilityHandler {
         List<String> flippedComponents = new ArrayList<>();
         List<MessageEmbed> flippedComponentEmbeds = new ArrayList<>();
 
-        if (syncMorbidHarmonyTech(player, "bechoiry", "bechoirylament", "bechoiryrequiem", requiem)) {
-            flippedComponents.add("_Tomb Resonance_");
-            addTechEmbed(flippedComponentEmbeds, requiem ? "bechoiryrequiem" : "bechoirylament");
+        if (syncMorbidHarmonyTech(player, "bechoirdn", "bechoirdnl", "bechoirdnr", requiem)) {
+            flippedComponents.add("_Last Passage II_");
+            addTechEmbed(flippedComponentEmbeds, requiem ? "bechoirdnr" : "bechoirdnl");
         }
         if (syncMorbidHarmonyTech(player, "bechoirr", "bechoirrlament", "bechoirrrequiem", requiem)) {
             flippedComponents.add("_Oblivion's Echo_");
@@ -211,7 +212,7 @@ public class ChoirAbilityHandler {
             for (Tile tile : game.getTileMap().values()) {
                 for (UnitHolder unitHolder : tile.getUnitHolders().values()) {
                     for (UnitKey unitKey : unitHolder.getUnitKeys()) {
-                        if (!player.unitBelongsToPlayer(unitKey)) {
+                        if (!player.unitBelongsToPlayer(unitKey) || unitKey.unitType() != UnitType.Dreadnought) {
                             continue;
                         }
                         for (int count = unitHolder.getDamagedUnitCount(unitKey); count > 0; count--) {
@@ -398,7 +399,7 @@ public class ChoirAbilityHandler {
 
     private static String getDeathsRefrainMessage(Player player) {
         return player.getRepresentationNoPing()
-                + ", during the Repair Units step, you may choose up to 2 units to leave damaged with **Death's Refrain**.";
+                + ", during the Repair Units step, you may choose up to 2 dreadnoughts to leave damaged with **Death's Refrain**.";
     }
 
     private static List<DamageSelection> getSnapshot(Game game, Player player) {

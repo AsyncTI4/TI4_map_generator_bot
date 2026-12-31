@@ -22,6 +22,7 @@ import lombok.Setter;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thrones.ThronesAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsBRButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
@@ -771,7 +772,8 @@ public class Tile {
 
     @JsonIgnore
     public boolean isAnomaly(Game game, Player player) {
-        if (isAsteroidField()
+        if (NatauAbilityHandler.isSacrilegeAnomaly(game, this)
+                || isAsteroidField()
                 || isSupernova(game, player)
                 || TheodisiMonumentsHandler.hasThroneInSystem(game, this)
                 || isNebula(game)

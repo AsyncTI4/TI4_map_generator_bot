@@ -28,6 +28,7 @@ class BreakthroughUnitUpgradeTest extends BaseTi4Test {
         "uydaibt, infantry, inf2, infantry2, death_commandos3",
         "arachnerabt, cruiser, cr2, cruiser2, arachnera_cruiser3",
         "industriesbt, spacedock, sd2, spacedock2, industries_spacedock3",
+        "valhavnbt, infantry, inf2, infantry2, valhavn_infantry3",
     })
     void researchingTheUpgradeAfterUnlockingFlipsTheBreakthrough(
             String breakthrough, String baseUnit, String tech, String upgradedUnit, String flipSide) {
@@ -52,6 +53,7 @@ class BreakthroughUnitUpgradeTest extends BaseTi4Test {
         "uydaibt, infantry, inf2, infantry2, death_commandos3",
         "arachnerabt, cruiser, cr2, cruiser2, arachnera_cruiser3",
         "industriesbt, spacedock, sd2, spacedock2, industries_spacedock3",
+        "valhavnbt, infantry, inf2, infantry2, valhavn_infantry3",
     })
     void unlockingAfterResearchingTheUpgradeFlipsTheBreakthrough(
             String breakthrough, String baseUnit, String tech, String upgradedUnit, String flipSide) {

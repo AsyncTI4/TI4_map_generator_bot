@@ -69,7 +69,7 @@ class FactionComponentsServiceTest extends BaseTi4Test {
     // The Deep's planet card isn't in its Deep Space tile, so it comes from the extras.
     @Test
     void deepShowsItsPlanetCard() {
-        assertThat(shownText("deep")).contains("The Deep (3/1)").doesNotContain("null");
+        assertThat(shownText("deep")).contains("The Deep (3/2)").doesNotContain("null");
     }
 
     // Planet cards a faction gains from an ability, tech, breakthrough or flipped unit live outside its home system.

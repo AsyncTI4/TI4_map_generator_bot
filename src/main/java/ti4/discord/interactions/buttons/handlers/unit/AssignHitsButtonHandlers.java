@@ -8,6 +8,7 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.StringUtils;
 import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.MirrorShieldingLLButtonHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ashen.AshenUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.ponthous.*;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.stoneborn.StonebornUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.vanguard.VanguardTechHandler;
@@ -198,7 +199,10 @@ class AssignHitsButtonHandlers {
                             planetName != null ? tile.getUnitHolderFromPlanet(planetName) : tile.getSpaceUnitHolder();
                     UnitKey key = Units.getUnitKey(type, player.getColorID());
                     if (holder != null) {
-                        holder.removeDamagedUnit(key, amt);
+                        int repaired = holder.removeDamagedUnit(key, amt);
+                        for (int i = 0; i < repaired; i++) {
+                            ChoirUnitHandler.offerLastPassageInfantry(game, player, tile, key);
+                        }
                         StonebornUnitHandler.syncMobileMountainDamage(game, player, key);
                     }
 
@@ -247,8 +251,9 @@ class AssignHitsButtonHandlers {
                     UnitHolder holder =
                             planetName != null ? tile.getUnitHolderFromPlanet(planetName) : tile.getSpaceUnitHolder();
                     UnitKey sustainedKey = Units.getUnitKey(type, player.getColorID());
+                    int sustainedCount = 0;
                     if (holder != null) {
-                        holder.addDamagedUnit(sustainedKey, amt);
+                        sustainedCount = holder.addDamagedUnit(sustainedKey, amt);
                         StonebornUnitHandler.syncMobileMountainDamage(game, player, sustainedKey);
                     }
                     UnitModel sustainedUnit = player.getUnitFromUnitKey(sustainedKey);
@@ -288,6 +293,8 @@ class AssignHitsButtonHandlers {
                     if (assignHitsType.contains("combat")) {
                         AshenUnitHandler.offerAshfallEngineOnSustain(event, game, player, tile, holder, type);
                     }
+                    ChoirUnitHandler.offerElegySustain(
+                            event, game, player, tile, holder, sustainedUnit, sustainedCount);
                     if (flagbearerSustained
                             && VanguardUnitHandler.offerFlagbearerAfterManualSustain(event, game, player, tile)) {
                         MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);

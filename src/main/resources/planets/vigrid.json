@@ -9,8 +9,8 @@
         "x": 226.0,
         "y": 200.0
     },
-    "resources": 2,
-    "influence": 3,
+    "resources": 4,
+    "influence": 1,
     "factionHomeworld": "valhavn",
     "planetType": "FACTION",
     "cardImagePath": null,
