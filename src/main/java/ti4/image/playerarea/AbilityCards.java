@@ -31,6 +31,14 @@ final class AbilityCards {
             "policy_the_environment_plunder", "pa_ds_olra_policy_hneg",
             "policy_the_economy_empower", "pa_ds_olra_policy_ipos",
             "policy_the_economy_exploit", "pa_ds_olra_policy_ineg");
+    private static final Map<String, String> POLICY_TRAIT_ICONS = Map.of(
+            "policy_the_people_connect", "pc_attribute_cultural.png",
+            "policy_the_people_control", "pc_attribute_cultural.png",
+            "policy_the_environment_preserve", "pc_attribute_hazardous.png",
+            "policy_the_environment_plunder", "pc_attribute_hazardous.png",
+            "policy_the_economy_empower", "pc_attribute_industrial.png",
+            "policy_the_economy_exploit", "pc_attribute_industrial.png");
+    private static final int POLICY_SIGN_TOP = 114;
     private static final Comparator<String> BY_NAME = (ability1, ability2) -> Mapper.getAbility(ability1)
             .getName()
             .compareToIgnoreCase(Mapper.getAbility(ability2).getName());
@@ -67,10 +75,13 @@ final class AbilityCards {
             return false;
         }
         String cardImage = CARD_IMAGES.get(abilityID);
-        if (cardImage != null) {
+        boolean translated = !abilityModel.getShortName().equals(localizedShortName(ctx, abilityModel));
+        if (cardImage != null && !translated) {
             String fileName = cardImage + (isExhaustedLocked ? "_exh" : "_rdy") + ".png";
             BufferedImage image = ImageHelper.read(ImageResources.playerArea(fileName));
             g2.drawImage(image, x, y, null);
+        } else if (POLICY_TRAIT_ICONS.containsKey(abilityID)) {
+            drawTranslatedPolicy(ctx, abilityModel, x, y);
         } else {
             String iconFaction = ctx.game().isLiberationC4Mode() && "ghost".equals(abilityModel.getFaction())
                     ? "redcreuss"
@@ -82,11 +93,38 @@ final class AbilityCards {
         return true;
     }
 
+    private static void drawTranslatedPolicy(PlayerAreaContext ctx, AbilityModel policy, int x, int y) {
+        Graphics2D g2 = ctx.g2();
+        String traitIcon = ImageResources.planetCard(POLICY_TRAIT_ICONS.get(policy.getAlias()));
+        g2.drawImage(ImageHelper.readScaled(traitIcon, 36, 36), x + 2, y, null);
+        drawPolicySign(g2, CARD_IMAGES.get(policy.getAlias()), x, y);
+        String effect = policyEffect(localizedShortName(ctx, policy));
+        VerticalText.drawFitted(g2, effect, x + 8, y + POLICY_SIGN_TOP, 100, 30, Fonts.ti(18));
+    }
+
+    private static void drawPolicySign(Graphics2D g2, String cardImage, int x, int y) {
+        BufferedImage card = ImageHelper.read(ImageResources.playerArea(cardImage + "_rdy.png"));
+        if (card == null) return;
+        BufferedImage sign = card.getSubimage(0, POLICY_SIGN_TOP, card.getWidth(), card.getHeight() - POLICY_SIGN_TOP);
+        g2.drawImage(sign, x, y + POLICY_SIGN_TOP, null);
+    }
+
+    private static String policyEffect(String policyName) {
+        return policyName
+                .substring(policyName.lastIndexOf(':') + 1)
+                .replaceAll("[➕➖]", "")
+                .strip();
+    }
+
+    static String localizedShortName(PlayerAreaContext ctx, AbilityModel ability) {
+        return Mapper.getLocalizedText()
+                .shortName(ModelType.ABILITY, ability.getAlias(), ability.getShortName(), ctx.language());
+    }
+
     static void drawName(PlayerAreaContext ctx, AbilityModel ability, int x, int y) {
         Graphics2D g2 = ctx.g2();
         String english = ability.getShortName();
-        String name =
-                Mapper.getLocalizedText().shortName(ModelType.ABILITY, ability.getAlias(), english, ctx.language());
+        String name = localizedShortName(ctx, ability);
         boolean shrink = ability.getShrinkName();
         Font font = Fonts.ti(shrink ? 16 : 18);
         if (english.equals(name)) {
