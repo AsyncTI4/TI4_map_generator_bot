@@ -191,7 +191,9 @@ public class ReactionCheckService {
                         Buttons.green("reveal_stage_none", Msg.of("status.reactions.continue.button"), Lang.of(game)));
             } else {
                 message2 += Msg.of("status.reactions.last").build(game);
-
+                if (EndGameService.hasNoObjectiveLeftToReveal(game)) {
+                    buttons.clear();
+                }
                 buttons.add(Buttons.red(
                         EndGameService.MOST_POINTS_END_GAME_BUTTON_ID, Msg.of("common.endGame.button"), Lang.of(game)));
                 buttons.add(Buttons.blue("rematch", Msg.of("common.rematchMakeNewGameSame.button"), Lang.of(game)));
