@@ -227,7 +227,7 @@ public class EndGameService {
         if (game.isRedTapeMode() || game.isCivilizedSocietyMode() || game.isSecretsOnlyMode()) {
             return false;
         }
-        return finalObjectiveWasRevealedBefore(game) || endGameDeckIsEmpty(game);
+        return finalObjectiveWasRevealedBefore(game) || hasNoObjectiveLeftToReveal(game);
     }
 
     private static boolean finalObjectiveWasRevealedBefore(Game game) {
@@ -242,11 +242,12 @@ public class EndGameService {
         return phase.contains("status") || phase.contains("agenda");
     }
 
-    private static boolean endGameDeckIsEmpty(Game game) {
+    public static boolean hasNoObjectiveLeftToReveal(Game game) {
         if (game.isOmegaPhaseMode()) {
             return game.getPublicObjectives1Peekable().isEmpty() && game.getPublicObjectives1DeckSize() == 0;
         }
-        return game.getPublicObjectives2Peekable().isEmpty() && game.getPublicObjectives2DeckSize() == 0;
+        return game.getPublicObjectives1Peekable().isEmpty()
+                && game.getPublicObjectives2Peekable().isEmpty();
     }
 
     public static void recordMostPointsWinner(Game game, MessageChannel channel) {
