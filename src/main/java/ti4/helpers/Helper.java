@@ -1132,6 +1132,11 @@ public final class Helper {
         return planetButtons;
     }
 
+    private static void startProductionUnlessSkipped(Player player, String prefix) {
+        if (prefix.toLowerCase(Locale.ROOT).contains("skipbuild")) return;
+        player.resetProducedUnits();
+    }
+
     public static List<Button> getPlanetPlaceUnitButtons(Player player, Game game, String unit, String prefix) {
         List<Button> planetButtons = new ArrayList<>();
         UnitModel unitModel = "monument".equalsIgnoreCase(unit) ? player.getUnitByBaseType("monument") : null;
@@ -1156,7 +1161,7 @@ public final class Helper {
                 }
             }
         }
-        player.resetProducedUnits();
+        startProductionUnlessSkipped(player, prefix);
         for (String planet : planets) {
             Planet uh = game.getUnitHolderFromPlanet(planet);
             if (uh == null) continue; // custodia, ghoti, etc.
@@ -1224,7 +1229,7 @@ public final class Helper {
     public static List<Button> getHSPlanetPlaceUnitButtons(Player player, Game game, String unit, String prefix) {
         List<Button> planetButtons = new ArrayList<>();
         List<String> planets = new ArrayList<>(player.getPlanetsAllianceMode());
-        player.resetProducedUnits();
+        startProductionUnlessSkipped(player, prefix);
         UnitKey unitKey = Mapper.getUnitKey(AliasHandler.resolveUnit(unit), player.getColorID());
         for (String planet : planets) {
             if (planet.contains("ghoti") || planet.contains("custodia")) {
