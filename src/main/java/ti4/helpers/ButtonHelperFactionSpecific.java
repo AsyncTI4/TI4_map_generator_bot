@@ -4250,15 +4250,27 @@ public final class ButtonHelperFactionSpecific {
                 || (mentak.getAllianceMembers().contains(player.getFaction()))) {
             return;
         }
+        int placed = Math.min(amount, countShipsLeftInReinforcements(game, mentak, unitP));
+        if (placed <= 0) {
+            return;
+        }
         MessageHelper.sendMessageToEventChannel(
                 event,
                 Msg.of("faction.mentakHero.placed")
                         .withPlayer(mentak, PlayerForm.UNFOGGED)
-                        .with("count", amount)
+                        .with("count", placed)
                         .with("unit", unit)
                         .with("owner", Arg.player(player, PlayerForm.REPRESENTATION)),
                 game);
-        AddUnitService.addUnits(event, tile, game, mentak.getColor(), amount + " " + unit);
+        AddUnitService.addUnits(event, tile, game, mentak.getColor(), placed + " " + unit);
+    }
+
+    private static int countShipsLeftInReinforcements(Game game, Player player, String asyncId) {
+        int unitCap = player.getUnitCap(asyncId);
+        if (!game.isCcNPlasticLimit() || "ff".equals(asyncId) || unitCap < 0) {
+            return Integer.MAX_VALUE;
+        }
+        return unitCap - ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, asyncId);
     }
 
     public static void cabalEatsUnit(
