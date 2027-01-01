@@ -1,0 +1,32 @@
+{
+    "id": "th49",
+    "name": "Proving Grounds - Vanguard",
+    "aliases": [
+        "provinggrounds"
+    ],
+    "imagePath": "th49_proving_grounds.png",
+    "shipPositionsType": "TYPE09",
+    "spaceTokenLocations": [
+        {
+            "x": 195.0,
+            "y": 10.0
+        },
+        {
+            "x": 255.0,
+            "y": 50.0
+        },
+        {
+            "x": 305.0,
+            "y": 105.0
+        },
+        {
+            "x": 115.0,
+            "y": 40.0
+        }
+    ],
+    "planets": [
+        "provinggrounds"
+    ],
+    "source": "theodisi",
+    "tileBack": "black"
+}

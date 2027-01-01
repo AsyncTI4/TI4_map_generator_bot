@@ -1889,8 +1889,8 @@ public final class ButtonHelperSCs {
             ButtonHelperFactionSpecific.resolveVadenSCDebt(player, scNum, game, event);
         }
         player.addFollowedSC(scNum, event);
+        VanguardBreakthroughHandler.offerShieldbearersTrial(game, player, scNum);
         if ("strategy".equals(parts[2])) {
-            VanguardBreakthroughHandler.offerTrainingDummiesInfantry(game, player, scNum);
             TheodisiAgendaResolver.offerMinisterRelations(game, player, scNum);
             if (player.hasAbility("strategic_fluidity")) {
                 OnyxxaAbilityHandler.markFollowTokenPaid(game, player, scNum);
@@ -2133,7 +2133,7 @@ public final class ButtonHelperSCs {
 
         strategicCC--;
         player.setStrategicCC(strategicCC);
-        VanguardBreakthroughHandler.offerTrainingDummiesInfantry(game, player, scNum);
+        VanguardBreakthroughHandler.offerShieldbearersTrial(game, player, scNum);
         TheodisiAgendaResolver.offerMinisterRelations(game, player, scNum);
         if (scNum != -1 && player.hasAbility("strategic_fluidity")) {
             OnyxxaAbilityHandler.markFollowTokenPaid(game, player, scNum);

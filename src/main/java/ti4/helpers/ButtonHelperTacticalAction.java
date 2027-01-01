@@ -81,7 +81,6 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thron
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thrones.ThronesUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thurviali.ThurvialiLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thurviali.ThurvialiUnitHandler;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.vanguard.VanguardBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.vanguard.VanguardUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.xytheris.XytherisAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.xytheris.XytherisLeadersHandler;
@@ -824,7 +823,6 @@ public final class ButtonHelperTacticalAction {
         MigoTechHandler.clearLaghMetalAttractorsMovementBonus(game);
         ZephyrionAbilityHandler.clearMercenaryDefenseContract(game);
         VanguardUnitHandler.clearBulwarkSustain(game);
-        VanguardBreakthroughHandler.clearTrainingDummiesState(game);
         game.setNaaluAgent(false);
         game.setWarfareAction(false);
         game.setL1Hero(false);

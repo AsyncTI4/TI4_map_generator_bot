@@ -31,6 +31,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.stone
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thrones.ThronesThroneHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thrones.ThronesUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thurviali.ThurvialiUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.vanguard.VanguardBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.xytheris.XytherisAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.relics.bluereverie.BRLightrailOrdnanceRelicHandler;
 import ti4.discord.interactions.buttons.handlers.relics.theodisi.LostLegaciesRelicHandler;
@@ -139,6 +140,9 @@ public class CardsInfoService {
 
         SupportedLanguage lang = Lang.of(player);
         List<Button> buttons = new ArrayList<>();
+        if (player.hasPlanet("provinggrounds")) {
+            buttons.add(VanguardBreakthroughHandler.trialCardsInfoButton(player));
+        }
         if (player.hasTechReady("resnray")) {
             buttons.add(SynergisticEnergiesHandler.cardsInfoButton(player));
         }

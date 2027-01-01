@@ -156,7 +156,7 @@ public class PlayerSetupService {
         String breakthrough = factionModel.getBreakthrough();
         // BREAKTHROUGH
         if (Mapper.getBreakthrough(breakthrough) != null) {
-            player.addBreakthrough(breakthrough);
+            player.addBreakthrough(breakthrough, !game.isTwilightsFallMode() && game.isThundersEdge());
             if (!game.isTwilightsFallMode() && game.isThundersEdge()) {
                 List<MessageEmbed> embeds = new ArrayList<>();
                 for (var bt : player.getBreakthroughModels())

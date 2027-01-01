@@ -1,0 +1,44 @@
+[
+    {
+        "id": "cmutation_alpha",
+        "name": "C-Mutation: Type \u03B1",
+        "technology": "thkryxosmf",
+        "text": "This unit has a move value of 1 and can move from a planet as if it were in the space area. While this unit is in the space area and is not being transported, it is also treated as a ship, participates in space combat, and counts against your fleet pool instead of capacity.",
+        "source": "theodisi"
+    },
+    {
+        "id": "cmutation_beta",
+        "name": "C-Mutation: Type \u03B2",
+        "technology": "thkryxosmf",
+        "text": "This unit gains BOMBARDMENT 6 and rolls 1 additional die for combat rolls and unit ability rolls.",
+        "source": "theodisi"
+    },
+    {
+        "id": "cmutation_delta",
+        "name": "C-Mutation: Type \u0394",
+        "technology": "thkryxosmf",
+        "text": "This unit gains SPACE CANNON 8. When this unit produces 1 or more hits, you may damage it to place up to that many infantry from your reinforcements with this unit.",
+        "source": "theodisi"
+    },
+    {
+        "id": "gmutation_alpha",
+        "name": "G-Mutation: Type \u03B1",
+        "technology": "thkryxosfs",
+        "text": "Apply +2 to this unit's move value and -2 to its combat value.",
+        "source": "theodisi"
+    },
+    {
+        "id": "gmutation_beta",
+        "name": "G-Mutation: Type \u03B2",
+        "technology": "thkryxosfs",
+        "text": "Apply +6 to this unit's capacity value. When this unit uses SUSTAIN DAMAGE, cancel 1 additional hit.",
+        "source": "theodisi"
+    },
+    {
+        "id": "gmutation_delta",
+        "name": "G-Mutation: Type \u0394",
+        "technology": "thkryxosfs",
+        "text": "Reduce this unit's cost by 2. This unit gains ANTI-FIGHTER BARRAGE with a value and number of dice equal to its combat value.",
+        "source": "theodisi"
+    }
+]

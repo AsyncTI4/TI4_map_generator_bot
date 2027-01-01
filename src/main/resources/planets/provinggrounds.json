@@ -1,0 +1,28 @@
+{
+    "planetLayout": {
+        "unitHolderName": "provinggrounds",
+        "resourcesLocation": "BottomLeft"
+    },
+    "id": "provinggrounds",
+    "tileId": "th49",
+    "name": "Proving Grounds",
+    "aliases": [
+        "provinggrounds"
+    ],
+    "positionInTile": {
+        "x": 207,
+        "y": 187
+    },
+    "radius": 229,
+    "resources": 2,
+    "influence": 0,
+    "factionHomeworld": null,
+    "cardImagePath": null,
+    "techSpecialties": null,
+    "legendaryAbilityName": "Shieldbearer's Trial",
+    "legendaryAbilityText": "Units cannot be placed on or committed to Proving Grounds except by \"Training Programs\" or \"Shieldbearer's Trial\".\n\nOnce per action, when you spend a command token during another player's strategic action, you may place 1 of the active player's infantry on \"Proving Grounds\" and resolve combat there.",
+    "legendaryAbilityFlavourText": "*Fewer than 5% of aspiring shieldbearers survive the trial.*",
+    "contrastColor": "orange",
+    "flavourText": "*Deep within the Iron Keep, a pocket dimension conceals a nexus of kinetic energy. Only those who prove themselves worthy can channel its power through a Vanguard's shield.*",
+    "source": "theodisi"
+}

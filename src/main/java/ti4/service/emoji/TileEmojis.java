@@ -218,6 +218,7 @@ public enum TileEmojis implements TI4Emoji {
     th16b_stonebornhs,
     th17_morphahs,
     th18_thurvialihs,
+    th49_proving_grounds,
     frmisc1_xyrixhs,
     bcl01_nayeenshiihs,
     bcl02_thrankirhs,
@@ -489,6 +490,7 @@ public enum TileEmojis implements TI4Emoji {
             case "th16b" -> th16b_stonebornhs;
             case "th17" -> th17_morphahs;
             case "th18" -> th18_thurvialihs;
+            case "th49" -> th49_proving_grounds;
             case "frmisc1" -> frmisc1_xyrixhs;
             case "bcl01" -> bcl01_nayeenshiihs;
             case "bcl02" -> bcl02_thrankirhs;

@@ -410,5 +410,100 @@
         "scope": "_flagship_or_mech_",
         "related": [{"type": "relic", "alias": "specialized_augmentations"}],
         "forCombatAbility": "SpaceCannonDefence"
+    },
+    {
+        "alias": "kryxos_mech_mutation_beta_combatroll",
+        "type": "extrarolls",
+        "value": "+1",
+        "applyEachForQuantity": true,
+        "persistenceType": "ALWAYS",
+        "scope": "mf",
+        "related": [
+            {
+                "type": "unit",
+                "alias": "kryxos_mech2"
+            },
+            {
+                "type": "mutation",
+                "alias": "cmutation_beta"
+            }
+        ],
+        "forCombatAbility": "combatround"
+    },
+    {
+        "alias": "kryxos_mech_mutation_beta_afb",
+        "type": "extrarolls",
+        "value": "+1",
+        "applyEachForQuantity": true,
+        "persistenceType": "ALWAYS",
+        "scope": "mf",
+        "related": [
+            {
+                "type": "unit",
+                "alias": "kryxos_mech2"
+            },
+            {
+                "type": "mutation",
+                "alias": "cmutation_beta"
+            }
+        ],
+        "forCombatAbility": "AFB"
+    },
+    {
+        "alias": "kryxos_mech_mutation_beta_sco",
+        "type": "extrarolls",
+        "value": "+1",
+        "applyEachForQuantity": true,
+        "persistenceType": "ALWAYS",
+        "scope": "mf",
+        "related": [
+            {
+                "type": "unit",
+                "alias": "kryxos_mech2"
+            },
+            {
+                "type": "mutation",
+                "alias": "cmutation_beta"
+            }
+        ],
+        "forCombatAbility": "SpaceCannonOffence"
+    },
+    {
+        "alias": "kryxos_mech_mutation_beta_scd",
+        "type": "extrarolls",
+        "value": "+1",
+        "applyEachForQuantity": true,
+        "persistenceType": "ALWAYS",
+        "scope": "mf",
+        "related": [
+            {
+                "type": "unit",
+                "alias": "kryxos_mech2"
+            },
+            {
+                "type": "mutation",
+                "alias": "cmutation_beta"
+            }
+        ],
+        "forCombatAbility": "SpaceCannonDefence"
+    },
+    {
+        "alias": "kryxos_mech_mutation_beta_bombardment",
+        "type": "extrarolls",
+        "value": "+1",
+        "applyEachForQuantity": true,
+        "persistenceType": "ALWAYS",
+        "scope": "mf",
+        "related": [
+            {
+                "type": "unit",
+                "alias": "kryxos_mech2"
+            },
+            {
+                "type": "mutation",
+                "alias": "cmutation_beta"
+            }
+        ],
+        "forCombatAbility": "bombardment"
     }
 ]

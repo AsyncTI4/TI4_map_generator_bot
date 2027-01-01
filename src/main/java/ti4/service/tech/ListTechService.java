@@ -19,6 +19,7 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunne
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.ImperialHeritageHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kryxos.KryxosMutationHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.TheodisiMonumentsHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
@@ -528,7 +529,7 @@ public class ListTechService {
             if (player.hasTechReady("aida") || player.hasTechReady("absol_aida")) {
                 wilds++;
             }
-            if (player.hasAbility("battle_tested_designs")) {
+            if (player.hasAbility("battle_tested")) {
                 wilds++;
             }
         } else if (player.hasAbility("analytical")) {
@@ -658,10 +659,16 @@ public class ListTechService {
                 .filter(tech -> tech.isType(techType)
                         || game.getStoredValue("colorChange" + tech.getAlias()).equalsIgnoreCase(techType))
                 .filter(tech -> !player.getPurgedTechs().contains(tech.getAlias()))
-                .filter(tech -> !player.hasTech(tech.getAlias()) || deepwroughthero)
+                .filter(tech -> !KryxosMutationHandler.isRepeatableTechnology(tech.getAlias())
+                        || KryxosMutationHandler.hasAvailableMutation(player, tech.getAlias()))
+                .filter(tech -> !player.hasTech(tech.getAlias())
+                        || deepwroughthero
+                        || KryxosMutationHandler.isRepeatableTechnology(tech.getAlias()))
                 .filter(tech -> tech.getFaction().isEmpty()
                         || "".equalsIgnoreCase(tech.getFaction().get())
                         || (deepwroughthero && player.hasTech(tech.getAlias()))
+                        || (player.hasTech(tech.getAlias())
+                                && KryxosMutationHandler.isRepeatableTechnology(tech.getAlias()))
                         || player.getNotResearchedFactionTechs().contains(tech.getAlias()))
                 .filter(tech -> !hasToBeResearchable || isTechResearchable(tech, player))
                 .toList();

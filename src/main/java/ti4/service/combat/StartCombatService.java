@@ -369,6 +369,7 @@ public class StartCombatService {
             GenericInteractionCreateEvent event,
             UnitHolder unitHolder,
             Tile tile) {
+        VanguardBreakthroughHandler.offerCombatRewards(game, player, player2, unitHolder.getName());
         GheminaBreakthroughService.clearSelection(game, player);
         GheminaBreakthroughService.clearSelection(game, player2);
         WarGamesBrActionCardHandler.clear(game);
@@ -509,8 +510,6 @@ public class StartCombatService {
             if ("ground".equalsIgnoreCase(spaceOrGround)) {
                 offerVanguardCommanderUnlock(player1);
                 offerVanguardCommanderUnlock(player2);
-                VanguardBreakthroughHandler.offerTrainingDummiesGroundCombatReward(player1);
-                VanguardBreakthroughHandler.offerTrainingDummiesGroundCombatReward(player2);
             }
         }
 
