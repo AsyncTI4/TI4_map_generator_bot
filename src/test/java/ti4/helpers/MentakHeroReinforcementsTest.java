@@ -2,15 +2,20 @@ package ti4.helpers;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
+import net.dv8tion.jda.api.components.buttons.Button;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
+import ti4.discord.interactions.buttons.handlers.faction.base.mentak.MentakHeroRelocationHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
@@ -87,6 +92,77 @@ class MentakHeroReinforcementsTest extends BaseTi4Test {
         assertThat(placedMessage(1, "flagship")).contains("placed 1 of the flagship ");
 
         assertThat(shipsInCombat(UnitType.Flagship)).isEqualTo(1);
+    }
+
+    @Test
+    void offersOnlySystemsWithoutMentaksCommandTokenWhenNoneAreLeft() {
+        putElsewhere(UnitType.Flagship, 1);
+        assertThat(relocationButtons(1, "flagship")).hasSize(2);
+
+        otherTile.addCC(Mapper.getCCID(mentak.getColor()));
+
+        try (MockedStatic<MessageHelper> messages = mockStatic(MessageHelper.class)) {
+            resolveHero(1, "flagship");
+            messages.verify(
+                    () -> MessageHelper.sendMessageToChannelWithButtons(any(), any(Msg.class), eq(game), anyList()),
+                    never());
+            messages.verify(() -> MessageHelper.sendMessageToChannel(any(), any(Msg.class), eq(game)));
+        }
+    }
+
+    @Test
+    void pressingASystemMovesOneShipUndamagedAndOffersTheRest() {
+        putElsewhere(UnitType.Carrier, mentak.getUnitCap("cv"));
+        otherTile.getSpaceUnitHolder().addDamagedUnit(key(UnitType.Carrier), 1);
+        game.setStoredValue("mentakHero", mentak.getFaction());
+        String button = relocationButtons(2, "carrier").getFirst().getCustomId();
+
+        List<Button> next = press(button);
+
+        assertThat(shipsInCombat(UnitType.Carrier)).isEqualTo(1);
+        assertThat(combatTile.getSpaceUnitHolder().getDamagedUnitCount(key(UnitType.Carrier)))
+                .isZero();
+        assertThat(shipsElsewhere(UnitType.Carrier)).isEqualTo(mentak.getUnitCap("cv") - 1);
+        assertThat(next.getFirst().getCustomId()).endsWith("_1");
+    }
+
+    @Test
+    void nothingMovesOnceTheHeroHasEndedOrTheSystemGainedACommandToken() {
+        putElsewhere(UnitType.Flagship, 1);
+        String button = relocationButtons(1, "flagship").getFirst().getCustomId();
+
+        press(button);
+        assertThat(shipsInCombat(UnitType.Flagship)).isZero();
+
+        game.setStoredValue("mentakHero", mentak.getFaction());
+        otherTile.addCC(Mapper.getCCID(mentak.getColor()));
+        press(button);
+        assertThat(shipsInCombat(UnitType.Flagship)).isZero();
+        assertThat(shipsElsewhere(UnitType.Flagship)).isEqualTo(1);
+    }
+
+    private int shipsElsewhere(UnitType type) {
+        return otherTile.getSpaceUnitHolder().getUnitCount(key(type));
+    }
+
+    private List<Button> relocationButtons(int destroyed, String unit) {
+        return sentButtons(() -> resolveHero(destroyed, unit));
+    }
+
+    private List<Button> press(String customId) {
+        String buttonId = customId.substring(customId.indexOf("mentakHeroRelocate_"));
+        return sentButtons(() -> MentakHeroRelocationHandler.relocateShip(game, mentak, null, buttonId));
+    }
+
+    private List<Button> sentButtons(Runnable action) {
+        List<Button> sent = new ArrayList<>();
+        try (MockedStatic<MessageHelper> messages = mockStatic(MessageHelper.class)) {
+            messages.when(() ->
+                            MessageHelper.sendMessageToChannelWithButtons(any(), any(Msg.class), eq(game), anyList()))
+                    .thenAnswer(call -> sent.addAll(call.getArgument(3)));
+            action.run();
+        }
+        return sent;
     }
 
     private Player addPlayer(String id, String faction, String color) {

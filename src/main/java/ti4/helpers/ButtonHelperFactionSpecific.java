@@ -36,6 +36,7 @@ import org.apache.commons.lang3.function.Consumers;
 import org.jetbrains.annotations.NotNull;
 import ti4.ResourceHelper;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.faction.base.mentak.MentakHeroRelocationHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinIntrigues;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.RelayContingenciesHandler;
@@ -4250,19 +4251,21 @@ public final class ButtonHelperFactionSpecific {
                 || (mentak.getAllianceMembers().contains(player.getFaction()))) {
             return;
         }
-        int placed = Math.min(amount, countShipsLeftInReinforcements(game, mentak, unitP));
-        if (placed <= 0) {
-            return;
+        int placed = Math.clamp(countShipsLeftInReinforcements(game, mentak, unitP), 0, amount);
+        if (placed > 0) {
+            MessageHelper.sendMessageToEventChannel(
+                    event,
+                    Msg.of("faction.mentakHero.placed")
+                            .withPlayer(mentak, PlayerForm.UNFOGGED)
+                            .with("count", placed)
+                            .with("unit", unit)
+                            .with("owner", Arg.player(player, PlayerForm.REPRESENTATION)),
+                    game);
+            AddUnitService.addUnits(event, tile, game, mentak.getColor(), placed + " " + unit);
         }
-        MessageHelper.sendMessageToEventChannel(
-                event,
-                Msg.of("faction.mentakHero.placed")
-                        .withPlayer(mentak, PlayerForm.UNFOGGED)
-                        .with("count", placed)
-                        .with("unit", unit)
-                        .with("owner", Arg.player(player, PlayerForm.REPRESENTATION)),
-                game);
-        AddUnitService.addUnits(event, tile, game, mentak.getColor(), placed + " " + unit);
+        if (placed < amount) {
+            MentakHeroRelocationHandler.offerRelocation(game, mentak, tile, Units.findUnitType(unitP), amount - placed);
+        }
     }
 
     private static int countShipsLeftInReinforcements(Game game, Player player, String asyncId) {
