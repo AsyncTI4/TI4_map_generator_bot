@@ -60,6 +60,8 @@ class HomebrewRussianOverlayTest extends BaseTi4Test {
         assertThat(names.exactRussianId(ModelType.TECHNOLOGY, "Продвинутая Логистика"))
                 .isEqualTo("fl");
         assertThat(names.exactRussianId(ModelType.FACTION, "Гильдия Коллекк")).isEqualTo("kollecc");
+        assertThat(names.exactRussianId(ModelType.ACTION_CARD, "Враждебный Мир"))
+                .isEqualTo("hostile_world_ds");
     }
 
     /** Blue Reverie's reworks keep the card's name but change its rules, so only the name is in Russian. */
