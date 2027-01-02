@@ -2,6 +2,7 @@ package ti4.helpers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -99,6 +100,9 @@ class ImperialSecondaryDrawOrderTest extends BaseTi4Test {
         buttonHelper
                 .when(() -> ButtonHelper.getStratThreadForSc(any(), anyInt()))
                 .thenReturn(null);
+        buttonHelper
+                .when(() -> ButtonHelper.getRightStratThread(any(), anyString()))
+                .thenReturn(null);
         // Queued draws are saved before they are announced; the save itself is out of scope here.
         gameManager = mockStatic(GameManager.class);
 
@@ -140,6 +144,21 @@ class ImperialSecondaryDrawOrderTest extends BaseTi4Test {
         assertEquals(3, secretsHeld(xxcha));
         assertEquals(0, secretsHeld(yin));
         assertEquals(1, secretsHeld(ghost));
+    }
+
+    // Xxcha is queued behind Keleres. Naming Xxcha to Ghost would point at a player who can do nothing
+    // but wait.
+    @Test
+    void queuedPlayerIsToldWhoTheQueueIsActuallyWaitingOn() {
+        pressDraw(sardakk);
+        pressDraw(xxcha);
+        int linesBeforeGhostPressed = transcript.size();
+        pressDraw(ghost);
+
+        String toldToGhost = String.join("\n", transcript.subList(linesBeforeGhostPressed, transcript.size()));
+        assertTrue(toldToGhost.contains(keleres.getRepresentationUnfogged()), toldToGhost);
+        assertFalse(toldToGhost.contains(xxcha.getRepresentationUnfogged()), toldToGhost);
+        assertFalse(toldToGhost.contains("discard"), toldToGhost);
     }
 
     private void pressDraw(Player player) {
