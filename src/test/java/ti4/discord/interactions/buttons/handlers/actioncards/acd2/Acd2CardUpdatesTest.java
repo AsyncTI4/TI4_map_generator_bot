@@ -11,6 +11,7 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 
+import java.util.ArrayList;
 import java.util.List;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
@@ -18,6 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import ti4.game.Game;
+import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
@@ -31,6 +33,8 @@ import ti4.model.Mapper;
 import ti4.model.Source.ComponentSource;
 import ti4.model.TechnologyModel;
 import ti4.model.UnitModel;
+import ti4.service.leader.HeroUnlockCheckService;
+import ti4.service.leader.UnlockLeaderService;
 import ti4.service.objectives.DrawSecretService;
 import ti4.service.tech.ListTechService;
 import ti4.service.unit.AddUnitService;
@@ -74,6 +78,25 @@ class Acd2CardUpdatesTest extends BaseTi4Test {
         game.setTile(tile);
         game.setActiveSystem("101");
         event = mock(ButtonInteractionEvent.class);
+    }
+
+    @Test
+    void amendmentPurgedObjectiveDoesNotCountTowardsUnlockingAHero() {
+        player.setLeaders(new ArrayList<>(List.of(new Leader("solhero"))));
+        player.setSecretScored("dhw");
+        player.setSecretScored("btv");
+        game.scorePublicObjective(player.getUserID(), game.addCustomPO("expand_borders", 1));
+        try (var messages = mockStatic(MessageHelper.class);
+                var buttons = mockStatic(ButtonHelper.class);
+                var unlocks = mockStatic(UnlockLeaderService.class)) {
+            HeroUnlockCheckService.checkIfHeroUnlocked(game, player);
+            unlocks.verify(() -> UnlockLeaderService.unlockLeader("solhero", game, player), times(1));
+
+            AmendmentAcd2ButtonHandler.amendmentChooseObjective(
+                    player, game, event, "amendmentChooseObjective_expand_borders");
+            HeroUnlockCheckService.checkIfHeroUnlocked(game, player);
+            unlocks.verify(() -> UnlockLeaderService.unlockLeader("solhero", game, player), times(1));
+        }
     }
 
     @Test
