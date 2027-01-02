@@ -222,6 +222,7 @@ import ti4.service.milty.MiltyDraftTile;
 import ti4.service.objectives.CustomObjective;
 import ti4.service.planet.AddPlanetService;
 import ti4.service.planet.PlanetService;
+import ti4.service.planet.ReclamationService;
 import ti4.service.strategycard.StrategyCardCompletionService;
 import ti4.service.strategycard.StrategyCardThreads;
 import ti4.service.tech.ShowTechDeckService;
@@ -6668,9 +6669,10 @@ public class ButtonHelper {
             for (Planet uH : tile.getPlanetUnitHolders()) {
                 if (game.mecatols().contains(uH.getName())
                         && game.getStoredValue("planetsTakenThisRound").contains(uH.getName())) {
-                    AddUnitService.addUnits(event, tile, game, player.getColor(), "sd mr, pds mr");
-                    sendToCorrectChannel(
-                            player, Msg.of("tactical.reclamation.mecatol").withPlayer(player, PlayerForm.UNFOGGED));
+                    Msg bothPlaced = Msg.of("tactical.reclamation.mecatol").withPlayer(player, PlayerForm.UNFOGGED);
+                    if (!ReclamationService.placeStructures(event, game, player, tile, uH.getName(), bothPlaced)) {
+                        continue;
+                    }
                     CommanderUnlockCheckService.checkPlayer(player, "titans", "saar", "rohdhna", "cheiran", "celdauri");
                     int randomJokeChance = RandomHelper.current().nextInt(1, 6);
                     if (randomJokeChance == 5) {
@@ -6685,11 +6687,9 @@ public class ButtonHelper {
                     if (game.isTwilightsFallMode()
                             && uH.isLegendary()
                             && game.getStoredValue("planetsTakenThisRound").contains(uH.getName())) {
-                        AddUnitService.addUnits(
-                                event, tile, game, player.getColor(), "sd " + uH.getName() + ", pds " + uH.getName());
-                        sendToCorrectChannel(
-                                player,
-                                Msg.of("tactical.reclamation.legendary").withPlayer(player, PlayerForm.UNFOGGED));
+                        Msg bothPlaced =
+                                Msg.of("tactical.reclamation.legendary").withPlayer(player, PlayerForm.UNFOGGED);
+                        ReclamationService.placeStructures(event, game, player, tile, uH.getName(), bothPlaced);
                     }
                 }
             }
