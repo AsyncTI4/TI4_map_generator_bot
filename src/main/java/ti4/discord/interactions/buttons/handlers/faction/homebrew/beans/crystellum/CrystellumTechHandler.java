@@ -12,6 +12,7 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
+import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.i18n.Lang;
@@ -19,17 +20,16 @@ import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.emoji.FactionEmojis;
+import ti4.service.unit.AddUnitService;
 import ti4.service.unit.DestroyUnitService;
 import ti4.service.unit.ParsedUnit;
+import ti4.service.unit.RemoveUnitService;
 
 @UtilityClass
 public class CrystellumTechHandler {
     private static final String RESONANCE_DRIVE = "becrystrd";
-    private static final String ATOMIZATION = "becrysta";
     private static final String USE_RESONANCE = "useCrystellumResonanceDrive";
     private static final String DESTROY_RESONANCE = "destroyCrystellumResonanceDrive_";
-    private static final String USE_ATOMIZATION = "useCrystellumAtomization";
-    private static final String DESTROY_ATOMIZATION = "destroyCrystellumAtomization_";
     private static final String RESONANCE_STATE = "crystellumResonanceDrive_";
 
     public static void addResonanceDriveButton(List<Button> buttons, Player player) {
@@ -50,22 +50,6 @@ public class CrystellumTechHandler {
         }
     }
 
-    public static void addAtomizationButton(List<Button> buttons, Game game, Player player) {
-        if (!player.hasTechReady(ATOMIZATION)) return;
-        for (Tile tile : game.getTileMap().values())
-            for (UnitHolder holder : tile.getUnitHolders().values())
-                for (UnitKey key : holder.getUnitKeysForPlayer(player)) {
-                    UnitModel unit = player.getPriorityUnitByAsyncID(key.asyncID(), holder);
-                    if (unit != null && unit.getIsShip() && key.unitType() != UnitType.Fighter && unit.getCost() <= 4) {
-                        buttons.add(Buttons.green(
-                                player.factionButtonChecker() + USE_ATOMIZATION,
-                                "Use Atomization",
-                                FactionEmojis.crystellum));
-                        return;
-                    }
-                }
-    }
-
     @ButtonHandler(USE_RESONANCE)
     public static void useResonanceDrive(ButtonInteractionEvent event, Game game, Player player) {
         sendShipButtons(
@@ -76,11 +60,6 @@ public class CrystellumTechHandler {
                 DESTROY_RESONANCE,
                 "destroy for _Resonance Drive_",
                 Integer.MAX_VALUE);
-    }
-
-    @ButtonHandler(USE_ATOMIZATION)
-    public static void useAtomization(ButtonInteractionEvent event, Game game, Player player) {
-        sendShipButtons(event, game, player, ATOMIZATION, DESTROY_ATOMIZATION, "destroy for _Atomization_", 3);
     }
 
     @ButtonHandler(DESTROY_RESONANCE)
@@ -98,19 +77,75 @@ public class CrystellumTechHandler {
         ButtonHelper.deleteMessage(event);
     }
 
-    @ButtonHandler(DESTROY_ATOMIZATION)
-    public static void destroyForAtomization(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
-        String[] data = buttonID.substring(DESTROY_ATOMIZATION.length()).split("\\|", 3);
-        UnitModel unit = data.length == 3 ? player.getUnitFromAsyncID(data[2]) : null;
-        if (unit == null || !destroySelectedShip(event, game, player, data, ATOMIZATION, 3)) return;
-        int fighters = (int) Math.ceil(unit.getCost());
-        ti4.service.unit.AddUnitService.addUnits(
-                event, player.getNomboxTile(), game, player.getColor(), fighters + " fighter");
-        MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(),
-                player.getRepresentationNoPing() + " exhausted _Atomization_, destroyed a " + unit.getName()
-                        + ", and captured " + fighters + " fighter" + (fighters == 1 ? "" : "s") + ".");
+    public static void offerAssimilation(Game game, Player player) {
+        if (!player.hasTechReady("becrystg")
+                || assimilationButtons(game, player, 2, null).isEmpty()) return;
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCorrectChannel(),
+                player.getRepresentation()
+                        + ", you may exhaust _Assimilation_ to capture up to 2 of the fighters you produced.",
+                List.of(
+                        Buttons.green(
+                                player.factionButtonChecker() + "exhaustTech_becrystg",
+                                "Use Assimilation",
+                                FactionEmojis.crystellum),
+                        Buttons.DECLINE_DELETE_BUTTONS));
+    }
+
+    public static void resolveAssimilation(ButtonInteractionEvent event, Game game, Player player) {
         ButtonHelper.deleteMessage(event);
+        sendAssimilationButtons(game, player, 2, null);
+    }
+
+    @ButtonHandler("crystellumAssimilation_")
+    public static void captureProducedFighter(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
+        String[] parts = buttonID.substring("crystellumAssimilation_".length()).split("\\|", 3);
+        if (parts.length != 3 || !player.hasTech("becrystg")) return;
+        int remaining = Integer.parseInt(parts[0]);
+        Tile tile = game.getTileByPosition(parts[1]);
+        UnitHolder holder = tile == null ? null : tile.getUnitHolders().get(parts[2]);
+        if (holder == null || holder.getUnitCount(UnitType.Fighter, player) < 1) return;
+        UnitKey fighter = Units.getUnitKey(UnitType.Fighter, player.getColorID());
+        int removed = RemoveUnitService.removeUnit(event, tile, game, new ParsedUnit(fighter, 1, parts[2])).stream()
+                .mapToInt(RemoveUnitService.RemovedUnit::getTotalRemoved)
+                .sum();
+        if (removed < 1) return;
+        AddUnitService.addUnits(event, player.getNomboxTile(), game, player.getColor(), "1 fighter");
+        MessageHelper.sendMessageToChannel(
+                player.getCorrectChannel(),
+                player.getRepresentationNoPing() + " captured 1 produced fighter using _Assimilation_.");
+        ButtonHelper.deleteMessage(event);
+        if (remaining > 1) sendAssimilationButtons(game, player, remaining - 1, parts[1] + "_" + parts[2]);
+    }
+
+    private static void sendAssimilationButtons(Game game, Player player, int remaining, String previouslyCaptured) {
+        List<Button> buttons = assimilationButtons(game, player, remaining, previouslyCaptured);
+        if (buttons.isEmpty()) return;
+        buttons.add(Buttons.doneDeleteButtons(Lang.of(game)));
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCorrectChannel(),
+                player.getRepresentationNoPing() + ", choose a produced fighter to capture with _Assimilation_.",
+                buttons);
+    }
+
+    private static List<Button> assimilationButtons(
+            Game game, Player player, int remaining, String previouslyCaptured) {
+        List<Button> buttons = new ArrayList<>();
+        for (var entry : player.getCurrentProducedUnits().entrySet()) {
+            String[] parts = entry.getKey().split("_", 3);
+            if (parts.length != 3 || Units.findUnitType(parts[0]) != UnitType.Fighter) continue;
+            String location = parts[1] + "_" + parts[2];
+            int available = entry.getValue() - (location.equals(previouslyCaptured) ? 1 : 0);
+            Tile tile = game.getTileByPosition(parts[1]);
+            UnitHolder holder = tile == null ? null : tile.getUnitHolders().get(parts[2]);
+            if (available < 1 || holder == null || holder.getUnitCount(UnitType.Fighter, player) < 1) continue;
+            buttons.add(Buttons.green(
+                    player.factionButtonChecker() + "crystellumAssimilation_" + remaining + "|" + parts[1] + "|"
+                            + parts[2],
+                    "Capture Fighter in " + tile.getRepresentationForButtons(game, player),
+                    FactionEmojis.crystellum));
+        }
+        return buttons;
     }
 
     private static void sendShipButtons(

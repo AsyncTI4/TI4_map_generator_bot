@@ -46,7 +46,6 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ashen.As
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ashen.AshenPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ashen.AshenUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoHarvestHandler;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.valhavn.ValhavnBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.valhavn.ValhavnUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.SarcosaBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.SarcosaHeroHandler;
@@ -321,7 +320,6 @@ public class CombatRollService {
             String unitHolderName,
             CombatRollType rollType) {
         if (rollType == CombatRollType.bombardment) {
-            AshenUnitHandler.clearFlagshipBombardmentContexts(game);
             if (game.getStoredValue("assignedBombardment" + player.getFaction()).isEmpty()) {
                 BombardmentService.autoAssignAllBombardmentToAPlanet(player, game, tile);
             }
@@ -376,6 +374,29 @@ public class CombatRollService {
                 false,
                 selectedUnits,
                 targetPlayer);
+    }
+
+    public static int rollSelectedGroundSpaceCannon(
+            Player player,
+            Player target,
+            Game game,
+            GenericInteractionCreateEvent event,
+            Tile tile,
+            Planet planet,
+            UnitModel unit,
+            int count) {
+        Map<Pair<UnitModel, UnitHolder>, Integer> selectedUnits = new LinkedHashMap<>();
+        selectedUnits.put(new ImmutablePair<>(unit, planet), count);
+        return secondHalfOfCombatRoll(
+                player,
+                game,
+                event,
+                tile,
+                planet.getName(),
+                CombatRollType.SpaceCannonDefence,
+                false,
+                selectedUnits,
+                target);
     }
 
     public static UnitModel getGlatisonAfbUnit(Player player) {
@@ -637,9 +658,6 @@ public class CombatRollService {
                 && !game.getStoredValue("bombardmentTarget" + player.getFaction())
                         .isEmpty()) {
             bombardPlanet = game.getStoredValue("bombardmentTarget" + player.getFaction());
-            if (player.hasUnit("ashen_flagship")) {
-                AshenUnitHandler.prepareFlagshipBombardmentContext(game, player, bombardPlanet);
-            }
             List<BombardmentAssignment> assignedUnits = JsonMapperManager.basic()
                     .readValue(
                             game.getStoredValue("assignedBombardment" + player.getFaction()), new TypeReference<>() {});
@@ -771,7 +789,7 @@ public class CombatRollService {
 
         KryxosBreakthroughHandler.refreshPrototypeInnovators(game, player, tile, playerUnitsByQuantity, rollType);
         if (rollType == CombatRollType.combatround) {
-            playerUnitsByQuantity = splitChoirCommanderDamagedShips(game, player, playerUnitsByQuantity);
+            playerUnitsByQuantity = splitChoirLamentDreadnoughts(player, playerUnitsByQuantity);
         }
 
         if (playerUnitsByQuantity.isEmpty()) {
@@ -1414,9 +1432,8 @@ public class CombatRollService {
                 && h > 0
                 && (opponent != player || targetPlayer != null)) {
             MessageChannel channel = assignInOpponentChannel ? opponent.getCorrectChannel() : event.getMessageChannel();
-            if (!ValhavnBreakthroughHandler.offerYggdrasilCannon(event, game, player, opponent, tile, h)
-                    && !BlueReverieTechHelper.offerGravitonLaserSystemAfterSpaceCannon(
-                            game, player, opponent, tile, h, event)) {
+            if (!BlueReverieTechHelper.offerGravitonLaserSystemAfterSpaceCannon(
+                    game, player, opponent, tile, h, event)) {
                 sendSpaceCannonOffenceHitAssignment(game, player, opponent, tile, h, channel, event);
             }
         }
@@ -1457,6 +1474,17 @@ public class CombatRollService {
         }
 
         if (rollType == CombatRollType.bombardment) {
+            if (player == game.getActivePlayer() && player.hasUnit("ashen_flagship")) {
+                var flagshipRolls = payload.unitRolls().stream()
+                        .filter(unitRoll -> "ashen_flagship".equals(unitRoll.unitId()))
+                        .toList();
+                if (!flagshipRolls.isEmpty()) {
+                    int flagshipHits = flagshipRolls.stream()
+                            .mapToInt(CombatRollPayload.UnitRoll::hits)
+                            .sum();
+                    AshenUnitHandler.offerFlagshipCapture(event, game, player, flagshipHits);
+                }
+            }
             AshenLeadersHandler.offerCommanderBombardmentButtons(event, game, player, h);
             if (h >= 2) {
                 CommanderUnlockCheckService.checkPlayer(player, "ashen");
@@ -2634,6 +2662,47 @@ public class CombatRollService {
                 int numMisses = numRolls - (hitRolls - hylarBonus);
                 if (player.ownsUnit("tf-justicerrail") && rollType == CombatRollType.SpaceCannonOffence) {
                     game.setStoredValue(player.getFaction() + "graviton", "yes");
+                }
+                if (numMisses > 0
+                        && game.playerHasLeaderUnlockedOrAlliance(player, "valhavncommander")
+                        && (rollType == CombatRollType.SpaceCannonOffence
+                                || rollType == CombatRollType.SpaceCannonDefence)) {
+                    resultRolls2 = DiceHelper.rollDice(toHit - modifierToHit, numMisses);
+                    resultRolls.removeIf(Predicate.not(Die::isSuccess));
+                    player.setExpectedHitsTimes10(
+                            player.getExpectedHitsTimes10() + numMisses * (11 - toHit + modifierToHit));
+                    chanceOfAllHits *= Math.pow((11 - toHit + modifierToHit) / 10.0, numMisses);
+                    chanceOfAllMiss *= Math.pow((toHit - modifierToHit - 1) / 10.0, numMisses);
+                    maximumHits += numRolls * mult;
+                    int rerollHits =
+                            DiceHelper.countSuccesses(resultRolls2) + hylarMasteryHits(player, rollType, resultRolls2);
+                    totalHits += rerollHits;
+                    payloadBuilder.addUnitRoll(
+                            unitModel,
+                            toHit,
+                            modifierToHit,
+                            numOfUnit,
+                            numRollsPerUnit,
+                            0,
+                            RollSegmentType.VALHAVN_COMMANDER_REROLL_MISSES,
+                            resultRolls2,
+                            rerollHits,
+                            DieRollSource.REROLL_MISS);
+                    resultBuilder
+                            .append("_Styrmir Ragnarsson_ rerolls ")
+                            .append(numMisses)
+                            .append(" missed dice.\n")
+                            .append(CombatMessageHelper.displayUnitRoll(
+                                    unitModel,
+                                    toHit,
+                                    modifierToHit,
+                                    numOfUnit,
+                                    numRollsPerUnit,
+                                    0,
+                                    resultRolls2,
+                                    rerollHits,
+                                    lang));
+                    numMisses = 0;
                 }
                 if ((game.playerHasLeaderUnlockedOrAlliance(player, "jolnarcommander")
                                 || player.hasTech("tf-tacticalbrilliance"))
@@ -4107,9 +4176,9 @@ public class CombatRollService {
         return result;
     }
 
-    private static Map<Pair<UnitModel, UnitHolder>, Integer> splitChoirCommanderDamagedShips(
-            Game game, Player player, Map<Pair<UnitModel, UnitHolder>, Integer> units) {
-        if (!game.playerHasLeaderUnlockedOrAlliance(player, "choircommander")) {
+    private static Map<Pair<UnitModel, UnitHolder>, Integer> splitChoirLamentDreadnoughts(
+            Player player, Map<Pair<UnitModel, UnitHolder>, Integer> units) {
+        if (!player.hasUnit("choir_dreadnought2lament")) {
             return units;
         }
         Map<Pair<UnitModel, UnitHolder>, Integer> splitUnits = new LinkedHashMap<>();
@@ -4117,7 +4186,9 @@ public class CombatRollService {
             UnitModel unit = entry.getKey().getLeft();
             UnitHolder holder = entry.getKey().getRight();
             UnitKey unitKey = Units.getUnitKey(unit.getUnitType(), player.getColorID());
-            int damagedCount = unit.getIsShip() ? Math.min(entry.getValue(), holder.getDamagedUnitCount(unitKey)) : 0;
+            int damagedCount = "choir_dreadnought2lament".equals(unit.getId())
+                    ? Math.min(entry.getValue(), holder.getDamagedUnitCount(unitKey))
+                    : 0;
             if (damagedCount == 0) {
                 splitUnits.merge(entry.getKey(), entry.getValue(), Integer::sum);
                 continue;

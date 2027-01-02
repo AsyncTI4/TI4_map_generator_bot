@@ -43,6 +43,7 @@ import ti4.discord.interactions.buttons.handlers.faction.discordantstars.veldyr.
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.BeansRelicHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ashen.AshenAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomStrainHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirUnitHandler;
@@ -55,7 +56,9 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.Iro
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.IronUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.valhavn.ValhavnAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.valhavn.ValhavnLeadersHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.valhavn.ValhavnTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.SarcosaPnHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.SarcosaUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.ToldarTechHandler;
@@ -369,6 +372,7 @@ public class StartCombatService {
             GenericInteractionCreateEvent event,
             UnitHolder unitHolder,
             Tile tile) {
+        ValhavnAbilityHandler.recordGroundCombat(game, unitHolder.getName());
         GheminaBreakthroughService.clearSelection(game, player);
         GheminaBreakthroughService.clearSelection(game, player2);
         WarGamesBrActionCardHandler.clear(game);
@@ -1265,8 +1269,14 @@ public class StartCombatService {
     private static void sendStartOfGroundCombatButtonsToThread(
             ThreadChannel threadChannel, Game game, Player player1, Player player2, Tile tile, String unitHolderName) {
         List<Button> startOfGroundCombatButtons = new ArrayList<>();
+        ValhavnTechHandler.addHuginsHammerButton(
+                startOfGroundCombatButtons, game, player1, player2, tile, unitHolderName);
         BrynfolkUnitHandler.addTitheEaterDeployButton(startOfGroundCombatButtons, game, player1, tile, unitHolderName);
         if (player2 != player1) {
+            if (!game.isFowMode()) {
+                ValhavnTechHandler.addHuginsHammerButton(
+                        startOfGroundCombatButtons, game, player2, player1, tile, unitHolderName);
+            }
             BrynfolkUnitHandler.addTitheEaterDeployButton(
                     startOfGroundCombatButtons, game, player2, tile, unitHolderName);
         }
@@ -1513,11 +1523,9 @@ public class StartCombatService {
                         Msg.of("combat.extra.remove").withPlayer(player).build(game),
                         buttons);
             }
-            if (player == p2
-                    && player.hasReadyBreakthrough("dreambt")
-                    && tile.getPosition().equals(game.getActiveSystem())
+            if (player.hasReadyBreakthrough("dreambt")
                     && CommandCounterHelper.hasCC(player, tile)
-                    && DreamAbilitiesHandler.hasNexusTokenOrDreamFlagship(game, tile)) {
+                    && tile.isAnomaly(game, player)) {
                 DreamBreakthroughHandler.offerDreamBtRemoveCommandTokenButton(game, player, tile, msg);
             }
             if (ZephyrionBreakthroughHandler.hasUnlockedBreakthrough(player)
@@ -1789,18 +1797,6 @@ public class StartCombatService {
                         Msg.of("combat.extra.readyDax").withPlayer(player).build(game),
                         buttons);
             }
-            if (!"space".equalsIgnoreCase(type) && player.hasTech("bevalhavng") && !player.hasTechReady("bevalhavng")) {
-                buttons = new ArrayList<>();
-                buttons.add(Buttons.green(
-                        player.factionButtonChecker() + "biostimsReady_tech_bevalhavng",
-                        Msg.of("combat.extra.readyVol.button"),
-                        Lang.of(game),
-                        TechEmojis.BioticTech));
-                MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCorrectChannel(),
-                        Msg.of("combat.extra.readyVol").withPlayer(player).build(game),
-                        buttons);
-            }
             if (player.hasAbility("gald_tithe") && BrynfolkAbilityHandler.hasBlotCapacity(player)) {
                 MessageHelper.sendMessageToChannelWithButtons(
                         player.getCardsInfoThread(),
@@ -1952,6 +1948,10 @@ public class StartCombatService {
 
     private static List<Button> getStartOfSpaceCombatButtons(Game game, Player p1, Player p2, Tile tile) {
         List<Button> buttons = new ArrayList<>();
+        ChoirBreakthroughHandler.addCombatRepairButton(buttons, p1, tile);
+        if (!game.isFowMode() && p1 != p2) {
+            ChoirBreakthroughHandler.addCombatRepairButton(buttons, p2, tile);
+        }
         VaylerianUnitHandler.addFlagshipButton(buttons, p1, p2, tile);
         if (!game.isFowMode() && p1 != p2) {
             VaylerianUnitHandler.addFlagshipButton(buttons, p2, p1, tile);

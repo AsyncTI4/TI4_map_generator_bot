@@ -30,7 +30,7 @@
         "combatDieCount": 1,
         "sustainDamage": true,
         "isGroundForce": true,
-        "ability": "When this unit would be destroyed, you may spend 1 influence to instead place it in a system that contains a nexus token."
+        "ability": "When this unit would be destroyed, you may spend 1 influence to instead place it on a planet you control in a different system containing 1 of your nexus tokens."
     },
     {
         "id": "dream_destroyer",
@@ -50,7 +50,7 @@
         "afbDieCount": 2,
         "sustainDamage": false,
         "isShip": true,
-        "ability": "At the end of a tactical action in this unit's system, if it is a non-home system, you may place or move 1 nexus token into this system."
+        "ability": "At the end of your tactical actions in or adjacent to this unit’s system, if it is a non-home system, you may place or move 1 nexus token into that system."
     },
     {
         "id": "dream_destroyer2",
@@ -71,7 +71,7 @@
         "afbDieCount": 3,
         "sustainDamage": false,
         "isShip": true,
-        "ability": "At the end of a tactical action in this unit's system, you may place or move 1 nexus token into a non-home system that contains 1 or more of your ships and no other player's ships."
+        "ability": "At the end of your tactical actions in or adjacent to this unit’s system, you may place or move 1 nexus token into a non-home system containing your units."
     },
     {
         "id": "crystellum_flagship",
@@ -139,7 +139,7 @@
         "sustainDamage": true,
         "canBeDirectHit": true,
         "isShip": true,
-        "ability": "During your tactical actions, for each infantry destroyed by this unit's BOMBARDMENT ability, place 1 infantry on that planet."
+        "ability": "During your tactical actions, capture each infantry destroyed by this unit's BOMBARDMENT ability."
     },
     {
         "id": "ashen_mech",
@@ -369,7 +369,7 @@
         "sustainDamage": true,
         "canBeDirectHit": true,
         "isShip": true,
-        "ability": "This unit's movement is not affected by anomalies. During a combat in The Fracture or an anomaly, apply +2 to the result of each of this unit's combat rolls."
+        "ability": "This unit's movement is not affected by anomalies. During combat, apply +1 to this unit’s combat rolls for each different type of anomaly in or adjacent to this unit’s system."
     },
     {
         "id": "natau_mech",
@@ -402,7 +402,7 @@
         "sustainDamage": true,
         "canBeDirectHit": true,
         "isShip": true,
-        "ability": "When you roll SPACE CANNON, treat each system that contains your PDS as adjacent to this system. This unit’s SPACE CANNON is equal to 10 minus the number of your PDS units on the game board."
+        "ability": "When you roll for your unit's SPACE CANNON ability, treat each system that contains your PDS as adjacent to this unit's system. This unit’s SPACE CANNON is equal to 10 minus the number of your PDS units on the game board."
     },
     {
         "id": "valhavn_mech",
@@ -442,12 +442,26 @@
         "name": "Bilröst II",
         "source": "beans",
         "faction": "valhavn",
-        "spaceCannonHitsOn": 4,
+        "spaceCannonHitsOn": 5,
         "spaceCannonDieCount": 1,
         "deepSpaceCannon": true,
         "planetaryShield": true,
         "isStructure": true,
         "ability": "You may use this unit's SPACE CANNON against ships that are adjacent to this unit's system. During the “Commit Ground Forces” step of an invasion in this or an adjacent system, you may commit up to 2 ground forces from this unit’s planet."
+    },
+    {
+        "id": "valhavn_infantry3",
+        "baseType": "infantry",
+        "asyncId": "gf",
+        "name": "Úlfhéthnar",
+        "source": "beans",
+        "faction": "valhavn",
+        "capacityUsed": 1,
+        "cost": 0.5,
+        "combatHitsOn": 7,
+        "combatDieCount": 1,
+        "isGroundForce": true,
+        "ability": "After this unit is destroyed, you may place it on a planet in your home system or on another planet you control that contains 1 or more of your PDS units."
     },
     {
         "id": "migo_flagship",
@@ -481,7 +495,7 @@
         "combatDieCount": 1,
         "sustainDamage": true,
         "isGroundForce": true,
-        "ability": "If you have 2 or more of this unit on a planet, that planet is counted as having a technology specialty of any color. If that planet already has a technology specialty, it gains another."
+        "ability": "If you have 2 or more of this unit on a non-legendary planet, that planet is counted as having a technology specialty of any color. If it already has a technology specialty, it gains another."
     },
     {
         "id": "deep_thedeep",
@@ -537,7 +551,7 @@
         "sustainDamage": true,
         "canBeDirectHit": true,
         "isShip": true,
-        "ability": "This unit’s system is treated as having a frontier token if it does not already contain one. During movement, you may treat this unit’s system as adjacent to your home system."
+        "ability": "This unit’s system is treated as having a frontier token if it does not already contain one. During movement, you may treat this unit’s system as adjacent to your home system. This ship may move before or after your other ships."
     },
     {
         "id": "deep_mech",
@@ -639,7 +653,7 @@
         "sustainDamage": true,
         "canBeDirectHit": true,
         "isShip": true,
-        "ability": "If there are more damaged non-fighter ships than not damaged non-fighter ships in this system, apply +1 to this unit's combat rolls. Otherwise, this unit rolls 1 additional combat die."
+        "ability": "If there are more damaged dreadnoughts than not damaged dreadnoughts in this system, apply +1 to this unit's combat rolls. Otherwise, this unit rolls 1 additional combat die."
     },
     {
         "id": "choir_mech",
@@ -654,7 +668,7 @@
         "combatDieCount": 1,
         "sustainDamage": true,
         "isGroundForce": true,
-        "ability": "**Lament**: After this unit uses its SUSTAIN DAMAGE ability during ground combat, you may destroy 1 of your opponent's ground forces on this planet.\n**Requiem**: After this unit uses its SUSTAIN DAMAGE ability during ground combat, you may place 1 infantry on this planet."
+        "ability": "**Lament**: After this unit uses its SUSTAIN DAMAGE ability during ground combat, you may destroy 1 of your opponent's infantry on this planet.\n**Requiem**: After this unit uses its SUSTAIN DAMAGE ability during ground combat, you may place 1 infantry on this planet."
     },
     {
         "id": "choir_mechlament",
@@ -669,7 +683,7 @@
         "combatDieCount": 1,
         "sustainDamage": true,
         "isGroundForce": true,
-        "ability": "After this unit uses its SUSTAIN DAMAGE ability during ground combat, you may destroy 1 of your opponent's ground forces on this planet."
+        "ability": "After this unit uses its SUSTAIN DAMAGE ability during ground combat, you may destroy 1 of your opponent's infantry on this planet."
     },
     {
         "id": "choir_mechrequiem",
@@ -685,5 +699,92 @@
         "sustainDamage": true,
         "isGroundForce": true,
         "ability": "After this unit uses its SUSTAIN DAMAGE ability during ground combat, you may place 1 infantry on this planet."
+    },
+    {
+        "id": "choir_dreadnought",
+        "baseType": "dreadnought",
+        "asyncId": "dn",
+        "name": "Last Passage I",
+        "upgradesToUnitId": "choir_dreadnought2",
+        "source": "beans",
+        "faction": "choir",
+        "moveValue": 1,
+        "capacityValue": 1,
+        "capacityUsed": 1,
+        "cost": 4,
+        "combatHitsOn": 5,
+        "combatDieCount": 1,
+        "bombardHitsOn": 5,
+        "bombardDieCount": 1,
+        "sustainDamage": true,
+        "canBeDirectHit": true,
+        "isShip": true,
+        "ability": "When you produce this unit, you may damage it to reduce its cost by 1."
+    },
+    {
+        "id": "choir_dreadnought2",
+        "baseType": "dreadnought",
+        "asyncId": "dn",
+        "name": "Last Passage II",
+        "upgradesFromUnitId": "choir_dreadnought",
+        "requiredTechId": "bechoirdn",
+        "source": "beans",
+        "faction": "choir",
+        "moveValue": 2,
+        "capacityValue": 1,
+        "capacityUsed": 1,
+        "cost": 4,
+        "combatHitsOn": 4,
+        "combatDieCount": 1,
+        "bombardHitsOn": 4,
+        "bombardDieCount": 1,
+        "sustainDamage": true,
+        "canBeDirectHit": false,
+        "isShip": true,
+        "ability": "**Lament**: This unit cannot be destroyed by \"Direct Hit\" action cards. When you produce this unit, you may damage it to reduce its cost by 2. While this unit is damaged, apply +1 to its combat rolls.\n\n**Requiem**: This unit cannot be destroyed by \"Direct Hit\" action cards.\n\nWhen you produce this unit, you may damage it to reduce its cost by 2. After this unit is repaired, you may place 1 infantry from your reinforcements in this unit's space area or on a planet you control in its system."
+    },
+    {
+        "id": "choir_dreadnought2lament",
+        "baseType": "dreadnought",
+        "asyncId": "dn",
+        "name": "Last Passage II",
+        "upgradesFromUnitId": "choir_dreadnought",
+        "requiredTechId": "bechoirdnl",
+        "source": "beans",
+        "faction": "choir",
+        "moveValue": 2,
+        "capacityValue": 1,
+        "capacityUsed": 1,
+        "cost": 4,
+        "combatHitsOn": 4,
+        "combatDieCount": 1,
+        "bombardHitsOn": 4,
+        "bombardDieCount": 1,
+        "sustainDamage": true,
+        "canBeDirectHit": false,
+        "isShip": true,
+        "ability": "This unit cannot be destroyed by \"Direct Hit\" action cards.\n\nWhen you produce this unit, you may damage it to reduce its cost by 2. While this unit is damaged, apply +1 to its combat rolls."
+    },
+    {
+        "id": "choir_dreadnought2requiem",
+        "baseType": "dreadnought",
+        "asyncId": "dn",
+        "name": "Last Passage II",
+        "upgradesFromUnitId": "choir_dreadnought",
+        "requiredTechId": "bechoirdnr",
+        "source": "beans",
+        "faction": "choir",
+        "moveValue": 2,
+        "capacityValue": 1,
+        "capacityUsed": 1,
+        "cost": 4,
+        "combatHitsOn": 4,
+        "combatDieCount": 1,
+        "bombardHitsOn": 4,
+        "bombardDieCount": 1,
+        "sustainDamage": true,
+        "canBeDirectHit": false,
+        "isShip": true,
+        "ability": "This unit cannot be destroyed by \"Direct Hit\" action cards.\n\nWhen you produce this unit, you may damage it to reduce its cost by 2. After this unit is repaired, you may place 1 infantry from your reinforcements in this unit's space area or on a planet you control in its system."
     }
 ]

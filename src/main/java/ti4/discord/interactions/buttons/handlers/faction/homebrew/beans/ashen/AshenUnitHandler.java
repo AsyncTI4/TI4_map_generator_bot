@@ -14,8 +14,6 @@ import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
-import ti4.helpers.BombardmentAssignment;
-import ti4.helpers.BombardmentAssignmentType;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.CombatMessageHelper;
 import ti4.helpers.DiceHelper;
@@ -25,9 +23,8 @@ import ti4.helpers.Helper;
 import ti4.helpers.StringHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
-import ti4.json.JsonMapperManager;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.UnitModel;
@@ -35,21 +32,17 @@ import ti4.service.combat.BombardmentService;
 import ti4.service.combat.CombatRollType;
 import ti4.service.emoji.UnitEmojis;
 import ti4.service.unit.AddUnitService;
-import ti4.service.unit.RemoveUnitService;
 import ti4.service.unit.RemoveUnitService.RemovedUnit;
-import tools.jackson.core.type.TypeReference;
 
 @UtilityClass
 public class AshenUnitHandler {
 
-    private static final String ASHEN_FLAGSHIP = "ashen_flagship";
     private static final String ASHEN_MECH = "ashen_mech";
     private static final String ASHEN_DN = "ashen_dreadnought";
     private static final String ASHEN_DN2 = "ashen_dreadnought2";
     private static final String ASHFALL_ENGINE_PREFIX = "ashenAshfallEngine_";
     private static final String ASHEN_MECH_REVIVE_PREFIX = "ashenMechRevive_";
     private static final String ASHEN_MECH_PENDING_PREFIX = "ashenMechPending_";
-    private static final String ASHEN_FLAGSHIP_BOMBARDMENT_PREFIX = "ashenFlagshipBombard_";
 
     public static void resolveAshenMechDestroy(Game game, Player player, RemovedUnit unit) {
         if (game == null || player == null || unit == null || !player.hasUnit(ASHEN_MECH)) {
@@ -104,108 +97,24 @@ public class AshenUnitHandler {
                 buttons);
     }
 
-    public static void clearFlagshipBombardmentContexts(Game game) {
-        if (game == null) {
-            return;
-        }
-        for (Tile tile : game.getTileMap().values()) {
-            for (Planet planet : tile.getPlanetUnitHolders()) {
-                game.removeStoredValue(getAshenFlagshipBombardmentKey(planet.getName()));
-            }
-        }
+    public static void offerFlagshipCapture(GenericInteractionCreateEvent event, Game game, Player player, int hits) {
+        MessageHelper.sendMessageToChannelWithButtons(
+                game.isFowMode() ? player.getCorrectChannel() : event.getMessageChannel(),
+                player.getRepresentation() + ", _The Pyre_ produced " + hits
+                        + " BOMBARDMENT hit(s). The bot cannot distinguish how many infantry were destroyed by its"
+                        + " BOMBARDMENT specifically. Press **Capture 1 Infantry** once for each infantry it destroys,"
+                        + " up to the number of hits it produced.",
+                List.of(
+                        Buttons.green(player.factionButtonChecker() + "ashenPyreCaptureInfantry", "Capture 1 Infantry"),
+                        Buttons.doneDeleteButtons(Lang.of(game))));
     }
 
-    public static void prepareFlagshipBombardmentContext(Game game, Player player, String bombardPlanet) {
-        if (game == null || bombardPlanet == null || bombardPlanet.isBlank()) {
-            return;
-        }
-        game.removeStoredValue(getAshenFlagshipBombardmentKey(bombardPlanet));
-        if (player == null || !player.hasUnit(ASHEN_FLAGSHIP)) {
-            return;
-        }
-
-        String assignedUnits = game.getStoredValue("assignedBombardment" + player.getFaction());
-        if (assignedUnits.isBlank()) {
-            return;
-        }
-
-        List<BombardmentAssignment> assignments;
-        try {
-            assignments = JsonMapperManager.basic().readValue(assignedUnits, new TypeReference<>() {});
-        } catch (RuntimeException e) {
-            return;
-        }
-
-        boolean hasFlagshipAssigned = false;
-        for (BombardmentAssignment assignment : assignments) {
-            if (!bombardPlanet.equals(assignment.planet()) || assignment.type() != BombardmentAssignmentType.UNIT) {
-                continue;
-            }
-            if (!"fs".equals(assignment.sourceId())) {
-                return;
-            }
-            hasFlagshipAssigned = true;
-        }
-
-        if (hasFlagshipAssigned) {
-            game.setStoredValue(getAshenFlagshipBombardmentKey(bombardPlanet), player.getFaction());
-        }
-    }
-
-    public static void resolveFlagshipBombardmentInfantryDeath(
-            GenericInteractionCreateEvent event, Game game, Player defender, RemovedUnit unit) {
-        if (event == null
-                || game == null
-                || defender == null
-                || unit == null
-                || unit.unitKey().unitType() != UnitType.Infantry) {
-            return;
-        }
-        if (!(unit.uh() instanceof Planet planetHolder)) {
-            return;
-        }
-        String attackerFaction = game.getStoredValue(getAshenFlagshipBombardmentKey(planetHolder.getName()));
-        if (attackerFaction.isBlank()) {
-            return;
-        }
-
-        Player attacker = game.getPlayerFromColorOrFaction(attackerFaction);
-        if (attacker == null || unit.tile() == null) {
-            return;
-        }
-        int infantryToCommit =
-                Math.min(unit.getTotalRemoved(), attacker.getNombox().getUnitCount(UnitType.Infantry, attacker));
-        if (infantryToCommit < 1) {
-            return;
-        }
-
-        RemoveUnitService.removeUnits(
-                event, attacker.getNomboxTile(), game, attacker.getColor(), infantryToCommit + " infantry");
-        AddUnitService.addUnits(
-                event,
-                unit.tile(),
-                game,
-                attacker.getColor(),
-                infantryToCommit + " infantry " + planetHolder.getName());
-        String pyreMessage = Msg.of("homebrew.ashenUnit.committedToWithThePyre")
-                .withPlayer(attacker)
-                .with("stringHelper", StringHelper.pluralize(infantryToCommit, "infantry"))
-                .with("planet", Helper.getPlanetRepresentation(planetHolder.getName(), game))
-                .build(game);
-        if (!game.isFowMode()) {
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), pyreMessage);
-            return;
-        }
-        MessageHelper.sendMessageToChannel(attacker.getCorrectChannel(), pyreMessage);
-        if (defender != attacker) {
-            MessageHelper.sendMessageToChannel(
-                    defender.getCorrectChannel(),
-                    Msg.of("homebrew.ashenUnit.committedTo")
-                            .withPlayer(attacker, PlayerForm.REPRESENTATION_NO_PING)
-                            .with("stringHelper", StringHelper.pluralize(infantryToCommit, "infantry"))
-                            .with("planet", Helper.getPlanetRepresentation(planetHolder.getName(), game))
-                            .build(game));
-        }
+    @ButtonHandler("ashenPyreCaptureInfantry")
+    public static void captureFlagshipInfantry(ButtonInteractionEvent event, Game game, Player player) {
+        if (!player.hasUnit("ashen_flagship")) return;
+        AddUnitService.addUnits(event, player.getNomboxTile(), game, player.getColor(), "1 infantry");
+        MessageHelper.sendMessageToEventChannel(
+                event, player.getRepresentation() + " captured 1 infantry using _The Pyre_.");
     }
 
     public static void offerAshfallEngineOnDestroy(
@@ -437,7 +346,6 @@ public class AshenUnitHandler {
             String planet,
             int triggerCount,
             String unitId) {
-        game.removeStoredValue(getAshenFlagshipBombardmentKey(planet));
         UnitModel unitModel = Mapper.getUnit(unitId);
         if (triggerCount < 1
                 || unitModel == null
@@ -566,9 +474,5 @@ public class AshenUnitHandler {
 
     private static String getAshenMechPendingKey(Player player) {
         return ASHEN_MECH_PENDING_PREFIX + player.getFaction();
-    }
-
-    private static String getAshenFlagshipBombardmentKey(String planet) {
-        return ASHEN_FLAGSHIP_BOMBARDMENT_PREFIX + planet;
     }
 }

@@ -24,14 +24,17 @@ import ti4.discord.interactions.buttons.handlers.faction.discordantstars.mykomen
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.nokar.NokarTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.zealots.RhodunPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.crystellum.CrystellumTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.DreamFactionTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.netrunners.NetrunnersUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaFactionTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.valhavn.ValhavnTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.UydaiTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.jotunn.JotunnTechHandler;
@@ -63,7 +66,6 @@ import ti4.discord.interactions.buttons.handlers.unit.monuments.WftvMonumentsHan
 import ti4.discord.interactions.buttons.ids.ExhaustTechIds;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
-import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ActionCardHelper;
@@ -476,6 +478,16 @@ public class PlayerTechService {
         }
 
         switch (tech) {
+            case "bevalhavnr" -> {
+                if (event instanceof ButtonInteractionEvent buttonEvent) {
+                    ValhavnTechHandler.resolveHuginsHammer(buttonEvent, game, player);
+                }
+            }
+            case "becrystg" -> {
+                if (event instanceof ButtonInteractionEvent buttonEvent) {
+                    CrystellumTechHandler.resolveAssimilation(buttonEvent, game, player);
+                }
+            }
             case "resyssy" -> {
                 GuildSecretsHandler.start(game, player, event);
                 deleteTheOneButtonIfButtonEvent(event);
@@ -1012,30 +1024,6 @@ public class PlayerTechService {
                 BlueReverieTechHelper.offerInheritanceSystemsBr(event, game, player);
                 deleteTheOneButtonIfButtonEvent(event);
             }
-            case "bevalhavng" -> {
-                List<Button> pdsPlanets = new ArrayList<>();
-                for (Tile tile : game.getTileMap().values()) {
-                    for (Planet planet : tile.getPlanetUnitHolders()) {
-                        if (planet.getUnitCount(UnitType.Pds, player) > 0) {
-                            pdsPlanets.add(Buttons.green(
-                                    player.factionButtonChecker() + "refresh_" + planet.getName(),
-                                    Msg.of("common.ready.button")
-                                            .with("name", Helper.getPlanetRepresentation(planet.getName(), game))
-                                            .build(game)));
-                        }
-                    }
-                }
-                pdsPlanets.add(
-                        Buttons.red("deleteButtons_spitItOut", Msg.of("common.doneReadying.button"), Lang.of(game)));
-
-                MessageHelper.sendMessageToChannelWithButtons(
-                        player.getCorrectChannel(),
-                        Msg.of("tech.selectPlanetContainingPdsWould")
-                                .withPlayer(player)
-                                .build(game),
-                        pdsPlanets);
-                ComponentActionHelper.serveNextComponentActionButtons(event, game, player);
-            }
             case "bedeepy" -> {
                 DeepTechHandler.startAbyssalGenesis(event, game, player);
             }
@@ -1219,6 +1207,7 @@ public class PlayerTechService {
         NetrunnersAgent.offerAfterGainingTech(event, game, player, techID);
         NetrunnersUnitHandler.offerNimdaDeploy(game, player);
         if (isResearch) {
+            MigoTechHandler.offerSynapticFeedbackLoop(player, game, techM);
             MonumentsTEButtonHandler.offerEpiphanyResearchButtons(game, player, techM);
             WftvMonumentsHandler.offerGnawedSchematics(game, player, techM);
             VyserixLeaderHandler.resolveCommanderOnResearch(game, player, techM);

@@ -95,7 +95,7 @@ public class BloomAbilityHandler {
             String drawerName = game.isFowMode() ? "another player" : drawer.getRepresentationNoPing();
             MessageHelper.sendMessageToChannelWithButtons(
                     owner.getCardsInfoThread(),
-                    owner.getRepresentationNoPing() + ", " + drawerName
+                    owner.getRepresentation() + ", " + drawerName
                             + " drew action cards while you are coexisting on one of their planets. You may use _Neurotropic Active_ to draw 1 action card.",
                     List.of(
                             Buttons.green(
@@ -125,7 +125,7 @@ public class BloomAbilityHandler {
         if ("statusHomework".equals(game.getPhaseOfGame())) {
             MessageHelper.sendMessageToChannelWithButtons(
                     owner.getCardsInfoThread(),
-                    owner.getRepresentationNoPing()
+                    owner.getRepresentation()
                             + ", if you exhausted **Neurotropic Active** before the status phase's ready cards step, it is readied during that step. You may ready it now or decline."
                             + "\n-# Note that this means you may only do so if the ability was not exhausted before the \"Draw Action Cards\" step of the status phase. Go to the map thread and look at the map when the status phase started to check.",
                     List.of(
@@ -359,7 +359,7 @@ public class BloomAbilityHandler {
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationNoPing() + " flipped _" + getStrainName(current) + "_ to _"
+                    player.getRepresentationNoPing() + " replaced _" + getStrainName(current) + "_ with _"
                             + getStrainName(updated) + "_.");
         }
     }
@@ -376,7 +376,7 @@ public class BloomAbilityHandler {
 
     private static String getSporefallPrompt(Game game, Player owner, Player resolver) {
         String resolverName = game.isFowMode() ? "another player" : resolver.getRepresentationNoPing();
-        return owner.getRepresentationNoPing()
+        return owner.getRepresentation()
                 + ", after "
                 + resolverName
                 + " followed one of your strategy cards, you may use _Sporefall_ to place 1 infantry into coexistence.";

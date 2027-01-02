@@ -10,6 +10,7 @@ import lombok.experimental.UtilityClass;
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.nivyn.NivynPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.DreamAbilitiesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.DreamFactionTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumPrimordialTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thrones.ThronesLeadersHandler;
@@ -142,6 +143,7 @@ public class CheckDistanceHelper {
                                     && !DreamAbilitiesHandler.ignoresNebula(player, game, tile)
                                     && !DreamFactionTechHandler.treatsNebulasAsAdjacent(game, player, tile)
                                     && !DreamAgent.playerIgnoresAnomaly(game, player, tile)
+                                    && !NatauAbilityHandler.commanderIgnoresAnomaly(game, player, tile, "nebula")
                                     && !NatauPromissoryHandler.ignoresAnomalies(player)
                                     && !NivynPromissoryHandler.ignoresAnomalies(player)
                                     && !BeansMonumentHandler.playerIgnoresNatauMonumentAnomaly(game, player, tile)
@@ -158,6 +160,7 @@ public class CheckDistanceHelper {
                                     && !RealityFieldImpactorService.nullifies(game, tile)
                                     && player != null
                                     && !DreamAgent.playerIgnoresAnomaly(game, player, tile)
+                                    && !NatauAbilityHandler.commanderIgnoresAnomaly(game, player, tile, "supernova")
                                     && !NatauPromissoryHandler.ignoresAnomalies(player)
                                     && !NivynPromissoryHandler.ignoresAnomalies(player)
                                     && !BeansMonumentHandler.playerIgnoresNatauMonumentAnomaly(game, player, tile)
@@ -192,6 +195,7 @@ public class CheckDistanceHelper {
                                     && !RealityFieldImpactorService.nullifies(game, tile)
                                     && player != null
                                     && !DreamAgent.playerIgnoresAnomaly(game, player, tile)
+                                    && !NatauAbilityHandler.commanderIgnoresAnomaly(game, player, tile, "asteroid")
                                     && !NatauPromissoryHandler.ignoresAnomalies(player)
                                     && !NivynPromissoryHandler.ignoresAnomalies(player)
                                     && !BeansMonumentHandler.playerIgnoresNatauMonumentAnomaly(game, player, tile)
@@ -213,6 +217,7 @@ public class CheckDistanceHelper {
                             && tile.isGravityRift(game, player)
                             && !RealityFieldImpactorService.nullifies(game, tile)
                             && !DreamAgent.playerIgnoresAnomaly(game, player, tile)
+                            && !NatauAbilityHandler.commanderIgnoresAnomaly(game, player, tile, "rift")
                             && !NatauPromissoryHandler.ignoresAnomalies(player)
                             && !NivynPromissoryHandler.ignoresAnomalies(player)
                             && !BeansMonumentHandler.playerIgnoresNatauMonumentAnomaly(game, player, tile)

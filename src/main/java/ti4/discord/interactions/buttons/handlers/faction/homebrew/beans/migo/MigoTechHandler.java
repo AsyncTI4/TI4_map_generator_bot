@@ -13,8 +13,12 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
+import ti4.model.Mapper;
+import ti4.model.TechnologyModel;
+import ti4.model.TechnologyModel.TechnologyType;
 
 @UtilityClass
 public class MigoTechHandler {
@@ -22,41 +26,49 @@ public class MigoTechHandler {
     private static final String LAGH_METAL_ACTIVE = "laghMetalAttractors_";
     private static final String USE_LAGH_METAL_ATTRACTORS = "migoUseLaghMetalAttractors_";
 
-    public static void offerSynapticFeedbackLoop(Player player, Game game, String planet) {
-        if (!player.hasTechReady("bemigog")
-                || !player.getExhaustedPlanets().contains(planet)
-                || !MigoAbilityHandler.hasTechSpecialty(game, planet)) {
-            return;
-        }
-
+    public static void offerSynapticFeedbackLoop(Player player, Game game, TechnologyModel technology) {
+        if (!player.hasTech("bemigog") || technology == null) return;
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.green(
-                player.factionButtonChecker() + "readyPlanetWithSFL_" + planet,
-                Msg.of("common.ready.button")
-                        .with("name", Helper.getPlanetRepresentation(planet, game))
-                        .build(game)));
+        for (String planetName : player.getExhaustedPlanets()) {
+            var planet = game.getUnitHolderFromPlanet(planetName);
+            if (!player.hasPlanet(planetName)
+                    || planet == null
+                    || TechnologyType.mainFour.stream()
+                            .noneMatch(type -> technology.isType(type.toString()) && planet.hasTechSpecialty(type)))
+                continue;
+            buttons.add(Buttons.green(
+                    player.factionButtonChecker() + "readyPlanetWithSFL_" + planetName + "|" + technology.getAlias(),
+                    Msg.of("common.ready.button")
+                            .with("name", Helper.getPlanetRepresentation(planetName, game))
+                            .build(game)));
+        }
+        if (buttons.isEmpty()) return;
         buttons.add(Buttons.red("deleteButtons", "Decline"));
-
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                Msg.of("homebrew.migoTech.youMayExhaustSynapticFeedbackLoop")
-                        .withPlayer(player)
-                        .with("planet", Helper.getPlanetRepresentation(planet, game))
-                        .build(game),
+                player.getRepresentation()
+                        + ", you may ready a planet with a matching technology specialty using _Synaptic Feedback Loop_ after researching "
+                        + technology.getNameRepresentation(Lang.of(game)) + ".",
                 buttons);
     }
 
     @ButtonHandler("readyPlanetWithSFL_")
     public static void readyPlanetWithSFL(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
-        String planetName = buttonID.replace("readyPlanetWithSFL_", "");
-        if (!player.hasTechReady("bemigog")
+        String[] parts = buttonID.substring("readyPlanetWithSFL_".length()).split("\\|", 2);
+        if (parts.length != 2) return;
+        String planetName = parts[0];
+        TechnologyModel technology = Mapper.getTech(parts[1]);
+        var planet = game.getUnitHolderFromPlanet(planetName);
+        if (!player.hasTech("bemigog")
+                || technology == null
+                || planet == null
                 || !player.hasPlanet(planetName)
                 || !player.getExhaustedPlanets().contains(planetName)
-                || !MigoAbilityHandler.hasTechSpecialty(game, planetName)) {
+                || TechnologyType.mainFour.stream()
+                        .noneMatch(type -> technology.isType(type.toString()) && planet.hasTechSpecialty(type))) {
             return;
         }
 
-        player.exhaustTech("bemigog");
         player.refreshPlanet(planetName);
         ButtonHelper.deleteMessage(event);
 

@@ -168,12 +168,18 @@ public class FrankenAbilityService {
                                 + ", please choose which side you want your starting balance token to be on.",
                         ButtonHelper.getBalanceButtons(player));
             }
+            if ("procession".equalsIgnoreCase(abilityID)) {
+                player.setUnitCap(AliasHandler.resolveUnit("dreadnought"), 7);
+                MessageHelper.sendMessageToChannel(
+                        player.getCorrectChannel(),
+                        player.getRepresentation() + " set their dreadnought maximum to 7 due to **Procession**.");
+            }
             if ("phoenix_rising".equalsIgnoreCase(abilityID)) {
-                AddUnitService.addUnits(event, player.getNomboxTile(), player.getGame(), player.getColor(), "12 inf");
+                AddUnitService.addUnits(event, player.getNomboxTile(), player.getGame(), player.getColor(), "14 inf");
                 MessageHelper.sendMessageToChannel(
                         player.getCorrectChannel(),
                         player.getRepresentationNoPing()
-                                + " captured 12 infantry due to their _Phoenix Rising_ ability.");
+                                + " captured 14 infantry due to their **Phoenix Rising** ability.");
             }
             if ("custom_rigs".equalsIgnoreCase(abilityID)) {
                 ScrapyardAbilitiesHandler.getScrapyardRigsButtons(player.getGame(), player);

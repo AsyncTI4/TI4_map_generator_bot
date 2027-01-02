@@ -372,11 +372,11 @@ public class CommanderUnlockCheckService {
                         >= 4;
             case "valhavn" ->
                 shouldBeUnlocked = game.getTileMap().values().stream()
-                                .flatMap(tile -> tile.getPlanetUnitHolders().stream())
-                                .filter(planet -> planet.getUnitCount(UnitType.Pds, player) > 0)
-                                .filter(planet -> planet.getUnitCount(UnitType.Infantry, player) >= 3)
+                                .filter(tile -> tile.getPlanetUnitHolders().stream()
+                                        .anyMatch(planet -> planet.getUnitCount(UnitType.Pds, player) > 0
+                                                && planet.getUnitCount(UnitType.Infantry, player) >= 3))
                                 .count()
-                        >= 3;
+                        >= 2;
             case "migo" -> {
                 int techSpecialtyPlanets = player.getPlanets().stream()
                         .map(game.getPlanetsInfo()::get)
@@ -386,7 +386,7 @@ public class CommanderUnlockCheckService {
                         .collect(Collectors.toSet())
                         .size();
 
-                shouldBeUnlocked = techSpecialtyPlanets >= 3;
+                shouldBeUnlocked = techSpecialtyPlanets >= 4;
             }
             case "deep" ->
                 shouldBeUnlocked = game.getTileMap().values().stream()

@@ -28,6 +28,61 @@ public class ChoirBreakthroughHandler {
     private static final String START = "choirCenotaphCircuit";
     private static final String SYSTEM = "choirCenotaphSystem_";
     private static final String UNIT = "choirCenotaphUnit_";
+    private static final String COMBAT_REPAIR = "choirCenotaphCombatRepair_";
+
+    public static void addCombatRepairButton(List<Button> buttons, Player player, Tile tile) {
+        if (player.hasUnlockedBreakthrough(CENOTAPH_CIRCUIT)
+                && tile != null
+                && tile.getSpaceUnitHolder().getUnitKeys().stream()
+                        .anyMatch(key -> player.unitBelongsToPlayer(key)
+                                && tile.getSpaceUnitHolder().getDamagedUnitCount(key) > 0
+                                && player.getUnitFromUnitKey(key) != null
+                                && player.getUnitFromUnitKey(key).getIsShip())) {
+            buttons.add(Buttons.gray(
+                    player.factionButtonChecker() + COMBAT_REPAIR + tile.getPosition(),
+                    "Repair Ship (Cenotaph Circuit)",
+                    FactionEmojis.choir));
+        }
+    }
+
+    @ButtonHandler(COMBAT_REPAIR)
+    public static void combatRepair(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
+        String[] values = buttonID.substring(COMBAT_REPAIR.length()).split("\\|", 2);
+        Tile tile = game.getTileByPosition(values[0]);
+        if (tile == null || !player.hasUnlockedBreakthrough(CENOTAPH_CIRCUIT)) return;
+        UnitHolder space = tile.getSpaceUnitHolder();
+        if (values.length == 1) {
+            List<Button> buttons = new ArrayList<>();
+            for (UnitKey key : space.getUnitKeys()) {
+                UnitModel unit = player.getUnitFromUnitKey(key);
+                if (player.unitBelongsToPlayer(key)
+                        && unit != null
+                        && unit.getIsShip()
+                        && space.getDamagedUnitCount(key) > 0) {
+                    buttons.add(Buttons.gray(
+                            player.factionButtonChecker() + COMBAT_REPAIR + tile.getPosition() + "|" + key.asyncID(),
+                            "Repair " + unit.getName()));
+                }
+            }
+            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+            MessageHelper.sendMessageToChannelWithButtons(
+                    event.getMessageChannel(),
+                    player.getRepresentationNoPing() + ", choose a ship to repair with _Cenotaph Circuit_:",
+                    buttons);
+            ButtonHelper.deleteTheOneButton(event);
+            return;
+        }
+        UnitKey key = findUnitKey(space, player, values[1]);
+        if (key == null || space.getDamagedUnitCount(key) < 1) return;
+        UnitModel unit = player.getUnitFromUnitKey(key);
+        if (unit == null || !unit.getIsShip()) return;
+        space.removeDamagedUnit(key, 1);
+        ChoirUnitHandler.offerLastPassageInfantry(game, player, tile, key);
+        MessageHelper.sendMessageToChannel(
+                event.getMessageChannel(),
+                player.getRepresentationNoPing() + " repaired 1 " + unit.getName() + " with _Cenotaph Circuit_.");
+        ButtonHelper.deleteMessage(event);
+    }
 
     public static Button getCenotaphCircuitButton(Game game, Player player) {
         if (!canUseCenotaphCircuit(game, player)) {
@@ -139,6 +194,7 @@ public class ChoirBreakthroughHandler {
         }
         if (repair) {
             unitHolder.removeDamagedUnit(unitKey, 1);
+            ChoirUnitHandler.offerLastPassageInfantry(game, player, tile, unitKey);
         } else {
             unitHolder.addDamagedUnit(unitKey, 1);
         }

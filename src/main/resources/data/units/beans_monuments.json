@@ -69,7 +69,7 @@
         "isStructure": true,
         "isMonument": true,
         "productionValue": 1,
-        "ability": "This unit is placed in the space area of a system containing your ships. If this unit is blockaded, it is destroyed. After 1 or more of your ships in an adjacent system are destroyed, you may exhaust this card to place that ship in this unit’s system."
+        "ability": "This unit is placed in the space area of a system containing your ships. If this unit is blockaded, it is destroyed. After 1 or more of your ships in an adjacent system are destroyed, you may exhaust this card to place one of those ships in this unit’s system."
     },
     {
         "id": "iron_monument",
@@ -140,7 +140,7 @@
         "spaceCannonHitsOn": 5,
         "isStructure": true,
         "isMonument": true,
-        "ability": "When you activate a system adjacent to this unit’s system, you may move 1 of your PDS from a planet adjacent to this system onto this unit’s planet. Your infantry may be placed onto this unit’s planet when resolving their text ability."
+        "ability": "When you activate a system adjacent to this unit’s system, you may move either this unit, if able, or 1 of your PDS units, from this planet or a planet adjacent to this system onto a planet you control in the active system."
     },
     {
         "id": "migo_monument",

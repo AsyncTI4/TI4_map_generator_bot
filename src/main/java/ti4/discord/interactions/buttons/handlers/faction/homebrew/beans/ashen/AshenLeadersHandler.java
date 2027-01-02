@@ -105,7 +105,6 @@ public class AshenLeadersHandler {
                         .withPlayer(player)
                         .with("system", targetTile.getRepresentationForButtons(game, player))
                         .build(game));
-        AshenUnitHandler.clearFlagshipBombardmentContexts(game);
         game.setStoredValue(getHeroBombardmentKey(player), "true");
         try {
             for (Planet targetPlanet : targetTile.getPlanetUnitHolders()) {

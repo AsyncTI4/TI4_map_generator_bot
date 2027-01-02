@@ -40,6 +40,16 @@ import ti4.spring.context.SpringContext;
 @UtilityClass
 class RetreatButtonHandler {
 
+    @ButtonHandler("migoRetreatHome_")
+    public static void migoRetreatHome(ButtonInteractionEvent event, Player player, String buttonID, Game game) {
+        if (!player.hasAbility("harvest_blue") || player.getExhaustedAbilities().contains("harvest_blue")) return;
+        player.addExhaustedAbility("harvest_blue");
+        MessageHelper.sendMessageToChannel(
+                player.getCorrectChannel(),
+                player.getRepresentationNoPing() + " exhausted _Kinetic Morphology_ to retreat to their home system.");
+        retreatUnitsFrom(event, player, "retreatUnitsFrom_" + buttonID.substring("migoRetreatHome_".length()), game);
+    }
+
     @ButtonHandler("retreat_")
     public static void retreat(ButtonInteractionEvent event, Player player, String buttonID, Game game) {
         String pos = buttonID.split("_")[1];

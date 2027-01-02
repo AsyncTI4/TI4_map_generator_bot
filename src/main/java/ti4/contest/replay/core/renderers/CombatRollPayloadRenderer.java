@@ -94,6 +94,11 @@ public class CombatRollPayloadRenderer {
                         .append(" miss")
                         .append(count == 1 ? "" : "es")
                         .append(" due to Ta Zern, the Jol-Nar Commander:\n");
+            case VALHAVN_COMMANDER_REROLL_MISSES ->
+                message.append("Rerolling ")
+                        .append(count)
+                        .append(count == 1 ? " miss" : " misses")
+                        .append(" due to Styrmir Ragnarsson, the Valhavn Commander:\n");
             case KALTRIM_COMMANDER_REROLL_ONES ->
                 message.append("Rerolling ")
                         .append(count)

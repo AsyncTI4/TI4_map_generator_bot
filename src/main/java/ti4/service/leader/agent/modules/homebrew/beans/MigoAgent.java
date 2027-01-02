@@ -11,13 +11,11 @@ import ti4.game.Game;
 import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
-import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.Helper;
 import ti4.i18n.Arg;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.TechnologyModel.TechnologyType;
-import ti4.service.emoji.MiscEmojis;
 import ti4.service.leader.agent.AgentOutcome;
 import ti4.service.leader.agent.AgentOutcome.Message;
 import ti4.service.leader.agent.AgentUse;
@@ -28,8 +26,6 @@ public final class MigoAgent extends TargetedAgent {
 
     static final String ID = "migoagent";
     private static final String SELECT_PLANET = "migoAgentSelectPlanet_";
-    private static final String GAIN_COMMAND_TOKEN = "migoAgentGainCommandToken";
-    private static final String GAIN_TRADE_GOODS = "migoAgentGainTradeGoods";
 
     public MigoAgent() {
         super(ID, "N'ghaath, the Mi-Go");
@@ -75,33 +71,7 @@ public final class MigoAgent extends TargetedAgent {
                         .build(game),
                 buttons);
 
-        Player owner = game.getPlayerFromLeader("migoagent");
-        List<Button> ownerButtons = new ArrayList<>();
-        ownerButtons.add(Buttons.gray(owner.factionButtonChecker() + GAIN_COMMAND_TOKEN, "Gain 1 Command Token"));
-        ownerButtons.add(
-                Buttons.green(owner.factionButtonChecker() + GAIN_TRADE_GOODS, "Gain 2 Trade Goods", MiscEmojis.tg));
-        ownerButtons.add(Buttons.DONE_DELETE_BUTTONS);
-        MessageHelper.sendMessageToChannelWithButtons(
-                owner.getCorrectChannel(),
-                owner.getRepresentation() + ", after " + player.getRepresentationNoPing()
-                        + " has researched their technology, please choose whether to gain 1 command token or 2 trade goods.",
-                ownerButtons);
         ButtonHelper.deleteMessage(event);
-    }
-
-    @ButtonHandler(GAIN_COMMAND_TOKEN)
-    static void gainCommandToken(ButtonInteractionEvent event, Player player) {
-        MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(),
-                player.getRepresentation() + ", choose where to place the command token from N'ghaath.",
-                ButtonHelper.getGainCCButtons(player));
-        ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
-    }
-
-    @ButtonHandler(GAIN_TRADE_GOODS)
-    static void gainTradeGoods(ButtonInteractionEvent event, Game game, Player player) {
-        ButtonHelperStats.gainTGs(event, game, player, 2, false);
-        ButtonHelper.deleteButtonAndDeleteMessageIfEmpty(event);
     }
 
     private static List<Button> planetButtons(Game game, Player player) {

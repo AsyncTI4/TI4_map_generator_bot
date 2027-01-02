@@ -16,7 +16,7 @@
     "cardImagePath": null,
     "techSpecialties": ["BIOTIC"],
     "legendaryAbilityName": "Cerebral Archive",
-    "legendaryAbilityText": "After you research a technology, you may exhaust this card to place a number of commodities on this card equal to the number of prerequisites on that technology.\n\nWhen you pass, you may remove 2 commodities from this card to research 1 technology.",
+    "legendaryAbilityText": "After you research a technology, you may exhaust this card to place a number of commodities from the supply on this card equal to the number of prerequisites on that technology.\n\nWhen you pass, you may remove 2 commodities from this card to research 1 technology.",
     "unitPositions": {
         "unitHolderName": "yuggoth",
         "coordinateMap": {

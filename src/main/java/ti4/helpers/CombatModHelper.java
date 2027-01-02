@@ -17,6 +17,7 @@ import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirAbilityHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.vaettir.VaettirRootCardHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumPrimordialTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.xytheris.XytherisLeadersHandler;
@@ -566,6 +567,7 @@ public class CombatModHelper {
                 if (onTile != null
                         && (onTile.isNebula() || tile.isNebula(game))
                         && !RealityFieldImpactorService.nullifies(game, tile)
+                        && !NatauAbilityHandler.commanderIgnoresAnomaly(game, activePlayer, tile, "nebula")
                         && activePlayer != null
                         && !activePlayer.getUserID().equals(player.getUserID())
                         && !activePlayer.getAllianceMembers().contains(player.getFaction())
@@ -589,6 +591,7 @@ public class CombatModHelper {
                         && onTile != null
                         && (onTile.isNebula() || tile.isNebula(game))
                         && !RealityFieldImpactorService.nullifies(game, tile)
+                        && !NatauAbilityHandler.commanderIgnoresAnomaly(game, activePlayer, tile, "nebula")
                         && activePlayer != null
                         && !activePlayer.getUserID().equals(player.getUserID())
                         && !activePlayer.getAllianceMembers().contains(player.getFaction())
@@ -1001,6 +1004,8 @@ public class CombatModHelper {
                     scalingCount += round;
                 }
                 case "scored_secrets" -> scalingCount = player.getSoScored();
+                case "natau_anomaly_types" ->
+                    scalingCount = NatauAbilityHandler.countAnomalyTypes(game, player, activeSystem);
                 case "adjacent_mech" -> {
                     for (String pos :
                             FoWHelper.getAdjacentTiles(game, activeSystem.getPosition(), player, false, true)) {

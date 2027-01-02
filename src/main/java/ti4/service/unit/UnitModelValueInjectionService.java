@@ -404,6 +404,11 @@ public class UnitModelValueInjectionService {
         FloatValueInjection floats = FloatValueInjection.create();
         BooleanValueInjection booleans = BooleanValueInjection.create();
 
+        if (player.getGame().playerHasLeaderUnlockedOrAlliance(player, "choircommander")) {
+            if (unit.getUnitType() == UnitType.Dreadnought) integers.capacityValue(1);
+            if (unit.getCapacityValue() > 0) booleans.sustainDamage(true);
+        }
+
         if (player.hasTech("tharcanumpmy")
                 && player.getPlanets().contains("fabricatestation")
                 && unit.getUnitType() == UnitType.Flagship) {

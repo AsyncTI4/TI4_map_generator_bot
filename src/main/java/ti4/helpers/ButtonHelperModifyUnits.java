@@ -28,7 +28,9 @@ import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.PrecisionT
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.kollecc.KolleccUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.discordantstars.vaylerian.VaylerianUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ashen.AshenUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.choir.ChoirUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoBreakthroughHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.TnelisUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.XinUnitHandler;
@@ -91,6 +93,7 @@ import ti4.service.breakthrough.ParticleSynthesisService;
 import ti4.service.combat.CombatRollService;
 import ti4.service.combat.CombatRollType;
 import ti4.service.combat.StartCombatService;
+import ti4.service.emoji.FactionEmojis;
 import ti4.service.emoji.TI4Emoji;
 import ti4.service.emoji.UnitEmojis;
 import ti4.service.fow.FOWCombatThreadMirroring;
@@ -208,6 +211,8 @@ public final class ButtonHelperModifyUnits {
                 && game.getActiveSystem() != null
                 && game.getTileByPosition(game.getActiveSystem()) != null
                 && game.getTileByPosition(game.getActiveSystem()).isScar(game)
+                && !NatauAbilityHandler.commanderIgnoresAnomaly(
+                        game, player, game.getTileByPosition(game.getActiveSystem()), "scar")
                 && !player.hasUnlockedBreakthrough("nivynbt")
                 && !player.hasTech("tf-singularitypoint")
                 && !player.hasTech("dsxinystar")) {
@@ -514,6 +519,7 @@ public final class ButtonHelperModifyUnits {
                     }
                     hits -= min * (ButtonHelper.doesSustainCancelTwoHits(player, unitModel) ? 2 : 1);
                     tile.addUnitDamage(planet, unitEntry.getKey(), min);
+                    ChoirUnitHandler.offerElegySustain(event, game, player, tile, unitHolder, unitModel, min);
                     CommanderUnlockCheckService.checkPlayer(player, "ponthous");
 
                     for (int x = 0; x < min; x++) {
@@ -1241,6 +1247,7 @@ public final class ButtonHelperModifyUnits {
                         msg.append(
                                 hitLine("combat.assign.repairedDuranium", 1, unitModel.getUnitEmoji(), player, game));
                         tile.removeUnitDamage("space", unitKey, 1);
+                        ChoirUnitHandler.offerLastPassageInfantry(game, player, tile, unitKey);
                         StonebornUnitHandler.syncMobileMountainDamage(game, player, unitKey);
                     } else {
                         msg.append(hitLine(
@@ -1537,6 +1544,19 @@ public final class ButtonHelperModifyUnits {
                             .with("system", queensMemoryTile.getRepresentationForButtons(game, player))
                             .build(game)));
         }
+        Tile home = player.getHomeSystemTile();
+        if (player.hasAbility("harvest_blue")
+                && !player.getExhaustedAbilities().contains("harvest_blue")
+                && pos1.equals(game.getActiveSystem())
+                && home != null
+                && !pos1.equals(home.getPosition())
+                && !VaylerianUnitHandler.isRetreatBlocked(game, player, pos1, home.getPosition())
+                && canRetreatTo(game, player, home, skilled, feint)) {
+            buttons.add(Buttons.green(
+                    factionChecker + "migoRetreatHome_" + pos1 + "_" + home.getPosition() + skilledS,
+                    "Retreat to Home System",
+                    FactionEmojis.migo));
+        }
         return buttons;
     }
 
@@ -1782,7 +1802,8 @@ public final class ButtonHelperModifyUnits {
                                     player2, unitHolder.getName()));
                         }
                         if (MigoBreakthroughHandler.canUseYthicSymbiosis(game, player2, unitHolder.getName())) {
-                            buttons.add(MigoBreakthroughHandler.getYthicSymbiosisButton(player2, unitHolder.getName()));
+                            buttons.add(MigoBreakthroughHandler.getYthicSymbiosisButton(
+                                    player2, player, unitHolder.getName()));
                         }
                         SupportedLanguage lang2 = Lang.of(player2);
                         buttons.add(Buttons.green(
@@ -3204,7 +3225,9 @@ public final class ButtonHelperModifyUnits {
             if (orbitalDrop) {
                 List<Button> orbFollowUp = new ArrayList<>();
                 if (player.hasUnit("sol_mech")
-                        && (!tile.isScar(game) || player.hasTech("resjolr"))
+                        && (!tile.isScar(game)
+                                || player.hasTech("resjolr")
+                                || NatauAbilityHandler.commanderIgnoresAnomaly(game, player, tile, "scar"))
                         && (!ButtonHelper.isLawInPlay(game, "articles_war") || player.hasTech("resjolr"))
                         && ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "mech", true) < 4) {
                     orbFollowUp.add(Buttons.green(

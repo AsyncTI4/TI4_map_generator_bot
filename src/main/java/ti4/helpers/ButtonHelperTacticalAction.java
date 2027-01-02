@@ -34,8 +34,9 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.Dr
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.DreamPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.dream.DreamUnitsHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.iron.IronUnitHandler;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoHarvestHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoTechHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauPromissoryHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaBreakthroughHandler;
@@ -185,6 +186,8 @@ public final class ButtonHelperTacticalAction {
     }
 
     public static void endOfTacticalActionThings(Player player, Game game, ButtonInteractionEvent event) {
+        MigoAbilityHandler.clearPseudomorphism(game);
+        NatauAbilityHandler.clearCommanderAnomaly(game, player);
         TheodisiMonumentsHandler.clearThrone(game, player);
         claimStationsInActiveSystem(game, event);
         logTacticalAction(game, player);
@@ -411,7 +414,7 @@ public final class ButtonHelperTacticalAction {
                     }
                 }
             }
-            if (player.hasAbility("dream_nexus")) {
+            if (player.hasUnit("dream_destroyer") || player.hasUnit("dream_destroyer2")) {
                 DreamUnitsHandler.offerLiturgyButtons(event, game, player);
             }
             resetStoredValuesForTacticalAction(game);
@@ -819,7 +822,6 @@ public final class ButtonHelperTacticalAction {
         VaylerianPromissoryHandler.clear(game);
         MykomentoriTechHandler.clear(game);
         KyroFlagshipLandingButton.clear(game);
-        ValhavnAbilityHandler.clearReaveActionUse(game);
         ValhavnAbilityHandler.clearBloodlustActionUse(game);
         MigoTechHandler.clearLaghMetalAttractorsMovementBonus(game);
         ZephyrionAbilityHandler.clearMercenaryDefenseContract(game);
@@ -1058,6 +1060,7 @@ public final class ButtonHelperTacticalAction {
         }
         NatauAgent.clearAgentAdjacency(game, player);
         game.setActiveSystem(pos);
+        NatauAbilityHandler.offerCommanderAnomaly(game, player);
         SomnusCoreHandler.offerDeploy(game, player, tile);
         PersistenceHandler.offer(game, player);
         CheiranTechHandler.offerBroodPod(game, player, tile);
@@ -1065,7 +1068,6 @@ public final class ButtonHelperTacticalAction {
         ArdentiaTechHandler.offerOverlordMatrixButton(game, tile);
         XyrixTechHandler.offerCrepuscularCopy(game, player, tile);
         BloomAbilityHandler.snapshotCoexistingPlanetsAtAction(game);
-        MigoHarvestHandler.offerBlueHarvest(game, player);
         ThirtyKSecretHooks.onSystemActivated(game, player);
         FogSecretHooks.onSystemActivated(game, player);
         TacticalActionService.spendAndPlaceTokenIfNecessary(event, game, player, tile);
@@ -1073,7 +1075,6 @@ public final class ButtonHelperTacticalAction {
         FlorzenBreakthroughService.offerOnActivation(game, player, tile);
         VaettirUnitHandler.offerGrovewardenDeploy(game, player, tile);
         CrystellumTechHandler.offerResonanceDrive(player);
-        DreamFactionTechHandler.offerNonEuclideanGeometries(game, player);
         if (RefractureRulesService.canUseFenrir(game, player)) {
             MessageHelper.sendMessageToChannelWithButton(
                     player.getCorrectChannel(),
@@ -1669,6 +1670,7 @@ public final class ButtonHelperTacticalAction {
                             .build(player);
         }
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), moveFromMessage, systemButtons);
+        DreamFactionTechHandler.offerNonEuclideanGeometries(game, player);
 
         // Resolve other abilities
         if (player.hasAbility("recycled_materials")) {

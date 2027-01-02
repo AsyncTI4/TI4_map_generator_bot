@@ -15,6 +15,7 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoLeadersHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.goose.brynfolk.BrynfolkAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.CRadiumAttritionHandler;
@@ -851,7 +852,10 @@ public class AddPlanetService {
                 && player.hasUnit("saar_mech")
                 && !setup
                 && game.getTileFromPlanet(planet) != null
-                && (!game.getTileFromPlanet(planet).isScar(game) || player.hasTech("resjolr"))
+                && (!game.getTileFromPlanet(planet).isScar(game)
+                        || player.hasTech("resjolr")
+                        || NatauAbilityHandler.commanderIgnoresAnomaly(
+                                game, player, game.getTileFromPlanet(planet), "scar"))
                 && (!ButtonHelper.isLawInPlay(game, "articles_war") || player.hasTech("resjolr"))
                 && ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "mech") < 4) {
             List<Button> saarButton = new ArrayList<>();

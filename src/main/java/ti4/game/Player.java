@@ -54,7 +54,6 @@ import ti4.discord.interactions.buttons.handlers.actioncards.theodisi.TheodisiOu
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.bloom.BloomAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.DeepUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoHarvestHandler;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.migo.MigoTechHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.ta.TaBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.bluereverie.SarcosaHeroHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.frmisc.xyrix.XyrixBreakthroughHandler;
@@ -3248,9 +3247,6 @@ public class Player extends PlayerProperties implements StoredValueHelper {
                 StonebornUnitHandler.damageMobileMountain(game, this);
             }
             IxthLegendaryButtonHandler.onPlanetExhausted(game, this, planet);
-            if (getPlanets().contains(planet) && hasTech("bemigog") && hasTechReady("bemigog")) {
-                MigoTechHandler.offerSynapticFeedbackLoop(this, game, planet);
-            }
             Planet planetM = this.game.getPlanetsInfo().get(planet);
             if (getPlanets().contains(planet)
                     && hasAbility("harvest_green")

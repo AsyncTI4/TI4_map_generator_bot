@@ -179,19 +179,16 @@ public class DreamBreakthroughHandler {
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCardsInfoThread(),
                 msg
-                        + ", a reminder that if you win this combat as the defender, you may remove your command token from the active system.",
+                        + ", a reminder that if you win this combat, you may exhaust _Dream-Space Convergence_ to remove your command token from this system.",
                 button);
     }
 
     @ButtonHandler("dream_bt_remove_cc_")
     public static void resolveDreamBtRemoveCommandToken(
             ButtonInteractionEvent event, Game game, Player player, String buttonID) {
-        if (!player.hasBreakthrough(DREAM_SPACE_CONVERGENCE)) return;
+        if (!player.hasReadyBreakthrough(DREAM_SPACE_CONVERGENCE)) return;
         Tile tile = game.getTileByPosition(buttonID.replace("dream_bt_remove_cc_", ""));
-        if (tile == null
-                || !tile.getPosition().equals(game.getActiveSystem())
-                || !CommandCounterHelper.hasCC(player, tile)
-                || !DreamAbilitiesHandler.hasNexusToken(tile)) {
+        if (tile == null || !CommandCounterHelper.hasCC(player, tile) || !tile.isAnomaly(game, player)) {
             MessageHelper.sendMessageToEventChannel(
                     event,
                     Msg.of("homebrew.dreamBreakthrough.notValidDreamSpaceConvergenceUse")

@@ -13,6 +13,7 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import org.apache.commons.lang3.function.Consumers;
 import org.apache.commons.lang3.tuple.Pair;
 import ti4.discord.interactions.buttons.Buttons;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.natau.NatauAbilityHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
@@ -80,6 +81,7 @@ class BombardmentButtonHandler {
         String pos = buttonID.split("_")[2];
         Tile tile = game.getTileByPosition(pos);
         if (tile.isScar(game)
+                && !NatauAbilityHandler.commanderIgnoresAnomaly(game, player, tile, "scar")
                 && !player.hasUnlockedBreakthrough("nivynbt")
                 && !player.hasTech("tf-singularitypoint")
                 && !player.hasTech("dsxinystar")) {

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.components.buttons.Button;
+import net.dv8tion.jda.api.entities.channel.ChannelType;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
@@ -19,18 +20,16 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.Helper;
+import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
-import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.emoji.FactionEmojis;
 import ti4.service.planet.AddPlanetToPlayAreaService;
-import ti4.service.tech.PlayerTechService;
 import ti4.service.unit.AddUnitService;
-import ti4.service.unit.DestroyUnitService;
-import ti4.service.unit.RemoveUnitService.RemovedUnit;
+import ti4.service.unit.RemoveUnitService;
 import ti4.spring.service.gameevent.GameEventDraft;
 import ti4.spring.service.gameevent.GameSubEvent;
 
@@ -39,7 +38,6 @@ public class ValhavnAbilityHandler {
 
     private static final String REAVE = "reave";
     private static final String REAVE_USED = "reaveUsed_";
-    private static final String VALHOLLS_CALL = "valholls_call";
     private static final String VALHOLLS_CALL_PLACE = "valhollsCallPlace_";
     private static final String BLOODLUST = "bloodlust";
     private static final String BLOODLUST_USED = "bloodlustUsed_";
@@ -48,6 +46,8 @@ public class ValhavnAbilityHandler {
         return player.hasAbility(BLOODLUST)
                 && game.getStoredValue(getBloodlustUsedKey(player)).isEmpty()
                 && !player.hasPlanet(planet.getName())
+                && game.getStoredValue("valhavnBloodlustCombat_" + planet.getName())
+                        .isEmpty()
                 && planet.getUnitKeys().stream().allMatch(player::unitBelongsToPlayer);
     }
 
@@ -111,9 +111,6 @@ public class ValhavnAbilityHandler {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(), player.getRepresentation() + " readied _Daxcive Animators_.");
         }
-        if (player.hasTech("bevalhavng") && !player.hasTechReady("bevalhavng")) {
-            PlayerTechService.refreshTech(event, player, "bevalhavng");
-        }
         Button commanderUnlock = VanguardLeadersHandler.getCommanderUnlockButton(player);
         if (commanderUnlock != null) {
             MessageHelper.sendMessageToChannelWithButton(
@@ -151,21 +148,15 @@ public class ValhavnAbilityHandler {
         }
     }
 
-    public static void offerValhollsCall(GenericInteractionCreateEvent event, Game game, List<RemovedUnit> units) {
-        for (Player player : game.getRealPlayers()) {
-            if (!player.hasAbility(VALHOLLS_CALL) || !lostInfantryInGroundCombat(game, player, units)) {
-                continue;
-            }
-            List<Button> buttons = getValhollsCallButtons(game, player);
-            if (buttons.isEmpty()) {
-                continue;
-            }
-            buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+    public static void offerValhollsCall(Player player, int amount) {
+        List<Button> buttons = getValhollsCallButtons(player.getGame(), player);
+        if (buttons.isEmpty()) return;
+        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        for (int i = 0; i < amount; i++) {
             MessageHelper.sendMessageToChannelWithButtons(
-                    getResolutionChannel(event, game, player),
-                    player.getRepresentation() + ", you may use **Valhöll's Call** to place 1 infantry from your "
-                            + "reinforcements on a planet you control that contains your PDS."
-                            + "\n-# You cannot place it back on the same planet.",
+                    player.getCorrectChannel(),
+                    player.getRepresentation()
+                            + ", you may place the destroyed infantry on a planet in your home system or a planet you control containing your PDS using _Úlfhéthnar_.",
                     buttons);
         }
     }
@@ -177,9 +168,10 @@ public class ValhavnAbilityHandler {
         Tile tile = game.getTileFromPlanet(planetName);
         if (planet == null
                 || tile == null
-                || !player.hasAbility(VALHOLLS_CALL)
-                || !player.getPlanets().contains(planetName)
-                || planet.getUnitCount(UnitType.Pds, player) < 1) {
+                || !player.hasUnit("valhavn_infantry3")
+                || !(tile == player.getHomeSystemTile()
+                        || (player.getPlanets().contains(planetName)
+                                && planet.getUnitCount(UnitType.Pds, player) > 0))) {
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -202,33 +194,29 @@ public class ValhavnAbilityHandler {
 
         List<Button> buttons = List.of(
                 Buttons.green(player.factionButtonChecker() + "useReave_" + planet.getName(), "Use Reave"),
-                Buttons.gray(player.factionButtonChecker() + "declineReave_" + planet.getName(), "Gain Control"));
+                Buttons.gray(player.factionButtonChecker() + "declineReave_" + planet.getName(), "Decline"));
         MessageHelper.sendMessageToChannelWithButtons(
                 getResolutionChannel(event, game, player),
-                Msg.of("homebrew.valhavnAbility.youMayUseReaveOnInstead")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                        .build(game),
+                player.getRepresentation() + ", use **Reave** to move your ground forces from "
+                        + Helper.getPlanetRepresentation(planet.getName(), game)
+                        + " to space and gain 1 command token and 2 trade goods?",
                 buttons);
         return true;
     }
 
     private static boolean offerReaveForBloodlust(
             GenericInteractionCreateEvent event, Game game, Player player, Tile tile, Planet planet) {
-        if (!player.hasAbility(REAVE)
-                || !game.getStoredValue(getUsedKey(player)).isEmpty()) {
+        if (!canOfferReave(game, player, tile, planet)) {
             return false;
         }
         List<Button> buttons = List.of(
                 Buttons.green(player.factionButtonChecker() + "useReaveBloodlust_" + planet.getName(), "Use Reave"),
-                Buttons.gray(
-                        player.factionButtonChecker() + "declineReaveBloodlust_" + planet.getName(), "Gain Control"));
+                Buttons.gray(player.factionButtonChecker() + "declineReaveBloodlust_" + planet.getName(), "Decline"));
         MessageHelper.sendMessageToChannelWithButtons(
                 getResolutionChannel(event, game, player),
-                Msg.of("homebrew.valhavnAbility.youMayUseReaveOnInstead")
-                        .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                        .build(game),
+                player.getRepresentation() + ", use **Reave** to move your ground forces from "
+                        + Helper.getPlanetRepresentation(planet.getName(), game)
+                        + " to space and gain 1 command token and 2 trade goods?",
                 buttons);
         return true;
     }
@@ -258,7 +246,10 @@ public class ValhavnAbilityHandler {
         String planetName = buttonID.replace("declineBloodlust_", "");
         Planet planet = game.getUnitHolderFromPlanet(planetName);
         Tile tile = game.getTileFromPlanet(planetName);
-        if (planet != null && tile != null && !player.hasPlanet(planetName)) {
+        if (planet != null
+                && tile != null
+                && !player.hasPlanet(planetName)
+                && !offerReave(event, game, player, tile, planet)) {
             AddPlanetToPlayAreaService.gainControl(event, tile, planet, game, player);
         }
         ButtonHelper.deleteMessage(event);
@@ -278,22 +269,7 @@ public class ValhavnAbilityHandler {
             return;
         }
 
-        game.setStoredValue(getUsedKey(player), "used");
-        DestroyUnitService.destroyAllPlayerUnits(event, game, player, tile, planet, false);
-        int tradeGoods = planet.getResources() + planet.getInfluence();
-        String tradeGoodGain = tradeGoods > 0 ? player.gainTG(tradeGoods, true) : "";
-        if (tradeGoods > 0) {
-            ButtonHelperAgents.resolveArtunoCheck(player, tradeGoods);
-        }
-        MessageHelper.sendMessageToChannel(
-                getResolutionChannel(event, game, player),
-                Msg.of("homebrew.valhavnAbility.usedReaveDestroyedTheirUnitsOn")
-                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .with("tradeGoods", tradeGoods)
-                        .with("tradeGoodGain", tradeGoodGain)
-                        .build(game));
-        notifyReaveOpponentInFog(game, player, planetName);
+        resolveReave(event, game, player, tile, planet);
         ButtonHelper.deleteMessage(event);
     }
 
@@ -311,36 +287,34 @@ public class ValhavnAbilityHandler {
             ButtonHelper.deleteMessage(event);
             return;
         }
-        game.setStoredValue(getBloodlustUsedKey(player), "used");
-        game.setStoredValue(getUsedKey(player), "used");
-        DestroyUnitService.destroyAllPlayerUnits(event, game, player, tile, planet, false);
-        int tradeGoods = planet.getResources() + planet.getInfluence();
-        String tradeGoodGain = tradeGoods > 0 ? player.gainTG(tradeGoods, true) : "";
-        if (tradeGoods > 0) {
-            ButtonHelperAgents.resolveArtunoCheck(player, tradeGoods);
-        }
-        MessageHelper.sendMessageToChannel(
-                getResolutionChannel(event, game, player),
-                Msg.of("homebrew.valhavnAbility.usedReaveDestroyedTheirUnitsOn")
-                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .with("tradeGoods", tradeGoods)
-                        .with("tradeGoodGain", tradeGoodGain)
-                        .build(game));
-        notifyReaveOpponentInFog(game, player, planetName);
+        resolveBloodlust(event, game, player, tile, planet, true);
+        resolveReave(event, game, player, tile, planet);
         ButtonHelper.deleteMessage(event);
     }
 
-    private static void notifyReaveOpponentInFog(Game game, Player player, String planetName) {
-        Player controller = game.getPlayerThatControlsPlanet(planetName);
-        if (!game.isFowMode() || controller == null || controller == player) return;
-        MessageHelper.sendMessageToChannel(
-                controller.getCorrectChannel(),
-                Msg.of("homebrew.valhavnAbility.destroyedTheirUnitsOnTheGround")
-                        .withPlayer(controller)
-                        .with("player2", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
-                        .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                        .build(game));
+    private static void resolveReave(ButtonInteractionEvent event, Game game, Player player, Tile tile, Planet planet) {
+        game.setStoredValue(getUsedKey(player), "used");
+        for (UnitKey key : List.copyOf(planet.getUnitKeysForPlayer(player))) {
+            var unit = player.getUnitFromUnitKey(key);
+            if (unit == null || !unit.getIsGroundForce()) continue;
+            var removed = RemoveUnitService.removeUnit(
+                    event, tile, game, player, planet, key.unitType(), planet.getUnitCount(key));
+            AddUnitService.addUnits(
+                    event,
+                    game,
+                    removed.stream()
+                            .map(removedUnit -> removedUnit.onUnitHolder(tile.getSpaceUnitHolder()))
+                            .toList());
+        }
+        String gain = player.gainTG(2, true);
+        ButtonHelperAgents.resolveArtunoCheck(player, 2);
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCorrectChannel(),
+                player.getRepresentation() + " used **Reave**, moved their ground forces from "
+                        + Helper.getPlanetRepresentation(planet.getName(), game)
+                        + " to space, and gained 2 trade goods "
+                        + gain + ". Gain 1 command token.",
+                ButtonHelper.getGainCCButtons(player));
     }
 
     @ButtonHandler("declineReaveBloodlust_")
@@ -351,6 +325,7 @@ public class ValhavnAbilityHandler {
         if (planet != null && tile != null && !player.hasPlanet(planetName)) {
             resolveBloodlust(event, game, player, tile, planet, true);
             AddPlanetToPlayAreaService.gainControl(event, tile, planet, game, player);
+            offerReaveReady(game, player, planetName);
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -362,11 +337,37 @@ public class ValhavnAbilityHandler {
         Tile tile = game.getTileFromPlanet(planetName);
         if (planet != null && tile != null) {
             AddPlanetToPlayAreaService.gainControl(event, tile, planet, game, player);
+            offerReaveReady(game, player, planetName);
         }
         ButtonHelper.deleteMessage(event);
     }
 
-    public static void clearReaveActionUse(Game game) {
+    private static void offerReaveReady(Game game, Player player, String planet) {
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCorrectChannel(),
+                player.getRepresentation() + ", you may use **Reave** to ready "
+                        + Helper.getPlanetRepresentation(planet, game) + ".",
+                List.of(
+                        Buttons.green(player.factionButtonChecker() + "valhavnReaveReady_" + planet, "Ready Planet"),
+                        Buttons.DECLINE_DELETE_BUTTONS));
+    }
+
+    @ButtonHandler("valhavnReaveReady_")
+    public static void readyReavePlanet(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
+        String planet = buttonID.substring("valhavnReaveReady_".length());
+        if (!player.hasAbility(REAVE)
+                || !player.hasPlanet(planet)
+                || !game.getStoredValue(getUsedKey(player)).isEmpty()) return;
+        game.setStoredValue(getUsedKey(player), "used");
+        player.refreshPlanet(planet);
+        MessageHelper.sendMessageToChannel(
+                player.getCorrectChannel(),
+                player.getRepresentationNoPing() + " readied " + Helper.getPlanetRepresentation(planet, game)
+                        + " using **Reave**.");
+        ButtonHelper.deleteMessage(event);
+    }
+
+    public static void clearReaveTurnUse(Game game) {
         for (Player player : game.getRealPlayers()) {
             game.removeStoredValue(getUsedKey(player));
         }
@@ -376,32 +377,35 @@ public class ValhavnAbilityHandler {
         for (Player player : game.getRealPlayers()) {
             game.removeStoredValue(getBloodlustUsedKey(player));
         }
+        game.getStoredValueMap().keySet().stream()
+                .filter(key -> key.startsWith("valhavnBloodlustCombat_"))
+                .toList()
+                .forEach(game::removeStoredValue);
+    }
+
+    public static void recordGroundCombat(Game game, String planet) {
+        if (game.getRealPlayers().stream().anyMatch(player -> player.hasAbility(BLOODLUST))) {
+            game.setStoredValue("valhavnBloodlustCombat_" + planet, "yes");
+        }
     }
 
     private static boolean canOfferReave(Game game, Player player, Tile tile, Planet planet) {
         return player.hasAbility(REAVE)
                 && !player.hasPlanet(planet.getName())
                 && game.getStoredValue(getUsedKey(player)).isEmpty()
-                && (!game.getStoredValue(
-                                "combatRoundTracker" + player.getFaction() + tile.getPosition() + planet.getName())
-                        .isEmpty());
-    }
-
-    private static boolean lostInfantryInGroundCombat(Game game, Player player, List<RemovedUnit> units) {
-        return units.stream()
-                .anyMatch(unit -> player.unitBelongsToPlayer(unit.unitKey())
-                        && unit.unitKey().unitType() == UnitType.Infantry
-                        && unit.uh() instanceof Planet planet
-                        && game.getStoredValueMap()
-                                .containsKey("combatRoundTracker" + player.getFaction()
-                                        + unit.tile().getPosition() + planet.getName()));
+                && game.getPlayerThatControlsPlanet(planet.getName()) != null
+                && game.getPlayerThatControlsPlanet(planet.getName()) != player;
     }
 
     private static List<Button> getValhollsCallButtons(Game game, Player player) {
         List<Button> buttons = new ArrayList<>();
-        for (String planetName : player.getPlanets()) {
+        for (String planetName : game.getPlanetsInfo().keySet()) {
             Planet planet = game.getUnitHolderFromPlanet(planetName);
-            if (planet == null || planet.getUnitCount(UnitType.Pds, player) < 1) {
+            Tile tile = game.getTileFromPlanet(planetName);
+            if (planet == null
+                    || tile == null
+                    || !(tile == player.getHomeSystemTile()
+                            || (player.hasPlanet(planetName) && planet.getUnitCount(UnitType.Pds, player) > 0))) {
                 continue;
             }
             buttons.add(Buttons.green(
@@ -420,6 +424,10 @@ public class ValhavnAbilityHandler {
     }
 
     private static MessageChannel getResolutionChannel(GenericInteractionCreateEvent event, Game game, Player player) {
-        return game.isFowMode() || event == null ? player.getCorrectChannel() : event.getMessageChannel();
+        return game.isFowMode()
+                        || event == null
+                        || event.getMessageChannel().getType() == ChannelType.GUILD_PRIVATE_THREAD
+                ? player.getCorrectChannel()
+                : event.getMessageChannel();
     }
 }

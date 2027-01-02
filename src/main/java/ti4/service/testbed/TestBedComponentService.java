@@ -28,6 +28,7 @@ import ti4.service.fow.FogMemoryLabel;
 import ti4.service.fow.FogPreset;
 import ti4.service.fow.FogPresetService;
 import ti4.service.fow.LoreService;
+import ti4.service.game.MonumentsService;
 import ti4.service.map.AddTileService;
 import ti4.service.objectives.CustomObjective;
 import ti4.service.objectives.SecretsOnlyService;
@@ -46,8 +47,18 @@ public class TestBedComponentService {
             Game::setOneWayAdjacency,
             Constants.SECRETS_ONLY_MODE,
             SecretsOnlyService::apply,
+            Constants.MONUMENTS_MODE,
+            TestBedComponentService::setMonumentsMode,
             Constants.LORE_MODE,
             Game::setLoreMode);
+
+    private static void setMonumentsMode(Game game, boolean enabled) {
+        game.setMonumentsMode(enabled);
+        if (enabled) {
+            MonumentsService.applyMonuments(game);
+            game.getRealPlayers().forEach(player -> MonumentsService.addFactionMonument(player, game));
+        }
+    }
 
     static String gameOptionProblem(String key, String value) {
         if (NUMBER_GAME_OPTIONS.containsKey(key)) {

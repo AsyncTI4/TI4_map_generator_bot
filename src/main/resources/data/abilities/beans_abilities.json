@@ -43,7 +43,7 @@
         "name": "Phoenix Rising",
         "faction": "ashen",
         "window": "During setup",
-        "windowEffect": "Place 12 infantry from the supply on your faction sheet. These units are captured. When your infantry are removed or destroyed, capture them. Game effects cannot prevent you from using this ability.",
+        "windowEffect": "Place 14 infantry from the supply on your faction sheet. These units are captured. When your infantry are removed or destroyed, capture them. Game effects cannot prevent you from using this ability.",
         "source": "beans"
     },
     {
@@ -125,6 +125,13 @@
         "source": "beans"
     },
     {
+        "id": "sacrilege",
+        "name": "Sacrilege",
+        "faction": "natau",
+        "permanentEffect": "Non-home systems containing 1 or more of your space docks are considered anomalies.",
+        "source": "beans"
+    },
+    {
         "id": "valholls_call",
         "name": "Valhöll's Call",
         "faction": "valhavn",
@@ -136,8 +143,8 @@
         "id": "reave",
         "name": "Reave",
         "faction": "valhavn",
-        "window": "Once per action, after you win a ground combat on a planet you do not control",
-        "windowEffect": "You may destroy each of your units on that planet to gain trade goods equal to that planet's resource and influence value combined; that combat ends in a draw.",
+        "window": "Once per turn, when you would gain control of a planet another player controls",
+        "windowEffect": "You may instead move all of your ground forces on that planet to the space area to gain 1 command token and 2 trade goods. Otherwise, you may ready that planet.",
         "source": "beans"
     },
     {
@@ -145,7 +152,7 @@
         "name": "Bloodlust",
         "faction": "valhavn",
         "window": "Once per action, after you commit ground forces to a planet during a tactical action",
-        "windowEffect": "If there are no units on that planet, you may resolve ground combat.",
+        "windowEffect": "If there are no other player's units on that planet, you may resolve ground combat.",
         "source": "beans"
     },
     {
@@ -160,23 +167,22 @@
         "id": "pseudomorphism",
         "name": "Pseudomorphism",
         "faction": "migo",
-        "window": "When you spend resources to research a technology",
-        "windowEffect": "If you exhaust a planet to use its technology specialty to ignore any prerequisites, you may reduce the spent resources by that planet’s influence value.",
+        "window": "Once per action, when you spend resources to research a technology",
+        "windowEffect": "If you exhaust a planet for its technology specialty to ignore a prerequisite, you may reduce the cost by the influence value of that planet.",
         "source": "beans"
     },
     {
         "id": "harvest_blue",
         "name": "Kinetic Morphology",
-        "shortName": "Kinetic\nMorphology",
+        "shortName": "Blue\nHarvest",
         "faction": "migo",
-        "window": "After you activate a system",
-        "windowEffect": "You may exhaust this card to apply +1 to the MOVE value of 1 of your ships during this tactical action.",
+        "permanentEffect": "You may exhaust this card when you announce a retreat to treat the active system as adjacent to your home system.",
         "source": "beans"
     },
     {
         "id": "harvest_green",
         "name": "Synaptic Grafting",
-        "shortName": "Synaptic\nGrafting",
+        "shortName": "Green\nHarvest",
         "faction": "migo",
         "window": "After you exhaust a planet that has a technology specialty",
         "windowEffect": "You may exhaust this card to draw 1 action card.",
@@ -185,19 +191,19 @@
     {
         "id": "harvest_red",
         "name": "Tachyonic Reversion",
-        "shortName": "Tachyonic\nReversion",
+        "shortName": "Red\nHarvest",
         "faction": "migo",
         "window": "After you roll 1 or more dice during a round of combat",
-        "windowEffect": "You may exhaust this card to reroll up to 2 of those dice.",
+        "windowEffect": "You may exhaust this card to reroll up to 1 of those dice.",
         "source": "beans"
     },
     {
         "id": "harvest_yellow",
         "name": "Biomechanical Splicing",
-        "shortName": "Biomechanical\nSplicing",
+        "shortName": "Yellow\nHarvest",
         "faction": "migo",
         "window": "When 1 or more of your units use PRODUCTION",
-        "windowEffect": "You may exhaust this card to apply +1 to the total PRODUCTION value of your units and reduce the combined cost of the produced units by 1.",
+        "windowEffect": "You may exhaust this card to either apply +1 to the total PRODUCTION value of your units or reduce the combined cost of the produced units by 1.",
         "source": "beans"
     },
     {
@@ -237,7 +243,7 @@
         "name": "Strain Dispersal",
         "faction": "bloom",
         "window": "During setup",
-        "windowEffect": "Gain your 3 strain cards and place them in your reinforcements. While your units are coexisting on a planet with a trait, place the corresponding card in your play area dormant side up. While you are coexisting on 2 or more planets with the same trait, flip the corresponding card to its active side.",
+        "windowEffect": "Gain your 3 strain cards and place them in your reinforcements. While your units are coexisting on a planet with a trait, place the corresponding card in your play area dormant side up. While you are coexisting on 2 or more planets with the same trait, replace the corresponding dormant card with its active active.",
         "source": "beans"
     },
     {
@@ -300,14 +306,21 @@
         "name": "Death's Refrain",
         "faction": "choir",
         "window": "During the \"Repair Units\" step of the status phase",
-        "windowEffect": "You may choose up to 2 of your damaged units on the game board; those units are not repaired.",
+        "windowEffect": "You may choose up to 2 of your damaged dreadoughts on the game board; those units are not repaired.",
         "source": "beans"
     },
     {
         "id": "morbid_harmony",
         "name": "Morbid Harmony",
         "faction": "choir",
-        "permanentEffect": "At the end of your turn, if you have more damaged units with SUSTAIN DAMAGE on the board than not damaged, flip your faction technologies and mech to their requiem side, otherwise, flip them to their lament side; the other side has no effect.",
+        "permanentEffect": "At any time, if you have more damaged dreadnoughts on the board than not damaged, flip your faction technologies and mech to their requiem side, otherwise, flip them to their lament side; the other side has no effect.",
+        "source": "beans"
+    },
+    {
+        "id": "procession",
+        "name": "Procession",
+        "faction": "choir",
+        "permanentEffect": "During setup, place the 2 Ossyra dreadnought tokens in your reinforcements; You have 7 dreadnoughts.",
         "source": "beans"
     },
     {

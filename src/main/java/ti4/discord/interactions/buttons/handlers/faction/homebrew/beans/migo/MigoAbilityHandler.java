@@ -29,6 +29,7 @@ public class MigoAbilityHandler {
     private static final String HARVEST = "harvest";
     private static final String PSEUDOMORPHISM = "migoPseudomorphism_";
     private static final String PSEUDOMORPHISM_SPENT = "pseudomorphism_";
+    private static final String PSEUDOMORPHISM_USED = "migoPseudomorphismUsed_";
     static final Map<TechSpecialty, String> HARVEST_CARDS = Map.of(
             TechSpecialty.PROPULSION, "harvest_blue",
             TechSpecialty.BIOTIC, "harvest_green",
@@ -139,6 +140,8 @@ public class MigoAbilityHandler {
             ButtonInteractionEvent event, Game game, Player player, String planetId, String whatIsItFor) {
         if (!whatIsItFor.contains("tech")
                 || !player.hasAbility("pseudomorphism")
+                || !game.getStoredValue(PSEUDOMORPHISM_USED + player.getFaction())
+                        .isEmpty()
                 || !hasTechSpecialty(game, planetId)) {
             return;
         }
@@ -168,15 +171,24 @@ public class MigoAbilityHandler {
 
         if (!player.hasAbility("pseudomorphism")
                 || !hasTechSpecialty(game, planetId)
+                || !game.getStoredValue(PSEUDOMORPHISM_USED + player.getFaction())
+                        .isEmpty()
                 || player.getSpentThingsThisWindow().contains(PSEUDOMORPHISM_SPENT + planetId)) {
             return;
         }
 
         player.addSpentThing(PSEUDOMORPHISM_SPENT + planetId);
+        game.setStoredValue(PSEUDOMORPHISM_USED + player.getFaction(), "yes");
 
         MessageHelper.sendMessageToChannel(
                 event.getMessageChannel(), Helper.buildSpentThingsMessage(player, game, "restech"));
         ButtonHelper.deleteMessage(event);
+    }
+
+    public static void clearPseudomorphism(Game game) {
+        for (Player player : game.getRealPlayers()) {
+            game.removeStoredValue(PSEUDOMORPHISM_USED + player.getFaction());
+        }
     }
 
     public static boolean hasTechSpecialty(Game game, String planetId) {
@@ -375,7 +387,8 @@ public class MigoAbilityHandler {
         return cards.stream()
                 .map(Mapper::getAbility)
                 .filter(Objects::nonNull)
-                .map(ability -> "**" + ability.getName() + "**")
+                .map(ability ->
+                        "**" + ability.getName() + "** (" + ability.getAlias().substring("harvest_".length()) + ")")
                 .collect(Collectors.joining(" and "));
     }
 

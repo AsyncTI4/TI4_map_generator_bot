@@ -570,7 +570,7 @@ public class PlayerSetupService {
                             + Msg.of("setup.afterDraft.fates").build(game));
         }
         if (player.hasAbility("phoenix_rising")) {
-            AddUnitService.addUnits(event, player.getNomboxTile(), game, player.getColor(), "12 infantry");
+            AddUnitService.addUnits(event, player.getNomboxTile(), game, player.getColor(), "14 infantry");
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
                     Msg.of("setup.afterDraft.infantry").withPlayer(player).build(game));
@@ -641,6 +641,12 @@ public class PlayerSetupService {
                 }
                 MigoAbilityHandler.onPlanetGained(player, planet.getName());
             }
+        }
+        if (player.hasAbility("procession")) {
+            player.setUnitCap(AliasHandler.resolveUnit("dreadnought"), 7);
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    player.getRepresentation() + " set their dreadnought maximum to 7 due to **Procession**.");
         }
         if (player.hasAbility("morbid_harmony")) {
             ChoirAbilityHandler.syncMorbidHarmony(player);

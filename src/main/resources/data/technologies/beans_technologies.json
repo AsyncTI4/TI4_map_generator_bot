@@ -9,7 +9,7 @@
         "faction": "dream",
         "baseUpgrade": "dd2",
         "source": "beans",
-        "text": "At the end of a tactical action in this unit's system, you may place or move 1 nexus token into a non-home system that contains 1 or more of your ships and no other player's ships."
+        "text": "At the end of your tactical actions in or adjacent to this unit’s system, you may place or move 1 nexus token into a non-home system containing your units."
     },
     {
         "alias": "bedreamneg",
@@ -20,7 +20,7 @@
         "requirements": "BBB",
         "faction": "dream",
         "source": "beans",
-        "text": "During your tactical actions, apply +1 to the move value of any ship that starts its movement in a system that contains a nexus token. After you activate a system, you may exhaust this card to treat nebulae as adjacent to each other until the end of this tactical action."
+        "text": "During your tactical actions, apply +1 to the move value of any ship that starts its movement in a system that contains a nexus token. During movement, you may exhaust this card to treat nebulae as adjacent to each other until the end of this tactical action."
     },
     {
         "alias": "becrystrd",
@@ -43,6 +43,17 @@
         "faction": "crystellum",
         "source": "beans",
         "text": "At the start of your turn, you may exhaust this card and destroy 1 of your non-fighter ships with a cost of up to 3 to capture a number of fighters from the supply equal to the cost of the destroyed ship."
+    },
+    {
+        "alias": "becrystg",
+        "name": "Assimilation",
+        "types": [
+            "BIOTIC"
+        ],
+        "requirements": "G",
+        "faction": "crystellum",
+        "source": "beans",
+        "text": "After you produce 1 or more fighters, you may exhaust this card to capture up to 2 of the produced fighters."
     },
     {
         "alias": "beasheninf",
@@ -119,7 +130,7 @@
         "types": [
             "CYBERNETIC"
         ],
-        "requirements": "YY",
+        "requirements": "Y",
         "faction": "netrunners",
         "source": "beans",
         "text": "When you gain a technology, for each other player that also owns that technology, gain 1 trade good."
@@ -169,6 +180,17 @@
         "text": "ACTION: Exhaust this card to ready a planet that contains one of your PDS units.\n\nAfter you win a ground combat, ready this card."
     },
     {
+        "alias": "bevalhavnr",
+        "name": "Hugin's Hammer",
+        "types": [
+            "WARFARE"
+        ],
+        "requirements": "RR",
+        "faction": "valhavn",
+        "source": "beans",
+        "text": "At the start of a ground combat on a planet containing 1 or more of your PDS units, you may exhaust this card to roll those unit’s SPACE CANNON against your opponent’s units on that planet."
+    },
+    {
         "alias": "bevalhavnpd",
         "name": "Bilröst II",
         "baseUpgrade": "pds2",
@@ -178,7 +200,7 @@
         "requirements": "RY",
         "faction": "valhavn",
         "source": "beans",
-        "text": "You may use this unit’s SPACE CANNON against ships in adjacent systems.\n\nDuring the “Commit Ground Forces” step of an invasion in this or an adjacent system, you may commit up to 2 ground forces from this unit’s planet.\nSPACE CANNON 4, PLANETARY SHIELD"
+        "text": "You may use this unit’s SPACE CANNON against ships in adjacent systems.\n\nDuring the “Commit Ground Forces” step of an invasion in this or an adjacent system, you may commit up to 2 ground forces from this unit’s planet.\nSPACE CANNON 5, PLANETARY SHIELD"
     },
     {
         "alias": "bemigob",
@@ -186,7 +208,7 @@
         "types": [
             "PROPULSION"
         ],
-        "requirements": "BBB",
+        "requirements": "BB",
         "faction": "migo",
         "source": "beans",
         "text": "After you activate a system that contains a planet that has a technology specialty, you may exhaust this card to apply +1 to the move value of each of your ships during this tactical action."
@@ -197,10 +219,10 @@
         "types": [
             "BIOTIC"
         ],
-        "requirements": "G",
+        "requirements": "GG",
         "faction": "migo",
         "source": "beans",
-        "text": "After you exhaust a planet that has a technology specialty, you may exhaust this card to ready that planet."
+        "text": "After you research a technology, you may ready a planet you control that has a technology specialty matching the researched technology."
     },
     {
         "alias": "bedeepy",
@@ -289,7 +311,7 @@
         "requirements": "RRR",
         "faction": "choir",
         "source": "beans",
-        "text": "**Lament**: After 1 of your ships uses its SUSTAIN DAMAGE ability, you may exhaust this card and choose 1 of your opponent's ships that is not damaged in the active system that has SUSTAIN DAMAGE and damage that ship.\n**Requiem**: After 1 of your ships uses its SUSTAIN DAMAGE ability, you may exhaust this card and repair 1 of your other damaged ships in the active system. If you do, produce 1 hit against your opponent’s ships."
+        "text": "**Lament**: Once per round of combat, after 1 of your ships uses its SUSTAIN DAMAGE ability, choose 1 of your opponent's ships that is not damaged in the active system that has SUSTAIN DAMAGE and damage that ship.\n**Requiem**: Once per round of combat, after 1 of your ships uses its SUSTAIN DAMAGE ability, you may repair 1 of your other damaged ships in the active system. If you do, produce and assign 1 hit against your opponent’s ships."
     },
     {
         "alias": "bechoirrlament",
@@ -300,7 +322,7 @@
         "requirements": "RRR",
         "faction": "choir",
         "source": "beans",
-        "text": "After 1 of your ships uses its SUSTAIN DAMAGE ability, you may exhaust this card and choose 1 of your opponent's ships that is not damaged in the active system that has SUSTAIN DAMAGE and damage that ship."
+        "text": "Once per round of combat, after 1 of your ships uses its SUSTAIN DAMAGE ability, choose 1 of your opponent's ships that is not damaged in the active system that has SUSTAIN DAMAGE and damage that ship."
     },
     {
         "alias": "bechoirrrequiem",
@@ -311,6 +333,42 @@
         "requirements": "RRR",
         "faction": "choir",
         "source": "beans",
-        "text": "After 1 of your ships uses its SUSTAIN DAMAGE ability, you may exhaust this card and repair 1 of your other damaged ships in the active system. If you do, produce 1 hit against your opponent’s ships."
+        "text": "Once per round of combat, after 1 of your ships uses its SUSTAIN DAMAGE ability, you may repair 1 of your other damaged ships in the active system. If you do, produce and assign 1 hit against your opponent’s ships."
+    },
+    {
+        "alias": "bechoirdn",
+        "name": "Last Passage II",
+        "types": [
+            "UNITUPGRADE"
+        ],
+        "requirements": "BBY",
+        "faction": "choir",
+        "baseUpgrade": "dn2",
+        "source": "beans",
+        "text": "**Lament**: This unit cannot be destroyed by \"Direct Hit\" action cards. When you produce this unit, you may damage it to reduce its cost by 2. While this unit is damaged, apply +1 to its combat rolls.\n\n**Requiem**: This unit cannot be destroyed by \"Direct Hit\" action cards. When you produce this unit, you may damage it to reduce its cost by 2. After this unit is repaired, you may place 1 infantry from your reinforcements in this unit’s space area or on a planet you control in its system."
+    },
+    {
+        "alias": "bechoirdnl",
+        "name": "Last Passage II",
+        "types": [
+            "UNITUPGRADE"
+        ],
+        "requirements": "BBY",
+        "faction": "choir",
+        "baseUpgrade": "dn2",
+        "source": "beans",
+        "text": "This unit cannot be destroyed by \"Direct Hit\" action cards.\n\nWhen you produce this unit, you may damage it to reduce its cost by 2. While this unit is damaged, apply +1 to its combat rolls."
+    },
+    {
+        "alias": "bechoirdnr",
+        "name": "Last Passage II",
+        "types": [
+            "UNITUPGRADE"
+        ],
+        "requirements": "BBY",
+        "faction": "choir",
+        "baseUpgrade": "dn2",
+        "source": "beans",
+        "text": "This unit cannot be destroyed by \"Direct Hit\" action cards. When you produce this unit, you may damage it to reduce its cost by 2. After this unit is repaired, you may place 1 infantry from your reinforcements in this unit’s space area or on a planet you control in its system."
     }
 ]

@@ -149,17 +149,8 @@ public class BeansMonumentHandler {
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
                 player.getRepresentationNoPing()
-                        + ", you may move 1 PDS from an adjacent planet onto _Himinbjörg_'s planet.",
+                        + ", you may move _Himinbjörg_ or 1 PDS to a planet you control in the active system.",
                 NewStuffHelper.buttonPagination(buttons, player.factionButtonChecker() + MOVE_VALHAVN_MONUMENT_PDS, 0));
-    }
-
-    public static boolean isValhavnMonumentPlanet(Game game, Player player, String planetName) {
-        Tile monumentTile = MonumentsService.getMonumentTile(game, player, "valhavn_monument");
-        Planet planet = game.getUnitHolderFromPlanet(planetName);
-        return monumentTile != null
-                && planet != null
-                && monumentTile.getPlanetUnitHolders().contains(planet)
-                && planet.getUnitCount(UnitType.Monument, player) > 0;
     }
 
     public static void offerMigoMonumentExplore(Game game, Player player) {
@@ -585,11 +576,11 @@ public class BeansMonumentHandler {
     @ButtonHandler(MOVE_VALHAVN_MONUMENT_PDS)
     public static void moveValhavnMonumentPds(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
         String[] payload =
-                buttonID.substring(MOVE_VALHAVN_MONUMENT_PDS.length()).split("\\|", 3);
-        Tile activatedTile = payload.length == 3 ? game.getTileByPosition(payload[2]) : null;
+                buttonID.substring(MOVE_VALHAVN_MONUMENT_PDS.length()).split("\\|", 4);
+        Tile activatedTile = payload.length >= 3 ? game.getTileByPosition(payload[2]) : null;
         List<Button> buttons = getValhavnMonumentPdsMoveButtons(game, player, activatedTile);
         String message = player.getRepresentationNoPing()
-                + ", you may move 1 PDS from an adjacent planet onto _Himinbjörg_'s planet.";
+                + ", you may move _Himinbjörg_ or 1 PDS to a planet you control in the active system.";
         if (NewStuffHelper.checkAndHandlePaginationChange(
                 event,
                 event.getMessageChannel(),
@@ -599,37 +590,94 @@ public class BeansMonumentHandler {
                 buttonID)) {
             return;
         }
-        if (payload.length != 3) {
+        if (payload.length != 4) {
             ButtonHelper.deleteMessage(event);
             return;
         }
         Planet sourcePlanet = game.getUnitHolderFromPlanet(payload[0]);
-        Planet monumentPlanet = game.getUnitHolderFromPlanet(payload[1]);
+        Planet destination = game.getUnitHolderFromPlanet(payload[1]);
         Tile sourceTile = game.getTileFromPlanet(payload[0]);
-        Tile monumentTile = MonumentsService.getMonumentTile(game, player, "valhavn_monument");
-        if (!isEligibleValhavnMonumentPdsMove(
-                game, player, monumentTile, sourceTile, sourcePlanet, monumentPlanet, activatedTile)) {
+        boolean monumentMove = "monument".equals(payload[3]);
+        boolean eligibleMonument = monumentMove
+                && activatedTile != null
+                && destination != null
+                && activatedTile.getPlanetUnitHolders().contains(destination)
+                && player.hasPlanet(destination.getName())
+                && destination.getPlanetTypes().stream()
+                        .anyMatch(type -> "cultural".equalsIgnoreCase(type) || "hazardous".equalsIgnoreCase(type))
+                && sourcePlanet != null
+                && isValhavnMonumentSource(game, player, sourcePlanet, activatedTile);
+        if (sourcePlanet == null
+                || destination == null
+                || sourceTile == null
+                || !(eligibleMonument
+                        || (!monumentMove
+                                && buttons.stream()
+                                        .anyMatch(button -> button.getCustomId()
+                                                .equals(player.factionButtonChecker() + buttonID))))) {
             ButtonHelper.deleteMessage(event);
             return;
         }
-        List<RemovedUnit> removed =
-                RemoveUnitService.removeUnit(event, sourceTile, game, player, sourcePlanet, UnitType.Pds, 1);
+        List<RemovedUnit> removed = RemoveUnitService.removeUnit(
+                event,
+                sourceTile,
+                game,
+                player,
+                sourcePlanet,
+                "monument".equals(payload[3]) ? UnitType.Monument : UnitType.Pds,
+                1);
         if (!removed.isEmpty()) {
             AddUnitService.addUnits(
                     event,
                     game,
                     removed.stream()
-                            .map(unit -> unit.onUnitHolder(monumentPlanet))
+                            .map(unit -> unit.onUnitHolder(activatedTile, destination.getName()))
                             .toList());
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    Msg.of("homebrew.beansMonument.moved1PdsFromToWith")
-                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
-                            .with("planet", Helper.getPlanetRepresentation(sourcePlanet.getName(), game))
-                            .with("planet2", Helper.getPlanetRepresentation(monumentPlanet.getName(), game))
-                            .build(game));
+                    player.getRepresentationNoPing() + " moved "
+                            + ("monument".equals(payload[3]) ? "_Himinbjörg_" : "1 PDS")
+                            + " from " + Helper.getPlanetRepresentation(sourcePlanet.getName(), game)
+                            + " to " + Helper.getPlanetRepresentation(destination.getName(), game) + ".");
         }
         ButtonHelper.deleteMessage(event);
+    }
+
+    @ButtonHandler("valhavnMonumentDestination_")
+    public static void offerValhavnMonumentDestination(
+            ButtonInteractionEvent event, Game game, Player player, String buttonID) {
+        Tile active = game.getTileByPosition(buttonID.substring("valhavnMonumentDestination_".length()));
+        Tile sourceTile = MonumentsService.getMonumentTile(game, player, "valhavn_monument");
+        Planet source = getValhavnMonumentPlanet(sourceTile, player);
+        if (active == null || source == null || !isValhavnMonumentSource(game, player, source, active)) return;
+        List<Button> buttons = new ArrayList<>();
+        for (Planet destination : active.getPlanetUnitHolders()) {
+            if (!player.hasPlanet(destination.getName())
+                    || destination.getPlanetTypes().stream()
+                            .noneMatch(type -> "cultural".equalsIgnoreCase(type) || "hazardous".equalsIgnoreCase(type)))
+                continue;
+            buttons.add(Buttons.green(
+                    player.factionButtonChecker() + MOVE_VALHAVN_MONUMENT_PDS + source.getName() + "|"
+                            + destination.getName() + "|" + active.getPosition() + "|monument",
+                    Helper.getPlanetRepresentation(destination.getName(), game)));
+        }
+        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
+        ButtonHelper.deleteMessage(event);
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCorrectChannel(),
+                player.getRepresentationNoPing() + ", choose a planet for _Himinbjörg_.",
+                buttons);
+    }
+
+    private static boolean isValhavnMonumentSource(Game game, Player player, Planet source, Tile active) {
+        Tile monumentTile = MonumentsService.getMonumentTile(game, player, "valhavn_monument");
+        return monumentTile != null
+                && monumentTile.getPlanetUnitHolders().contains(source)
+                && source.getUnitCount(UnitType.Monument, player) > 0
+                && Adjacency.of(game, player)
+                        .forEffects()
+                        .from(monumentTile.getPosition())
+                        .contains(active.getPosition());
     }
 
     @ButtonHandler(REPAIR_DEEP_MONUMENT_DEEP)
@@ -1190,20 +1238,34 @@ public class BeansMonumentHandler {
                         .contains(activatedTile.getPosition())) {
             return List.of();
         }
-        return game.getTileMap().values().stream()
-                .filter(tile -> Adjacency.of(game, player)
-                        .forEffects()
-                        .from(monumentTile.getPosition())
-                        .contains(tile.getPosition()))
-                .flatMap(tile -> tile.getPlanetUnitHolders().stream())
-                .filter(planet -> planet.getUnitCount(UnitType.Pds, player) > 0)
-                .map(planet -> Buttons.green(
-                        player.factionButtonChecker() + MOVE_VALHAVN_MONUMENT_PDS + planet.getName() + "|"
-                                + monumentPlanet.getName() + "|" + activatedTile.getPosition(),
-                        Msg.of("homebrew.movePdsFrom.button")
-                                .with("planet", Helper.getPlanetRepresentation(planet.getName(), game))
-                                .build(game)))
-                .toList();
+        List<Button> buttons = new ArrayList<>();
+        for (Planet destination : activatedTile.getPlanetUnitHolders()) {
+            if (!player.hasPlanet(destination.getName())) continue;
+            for (String position : Adjacency.of(game, player).forEffects().into(activatedTile.getPosition())) {
+                Tile sourceTile = game.getTileByPosition(position);
+                if (sourceTile == null) continue;
+                for (Planet source : sourceTile.getPlanetUnitHolders()) {
+                    if (source == destination) continue;
+                    if (source.getUnitCount(UnitType.Pds, player) > 0) {
+                        buttons.add(Buttons.green(
+                                player.factionButtonChecker() + MOVE_VALHAVN_MONUMENT_PDS + source.getName() + "|"
+                                        + destination.getName() + "|" + activatedTile.getPosition() + "|pds",
+                                "Move PDS: " + Helper.getPlanetName(source.getName()) + " to "
+                                        + Helper.getPlanetName(destination.getName())));
+                    }
+                }
+            }
+        }
+        if (activatedTile.getPlanetUnitHolders().stream()
+                .anyMatch(destination -> player.hasPlanet(destination.getName())
+                        && destination.getPlanetTypes().stream()
+                                .anyMatch(type ->
+                                        "cultural".equalsIgnoreCase(type) || "hazardous".equalsIgnoreCase(type)))) {
+            buttons.add(Buttons.green(
+                    player.factionButtonChecker() + "valhavnMonumentDestination_" + activatedTile.getPosition(),
+                    "Move Himinbjörg"));
+        }
+        return buttons;
     }
 
     private static List<Button> getMigoMonumentExploreButtons(Game game, Player player, Tile activeTile) {
@@ -1428,33 +1490,6 @@ public class BeansMonumentHandler {
                 && planet.getUnitCount(UnitType.Infantry, player) > 0
                 && MonumentsService.isMonumentReady(game, player, "migo_monument")
                 && MonumentsService.isInOrAdjacentToMonumentSystem(game, player, "migo_monument", activeTile);
-    }
-
-    private static boolean isEligibleValhavnMonumentPdsMove(
-            Game game,
-            Player player,
-            Tile monumentTile,
-            Tile sourceTile,
-            Planet sourcePlanet,
-            Planet monumentPlanet,
-            Tile activatedTile) {
-        return monumentTile != null
-                && sourceTile != null
-                && sourcePlanet != null
-                && monumentPlanet != null
-                && activatedTile != null
-                && MonumentsService.isMonumentOnBoard(game, player, "valhavn_monument")
-                && monumentTile.getPlanetUnitHolders().contains(monumentPlanet)
-                && monumentPlanet.getUnitCount(UnitType.Monument, player) > 0
-                && sourcePlanet.getUnitCount(UnitType.Pds, player) > 0
-                && Adjacency.of(game, player)
-                        .forEffects()
-                        .from(monumentTile.getPosition())
-                        .contains(activatedTile.getPosition())
-                && Adjacency.of(game, player)
-                        .forEffects()
-                        .from(monumentTile.getPosition())
-                        .contains(sourceTile.getPosition());
     }
 
     private static Planet getValhavnMonumentPlanet(Tile monumentTile, Player player) {
