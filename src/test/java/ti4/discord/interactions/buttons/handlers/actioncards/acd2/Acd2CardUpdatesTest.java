@@ -83,10 +83,10 @@ class Acd2CardUpdatesTest extends BaseTi4Test {
 
     @Test
     void amendmentPurgedObjectiveDoesNotCountTowardsUnlockingAHero() {
-        player.setLeaders(List.of(new Leader("solhero")));
+        player.setLeaders(new ArrayList<>(List.of(new Leader("solhero"))));
         player.setSecretScored("dhw");
         player.setSecretScored("btv");
-        game.getScoredPublicObjectives().put("expand_borders", new ArrayList<>(List.of(player.getUserID())));
+        game.scorePublicObjective(player.getUserID(), game.addCustomPO("expand_borders", 1));
         try (var messages = mockStatic(MessageHelper.class);
                 var buttons = mockStatic(ButtonHelper.class);
                 var unlocks = mockStatic(UnlockLeaderService.class)) {
