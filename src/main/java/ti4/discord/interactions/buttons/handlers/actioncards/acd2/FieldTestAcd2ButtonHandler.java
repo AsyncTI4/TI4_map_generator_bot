@@ -17,6 +17,7 @@ import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.TechnologyModel;
 import ti4.model.TechnologyModel.TechnologyType;
+import ti4.service.emoji.TechEmojis;
 import ti4.service.tech.ListTechService;
 
 @UtilityClass
@@ -24,23 +25,9 @@ class FieldTestAcd2ButtonHandler {
 
     static final String STORED_KEY_PREFIX = "fieldTestTech";
 
-    private static final TechnologyType[] TYPES = {
-        TechnologyType.BIOTIC,
-        TechnologyType.CYBERNETIC,
-        TechnologyType.PROPULSION,
-        TechnologyType.WARFARE,
-        TechnologyType.UNITUPGRADE
-    };
-
     @ButtonHandler("resolveFieldTest")
     public static void resolveFieldTest(Player player, Game game, ButtonInteractionEvent event) {
-        List<Button> buttons = new ArrayList<>();
-        for (TechnologyType type : TYPES) {
-            buttons.add(Buttons.green(
-                    player.factionButtonChecker() + "fieldTestType_" + type.name(),
-                    Msg.of("ac.effect.type.button").with("type", type.toString()),
-                    Lang.of(game)));
-        }
+        List<Button> buttons = techTypeButtons(player, game);
         buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
@@ -49,6 +36,37 @@ class FieldTestAcd2ButtonHandler {
                         .withPlayer(player, PlayerForm.UNFOGGED)
                         .build(game),
                 buttons);
+    }
+
+    private static List<Button> techTypeButtons(Player player, Game game) {
+        String idPrefix = player.factionButtonChecker() + "fieldTestType_";
+        List<Button> buttons = new ArrayList<>();
+        buttons.add(Buttons.blue(
+                idPrefix + TechnologyType.PROPULSION.name(),
+                Msg.of("common.propulsionTechnologies.button"),
+                game,
+                TechEmojis.PropulsionTech));
+        buttons.add(Buttons.green(
+                idPrefix + TechnologyType.BIOTIC.name(),
+                Msg.of("common.bioticTechnologies.button"),
+                game,
+                TechEmojis.BioticTech));
+        buttons.add(Buttons.gray(
+                idPrefix + TechnologyType.CYBERNETIC.name(),
+                Msg.of("common.cyberneticTechnologies.button"),
+                game,
+                TechEmojis.CyberneticTech));
+        buttons.add(Buttons.red(
+                idPrefix + TechnologyType.WARFARE.name(),
+                Msg.of("common.warfareTechnologies.button"),
+                game,
+                TechEmojis.WarfareTech));
+        buttons.add(Buttons.gray(
+                idPrefix + TechnologyType.UNITUPGRADE.name(),
+                Msg.of("common.unitUpgradeTechnologies.button"),
+                game,
+                TechEmojis.UnitUpgradeTech));
+        return buttons;
     }
 
     @ButtonHandler("fieldTestType_")
