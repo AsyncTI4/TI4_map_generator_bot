@@ -926,6 +926,7 @@
         "phase": "Action",
         "window": "ACTION",
         "text": "Reveal a number of cards from the action card deck equal to the number of players. For each player, choose 1 of those cards; that player draws that card.",
+        "notes": "Each player is drawing their card, so this triggers Scheming: after the Yssaril player is given their card, they draw 1 additional action card, then discard 1 action card.",
         "flavorText": "\"What if I'm not ready?\" the operative asked, looking away. Harka squeezed her hand. \"Believe in me, who believes in you.\"",
         "source": "action_deck_2"
     },
