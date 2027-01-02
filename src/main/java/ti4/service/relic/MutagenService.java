@@ -13,13 +13,18 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.Dee
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.oblivion.OblivionUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.stoneborn.StonebornLeadersHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
+import ti4.draft.FrankenDraft;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.helpers.FactionPool;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.thundersedge.DSHelperBreakthroughs;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.FactionModel;
@@ -53,8 +58,8 @@ public class MutagenService {
         if (!game.getStoredValue(REMAINING_KEY + player.getFaction()).isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing()
-                            + ", please finish choosing your current _Mutagen_ components first.");
+                    Msg.of("homebrew.mutagen.finishChoosing").withPlayer(player, PlayerForm.REPRESENTATION_NO_PING),
+                    game);
             return;
         }
         game.removeStoredValue(OPTIONS_KEY + player.getFaction());
@@ -63,7 +68,8 @@ public class MutagenService {
         if (!volatileMutagenics && getMutagenCount(player) < 2) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing() + ", you need 2 _Mutagen_ cards to use this action.");
+                    Msg.of("homebrew.mutagen.needTwoCards").withPlayer(player, PlayerForm.REPRESENTATION_NO_PING),
+                    game);
             return;
         }
         if (volatileMutagenics && !player.hasRelic("volatile_mutagenics")) {
@@ -78,7 +84,8 @@ public class MutagenService {
         if (faction == null) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing() + ", there are no unused factions to draw.");
+                    Msg.of("homebrew.mutagen.noUnusedFactions").withPlayer(player, PlayerForm.REPRESENTATION_NO_PING),
+                    game);
             return;
         }
 
@@ -105,23 +112,28 @@ public class MutagenService {
         StonebornLeadersHandler.resolveTempusAfterNonActionCardComponentPurge(game, player);
         DeepAbilityHandler.offerEnergySiphon(player);
 
-        String source = volatileMutagenics ? "_Volatile Mutagenics_" : "your _Mutagen_ cards";
-        String reveal =
-                player.getRepresentationNoPing() + " drew " + faction.getFactionName() + " with " + source + ".";
         if (options.isEmpty()) {
             game.removeStoredValue(FACTION_KEY + player.getFaction());
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), reveal + " No eligible components are available.");
+                    player.getCorrectChannel(),
+                    withDrawnFaction(
+                            Msg.of("homebrew.mutagen.drewWithoutComponents"),
+                            game,
+                            player,
+                            faction,
+                            volatileMutagenics),
+                    game);
             return;
         }
         int remaining = Math.min(volatileMutagenics ? 2 : 1, options.size());
         game.setStoredValue(OPTIONS_KEY + player.getFaction(), String.join(",", options));
         game.setStoredValue(REMAINING_KEY + player.getFaction(), Integer.toString(remaining));
-        String message = reveal + " Choose " + remaining + " component" + (remaining == 1 ? "" : "s") + " to gain."
-                + (volatileMutagenics && remaining < 2 ? " Only 1 eligible component is available." : "");
+        Msg message = withDrawnFaction(Msg.of("homebrew.mutagen.drew"), game, player, faction, volatileMutagenics)
+                .with("count", remaining)
+                .with("limited", Arg.yesNo(volatileMutagenics && remaining < 2));
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 player.getCorrectChannel(),
-                message,
+                message.build(game),
                 getMutagenOptionEmbeds(options),
                 getMutagenOptionButtons(player, options));
     }
@@ -140,7 +152,9 @@ public class MutagenService {
         if (remaining < 1 || !options.remove(choice)) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing() + ", that _Mutagen_ component is no longer available.");
+                    Msg.of("homebrew.mutagen.componentUnavailable")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING),
+                    game);
             return;
         }
         if (!isAvailable(game, player, choice)) {
@@ -153,13 +167,14 @@ public class MutagenService {
                 game.setStoredValue(OPTIONS_KEY + player.getFaction(), String.join(",", options));
                 MessageHelper.editMessageWithButtons(
                         event,
-                        player.getRepresentationNoPing() + ", choose " + remaining + " more component"
-                                + (remaining == 1 ? "" : "s") + " to gain from _Volatile Mutagenics_.",
+                        chooseMoreMessage(player, remaining).build(game),
                         getMutagenOptionButtons(player, options));
             }
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing() + ", that _Mutagen_ component is no longer available.");
+                    Msg.of("homebrew.mutagen.componentUnavailable")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING),
+                    game);
             return;
         }
 
@@ -175,14 +190,18 @@ public class MutagenService {
                 PlayerTechService.addTech(event, game, player, id);
                 MessageHelper.sendMessageToChannelWithEmbed(
                         event.getMessageChannel(),
-                        player.getRepresentationNoPing() + " gained a faction technology.",
+                        Msg.of("homebrew.mutagen.gainedTechnology")
+                                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                                .build(game),
                         Mapper.getTech(id).getRepresentationEmbed());
             }
             case "agent" -> {
                 player.addLeader(id);
                 MessageHelper.sendMessageToChannelWithEmbed(
                         event.getMessageChannel(),
-                        player.getRepresentationNoPing() + " gained an agent.",
+                        Msg.of("homebrew.mutagen.gainedAgent")
+                                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                                .build(game),
                         Mapper.getLeader(id).getRepresentationEmbed());
             }
             case "commander" -> {
@@ -206,18 +225,42 @@ public class MutagenService {
         game.setStoredValue(OPTIONS_KEY + player.getFaction(), String.join(",", options));
         game.setStoredValue(REMAINING_KEY + player.getFaction(), Integer.toString(remaining));
         MessageHelper.editMessageWithButtons(
-                event,
-                player.getRepresentationNoPing() + ", choose " + remaining + " more component"
-                        + (remaining == 1 ? "" : "s") + " to gain from _Volatile Mutagenics_.",
-                getMutagenOptionButtons(player, options));
+                event, chooseMoreMessage(player, remaining).build(game), getMutagenOptionButtons(player, options));
+    }
+
+    private static Msg withDrawnFaction(
+            Msg message, Game game, Player player, FactionModel faction, boolean volatileMutagenics) {
+        return message.withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .with("faction", faction.localizedName(Lang.of(game)))
+                .with("source", volatileMutagenics ? "volatile" : "mutagens");
+    }
+
+    private static Msg chooseMoreMessage(Player player, int remaining) {
+        return Msg.of("homebrew.mutagen.chooseMore")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .with("count", remaining);
     }
 
     private static List<String> drawMutagenOptions(Game game, Player player) {
+        List<ComponentSource> configuredSources = null;
+        if (game.getDraftSystemSettingsUnsafe() != null || game.getDraftSystemSettingsJson() != null) {
+            configuredSources =
+                    game.initializeDraftSystemSettings().getSourceSettings().getFactionSources();
+        } else if (game.getMiltySettingsUnsafe() != null || game.getMiltyJson() != null) {
+            configuredSources =
+                    game.initializeMiltySettings().getSourceSettings().getFactionSources();
+        }
+        List<ComponentSource> draftSources = configuredSources;
+        Set<ComponentSource> frankenSources = FrankenDraft.getEnabledFactionSources(game);
         List<FactionModel> factions = new ArrayList<>(Mapper.getFactionsValues().stream()
-                .filter(faction -> faction.getSource().isOfficial()
-                        || (game.isDiscordantStarsMode() && faction.getSource().isDs())
-                        || (game.isBlueReverieMode() && faction.getSource().isBr())
-                        || faction.getSource() == ComponentSource.theodisi)
+                .filter(faction -> frankenSources.contains(faction.getSource())
+                        || (faction.getSource() == ComponentSource.twilights_fall && game.isTwilightsFallMode())
+                        || (draftSources != null
+                                ? draftSources.contains(faction.getSource())
+                                : FactionPool.isInPool(game, faction.getSource())
+                                        && (faction.getSource() != ComponentSource.pok || !game.isBaseGameMode())
+                                        && (faction.getSource() != ComponentSource.thunders_edge
+                                                || game.isThundersEdge())))
                 .toList());
         factions.removeIf(faction -> game.getFactions().contains(faction.getAlias()));
         if (factions.isEmpty()) return List.of();
