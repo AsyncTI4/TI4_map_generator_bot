@@ -103,6 +103,7 @@ import ti4.service.info.SecretObjectiveInfoService;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.HeroUnlockCheckService;
 import ti4.service.leader.RefreshLeaderService;
+import ti4.service.map.ReinforcementLimit;
 import ti4.service.megagame.MegagameGroupService;
 import ti4.service.objectives.CustomObjective;
 import ti4.service.planet.AddPlanetService;
@@ -2131,6 +2132,11 @@ public final class ButtonHelperFactionSpecific {
     @ButtonHandler("saarMechRes_")
     public static void placeSaarMech(Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         String planet = buttonID.split("_")[1];
+        if (ReinforcementLimit.placeable(game, player, "mf", 1) == 0) {
+            delete(event);
+            sendToCorrectChannel(player, Msg.of("faction.saarMech.noneLeft").withPlayer(player, PlayerForm.UNFOGGED));
+            return;
+        }
         Msg msg = Msg.of("faction.saarMech.placed")
                 .withPlayer(player, PlayerForm.FACTION_EMOJI)
                 .with("tradeGoods", player.gainTG(-1))

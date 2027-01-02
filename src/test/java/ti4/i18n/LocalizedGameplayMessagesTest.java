@@ -122,7 +122,7 @@ class LocalizedGameplayMessagesTest extends BaseTi4Test {
                 .with("diceCount", 2)
                 .with("planet", place);
         assertThat(roll.build(RU))
-                .isEqualTo("@Ann продолжает бросать до 2 кубиков для _Plunder_ на Лодор (3/1) [ДМЗ].");
+                .isEqualTo("@Ann продолжает бросать до 2 кубиков для карты _«Разграбление»_ на Лодор (3/1) [ДМЗ].");
         assertThat(roll.build(EN)).isEqualTo("@Ann keeps rolling up to 2 dice for _Plunder_ on Лодор (3/1) [DMZ].");
         assertThat(roll.with("diceCount", 1).build(EN)).contains("up to 1 die");
     }

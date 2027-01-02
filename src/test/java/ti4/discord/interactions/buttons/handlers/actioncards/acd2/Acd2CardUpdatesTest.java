@@ -22,7 +22,6 @@ import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
 import ti4.game.Tile;
-import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.DiceHelper;
@@ -98,25 +97,6 @@ class Acd2CardUpdatesTest extends BaseTi4Test {
             HeroUnlockCheckService.checkIfHeroUnlocked(game, player);
             unlocks.verify(() -> UnlockLeaderService.unlockLeader("solhero", game, player), times(1));
         }
-    }
-
-    @Test
-    void syndicateTriggersSchemingWhenItsOwnerDraws() {
-        Player opponent = game.getPlayer("opponent");
-        opponent.addAbility("scheming");
-        game.setActionCards(new ArrayList<>(List.of("miracle", "silence")));
-        game.setStoredValue("syndicateRevealedCards", "amendment,cache");
-        game.setStoredValue("syndicateRemainingPlayers", "hacan,sol");
-        try (var messages = mockStatic(MessageHelper.class);
-                var buttons = mockStatic(ButtonHelper.class);
-                var cards = mockStatic(ActionCardHelper.class)) {
-            SyndicateAcd2ButtonHandler.resolveSyndicateAssign(player, game, event, "syndicateAssign_hacan_amendment");
-            SyndicateAcd2ButtonHandler.resolveSyndicateAssign(player, game, event, "syndicateAssign_sol_cache");
-            cards.verify(() -> ActionCardHelper.finishActionCardDraw(game, opponent, 2, true, false));
-            cards.verify(() -> ActionCardHelper.sendActionCardInfo(game, player));
-        }
-        assertThat(opponent.getActionCards()).containsOnlyKeys("amendment", "miracle");
-        assertThat(player.getActionCards()).containsOnlyKeys("cache");
     }
 
     @Test

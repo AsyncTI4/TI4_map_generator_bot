@@ -101,21 +101,13 @@ class SyndicateAcd2ButtonHandler {
         List<String> remainingPlayers = getSyndicateStoredPlayers(game);
         remainingPlayers.remove(targetFaction);
 
-        target.setActionCard(cardId);
-        if (target.hasAbility("scheming")) {
-            game.drawActionCard(target.getUserID());
-            ActionCardHelper.finishActionCardDraw(game, target, 2, true, false);
-        } else {
-            ActionCardHelper.sendActionCardInfo(game, target);
-            ButtonHelper.checkACLimit(game, target);
-        }
-
         String targetDisplay = FoWHelper.factionEmojiOrAnon(game, target, "another player");
         String cardDisplay = Mapper.getActionCard(cardId).getNameRepresentation(game);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 player.getRepresentationUnfogged() + " gave " + cardDisplay + " to " + targetDisplay
                         + " via _Syndicate_.");
+        drawAssignedCard(game, target, cardId);
 
         game.setStoredValue(SYNDICATE_CARDS_KEY, String.join(",", revealedCards));
         game.setStoredValue(SYNDICATE_PLAYERS_KEY, String.join(",", remainingPlayers));
@@ -129,6 +121,15 @@ class SyndicateAcd2ButtonHandler {
         } else {
             sendSyndicateAssignButtons(player, game, revealedCards, remainingPlayers.getFirst());
         }
+    }
+
+    private static void drawAssignedCard(Game game, Player target, String cardId) {
+        target.setActionCard(cardId);
+        boolean scheming = target.hasAbility("scheming");
+        if (scheming) {
+            game.drawActionCard(target.getUserID());
+        }
+        ActionCardHelper.finishActionCardDraw(game, target, scheming ? 2 : 1, scheming, !scheming);
     }
 
     private static void sendSyndicateAssignButtons(
