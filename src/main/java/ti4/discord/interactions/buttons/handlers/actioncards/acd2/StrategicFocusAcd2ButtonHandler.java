@@ -10,7 +10,9 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.thundersedge.TeHelperActionCards;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -23,9 +25,9 @@ class StrategicFocusAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", choose the secondary ability of a readied or unchosen strategy card to resolve for"
-                        + " _Strategic Focus_. No command token is spent.",
+                Msg.of("ac.strategicFocusAcd2.chooseSecondary")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 }

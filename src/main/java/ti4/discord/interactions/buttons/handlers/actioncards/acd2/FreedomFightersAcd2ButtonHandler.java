@@ -13,8 +13,10 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -55,7 +57,9 @@ class FreedomFightersAcd2ButtonHandler {
         Tile tile = game.getTileFromPlanet(planet);
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.planet").with("card", "_Freedom Fighters_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.planet").with("card", Arg.model(ModelType.ACTION_CARD, "freedom_fighters")),
+                    game);
             return;
         }
 

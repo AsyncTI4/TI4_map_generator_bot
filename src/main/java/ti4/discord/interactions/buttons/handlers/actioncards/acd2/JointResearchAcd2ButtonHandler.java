@@ -11,7 +11,10 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -29,21 +32,24 @@ class JointResearchAcd2ButtonHandler {
             if (tech == null || tech.isFactionTech()) {
                 continue;
             }
-            buttons.add(Buttons.green(player.factionButtonChecker() + "jointResearchTech_" + techID, tech.getName()));
+            buttons.add(Buttons.green(
+                    player.factionButtonChecker() + "jointResearchTech_" + techID, tech.localizedName(Lang.of(game))));
         }
         ButtonHelper.deleteMessage(event);
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + ", you own no non-faction technology to share for _Joint"
-                            + " Research_.");
+                    Msg.of("ac.jointResearchAcd2.noTechnology")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             return;
         }
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose the technology you just gained to share for _Joint"
-                        + " Research_.",
+                Msg.of("ac.jointResearchAcd2.chooseTechnology")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -55,7 +61,9 @@ class JointResearchAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         if (tech == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Joint Research_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "joint_research")),
+                    game);
             return;
         }
 
@@ -70,15 +78,19 @@ class JointResearchAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + ", no other player can gain _" + tech.getName()
-                            + "_ for _Joint Research_.");
+                    Msg.of("ac.jointResearchAcd2.noRecipient")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .with("tech", Arg.model(ModelType.TECHNOLOGY, techID))
+                            .build(game));
             return;
         }
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose which player gains _" + tech.getName()
-                        + "_ for _Joint Research_.",
+                Msg.of("ac.jointResearchAcd2.chooseRecipient")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("tech", Arg.model(ModelType.TECHNOLOGY, techID))
+                        .build(game),
                 buttons);
     }
 
@@ -95,20 +107,28 @@ class JointResearchAcd2ButtonHandler {
         TechnologyModel tech = Mapper.getTech(techID);
         if (target == null || tech == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Joint Research_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "joint_research")),
+                    game);
             return;
         }
         if (target.getTechs().contains(techID)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    target.getRepresentationNoPing() + " already has _" + tech.getName() + "_.");
+                    Msg.of("ac.jointResearchAcd2.alreadyOwned")
+                            .withPlayer(target, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("tech", Arg.model(ModelType.TECHNOLOGY, techID))
+                            .build(game));
             return;
         }
 
         PlayerTechService.addTech(event, game, target, techID);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " used _Joint Research_ to give _" + tech.getName() + "_ to "
-                        + target.getRepresentationNoPing() + ".");
+                Msg.of("ac.jointResearchAcd2.gave")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("tech", Arg.model(ModelType.TECHNOLOGY, techID))
+                        .with("target", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
+                        .build(game));
     }
 }

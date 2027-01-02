@@ -15,9 +15,12 @@ import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
-import ti4.model.Mapper;
 import ti4.service.info.KnownCardsService;
 import ti4.service.info.KnownCardsService.KnownCardType;
 
@@ -59,40 +62,46 @@ public class PublicOutrageAcd2ButtonHandler {
             Collections.shuffle(keys, RandomHelper.current());
             String acKey = keys.getFirst();
             int acNum = hand.get(acKey);
-            String acName = Mapper.getActionCard(acKey).getName();
+            Arg.Value revealedCard = Arg.model(ModelType.ACTION_CARD, acKey);
             revealedEntries.add(voter.getFaction() + ":" + acNum);
             revealMsg
-                    .append("\n> ")
-                    .append(voter.getRepresentationNoPing())
-                    .append(" revealed _")
-                    .append(acName)
-                    .append("_");
+                    .append('\n')
+                    .append(Msg.of("ac.publicOutrageAcd2.revealed")
+                            .withPlayer(voter, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("card", revealedCard)
+                            .build(game));
             String voterLabel = game.isFowMode()
-                    ? voter.getColor()
-                    : voter.getFactionModel().getShortName();
+                    ? voter.getLocalizedColorName()
+                    : voter.getFactionModel().localizedShortName(Lang.of(voter));
             buttons.add(Buttons.green(
                     winningR.factionButtonChecker() + "publicOutrageTake_" + voter.getFaction() + "_" + acNum,
-                    "Take " + voterLabel + "'s " + acName));
+                    Msg.of("ac.publicOutrageAcd2.take.button")
+                            .with("owner", voterLabel)
+                            .with("card", revealedCard),
+                    game));
         }
 
         if (revealedEntries.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     winningR.getCorrectChannel(),
-                    winningR.getRepresentationUnfogged()
-                            + ", no other player who voted for the winning outcome has an action card to reveal for"
-                            + " _Public Outrage_.");
+                    Msg.of("ac.publicOutrageAcd2.noCards")
+                            .withPlayer(winningR, PlayerForm.UNFOGGED)
+                            .build(game));
             return;
         }
 
         game.setStoredValue(revealedKey(winningR), String.join(";", revealedEntries));
         MessageHelper.sendMessageToChannel(
                 winningR.getCorrectChannel(),
-                winningR.getRepresentationUnfogged()
-                        + ", your _Public Outrage_ prediction was correct. The following action cards were revealed:"
-                        + revealMsg);
+                Msg.of("ac.publicOutrageAcd2.revealedCards")
+                        .withPlayer(winningR, PlayerForm.UNFOGGED)
+                        .with("cards", revealMsg.toString())
+                        .build(game));
         MessageHelper.sendMessageToChannelWithButtons(
                 winningR.getCorrectChannel(),
-                winningR.getRepresentationUnfogged() + ", choose 1 revealed card to take; the rest are discarded.",
+                Msg.of("ac.publicOutrageAcd2.chooseCard")
+                        .withPlayer(winningR, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -113,7 +122,9 @@ public class PublicOutrageAcd2ButtonHandler {
         }
         if (target == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Public Outrage_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "public_outrage")),
+                    game);
             return;
         }
 
@@ -128,8 +139,10 @@ public class PublicOutrageAcd2ButtonHandler {
             ActionCardHelper.sendActionCardInfo(game, player);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationNoPing() + " took an action card from " + target.getRepresentationNoPing()
-                            + " for _Public Outrage_.");
+                    Msg.of("ac.publicOutrageAcd2.tookCard")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("target", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
+                            .build(game));
         }
 
         // Discard every other revealed card.

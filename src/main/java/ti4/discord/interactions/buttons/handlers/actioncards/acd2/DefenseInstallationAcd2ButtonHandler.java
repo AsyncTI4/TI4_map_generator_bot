@@ -28,7 +28,9 @@ class DefenseInstallationAcd2ButtonHandler {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", please choose the planet you wish to put 1 PDS on.",
+                Msg.of("ac.defenseInstallationAcd2.choosePlanet")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 

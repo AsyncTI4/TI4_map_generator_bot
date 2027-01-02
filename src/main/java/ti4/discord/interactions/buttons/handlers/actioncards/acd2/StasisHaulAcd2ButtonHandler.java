@@ -13,6 +13,7 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -56,15 +57,17 @@ class StasisHaulAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", you have no ships with a capacity value for _Stasis Haul_.");
+                    Msg.of("ac.stasisHaulAcd2.noShips")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             return;
         }
         buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", choose 1 of your ships with a capacity value for _Stasis Haul_.",
+                Msg.of("ac.stasisHaulAcd2.chooseShip")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -87,7 +90,10 @@ class StasisHaulAcd2ButtonHandler {
                 : tile.getRepresentationForButtons(game, player);
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
-                player.factionButtonChecker() + "stasisHaulComm", "Gain 1 Commodity (per system)", MiscEmojis.comm));
+                player.factionButtonChecker() + "stasisHaulComm",
+                Msg.of("ac.stasisHaulAcd2.gainCommodity.button"),
+                game,
+                MiscEmojis.comm));
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),

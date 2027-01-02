@@ -14,8 +14,10 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.combat.StartCombatService;
@@ -47,7 +49,9 @@ class IxthianGiftAcd2ButtonHandler {
             ButtonHelper.deleteMessage(event);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + ", choose the planet for _Ixthian Gift_.",
+                    Msg.of("ac.ixthianGiftAcd2.choosePlanet")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game),
                     buttons);
             return;
         }
@@ -61,14 +65,17 @@ class IxthianGiftAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.noTarget").with("card", "_Ixthian Gift_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.noTarget").with("card", Arg.model(ModelType.ACTION_CARD, "ixthian_gift")),
+                    game);
             return;
         }
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", choose the player you resolved a transaction with for _Ixthian Gift_.",
+                Msg.of("ac.ixthianGiftAcd2.choosePlayer")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -79,7 +86,9 @@ class IxthianGiftAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         if (target == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Ixthian Gift_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "ixthian_gift")),
+                    game);
             return;
         }
         List<Button> buttons = new ArrayList<>();
@@ -95,14 +104,18 @@ class IxthianGiftAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    target.getRepresentationNoPing() + " controls no non-home planet for _Ixthian Gift_.");
+                    Msg.of("ac.ixthianGiftAcd2.noPlanets")
+                            .withPlayer(target, PlayerForm.REPRESENTATION_NO_PING)
+                            .build(game));
             return;
         }
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose a non-home planet " + target.getRepresentationNoPing()
-                        + " controls to commit 1 infantry to for _Ixthian Gift_.",
+                Msg.of("ac.ixthianGiftAcd2.chooseTargetPlanet")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("target", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
+                        .build(game),
                 buttons);
     }
 
@@ -140,7 +153,9 @@ class IxthianGiftAcd2ButtonHandler {
             boolean combatStarted = StartCombatService.groundCombatCheck(game, unitHolder, tile, event);
             if (combatStarted) {
                 MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(), Msg.of("ac.effect.invasion").with("card", "_Ixthian Gift_"), game);
+                        player.getCorrectChannel(),
+                        Msg.of("ac.effect.invasion").with("card", Arg.model(ModelType.ACTION_CARD, "ixthian_gift")),
+                        game);
             }
         } else {
             MessageHelper.sendMessageToChannel(

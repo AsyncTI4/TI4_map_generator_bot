@@ -12,6 +12,9 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.leader.CommanderUnlockCheckService;
@@ -27,8 +30,9 @@ class StrandedShipAcd2ButtonHandler {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", please choose the system you wish to place the _Ghost Ship_ in.",
+                Msg.of("ac.strandedShipAcd2.chooseSystem")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -41,7 +45,10 @@ class StrandedShipAcd2ButtonHandler {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.fogSafeEmoji() + " put 1 cruiser in " + tile.getRepresentation() + ".");
+                Msg.of("ac.strandedShipAcd2.placed")
+                        .withFaction(player)
+                        .with("system", tile.getRepresentation(Lang.of(game)))
+                        .build(game));
 
         // If Empyrean Commander is in game check if unlock condition exists
         Player p2 = game.getPlayerFromLeader("empyreancommander");

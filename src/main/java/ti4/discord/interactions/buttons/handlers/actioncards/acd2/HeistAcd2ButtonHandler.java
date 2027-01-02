@@ -11,7 +11,10 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -29,14 +32,16 @@ class HeistAcd2ButtonHandler {
                 continue;
             }
             String id = player.factionButtonChecker() + "heistStep2_" + p2.getFaction() + "_2";
-            buttons.add(Buttons.gray(id, p2.getColor()).withEmoji(Emoji.fromFormatted(p2.fogSafeEmoji())));
+            buttons.add(Buttons.gray(id, p2.getLocalizedColorName()).withEmoji(Emoji.fromFormatted(p2.fogSafeEmoji())));
         }
         buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
 
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose the player you took the planet from to resolve _Heist_.",
+                Msg.of("ac.heistAcd2.chooseTarget")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -56,36 +61,42 @@ class HeistAcd2ButtonHandler {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "heistTake_" + p2.getFaction() + "_frag-" + fragId + "_"
                             + remaining,
-                    "Take " + fragmentLabel(fragId),
+                    Msg.of("faction.yssaril.hero.take.button").with("card", fragmentLabel(fragId)),
+                    game,
                     fragmentEmoji(fragId)));
         }
         if (p2.getTg() > 0) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "heistTake_" + p2.getFaction() + "_tg_" + remaining,
-                    "Take 1 Trade Good",
+                    Msg.of("ac.heistAcd2.takeTradeGood.button"),
+                    game,
                     MiscEmojis.tg));
         }
         if (p2.getCommodities() > 0) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "heistTake_" + p2.getFaction() + "_comm_" + remaining,
-                    "Take 1 Commodity",
+                    Msg.of("ac.heistAcd2.takeCommodity.button"),
+                    game,
                     MiscEmojis.comm));
         }
 
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    p2.getRepresentationNoPing()
-                            + " has no relic fragments, trade goods, or commodities left to take for _Heist_.");
+                    Msg.of("ac.heistAcd2.nothingToTake")
+                            .withPlayer(p2, PlayerForm.REPRESENTATION_NO_PING)
+                            .build(game));
             return;
         }
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
 
-        String remainingText = remaining == 1 ? "1 item remaining" : remaining + " items remaining";
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose what to take from " + p2.getRepresentationNoPing()
-                        + " for _Heist_ (" + remainingText + ").",
+                Msg.of("ac.heistAcd2.chooseItem")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("target", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING))
+                        .with("count", remaining)
+                        .build(game),
                 buttons);
     }
 
@@ -104,44 +115,55 @@ class HeistAcd2ButtonHandler {
             return;
         }
 
-        String tookMsg;
+        Msg took;
         if (kind.startsWith("frag-")) {
             String fragId = kind.substring("frag-".length());
             if (!p2.getFragments().contains(fragId)) {
                 MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Heist_"), game);
+                        player.getCorrectChannel(),
+                        Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "heist")),
+                        game);
                 return;
             }
             p2.removeFragment(fragId);
             player.addFragment(fragId);
-            tookMsg = "a " + fragmentEmoji(fragId) + fragmentLabel(fragId);
+            took = Msg.of("ac.heistAcd2.tookFragment")
+                    .with("emoji", fragmentEmoji(fragId))
+                    .with("fragment", fragmentLabel(fragId));
         } else if ("tg".equals(kind)) {
             if (p2.getTg() <= 0) {
                 MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Heist_"), game);
+                        player.getCorrectChannel(),
+                        Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "heist")),
+                        game);
                 return;
             }
             p2.setTg(p2.getTg() - 1);
             player.setTg(player.getTg() + 1);
-            tookMsg = "1 " + MiscEmojis.tg + " trade good";
+            took = Msg.of("ac.heistAcd2.tookTradeGood").with("tg", MiscEmojis.tg);
         } else if ("comm".equals(kind)) {
             if (p2.getCommodities() <= 0) {
                 MessageHelper.sendMessageToChannel(
-                        player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Heist_"), game);
+                        player.getCorrectChannel(),
+                        Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "heist")),
+                        game);
                 return;
             }
             p2.setCommodities(p2.getCommodities() - 1);
             // Commodities taken from another player become trade goods.
             player.setTg(player.getTg() + 1);
-            tookMsg = "1 " + MiscEmojis.comm + " commodity (gained as 1 " + MiscEmojis.tg + " trade good)";
+            took = Msg.of("ac.heistAcd2.tookCommodity")
+                    .with("commodity", MiscEmojis.comm)
+                    .with("tg", MiscEmojis.tg);
         } else {
             return;
         }
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " took " + tookMsg + " from " + p2.getRepresentationNoPing()
-                        + " with _Heist_.");
+                took.withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("target", Arg.player(p2, PlayerForm.REPRESENTATION_NO_PING))
+                        .build(game));
 
         if (remaining > 1) {
             heistStep2(player, game, event, "heistStep2_" + p2.getFaction() + "_" + (remaining - 1));
@@ -156,12 +178,12 @@ class HeistAcd2ButtonHandler {
         }
     }
 
-    private static String fragmentLabel(String fragId) {
+    private static Msg fragmentLabel(String fragId) {
         return switch (Mapper.getExplore(fragId).getType().toLowerCase()) {
-            case "cultural" -> "cultural relic fragment";
-            case "industrial" -> "industrial relic fragment";
-            case "hazardous" -> "hazardous relic fragment";
-            default -> "unknown relic fragment";
+            case "cultural" -> Msg.of("ac.effect.cultural");
+            case "industrial" -> Msg.of("ac.effect.industrial");
+            case "hazardous" -> Msg.of("ac.effect.hazardous");
+            default -> Msg.of("ac.effect.unknown");
         };
     }
 

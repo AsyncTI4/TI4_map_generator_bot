@@ -15,6 +15,10 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -31,9 +35,11 @@ class BlackMarketIntelAcd2ButtonHandler {
         String so1 = game.drawSecretObjective(player.getUserID());
         String so2 = game.drawSecretObjective(player.getUserID());
 
-        String publicMsg = player.getRepresentationNoPing()
-                + " revealed and drew the top 2 cards of the secret objective deck using _Black Market Intel_: "
-                + secretName(so1) + " and " + secretName(so2) + ".";
+        String publicMsg = Msg.of("ac.blackMarketIntelAcd2.revealed")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .with("first", secretName(so1))
+                .with("second", secretName(so2))
+                .build(game);
         MessageHelper.sendMessageToChannel(game.getActionsChannel(), publicMsg);
 
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
@@ -45,8 +51,9 @@ class BlackMarketIntelAcd2ButtonHandler {
         if (eligiblePlayers.isEmpty() || (so1 == null && so2 == null)) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged()
-                            + ", no eligible player found to receive a secret objective (all players have 3 or more scored secret objectives). You keep both.");
+                    Msg.of("ac.blackMarketIntelAcd2.noRecipient")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -56,8 +63,9 @@ class BlackMarketIntelAcd2ButtonHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                player.getRepresentationUnfogged()
-                        + ", choose a player with fewer than 3 scored secret objectives to give one of the drawn secret objectives to.",
+                Msg.of("ac.blackMarketIntelAcd2.chooseRecipient")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -82,9 +90,13 @@ class BlackMarketIntelAcd2ButtonHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                player.getRepresentationUnfogged() + ", choose which secret objective to give to "
-                        + FoWHelper.identityOrColorIfCanSeeStats(game, target, player, target.getRepresentationNoPing())
-                        + ".",
+                Msg.of("ac.blackMarketIntelAcd2.chooseSecret")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with(
+                                "target",
+                                FoWHelper.identityOrColorIfCanSeeStats(
+                                        game, target, player, target.getRepresentationNoPing()))
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -108,7 +120,7 @@ class BlackMarketIntelAcd2ButtonHandler {
             if (!drawnSecretNumbers.contains(String.valueOf(secret.getValue()))) continue;
             String soID = secret.getKey();
             SecretObjectiveModel soModel = Mapper.getSecretObjective(soID);
-            String soName = soModel != null ? soModel.getName() : soID;
+            String soName = soModel != null ? soModel.localizedName(Lang.of(player)) : soID;
             String buttonId =
                     player.factionButtonChecker() + "blackMarketIntelGive_" + soID + "_" + target.getFaction();
             buttons.add(Buttons.blue(buttonId, soName));
@@ -116,10 +128,10 @@ class BlackMarketIntelAcd2ButtonHandler {
         return buttons;
     }
 
-    private static String secretName(String soID) {
-        if (soID == null) return "nothing (the deck is empty)";
-        SecretObjectiveModel soModel = Mapper.getSecretObjective(soID);
-        return "_" + (soModel != null ? soModel.getName() : soID) + "_";
+    private static Msg secretName(String soID) {
+        return soID == null
+                ? Msg.of("ac.blackMarketIntelAcd2.nothing")
+                : Msg.of("ac.blackMarketIntelAcd2.secret").with("secret", Arg.model(ModelType.SECRET_OBJECTIVE, soID));
     }
 
     @ButtonHandler("blackMarketIntelGive_")
@@ -156,20 +168,22 @@ class BlackMarketIntelAcd2ButtonHandler {
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, target);
 
-        String publicGiveMsg = player.getRepresentationNoPing()
-                + " gave a secret objective to "
-                + FoWHelper.actorOrAnon(game, target, "another player")
-                + " using _Black Market Intel_.";
+        String publicGiveMsg = Msg.of("ac.blackMarketIntelAcd2.gave")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .with("target", Arg.playerOrFog(target, Arg.FOG_ANOTHER_PLAYER))
+                .build(game);
         MessageHelper.sendMessageToChannel(game.getActionsChannel(), publicGiveMsg);
 
         if (!Objects.equals(player.getCardsInfoThread(), target.getCardsInfoThread())) {
             MessageHelper.sendMessageToChannel(
                     target.getCardsInfoThread(),
-                    target.getRepresentationUnfogged()
-                            + ", you received a secret objective from "
-                            + FoWHelper.identityOrColorIfCanSeeStats(
-                                    game, player, target, player.getRepresentationNoPing())
-                            + " via _Black Market Intel_.");
+                    Msg.of("ac.blackMarketIntelAcd2.received")
+                            .withPlayer(target, PlayerForm.UNFOGGED)
+                            .with(
+                                    "giver",
+                                    FoWHelper.identityOrColorIfCanSeeStats(
+                                            game, player, target, player.getRepresentationNoPing()))
+                            .build(game));
         }
 
         ButtonHelper.deleteMessage(event);

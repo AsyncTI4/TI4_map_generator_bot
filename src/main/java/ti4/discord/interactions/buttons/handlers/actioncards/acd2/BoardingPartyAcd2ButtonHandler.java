@@ -13,6 +13,11 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.unit.AddUnitService;
@@ -28,14 +33,14 @@ class BoardingPartyAcd2ButtonHandler {
                 .map(unit -> Buttons.green(
                         player.factionButtonChecker() + "boardingPartyPlace_" + tile.getPosition() + "_"
                                 + unit.getAsyncId(),
-                        unit.getName()))
+                        unit.localizedName(Lang.of(game))))
                 .toList();
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", choose the type of ship you destroyed (cost 4 or less) to place 1 ship"
-                        + " of that type from your reinforcements.",
+                Msg.of("ac.boardingPartyAcd2.chooseShip")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -55,7 +60,10 @@ class BoardingPartyAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " placed 1 " + unit.getName() + " for _Boarding Party_.");
+                Msg.of("ac.boardingPartyAcd2.placed")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("unit", Arg.model(ModelType.UNIT, unit.getId()))
+                        .build(game));
     }
 
     static List<UnitModel> getEligibleShips(Player player, Game game, Tile tile) {

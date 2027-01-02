@@ -12,8 +12,10 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -46,7 +48,9 @@ class ArtifactResearchAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         if (parts.length < 2) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Artifact Research_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "artifact_research")),
+                    game);
             return;
         }
         int discarded;
@@ -54,13 +58,17 @@ class ArtifactResearchAcd2ButtonHandler {
             discarded = Integer.parseInt(parts[0]);
         } catch (NumberFormatException e) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Artifact Research_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "artifact_research")),
+                    game);
             return;
         }
         String fragId = parts[1];
         if (!player.getFragments().contains(fragId)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.fragment").with("card", "_Artifact Research_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.fragment").with("card", Arg.model(ModelType.ACTION_CARD, "artifact_research")),
+                    game);
             return;
         }
 
@@ -88,7 +96,9 @@ class ArtifactResearchAcd2ButtonHandler {
             sendTechButtons(player, game, Integer.parseInt(buttonID.replace("artifactResearchDone_", "")));
         } catch (NumberFormatException e) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Artifact Research_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "artifact_research")),
+                    game);
         }
     }
 

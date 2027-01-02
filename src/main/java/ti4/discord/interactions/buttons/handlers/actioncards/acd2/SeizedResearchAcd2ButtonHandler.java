@@ -14,7 +14,9 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.thundersedge.BreakthroughCommandHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.BreakthroughModel;
@@ -35,14 +37,17 @@ class SeizedResearchAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", you do not control a planet with a technology specialty for _Seized Research_.");
+                    Msg.of("ac.seizedResearchAcd2.noPlanets")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             return;
         }
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose the planet you gained control of for _Seized Research_.",
+                Msg.of("ac.seizedResearchAcd2.choosePlanet")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -55,7 +60,9 @@ class SeizedResearchAcd2ButtonHandler {
                 || !player.hasPlanet(planetName)
                 || planet.getTechSpecialities().isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.planet").with("card", "_Seized Research_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.planet").with("card", Arg.model(ModelType.ACTION_CARD, "seized_research")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -68,13 +75,15 @@ class SeizedResearchAcd2ButtonHandler {
             }
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "seizedResearchSpecialty_" + planetName + "_" + techSpecialty,
-                    getResearchLabel(techSpecialty),
+                    Msg.of("ac.seizedResearchAcd2.research.button").with("specialty", techSpecialty.toString()),
+                    game,
                     techSpecialty.getEmoji()));
         }
         if (hasLockedBreakthrough(player)) {
             buttons.add(Buttons.blue(
                     player.factionButtonChecker() + "seizedResearchBreakthrough",
                     getBreakthroughLabel(player),
+                    game,
                     "Breakthrough"));
         }
 
@@ -107,7 +116,9 @@ class SeizedResearchAcd2ButtonHandler {
         int separator = payload.lastIndexOf('_');
         if (separator < 0) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Seized Research_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "seized_research")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -120,7 +131,9 @@ class SeizedResearchAcd2ButtonHandler {
                 || !player.hasPlanet(planetName)
                 || !planet.getTechSpecialities().contains(specialty.toString())) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Seized Research_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "seized_research")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -128,13 +141,13 @@ class SeizedResearchAcd2ButtonHandler {
         List<TechnologyModel> techs = getEligibleTechsForSpecialty(game, player, specialty);
         ButtonHelper.deleteMessage(event);
         if (techs.isEmpty()) {
-            String breakthroughMessage =
-                    hasLockedBreakthrough(player) ? " You may still use the breakthrough option instead." : "";
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + " has no eligible "
-                            + specialty.toString().replace("skip", " skip")
-                            + " technologies to gain with _Seized Research_." + breakthroughMessage);
+                    Msg.of("ac.seizedResearchAcd2.noTechnologies")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .with("specialty", specialty.toString())
+                            .with("canGainBreakthrough", Arg.yesNo(hasLockedBreakthrough(player)))
+                            .build(game));
             return;
         }
 
@@ -156,7 +169,9 @@ class SeizedResearchAcd2ButtonHandler {
         if (lockedBreakthroughs.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + " already has their breakthrough unlocked.");
+                    Msg.of("ac.seizedResearchAcd2.breakthroughUnlocked")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             return;
         }
 
@@ -212,26 +227,16 @@ class SeizedResearchAcd2ButtonHandler {
         return player.getBreakthroughIDs().stream().anyMatch(bt -> !player.isBreakthroughUnlocked(bt));
     }
 
-    private static String getBreakthroughLabel(Player player) {
+    private static Msg getBreakthroughLabel(Player player) {
         BreakthroughModel breakthrough = player.getBreakthroughIDs().stream()
                 .map(player::getBreakthroughModel)
                 .filter(Objects::nonNull)
                 .findFirst()
                 .orElse(null);
         if (breakthrough == null) {
-            return "Gain Your Breakthrough";
+            return Msg.of("ac.sacrificeAcd2.gainBreakthrough.button");
         }
-        return "Gain " + breakthrough.getName();
-    }
-
-    private static String getResearchLabel(TechSpecialty specialty) {
-        return switch (specialty) {
-            case BIOTIC -> "Research a Biotic Technology";
-            case CYBERNETIC -> "Research a Cybernetic Technology";
-            case PROPULSION -> "Research a Propulsion Technology";
-            case WARFARE -> "Research a Warfare Technology";
-            case UNITSKIP -> "Research a Unit Upgrade";
-            case NONUNITSKIP -> "Research a Non-Unit Technology";
-        };
+        return Msg.of("ac.seizedResearchAcd2.gainBreakthrough.button")
+                .with("breakthrough", Arg.model(ModelType.BREAKTHROUGH, breakthrough.getAlias()));
     }
 }

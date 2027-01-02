@@ -22,8 +22,9 @@ class DecisiveVictoryAcd2ButtonHandler {
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + " could not resolve _Decisive Victory_ because there is no active system.");
+                    Msg.of("ac.decisiveVictoryAcd2.noActiveSystem")
+                            .withPlayer(player)
+                            .build(game));
             event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }

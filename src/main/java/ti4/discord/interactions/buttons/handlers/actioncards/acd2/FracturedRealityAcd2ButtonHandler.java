@@ -16,8 +16,10 @@ import ti4.helpers.ButtonHelperFactionSpecific;
 import ti4.helpers.DiceHelper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -55,13 +57,16 @@ class FracturedRealityAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + ", you have no ships for _Fractured Reality_.");
+                    Msg.of("ac.fracturedRealityAcd2.noShips")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose the ship that moved between 2 systems that do not"
-                        + " share a border to replace with _Fractured Reality_.",
+                Msg.of("ac.fracturedRealityAcd2.chooseShip")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -103,9 +108,9 @@ class FracturedRealityAcd2ButtonHandler {
                 .with("system", tile.getRepresentationForButtons(game, player))
                 .with("cost", result)
                 .build(game));
-        String loreQuip = getFracturedRealityLoreQuip(result);
+        Msg loreQuip = getFracturedRealityLoreQuip(result);
         if (loreQuip != null) {
-            message.append("\n").append(loreQuip);
+            message.append("\n").append(loreQuip.build(game));
         }
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message.toString(), buttons);
     }
@@ -131,7 +136,10 @@ class FracturedRealityAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " placed 1 " + unit.getName() + " for _Fractured Reality_.");
+                Msg.of("ac.fracturedRealityAcd2.placed")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("unit", Arg.model(ModelType.UNIT, unit.getId()))
+                        .build(game));
     }
 
     static List<UnitModel> getReplacementShips(Player player, Tile tile, int result) {
@@ -149,12 +157,12 @@ class FracturedRealityAcd2ButtonHandler {
                         > 0;
     }
 
-    private static String getFracturedRealityLoreQuip(int result) {
+    private static Msg getFracturedRealityLoreQuip(int result) {
         return switch (result) {
-            case 1 -> "\"I'm melting! Melting!\" — Wicked Witch of the West, _The Wizard of Oz_";
-            case 2, 3 -> "\"It's alive! It's alive!\" — Henry Frankenstein, _Frankenstein_";
-            case 4, 5, 6, 7 -> "\"Be afraid. Be very afraid.\" — Veronica Quaife, _The Fly_";
-            case 8, 9, 10 -> "\"That's no moon.\" — Obi-Wan Kenobi, _Star Wars_";
+            case 1 -> Msg.of("ac.fracturedRealityAcd2.quip.melting");
+            case 2, 3 -> Msg.of("ac.fracturedRealityAcd2.quip.alive");
+            case 4, 5, 6, 7 -> Msg.of("ac.fracturedRealityAcd2.quip.afraid");
+            case 8, 9, 10 -> Msg.of("ac.fracturedRealityAcd2.quip.noMoon");
             default -> null;
         };
     }

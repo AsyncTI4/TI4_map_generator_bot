@@ -12,9 +12,11 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
-import ti4.model.Mapper;
 import ti4.service.emoji.CardEmojis;
 
 @UtilityClass
@@ -25,19 +27,24 @@ class ReengineerAcd2ButtonHandler {
         List<Button> buttons = new ArrayList<>();
         String lastDiscard = lastDiscard(game, player);
         if (lastDiscard != null) {
-            String name = Mapper.getActionCard(lastDiscard).getName();
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "reengineerTakeDiscard",
-                    "Take _" + name + "_ from the discard",
+                    Msg.of("ac.reengineerAcd2.takeDiscarded.button")
+                            .with("card", Arg.model(ModelType.ACTION_CARD, lastDiscard)),
+                    game,
                     CardEmojis.getACEmoji(game)));
         }
         buttons.add(Buttons.blue(
-                player.factionButtonChecker() + "reengineerDraw2", "Draw 2 Action Cards", CardEmojis.getACEmoji(game)));
+                player.factionButtonChecker() + "reengineerDraw2",
+                Msg.of("common.draw2ActionCards.button"),
+                game,
+                CardEmojis.getACEmoji(game)));
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                player.getRepresentationUnfogged()
-                        + ", choose how to resolve _Reengineer_. Afterwards you will discard 1 action card.",
+                Msg.of("ac.reengineerAcd2.choose")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -47,14 +54,18 @@ class ReengineerAcd2ButtonHandler {
         String lastDiscard = lastDiscard(game, player);
         if (lastDiscard == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(), Msg.of("ac.effect.noDiscard").with("card", "_Reengineer_"), game);
+                    player.getCardsInfoThread(),
+                    Msg.of("ac.effect.noDiscard").with("card", Arg.model(ModelType.ACTION_CARD, "reengineer")),
+                    game);
         } else {
-            String name = Mapper.getActionCard(lastDiscard).getName();
             game.pickActionCard(player.getUserID(), game.getDiscardActionCards().get(lastDiscard));
             ActionCardHelper.sendActionCardInfo(game, player);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationNoPing() + " took _" + name + "_ from the discard pile for _Reengineer_.");
+                    Msg.of("ac.reengineerAcd2.took")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .with("card", Arg.model(ModelType.ACTION_CARD, lastDiscard))
+                            .build(game));
         }
         sendReengineerDiscardStep(player);
     }
@@ -71,12 +82,16 @@ class ReengineerAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged() + " has no action cards to discard for _Reengineer_.");
+                    Msg.of("ac.reengineerAcd2.noActionCards")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(player.getGame()));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                player.getRepresentationUnfogged() + ", discard 1 action card for _Reengineer_.",
+                Msg.of("ac.reengineerAcd2.discardCard")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(player.getGame()),
                 buttons);
     }
 

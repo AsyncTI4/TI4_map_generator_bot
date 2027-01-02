@@ -13,6 +13,10 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.CardEmojis;
@@ -27,8 +31,9 @@ class ClassifiedRiderAcd2ButtonHandler {
         if (peekedSecrets.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + ", the secret objective deck is empty; _Classified Rider_ cannot be resolved.");
+                    Msg.of("ac.classifiedRiderAcd2.deckEmpty")
+                            .withPlayer(player)
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -38,23 +43,26 @@ class ClassifiedRiderAcd2ButtonHandler {
                 .toList();
         List<Button> buttons = new ArrayList<>();
         for (String soId : peekedSecrets) {
-            String soName = Mapper.getSecretObjective(soId).getName();
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "resolveClassifiedRiderStep2_" + soId,
-                    "Take \"" + soName + "\"",
+                    Msg.of("ac.effect.take.button").with("card", Arg.model(ModelType.SECRET_OBJECTIVE, soId)),
+                    game,
                     CardEmojis.SecretObjective));
         }
 
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageEmbedsToCardsInfoThread(
                 player,
-                player.getRepresentationUnfogged()
-                        + ", these are the top " + peekedSecrets.size()
-                        + " secret objective(s) from the deck. Choose one to draw for _Classified Rider_.",
+                Msg.of("ac.classifiedRiderAcd2.topCards")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("count", peekedSecrets.size())
+                        .build(game),
                 embeds);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                player.getRepresentationUnfogged() + ", choose a secret objective to draw for _Classified Rider_.",
+                Msg.of("ac.classifiedRiderAcd2.choose")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -66,8 +74,9 @@ class ClassifiedRiderAcd2ButtonHandler {
             Collections.shuffle(game.getSecretObjectives(), RandomHelper.current());
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged()
-                            + ", that secret objective is no longer available. The secret objective deck has been shuffled.");
+                    Msg.of("ac.classifiedRiderAcd2.unavailable")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -78,11 +87,14 @@ class ClassifiedRiderAcd2ButtonHandler {
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
-                player.getFactionEmojiOrColor()
-                        + " resolved _Classified Rider_ and drew a secret objective. The secret objective deck has been shuffled.");
+                Msg.of("ac.classifiedRiderAcd2.resolved")
+                        .withFaction(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                        .build(game));
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
-                player.getRepresentationUnfogged() + " drew \""
-                        + Mapper.getSecretObjective(soId).getName() + "\" with _Classified Rider_.");
+                Msg.of("ac.classifiedRiderAcd2.drew")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("card", Arg.model(ModelType.SECRET_OBJECTIVE, soId))
+                        .build(game));
     }
 }

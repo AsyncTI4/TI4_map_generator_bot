@@ -14,7 +14,9 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.planet.PlanetService;
@@ -36,7 +38,7 @@ class LiberationAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " has no planets to target with _Liberation_.");
+                    Msg.of("ac.liberationAcd2.noPlanets").withPlayer(player).build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -44,7 +46,7 @@ class LiberationAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation() + ", choose the planet you just gained for _Liberation_.",
+                Msg.of("ac.liberationAcd2.choosePlanet").withPlayer(player).build(game),
                 buttons);
     }
 
@@ -54,7 +56,9 @@ class LiberationAcd2ButtonHandler {
         Tile tile = game.getTileFromPlanet(planet);
         if (tile == null || !player.hasPlanet(planet)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.planet").with("card", "_Liberation_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.planet").with("card", Arg.model(ModelType.ACTION_CARD, "liberation")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }

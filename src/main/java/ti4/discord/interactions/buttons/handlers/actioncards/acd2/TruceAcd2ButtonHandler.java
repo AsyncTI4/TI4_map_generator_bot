@@ -6,6 +6,9 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -16,9 +19,9 @@ class TruceAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " played _Truce_: the ground combat ends in a draw and "
-                        + player.getRepresentationNoPing()
-                        + "'s participating units remain in coexistence on the contested planet. The attacking player"
-                        + " cannot engage these coexisting units in combat after this draw.");
+                Msg.of("ac.truceAcd2.resolved")
+                        .withPlayer(player)
+                        .with("owner", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
+                        .build(game));
     }
 }

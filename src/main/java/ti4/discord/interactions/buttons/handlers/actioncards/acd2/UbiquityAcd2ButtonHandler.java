@@ -13,7 +13,9 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.TechnologyModel;
@@ -29,22 +31,25 @@ class UbiquityAcd2ButtonHandler {
         if (techs.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " has no eligible technologies to gain with _Ubiquity_.");
+                    Msg.of("ac.ubiquityAcd2.noTechnologies").withPlayer(player).build(game));
             event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", spend 3 resources and choose a technology to gain with _Ubiquity_.",
+                Msg.of("ac.ubiquityAcd2.chooseTechnology")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 ListTechService.getTechButtons(techs, player, "free"));
 
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
         buttons.add(Buttons.doneExhaustingPlanetsSpitItOut(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", use these buttons to pay the 3 resources for _Ubiquity_.",
+                Msg.of("ac.ubiquityAcd2.pay")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }

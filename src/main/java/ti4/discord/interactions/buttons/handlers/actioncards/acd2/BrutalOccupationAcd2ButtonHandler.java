@@ -30,7 +30,9 @@ class BrutalOccupationAcd2ButtonHandler {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation() + ", please choose the target of _Brutal Occupation_.",
+                Msg.of("ac.brutalOccupationAcd2.chooseTarget")
+                        .withPlayer(player)
+                        .build(game),
                 buttons);
     }
 

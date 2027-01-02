@@ -1,6 +1,7 @@
 # Labels built from several short game names, such as a unit, a system and a planet, or from a long fixed phrase and
 # one name. Several 40-character samples can never fit 80, so these are checked with samples of the given length.
 # Buttons.of still cuts a longer label at runtime.
+ac.abductionAcd2.leader.button=30
 ac.cacheAcd2.tg.button=30
 ac.defectorsAcd2.eligible.button=30
 ac.hand.card.button=30
@@ -10,6 +11,7 @@ ac.monumentsActionCard.replace.button=30
 ac.orbitalEvacuationLL.move1From.button=30
 ac.resolve.strategyCard.button=30
 ac.propagandaAcd2.influence.button=30
+ac.publicOutrageAcd2.take.button=30
 ac.repurposeBrActionCard.replaceIn.button=30
 ac.resolve.courageous.choose.button=12
 ac.resolve.directHit.destroy.button=12

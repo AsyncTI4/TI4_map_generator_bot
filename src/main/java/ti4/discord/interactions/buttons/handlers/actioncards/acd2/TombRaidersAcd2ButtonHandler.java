@@ -9,6 +9,10 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
@@ -23,8 +27,10 @@ class TombRaidersAcd2ButtonHandler {
     @ButtonHandler("resolveTombRaiders")
     public static void resolveTombRaiders(Player player, Game game, ButtonInteractionEvent event) {
         ButtonHelper.deleteMessage(event);
-        StringBuilder sb = new StringBuilder(player.getRepresentationNoPing())
-                .append(" revealed the top card of each exploration deck for _Tomb Raiders_:\n");
+        StringBuilder sb = new StringBuilder(Msg.of("ac.tombRaidersAcd2.revealed")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .build(game))
+                .append('\n');
         int fragments = 0;
         int discarded = 0;
         for (String deck : EXPLORATION_DECKS) {
@@ -32,7 +38,7 @@ class TombRaidersAcd2ButtonHandler {
             if (cardID == null) continue;
             ExploreModel card = Mapper.getExplore(cardID);
             if (card == null) continue;
-            sb.append(card.textRepresentation()).append('\n');
+            sb.append(card.textRepresentation(Lang.of(game))).append('\n');
             if (Constants.FRAGMENT.equalsIgnoreCase(card.getResolution())) {
                 player.addFragment(cardID);
                 game.purgeExplore(cardID);
@@ -43,16 +49,16 @@ class TombRaidersAcd2ButtonHandler {
         }
         if (fragments + discarded == 0) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.noExplore").with("card", "_Tomb Raiders_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.noExplore").with("card", Arg.model(ModelType.ACTION_CARD, "tomb_raiders")),
+                    game);
             return;
         }
-        sb.append(player.getRepresentationNoPing())
-                .append(" gained ")
-                .append(fragments)
-                .append(fragments == 1 ? " relic fragment" : " relic fragments")
-                .append(" and discarded ")
-                .append(discarded)
-                .append(discarded == 1 ? " card." : " cards.");
+        sb.append(Msg.of("ac.tombRaidersAcd2.gained")
+                .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                .with("fragments", fragments)
+                .with("discarded", discarded)
+                .build(game));
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), sb.toString());
         if (discarded > 0) {
             ButtonHelperStats.gainComms(event, game, player, discarded, false);

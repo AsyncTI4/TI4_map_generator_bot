@@ -16,8 +16,10 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.RelicHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -105,8 +107,8 @@ public class CounterfeitAcd2ButtonHandler {
         boolean fog = player.getGame().isFowMode();
         String drawerName = fog
                 ? drawer.getColorIfCanSeeStats(player)
-                : drawer.getFactionModel().getShortName();
-        String label = StringUtils.abbreviate(drawerName + " / " + relicName(draw.relicId()), 80);
+                : drawer.getFactionModel().localizedShortName(Lang.of(drawer));
+        String label = StringUtils.abbreviate(drawerName + " / " + relicName(player.getGame(), draw.relicId()), 80);
         return Buttons.gray(
                 player.factionButtonChecker() + TARGET + draw.id(), label, fog ? null : drawer.getFactionEmoji());
     }
@@ -194,12 +196,12 @@ public class CounterfeitAcd2ButtonHandler {
     }
 
     private static Msg withRelic(Msg message, String relicId) {
-        return message.with("relic", relicName(relicId));
+        return message.with("relic", Arg.model(ModelType.RELIC, relicId));
     }
 
-    private static String relicName(String relicId) {
+    private static String relicName(Game game, String relicId) {
         RelicModel relic = Mapper.getRelic(relicId);
-        return relic == null ? relicId : relic.getName();
+        return relic == null ? relicId : relic.localizedName(Lang.of(game));
     }
 
     private record PendingDraw(String id, Player drawer, String relicId, boolean challenged) {}

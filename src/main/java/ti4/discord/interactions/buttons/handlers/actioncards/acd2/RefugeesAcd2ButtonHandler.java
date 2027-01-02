@@ -18,8 +18,10 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
@@ -38,7 +40,8 @@ class RefugeesAcd2ButtonHandler {
         }
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), player.getRepresentation() + " has no valid _Refugees_ targets.");
+                    player.getCorrectChannel(),
+                    Msg.of("ac.refugeesAcd2.noTargets").withPlayer(player).build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -47,7 +50,9 @@ class RefugeesAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose which player's planets to place infantry on.",
+                Msg.of("ac.refugeesAcd2.choosePlayer")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -56,7 +61,9 @@ class RefugeesAcd2ButtonHandler {
         Player target = game.getPlayerFromColorOrFaction(buttonID.replace("resolveRefugeesStep2_", ""));
         if (target == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.selected").with("card", "_Refugees_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.selected").with("card", Arg.model(ModelType.ACTION_CARD, "refugees")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -70,7 +77,9 @@ class RefugeesAcd2ButtonHandler {
         String[] payload = buttonID.replace("resolveRefugeesStep3_", "").split("_", 3);
         if (payload.length < 3) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Refugees_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "refugees")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -81,7 +90,9 @@ class RefugeesAcd2ButtonHandler {
         Tile tile = game.getTileFromPlanet(planet);
         if (target == null || tile == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Refugees_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "refugees")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -124,9 +135,11 @@ class RefugeesAcd2ButtonHandler {
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose where to place "
-                        + (infantryRemaining == 1 ? "your last infantry" : "an infantry")
-                        + " for _Refugees_ on " + target.getRepresentationUnfogged() + "'s worlds.",
+                Msg.of("ac.refugeesAcd2.choosePlanet")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("last", Arg.yesNo(infantryRemaining == 1))
+                        .with("target", Arg.player(target, PlayerForm.UNFOGGED))
+                        .build(game),
                 buttons);
     }
 

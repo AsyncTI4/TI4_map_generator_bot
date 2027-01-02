@@ -21,6 +21,7 @@ import ti4.helpers.Units.UnitType;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
@@ -44,14 +45,17 @@ class SettlersAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", there are no non-home planets containing another player's units for _Settlers_.");
+                    Msg.of("ac.settlersAcd2.noTargets")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             return;
         }
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose another player to target with _Settlers_.",
+                Msg.of("ac.settlersAcd2.chooseTarget")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -61,7 +65,9 @@ class SettlersAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         if (target == null || target == player) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Settlers_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "settlers")),
+                    game);
             return;
         }
         List<Button> buttons = new ArrayList<>();
@@ -73,14 +79,18 @@ class SettlersAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    target.getRepresentationNoPing() + " has no units on a non-home planet to target with _Settlers_.");
+                    Msg.of("ac.settlersAcd2.targetHasNoPlanets")
+                            .withPlayer(target, PlayerForm.REPRESENTATION_NO_PING)
+                            .build(game));
             return;
         }
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose a non-home planet that contains "
-                        + target.getRepresentationNoPing() + "'s units for _Settlers_.",
+                Msg.of("ac.settlersAcd2.choosePlanet")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("target", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
+                        .build(game),
                 buttons);
     }
 
@@ -92,17 +102,21 @@ class SettlersAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         if (target == null || target == player || !settlersPlanets(game, target).contains(planet)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.there").with("card", "_Settlers_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.there").with("card", Arg.model(ModelType.ACTION_CARD, "settlers")),
+                    game);
             return;
         }
 
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 target.factionButtonChecker() + "settlersConsent_allow_" + player.getFaction() + "_" + planet,
-                "Allow 2 Infantry into Coexistence"));
+                Msg.of("ac.settlersAcd2.allow.button"),
+                game));
         buttons.add(Buttons.red(
                 target.factionButtonChecker() + "settlersConsent_refuse_" + player.getFaction() + "_" + planet,
-                "Refuse (Exhaust & Destroy up to 2)"));
+                Msg.of("ac.settlersAcd2.refuse.button"),
+                game));
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCorrectChannel(),
                 Msg.of("ac.settlersAcd2.playedSettlersTargetingYourUnitsOn")
@@ -113,8 +127,10 @@ class SettlersAcd2ButtonHandler {
                 buttons);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", waiting for " + target.getRepresentationNoPing()
-                        + " to decide on _Settlers_.");
+                Msg.of("ac.settlersAcd2.waiting")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("target", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
+                        .build(game));
     }
 
     @ButtonHandler("settlersConsent_")
@@ -131,7 +147,9 @@ class SettlersAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         if (acting == null || tile == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Settlers_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "settlers")),
+                    game);
             return;
         }
 
@@ -185,7 +203,9 @@ class SettlersAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         if (target == null || tile == null || uH == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Settlers_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "settlers")),
+                    game);
             return;
         }
 
@@ -221,7 +241,14 @@ class SettlersAcd2ButtonHandler {
                 buttons.add(Buttons.red(
                         acting.factionButtonChecker() + "settlersDestroy_" + remaining + "_" + target.getFaction() + "_"
                                 + type.name() + "_" + planet,
-                        "Destroy 1 " + type.humanReadableName() + " (" + count + " there)"));
+                        Msg.of("ac.settlersAcd2.destroy.button")
+                                .with(
+                                        "unit",
+                                        Msg.of("common.unitType.name")
+                                                .with("unit", type.plainName())
+                                                .with("name", type.humanReadableName()))
+                                .with("count", count),
+                        game));
             }
         }
         if (buttons.isEmpty()) {
@@ -234,12 +261,12 @@ class SettlersAcd2ButtonHandler {
             return;
         }
         buttons.add(Buttons.gray("deleteButtons", Msg.of("ac.effect.done.button"), Lang.of(game)));
-        String remainingText = remaining == 1 ? "1 unit" : "up to " + remaining + " units";
+
         MessageHelper.sendMessageToChannelWithButtons(
                 acting.getCorrectChannel(),
                 Msg.of("ac.settlersAcd2.chooseOfSUnitsToDestroy")
                         .withPlayer(acting, PlayerForm.UNFOGGED)
-                        .with("remainingText", remainingText)
+                        .with("count", remaining)
                         .with("player2", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
                         .with("planet", Helper.getPlanetRepresentation(planet, game))
                         .build(game),

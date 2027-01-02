@@ -16,6 +16,7 @@ import ti4.helpers.FoWHelper;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -37,13 +38,17 @@ class PrisonersOfWarAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + ", there are no opponents to target with _Prisoners of War_.");
+                    Msg.of("ac.prisonersOfWarAcd2.noOpponents")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             return;
         }
         buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose your opponent for _Prisoners of War_.",
+                Msg.of("ac.prisonersOfWarAcd2.chooseOpponent")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -54,7 +59,9 @@ class PrisonersOfWarAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         if (target == null || target == player) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Prisoners of War_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "prisoners_of_war")),
+                    game);
             return;
         }
         sendCommandTokenButtons(player, game, target);
@@ -72,7 +79,9 @@ class PrisonersOfWarAcd2ButtonHandler {
         Tile destTile = game.getTileByPosition(parts[1]);
         if (target == null || destTile == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Prisoners of War_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "prisoners_of_war")),
+                    game);
             return;
         }
 
@@ -99,16 +108,19 @@ class PrisonersOfWarAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", you have no non-home system containing your units to place "
-                            + target.getRepresentationNoPing() + "'s command token in for _Prisoners of War_.");
+                    Msg.of("ac.prisonersOfWarAcd2.noSystems")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .with("target", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
+                            .build(game));
             return;
         }
         buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose a non-home system containing your units to place "
-                        + target.getRepresentationNoPing() + "'s command token in for _Prisoners of War_.",
+                Msg.of("ac.prisonersOfWarAcd2.chooseSystem")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("target", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
+                        .build(game),
                 buttons);
     }
 }

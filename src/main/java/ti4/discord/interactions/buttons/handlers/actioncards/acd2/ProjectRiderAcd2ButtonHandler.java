@@ -11,6 +11,11 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -29,8 +34,9 @@ class ProjectRiderAcd2ButtonHandler {
         if (getProjectRiderSelectableCards(game, player).isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + " has no action cards in the discard pile to choose for _Project Rider_.");
+                    Msg.of("ac.projectRiderAcd2.discardEmpty")
+                            .withPlayer(player)
+                            .build(game));
             return;
         }
 
@@ -43,8 +49,9 @@ class ProjectRiderAcd2ButtonHandler {
                 game,
                 player,
                 PROJECT_RIDER_PICK_PREFIX,
-                player.getRepresentationUnfogged()
-                        + ", choose an action card from the discard pile for _Project Rider_.",
+                Msg.of("ac.projectRiderAcd2.chooseCard")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 player.getCorrectChannel());
         ButtonHelper.deleteMessage(event);
     }
@@ -58,23 +65,28 @@ class ProjectRiderAcd2ButtonHandler {
         if (selectedCards.contains(acId)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " already selected _"
-                            + Mapper.getActionCard(acId).getName() + "_ for _Project Rider_.");
+                    Msg.of("ac.projectRiderAcd2.alreadySelected")
+                            .withPlayer(player)
+                            .with("card", Arg.model(ModelType.ACTION_CARD, acId))
+                            .build(game));
             sendProjectRiderSelectionButtons(player, game, selectedCards);
             return;
         }
         if (!isProjectRiderCardSelectable(game, player, acId)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + " cannot select that action card because it is no longer in the discard pile.");
+                    Msg.of("ac.projectRiderAcd2.notInDiscard")
+                            .withPlayer(player)
+                            .build(game));
             sendProjectRiderSelectionButtons(player, game, selectedCards);
             return;
         }
         if (selectedCards.size() >= PROJECT_RIDER_MAX_SELECTIONS) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " already selected the maximum number of cards for _Project Rider_.");
+                    Msg.of("ac.projectRiderAcd2.maximumSelected")
+                            .withPlayer(player)
+                            .build(game));
             sendProjectRiderSelectionButtons(player, game, selectedCards);
             return;
         }
@@ -87,7 +99,7 @@ class ProjectRiderAcd2ButtonHandler {
     @ButtonHandler("projectRiderDone")
     public static void resolveProjectRiderDone(Player player, Game game, ButtonInteractionEvent event) {
         ButtonHelper.deleteMessage(event);
-        sendProjectRiderSelectionSummary(player, getProjectRiderSelections(game, player));
+        sendProjectRiderSelectionSummary(game, player, getProjectRiderSelections(game, player));
     }
 
     @ButtonHandler("resolveProjectRiderReward")
@@ -98,7 +110,9 @@ class ProjectRiderAcd2ButtonHandler {
         if (selectedCards.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " had no action cards selected for _Project Rider_.");
+                    Msg.of("ac.projectRiderAcd2.nothingSelected")
+                            .withPlayer(player)
+                            .build(game));
             return;
         }
 
@@ -109,10 +123,10 @@ class ProjectRiderAcd2ButtonHandler {
             if (acIndex == null
                     || !isProjectRiderCardSelectable(game, player, acId)
                     || !game.pickActionCard(player.getUserID(), acIndex)) {
-                unavailableCards.add(Mapper.getActionCard(acId).getName());
+                unavailableCards.add(Mapper.getActionCard(acId).localizedName(Lang.of(game)));
                 continue;
             }
-            retrievedCards.add(Mapper.getActionCard(acId).getName());
+            retrievedCards.add(Mapper.getActionCard(acId).localizedName(Lang.of(game)));
         }
 
         if (!retrievedCards.isEmpty()) {
@@ -120,21 +134,15 @@ class ProjectRiderAcd2ButtonHandler {
             ButtonHelper.checkACLimit(game, player);
         }
 
-        StringBuilder message =
-                new StringBuilder(player.getRepresentationUnfogged()).append(" resolved _Project Rider_.");
-        if (retrievedCards.isEmpty()) {
-            message.append(" None of the selected action cards were still available in the discard pile.");
-        } else {
-            message.append(" Retrieved ")
-                    .append(formatProjectRiderCardNames(retrievedCards))
-                    .append(" from the discard pile.");
-        }
-        if (!unavailableCards.isEmpty()) {
-            message.append(" These selected cards were unavailable: ")
-                    .append(formatProjectRiderCardNames(unavailableCards))
-                    .append(".");
-        }
-        MessageHelper.sendMessageToChannel(player.getCorrectChannel(), message.toString());
+        MessageHelper.sendMessageToChannel(
+                player.getCorrectChannel(),
+                Msg.of("ac.projectRiderAcd2.resolved")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("anyRetrieved", Arg.yesNo(!retrievedCards.isEmpty()))
+                        .with("retrieved", formatProjectRiderCardNames(retrievedCards))
+                        .with("anyUnavailable", Arg.yesNo(!unavailableCards.isEmpty()))
+                        .with("unavailable", formatProjectRiderCardNames(unavailableCards))
+                        .build(game));
     }
 
     private static void sendProjectRiderSelectionButtons(Player player, Game game, List<String> selectedCards) {
@@ -143,35 +151,35 @@ class ProjectRiderAcd2ButtonHandler {
 
         List<Button> buttons = new ArrayList<>();
         if (canPickMore) {
-            buttons.add(Buttons.green(player.factionButtonChecker() + "projectRiderCardPick_1", "Pick a Card"));
+            buttons.add(Buttons.green(
+                    player.factionButtonChecker() + "projectRiderCardPick_1",
+                    Msg.of("ac.projectRiderAcd2.pickCard.button"),
+                    game));
         }
-        buttons.add(Buttons.blue(player.factionButtonChecker() + "projectRiderDone", "Done"));
+        buttons.add(
+                Buttons.blue(player.factionButtonChecker() + "projectRiderDone", Msg.of("common.done.button"), game));
 
-        StringBuilder message = new StringBuilder(player.getRepresentationUnfogged());
-        if (canPickMore) {
-            message.append(", choose up to ")
-                    .append(PROJECT_RIDER_MAX_SELECTIONS)
-                    .append(" action cards in the discard pile for _Project Rider_, then click Done.");
-        } else {
-            message.append(
-                    ", you have selected the maximum number of cards for _Project Rider_. Click Done to finish.");
-        }
-        if (!selectedCards.isEmpty()) {
-            message.append(" Selected so far: ")
-                    .append(formatProjectRiderCardIds(selectedCards))
-                    .append('.');
-        }
-
-        MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message.toString(), buttons);
+        MessageHelper.sendMessageToChannelWithButtons(
+                player.getCorrectChannel(),
+                Msg.of("ac.projectRiderAcd2.chooseCards")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("canPickMore", Arg.yesNo(canPickMore))
+                        .with("count", PROJECT_RIDER_MAX_SELECTIONS)
+                        .with("anySelected", Arg.yesNo(!selectedCards.isEmpty()))
+                        .with("selected", formatProjectRiderCardIds(game, selectedCards))
+                        .build(game),
+                buttons);
     }
 
-    private static void sendProjectRiderSelectionSummary(Player player, List<String> selectedCards) {
-        String summary = selectedCards.isEmpty()
-                ? "selected no action cards"
-                : "selected " + formatProjectRiderCardIds(selectedCards);
+    private static void sendProjectRiderSelectionSummary(Game game, Player player, List<String> selectedCards) {
+
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " " + summary + " for _Project Rider_.");
+                Msg.of("ac.projectRiderAcd2.selected")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("anySelected", Arg.yesNo(!selectedCards.isEmpty()))
+                        .with("selected", formatProjectRiderCardIds(game, selectedCards))
+                        .build(game));
     }
 
     private static List<String> getProjectRiderSelections(Game game, Player player) {
@@ -202,9 +210,9 @@ class ProjectRiderAcd2ButtonHandler {
                 && ActionCardHelper.isDiscardVisible(game, player, acId);
     }
 
-    private static String formatProjectRiderCardIds(List<String> actionCards) {
+    private static String formatProjectRiderCardIds(Game game, List<String> actionCards) {
         return formatProjectRiderCardNames(actionCards.stream()
-                .map(acId -> Mapper.getActionCard(acId).getName())
+                .map(acId -> Mapper.getActionCard(acId).localizedName(Lang.of(game)))
                 .toList());
     }
 

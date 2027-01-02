@@ -7,6 +7,8 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
@@ -20,8 +22,9 @@ class ReinforcementsAcd2ButtonHandler {
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + " could not resolve _Reinforcements_ because there is no active system.");
+                    Msg.of("ac.reinforcementsAcd2.noActiveSystem")
+                            .withPlayer(player)
+                            .build(game));
             event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
@@ -29,8 +32,10 @@ class ReinforcementsAcd2ButtonHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "2 fighter");
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.fogSafeEmoji() + " placed 2 fighters in " + tile.getRepresentation()
-                        + " with _Reinforcements_.");
+                Msg.of("ac.reinforcementsAcd2.placed")
+                        .withFaction(player)
+                        .with("system", tile.getRepresentation(Lang.of(game)))
+                        .build(game));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 }

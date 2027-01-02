@@ -12,6 +12,10 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PublicObjectiveModel;
@@ -42,7 +46,9 @@ class AmendmentAcd2ButtonHandler {
                 if (poModel != null) {
                     buttons.add(Buttons.gray(
                             player.factionButtonChecker() + "amendmentChooseObjective_" + poID,
-                            "Purge: " + poModel.getName()));
+                            Msg.of("ac.amendmentAcd2.purge.button")
+                                    .with("objective", Arg.model(ModelType.PUBLIC_OBJECTIVE, poID)),
+                            game));
                 }
             }
         }
@@ -51,12 +57,16 @@ class AmendmentAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     event.getMessageChannel(),
-                    player.getRepresentationNoPing() + " has no scored public objectives to purge for _Amendment_.");
+                    Msg.of("ac.amendmentAcd2.noObjectives")
+                            .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                            .build(game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + ", choose a public objective you have scored to purge.",
+                Msg.of("ac.amendmentAcd2.chooseObjective")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .build(game),
                 buttons);
     }
 
@@ -65,6 +75,9 @@ class AmendmentAcd2ButtonHandler {
             Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         String poID = buttonID.replace("amendmentChooseObjective_", "");
         PublicObjectiveModel poModel = Mapper.getPublicObjective(poID);
+        Arg.Value objective = poModel != null
+                ? Arg.model(ModelType.PUBLIC_OBJECTIVE, poID)
+                : Arg.raw(CustomObjective.englishName(poID));
         String poName = poModel != null ? poModel.getName() : CustomObjective.englishName(poID);
         int poPoints =
                 poModel != null ? poModel.getPoints() : game.getCustomPublicVP().getOrDefault(poID, 0);
@@ -80,21 +93,29 @@ class AmendmentAcd2ButtonHandler {
         game.removeRevealedObjective(poID);
 
         String objectivePurgeMessage = game.isFowMode()
-                ? "A public objective was purged using _Amendment_. Players do not lose points from this purge."
-                : player.getRepresentationNoPing() + " purged the public objective _" + poName
-                        + "_ using _Amendment_. Players do not lose points from this purge.";
+                ? Msg.of("ac.amendmentAcd2.purgedInFog").build(game)
+                : Msg.of("ac.amendmentAcd2.purged")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("objective", objective)
+                        .build(game);
         MessageHelper.sendMessageToChannel(game.getActionsChannel(), objectivePurgeMessage);
 
         List<Button> stageButtons = new ArrayList<>();
-        stageButtons.add(
-                Buttons.green(player.factionButtonChecker() + "amendmentRevealStage1", "Reveal Stage 1 Objective"));
-        stageButtons.add(
-                Buttons.blue(player.factionButtonChecker() + "amendmentRevealStage2", "Reveal Stage 2 Objective"));
+        stageButtons.add(Buttons.green(
+                player.factionButtonChecker() + "amendmentRevealStage1",
+                Msg.of("ac.amendmentAcd2.revealStage1.button"),
+                game));
+        stageButtons.add(Buttons.blue(
+                player.factionButtonChecker() + "amendmentRevealStage2",
+                Msg.of("ac.amendmentAcd2.revealStage2.button"),
+                game));
 
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getMessageChannel(),
-                player.getRepresentationNoPing() + ", choose which stage public objective to draw and reveal.",
+                Msg.of("ac.amendmentAcd2.chooseStage")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .build(game),
                 stageButtons);
     }
 

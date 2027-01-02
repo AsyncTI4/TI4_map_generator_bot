@@ -39,15 +39,17 @@ public class SettlementsAcd2ButtonHandler {
         if (votersFor(game, winningOutcome).isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     winningR.getCorrectChannel(),
-                    winningR.getRepresentationUnfogged()
-                            + ", your _Settlements_ prediction was correct, but no players voted for the winning"
-                            + " outcome.");
+                    Msg.of("ac.settlementsAcd2.noVoters")
+                            .withPlayer(winningR, PlayerForm.UNFOGGED)
+                            .build(game));
             return;
         }
         game.setStoredValue(winnerKey(winningR), winningOutcome);
         MessageHelper.sendMessageToChannel(
                 winningR.getCorrectChannel(),
-                winningR.getRepresentationUnfogged() + ", your _Settlements_ prediction was correct.");
+                Msg.of("ac.settlementsAcd2.predictionCorrect")
+                        .withPlayer(winningR, PlayerForm.UNFOGGED)
+                        .build(game));
         sendPlacementButtons(winningR, game, 2);
     }
 
@@ -122,11 +124,13 @@ public class SettlementsAcd2ButtonHandler {
             List<Button> fogButtons = PlanetTargetService.targetButtons(
                     game, player, placeOnSpec(game, player, remaining), new ArrayList<>());
             fogButtons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
-            String fogRemaining = remaining == 1 ? "your last infantry" : "an infantry (" + remaining + " remaining)";
+
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + ", choose where to place " + fogRemaining
-                            + " into coexistence for _Settlements_.",
+                    Msg.of("ac.settlementsAcd2.choosePlanet")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .with("count", remaining)
+                            .build(game),
                     fogButtons);
             return;
         }
@@ -141,8 +145,9 @@ public class SettlementsAcd2ButtonHandler {
         if (planets.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", there are no non-home planets controlled by voters to settle for _Settlements_.");
+                    Msg.of("ac.settlementsAcd2.noPlanets")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             return;
         }
         List<Button> buttons = new ArrayList<>();
@@ -152,11 +157,13 @@ public class SettlementsAcd2ButtonHandler {
                     Helper.getPlanetRepresentation(planet, game)));
         }
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
-        String remainingText = remaining == 1 ? "your last infantry" : "an infantry (" + remaining + " remaining)";
+
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose where to place " + remainingText
-                        + " into coexistence for _Settlements_.",
+                Msg.of("ac.settlementsAcd2.choosePlanet")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("count", remaining)
+                        .build(game),
                 buttons);
     }
 
