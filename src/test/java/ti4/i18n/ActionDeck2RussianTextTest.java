@@ -19,7 +19,7 @@ class ActionDeck2RussianTextTest extends BaseTi4Test {
                 .toList();
         assertThat(cards).isNotEmpty().allSatisfy(card -> {
             String id = card.getAlias();
-            for (String field : List.of("name", "window", "text")) {
+            for (String field : List.of("name", "window", "text", "flavorText")) {
                 assertThat(names.field(ModelType.ACTION_CARD, id, field, "english", SupportedLanguage.RU))
                         .as(id + " " + field)
                         .containsPattern("[А-Яа-я]");
