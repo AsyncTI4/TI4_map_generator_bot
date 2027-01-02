@@ -26,6 +26,7 @@
         "phase": "Action",
         "window": "At the start of a round of combat that you are participating in",
         "text": "Choose 1 unit type. Units of that type cannot make combat rolls during this combat round.",
+        "notes": "This affects all units of that type, including yours.",
         "flavorText": "Unlenn sat on the edge of a knife, his ship groaning against the rift's horizon. His crew clung to their stations, eyes wide, as the enemy's munitions vanished into the void like pebbles dropped into a well.",
         "source": "action_deck_2"
     },
@@ -153,6 +154,7 @@
         "phase": "Action",
         "window": "ACTION",
         "text": "Each other player must give you 1 promissory note from their hand. Then, give each other player 1 card from your hand or promissory note from your play area.",
+        "notes": "\"From your hand\" includes action cards, promissory notes, and unscored secret objectives.",
         "automationID": "concord",
         "flavorText": "Maeve weaved through the symposium, binding old wounds into new alliances. A web of promises, each strengthening the rest into a shield against the galaxy's multitude of dooms.",
         "source": "action_deck_2"
@@ -349,6 +351,7 @@
         "phase": "Action",
         "window": "At the start of a ground combat",
         "text": "Choose 1 of your ships in the active system. That ship participates in the \"Roll Dice\" step of this combat as if it were a ground force on the planet.",
+        "notes": "Hits cannot be assigned to that ship, as it only participates in the \"Roll Dice\" step.",
         "flavorText": "The battle seemed to freeze as the J.N.S. Hylarim entered low orbit, its shadow eclipsing the conflict—and the hopes of its enemies.",
         "source": "action_deck_2"
     },
@@ -376,6 +379,7 @@
         "phase": "Action",
         "window": "Before your opponent's units make combat rolls",
         "text": "For up to 3 of those results of 2 or less, produce 1 hit that your opponent must assign to 1 of their units.",
+        "notes": "Check these results after applying modifiers.",
         "flavorText": "\"Commander, the left flank is dissolving. Crossfire—\" A hull breach slammed Agnlan to the deck before they could reply, their pitiful whine broadcast across the rapidly deteriorating battle. \"Agnlan, what happened? Agnlan!? Agnlan—!\"",
         "source": "action_deck_2"
     },
@@ -414,6 +418,7 @@
         "phase": "Any",
         "window": "After you gain a non-faction technology",
         "text": "Choose another player. That player gains that technology.",
+        "notes": "Nekro can use this card.",
         "flavorText": "Rin had received multiple warnings to avoid working with the Vuil'Raith. However, existential threats to the galaxy had never been enough to stifle her curiosity.",
         "source": "action_deck_2"
     },
@@ -797,6 +802,7 @@
         "phase": "Agenda",
         "window": "After an agenda is revealed",
         "text": "You cannot vote on this agenda. Predict aloud an outcome of this agenda and choose 1 non-faction technology owned by another player. If your prediction is correct, gain that technology.",
+        "notes": "Nekro can use this card.",
         "playTiming": "AGENDA_AFTER",
         "flavorText": "R7-82's optic servo motors malfunctioned momentarily as the council discussed 'feeding' the Virus to satiate its hunger.",
         "source": "action_deck_2"
@@ -807,6 +813,7 @@
         "phase": "Action",
         "window": "At the end of a ground combat that you are participating in on a non-home planet",
         "text": "Destroy up to 2 of another player's units on that planet. Then, if that planet does not contain units, return its planet card to the planet card deck.",
+        "notes": "If the planet card is returned to the deck, attachments stay attached to the planet, the same as with Mercenary Contract.",
         "automationID": "scorched_earth",
         "flavorText": "\"One cannot control a thing without possessing the power to destroy it,\" Ibna Vel Syd reflected.",
         "source": "action_deck_2"
@@ -875,6 +882,7 @@
         "phase": "Action",
         "window": "At the start of your turn",
         "text": "Other players cannot play action cards or promissory notes during this turn.",
+        "notes": "This can be canceled by Sabotage, as Silence has not resolved yet.",
         "flavorText": "Airo Shir Aur interrupted the diplomat with a wave of a hand, \"Our dominion knows no border.\"",
         "source": "action_deck_2"
     },
@@ -1054,6 +1062,7 @@
         "phase": "Action",
         "window": "After you gain control of a planet that was controlled by another player",
         "text": "Take up to 2 of that player's relic fragments, trade goods, or commodities.",
+        "notes": "You can take any combination of these, up to 2 in total. Commodities you take become trade goods.",
         "flavorText": "Mot awoke in a pool of his own blood. S'ula had the courtesy to let him live—just barely—but he was too weak to stand. So, he lay in front of the empty vault and wept.",
         "source": "action_deck_2"
     },
@@ -1166,6 +1175,7 @@
         "phase": "Action",
         "window": "ACTION",
         "text": "Place 1 infantry from another player's reinforcements into coexistence on a non-home planet.",
+        "notes": "You can choose planets that contain neutral units.",
         "flavorText": "The titan stared silently as the other diplomats argued. These small creatures... always squabbling, always grasping for more.",
         "source": "action_deck_2"
     },
@@ -1322,6 +1332,7 @@
         "phase": "Action",
         "window": "After you pass",
         "text": "Resolve the secondary ability of 1 readied or unchosen strategy card without spending a command token.",
+        "notes": "This does not interact with Jol-Nar's Brilliant ability, as you are not spending a command token.",
         "automationID": "strategic_focus",
         "flavorText": "\"A station over Ordinian? What could we gain from such a venture?\" Carth hissed. \"Nothing,\" Harrugh snapped. \"Everything.\"",
         "source": "action_deck_2"
@@ -1342,6 +1353,7 @@
         "phase": "Any",
         "window": "When you would spend a command token from your strategy pool",
         "text": "Remove 1 of your command tokens from the game board instead.",
+        "notes": "This does not interact with Jol-Nar's Brilliant ability, as you are not spending a command token.",
         "automationID": "unexpected_strategy",
         "flavorText": "Vos sighed as he approached Mordai II. Sharsiss had given him tough orders before, but this?",
         "source": "action_deck_2"
