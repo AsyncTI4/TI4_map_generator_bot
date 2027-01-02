@@ -9,7 +9,9 @@ import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -21,14 +23,18 @@ class LiquidationAcd2ButtonHandler {
         for (int reduce = 1; reduce <= 3; reduce++) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "liquidationReduce_" + reduce,
-                    "Reduce PRODUCTION by " + reduce + " (cost -" + (reduce * 2) + ")"));
+                    Msg.of("ac.liquidationAcd2.reduce.button")
+                            .with("reduce", reduce)
+                            .with("cost", reduce * 2),
+                    player));
         }
         buttons.add(Buttons.cancelDeleteButtons(Lang.of(player)));
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose how much to reduce your total PRODUCTION value by for"
-                        + " _Liquidation_. The combined cost of the produced units is reduced by twice that amount.",
+                Msg.of("ac.liquidationAcd2.choose")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(player.getGame()),
                 buttons);
     }
 
@@ -45,8 +51,10 @@ class LiquidationAcd2ButtonHandler {
         player.addSpentThing("liquidation" + reduce);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " played _Liquidation_: their total PRODUCTION value is reduced by "
-                        + reduce + " and the combined cost of the produced units is reduced by " + (reduce * 2)
-                        + ". Re-open the build to see the adjusted PRODUCTION limit and cost.");
+                Msg.of("ac.liquidationAcd2.reduced")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("reduce", reduce)
+                        .with("cost", reduce * 2)
+                        .build(player.getGame()));
     }
 }

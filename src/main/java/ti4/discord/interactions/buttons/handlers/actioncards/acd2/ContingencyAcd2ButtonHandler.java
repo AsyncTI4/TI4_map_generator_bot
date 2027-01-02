@@ -9,6 +9,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.Helper;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
@@ -22,8 +23,8 @@ class ContingencyAcd2ButtonHandler {
         String pos = game.getActiveSystem();
         List<Button> buttons = Helper.getPlaceUnitButtons(
                 event, player, game, game.getTileByPosition(pos), type, "placeOneNDone_dontskipcontingency");
-        String message = player.getRepresentation()
-                + ", use the buttons to place up to 2 ships that have a combined cost of 3 or less.";
+        String message =
+                Msg.of("ac.contingencyAcd2.placeShips").withPlayer(player).build(game);
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
         MessageHelper.sendMessageToChannelWithButtons(event.getChannel(), message, buttons);
     }

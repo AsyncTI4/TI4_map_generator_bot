@@ -7,6 +7,8 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.game.Tile;
+import ti4.i18n.Arg;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -20,7 +22,9 @@ class OpportunistsAcd2ButtonHandler {
         Tile tile = game.getTileByPosition(game.getActiveSystem());
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.active").with("card", "_Opportunists_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.active").with("card", Arg.model(ModelType.ACTION_CARD, "opportunists")),
+                    game);
             event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }

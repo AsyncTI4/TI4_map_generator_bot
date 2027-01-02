@@ -13,6 +13,7 @@ import ti4.helpers.AgendaRiderHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -25,10 +26,9 @@ class PublicSupportAcd2ButtonHandler {
         if (isPlanetElectAgenda(game)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", choose an outcome of this elect-planet agenda aloud for _Public Support_. Each player"
-                            + " who casts votes for that outcome casts 3 additional votes and draws 1 action card"
-                            + " (resolve manually).");
+                    Msg.of("ac.publicSupportAcd2.chooseAloud")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             return;
         }
         List<Button> buttons;
@@ -41,14 +41,16 @@ class PublicSupportAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", could not generate outcome buttons for _Public Support_. Choose an outcome aloud and"
-                            + " resolve manually.");
+                    Msg.of("ac.publicSupportAcd2.noButtons")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose 1 outcome of this agenda for _Public Support_.",
+                Msg.of("ac.publicSupportAcd2.chooseOutcome")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 

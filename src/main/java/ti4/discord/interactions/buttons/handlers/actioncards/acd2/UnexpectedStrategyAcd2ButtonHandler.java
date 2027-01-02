@@ -8,6 +8,8 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
 @UtilityClass
@@ -20,15 +22,17 @@ class UnexpectedStrategyAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", you have no command tokens on the game board to remove for _Unexpected Strategy_.");
+                    Msg.of("ac.unexpectedStrategyAcd2.noTokens")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             return;
         }
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", choose which system to remove your command token from for _Unexpected Strategy_.",
+                Msg.of("ac.unexpectedStrategyAcd2.chooseSystem")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 }

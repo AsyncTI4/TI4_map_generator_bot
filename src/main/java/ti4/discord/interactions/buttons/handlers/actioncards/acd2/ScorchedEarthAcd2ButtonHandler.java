@@ -16,8 +16,10 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.DestroyUnitService;
@@ -44,14 +46,17 @@ class ScorchedEarthAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + ", there is no non-home planet in the active system with"
-                            + " another player's units on it for _Scorched Earth_. Please resolve it manually.");
+                    Msg.of("ac.scorchedEarthAcd2.noTargets")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             return;
         }
         buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose the planet to target with _Scorched Earth_.",
+                Msg.of("ac.scorchedEarthAcd2.choosePlanet")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -70,7 +75,9 @@ class ScorchedEarthAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         if (parts.length < 4) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Scorched Earth_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "scorched_earth")),
+                    game);
             return;
         }
         int destroyedSoFar = Integer.parseInt(parts[0]);
@@ -80,7 +87,9 @@ class ScorchedEarthAcd2ButtonHandler {
         Tile tile = game.getTileFromPlanet(planetName);
         if (unitKey == null || planet == null || tile == null || planet.getUnitCount(unitKey) < 1) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.destroy").with("card", "_Scorched Earth_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.destroy").with("card", Arg.model(ModelType.ACTION_CARD, "scorched_earth")),
+                    game);
             sendDestroyButtons(player, game, planetName, destroyedSoFar);
             return;
         }
@@ -113,7 +122,9 @@ class ScorchedEarthAcd2ButtonHandler {
         Planet planet = game.getUnitHolderFromPlanet(planetName);
         if (planet == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Scorched Earth_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "scorched_earth")),
+                    game);
             return;
         }
         List<Button> buttons = new ArrayList<>();
@@ -123,13 +134,18 @@ class ScorchedEarthAcd2ButtonHandler {
             }
             String id = player.factionButtonChecker() + "scorchedEarthDestroy_" + destroyedSoFar + "_"
                     + unitKey.colorID() + "_" + unitKey.asyncID() + "_" + planetName;
-            buttons.add(Buttons.red(id, "Destroy " + describeUnit(game, unitKey), unitKey.unitEmoji()));
+            buttons.add(Buttons.red(
+                    id,
+                    Msg.of("ac.scorchedEarthAcd2.destroy.button").with("unit", describeUnit(game, unitKey)),
+                    game,
+                    unitKey.unitEmoji()));
         }
         if (buttons.isEmpty()) {
             finishScorchedEarth(player, game, planetName);
             return;
         }
-        buttons.add(Buttons.gray(player.factionButtonChecker() + "scorchedEarthDone_" + planetName, "Done"));
+        buttons.add(Buttons.gray(
+                player.factionButtonChecker() + "scorchedEarthDone_" + planetName, Msg.of("common.done.button"), game));
         int remaining = MAX_UNITS_DESTROYED - destroyedSoFar;
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
@@ -167,6 +183,10 @@ class ScorchedEarthAcd2ButtonHandler {
     private static String describeUnit(Game game, UnitKey unitKey) {
         Player owner = game.getPlayerFromColorOrFaction(unitKey.getColor());
         String ownerName = owner == null ? unitKey.getColor() : owner.getFactionNameOrColor();
-        return ownerName + " " + unitKey.humanReadableName();
+        String unitName = Msg.of("common.unitType.name")
+                .with("unit", unitKey.unitType().plainName())
+                .with("name", unitKey.humanReadableName())
+                .build(game);
+        return ownerName + " " + unitName;
     }
 }

@@ -13,6 +13,7 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -50,14 +51,17 @@ class HijackAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + ", you have no non-fighter ships for _Hijack_.");
+                    Msg.of("ac.hijackAcd2.noShips")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             return;
         }
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", choose the non-fighter ship to replace with 1 carrier and 1 infantry for _Hijack_.",
+                Msg.of("ac.hijackAcd2.chooseShip")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -79,7 +83,14 @@ class HijackAcd2ButtonHandler {
         AddUnitService.addUnits(event, tile, game, player.getColor(), "1 cv, 1 gf");
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " replaced 1 " + type.humanReadableName() + " in "
-                        + tile.getRepresentation() + " with 1 carrier and 1 infantry using _Hijack_.");
+                Msg.of("ac.hijackAcd2.replaced")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with("unit", type.plainName())
+                                        .with("name", type.humanReadableName()))
+                        .with("system", tile.getRepresentation(Lang.of(game)))
+                        .build(game));
     }
 }

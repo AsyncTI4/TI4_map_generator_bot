@@ -10,8 +10,10 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -91,8 +93,9 @@ class FieldTestAcd2ButtonHandler {
         }
         List<Button> buttons = new ArrayList<>();
         for (TechnologyModel tech : techs) {
-            buttons.add(
-                    Buttons.green(player.factionButtonChecker() + "fieldTestTech_" + tech.getAlias(), tech.getName()));
+            buttons.add(Buttons.green(
+                    player.factionButtonChecker() + "fieldTestTech_" + tech.getAlias(),
+                    tech.localizedName(Lang.of(game))));
         }
         buttons.add(Buttons.red("deleteButtons", Msg.of("ac.effect.back.button"), Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
@@ -110,7 +113,9 @@ class FieldTestAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         if (tech == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Field Test_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "field_test")),
+                    game);
             return;
         }
         if (player.hasTech(techID)) {

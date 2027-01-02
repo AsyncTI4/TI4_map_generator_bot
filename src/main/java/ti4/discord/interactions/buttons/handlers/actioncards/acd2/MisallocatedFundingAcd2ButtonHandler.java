@@ -14,6 +14,7 @@ import ti4.helpers.FoWHelper;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -25,7 +26,7 @@ import ti4.service.tech.PlayerTechService;
 @UtilityClass
 class MisallocatedFundingAcd2ButtonHandler {
 
-    private static final String CARD = "_Misallocated Funding_";
+    private static final Arg.Value CARD = Arg.model(ModelType.ACTION_CARD, "misallocated_funding");
 
     @ButtonHandler("resolveMisallocatedFunding")
     public static void resolveMisallocatedFunding(Player player, Game game, ButtonInteractionEvent event) {
@@ -72,7 +73,7 @@ class MisallocatedFundingAcd2ButtonHandler {
             buttons.add(Buttons.red(
                     player.factionButtonChecker() + "misallocatedFundingTech_" + target.getFaction() + "_"
                             + tech.getAlias(),
-                    tech.getName(),
+                    tech.localizedName(Lang.of(game)),
                     tech.getCondensedReqsEmojis(true)));
         }
         if (buttons.isEmpty()) {

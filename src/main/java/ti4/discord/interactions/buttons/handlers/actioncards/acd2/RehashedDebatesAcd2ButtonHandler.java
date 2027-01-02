@@ -11,6 +11,10 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.AgendaHelper;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.AgendaModel;
@@ -35,7 +39,7 @@ class RehashedDebatesAcd2ButtonHandler {
             }
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "rehashedDebatesChoose_disc_" + agendaId,
-                    agenda.getName(),
+                    agenda.localizedName(Lang.of(game)),
                     CardEmojis.Agenda));
         }
         for (String agendaId : game.getLaws().keySet()) {
@@ -45,7 +49,9 @@ class RehashedDebatesAcd2ButtonHandler {
             }
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "rehashedDebatesChoose_law_" + agendaId,
-                    agenda.getName() + " (Law in play)",
+                    Msg.of("ac.rehashedDebatesAcd2.lawInPlay.button")
+                            .with("agenda", Arg.model(ModelType.AGENDA, agendaId)),
+                    game,
                     CardEmojis.Agenda));
         }
 
@@ -53,15 +59,17 @@ class RehashedDebatesAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", there are no other agendas in the discard pile or in play to choose for _Rehashed Debates_.");
+                    Msg.of("ac.rehashedDebatesAcd2.noAgendas")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             return;
         }
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", the revealed agenda has been discarded. Choose which agenda players will vote on instead for _Rehashed Debates_.",
+                Msg.of("ac.rehashedDebatesAcd2.chooseAgenda")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -72,7 +80,9 @@ class RehashedDebatesAcd2ButtonHandler {
         int separator = payload.indexOf('_');
         if (separator < 0) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Rehashed Debates_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "rehashed_debates")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -83,7 +93,7 @@ class RehashedDebatesAcd2ButtonHandler {
         if (!Mapper.isValidAgenda(agendaId) || agenda == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("ac.effect.agendaGone").with("card", "_Rehashed Debates_"),
+                    Msg.of("ac.effect.agendaGone").with("card", Arg.model(ModelType.ACTION_CARD, "rehashed_debates")),
                     game);
             ButtonHelper.deleteMessage(event);
             return;
@@ -109,8 +119,10 @@ class RehashedDebatesAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " chose _" + agenda.getName()
-                        + "_ for _Rehashed Debates_. Players will vote on it instead.");
+                Msg.of("ac.rehashedDebatesAcd2.chosen")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("agenda", Arg.model(ModelType.AGENDA, agendaId))
+                        .build(game));
         AgendaHelper.revealAgenda(event, false, game, game.getMainGameChannel());
     }
 }

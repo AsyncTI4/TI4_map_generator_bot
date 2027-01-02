@@ -12,9 +12,9 @@ class RussianActionCardEffectsTest {
     }
 
     @Test
-    void leavesCardNamesIntactInResolutionErrors() {
-        Msg message = Msg.of("ac.effect.failed").with("card", "_Artifact Research_");
-        assertThat(ru(message)).isEqualTo("Не удалось применить _Artifact Research_.");
+    void resolutionErrorsNameTheCardInTheReadersLanguage() {
+        Msg message = Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "artifact_research"));
+        assertThat(ru(message)).isEqualTo("Не удалось применить карту _«Исследование Артефактов»_.");
         assertThat(Texts.getBean().build(message, SupportedLanguage.EN))
                 .isEqualTo("Could not resolve _Artifact Research_.");
     }
@@ -46,7 +46,8 @@ class RussianActionCardEffectsTest {
                 .with("player", "Alice")
                 .with("origin", "101")
                 .with("destination", "201")
-                .with("card", "_Hijacked Signal_");
-        assertThat(ru(msg)).contains("Alice", "_Hijacked Signal_", "ваш жетон приказа в системе 101", "из системы 201");
+                .with("card", "Hijacked Signal");
+        assertThat(ru(msg))
+                .contains("Alice", "_«Hijacked Signal»_", "ваш жетон приказа в системе 101", "из системы 201");
     }
 }

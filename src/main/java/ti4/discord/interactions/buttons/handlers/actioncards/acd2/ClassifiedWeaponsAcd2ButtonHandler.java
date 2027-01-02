@@ -14,6 +14,11 @@ import ti4.game.Tile;
 import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
 import ti4.service.combat.CombatUnitSelectionHelper;
@@ -34,7 +39,7 @@ class ClassifiedWeaponsAcd2ButtonHandler {
                 for (UnitModel unit : combatUnits.keySet()) {
                     buttons.add(Buttons.gray(
                             factionChecker + "resolveClassifiedWeaponsUnit_" + unit.getAsyncId(),
-                            unit.getName(),
+                            unit.localizedName(Lang.of(game)),
                             unit.getUnitEmoji()));
                 }
             }
@@ -42,15 +47,17 @@ class ClassifiedWeaponsAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + " resolved _Classified Weapons_. Declare the unit now; it rolls 2 additional dice.");
+                    Msg.of("ac.classifiedWeaponsAcd2.declareUnit")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", please choose the unit that will roll 2 additional dice (_Classified Weapons_).",
+                Msg.of("ac.classifiedWeaponsAcd2.chooseUnit")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -60,12 +67,14 @@ class ClassifiedWeaponsAcd2ButtonHandler {
             Player player, Game game, ButtonInteractionEvent event, String buttonID) {
         String unitAsyncId = buttonID.replace("resolveClassifiedWeaponsUnit_", "");
         UnitModel unit = player.getUnitFromAsyncID(unitAsyncId);
-        String unitName = unit != null ? unit.getName() : unitAsyncId;
+
         game.setCurrentReacts("classifiedWeapons", player.getFaction() + ";" + unitAsyncId);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " chose " + unitName
-                        + " via _Classified Weapons_; it rolls 2 additional dice this combat round.");
+                Msg.of("ac.classifiedWeaponsAcd2.chosen")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("unit", unit != null ? Arg.model(ModelType.UNIT, unit.getId()) : Arg.raw(unitAsyncId))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 }

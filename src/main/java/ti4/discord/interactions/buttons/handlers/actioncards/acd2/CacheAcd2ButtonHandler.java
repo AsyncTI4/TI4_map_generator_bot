@@ -14,7 +14,8 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelperAbilities;
 import ti4.helpers.ButtonHelperAgents;
 import ti4.helpers.Helper;
-import ti4.helpers.StringHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -39,14 +40,14 @@ class CacheAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " has no ready non-home planets to exhaust for _Cache_.");
+                    Msg.of("ac.cacheAcd2.noPlanets").withPlayer(player).build(game));
             event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation() + ", choose a non-home planet to exhaust for _Cache_.",
+                Msg.of("ac.cacheAcd2.choosePlanet").withPlayer(player).build(game),
                 buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -57,7 +58,9 @@ class CacheAcd2ButtonHandler {
         Planet planet = game.getPlanetsInfo().get(planetName);
         if (planet == null || !player.hasPlanet(planetName) || planet.isHomePlanet(game)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.planet").with("card", "_Cache_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.planet").with("card", Arg.model(ModelType.ACTION_CARD, "cache")),
+                    game);
             return;
         }
         if (!player.hasPlanetReady(planetName)) {
@@ -80,7 +83,7 @@ class CacheAcd2ButtonHandler {
                 Msg.of("ac.cacheAcd2.exhaustedAndGainedFromCache")
                         .withPlayer(player)
                         .with("planet", Helper.getPlanetRepresentationPlusEmojiPlusResourceInfluence(planetName, game))
-                        .with("stringHelper", StringHelper.pluralize(tgGain, "trade good"))
+                        .with("count", tgGain)
                         .build(game));
     }
 }

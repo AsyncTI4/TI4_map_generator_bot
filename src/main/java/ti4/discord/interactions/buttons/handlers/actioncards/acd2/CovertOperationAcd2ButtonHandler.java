@@ -16,7 +16,9 @@ import ti4.game.UnitHolder;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Units.UnitKey;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -33,16 +35,18 @@ class CovertOperationAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", you have no ships or ground forces on the game board to use for _Covert Operation_.");
+                    Msg.of("ac.covertOperationAcd2.noUnits")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", please choose the system containing the unit you wish to reposition for _Covert Operation_.",
+                Msg.of("ac.covertOperationAcd2.chooseSystem")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -60,16 +64,18 @@ class CovertOperationAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", no eligible units found in that system for _Covert Operation_.");
+                    Msg.of("ac.covertOperationAcd2.noUnitsInSystem")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", please choose the unit to place in the active system for _Covert Operation_.",
+                Msg.of("ac.covertOperationAcd2.chooseUnit")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -81,7 +87,9 @@ class CovertOperationAcd2ButtonHandler {
         String[] parts = stripped.split("_", 3);
         if (parts.length < 3) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Covert Operation_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "covert_operation")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -93,8 +101,9 @@ class CovertOperationAcd2ButtonHandler {
         if (activePos == null || activePos.isBlank()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", there is no active system. _Covert Operation_ cannot be completed.");
+                    Msg.of("ac.covertOperationAcd2.noActiveSystem")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -103,7 +112,9 @@ class CovertOperationAcd2ButtonHandler {
         Tile activeTile = game.getTileByPosition(activePos);
         if (sourceTile == null || activeTile == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Covert Operation_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "covert_operation")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -128,7 +139,9 @@ class CovertOperationAcd2ButtonHandler {
         } else {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + " could not remove the unit for _Covert Operation_.");
+                    Msg.of("ac.covertOperationAcd2.cannotRemove")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
         }
         ButtonHelper.deleteMessage(event);
     }
@@ -167,7 +180,6 @@ class CovertOperationAcd2ButtonHandler {
                 UnitModel unitModel = player.getUnitFromUnitKey(unitKey);
                 if (unitModel == null || (!unitModel.getIsShip() && !unitModel.getIsGroundForce())) continue;
 
-                String prettyName = unitModel.getName();
                 String unitName = unitKey.unitName();
                 int totalUnits = unitEntry.getValue();
                 int damagedUnits = 0;
@@ -179,14 +191,18 @@ class CovertOperationAcd2ButtonHandler {
                     buttons.add(Buttons.red(
                             factionChecker + "covertOpUnit_" + tile.getPosition() + "_" + holderName + "_" + unitName
                                     + "damaged",
-                            "Move A Damaged " + prettyName,
+                            Msg.of("ac.covertOperationAcd2.moveDamaged.button")
+                                    .with("unit", Arg.model(ModelType.UNIT, unitModel.getId())),
+                            player,
                             unitKey.unitEmoji()));
                 }
                 totalUnits -= damagedUnits;
                 for (int x = 1; x <= totalUnits && x < 2; x++) {
                     buttons.add(Buttons.gray(
                             factionChecker + "covertOpUnit_" + tile.getPosition() + "_" + holderName + "_" + unitName,
-                            "Move " + prettyName,
+                            Msg.of("ac.covertOperationAcd2.move.button")
+                                    .with("unit", Arg.model(ModelType.UNIT, unitModel.getId())),
+                            player,
                             unitKey.unitEmoji()));
                 }
             }

@@ -18,6 +18,7 @@ import ti4.helpers.UnusedCommanderHelper;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -60,7 +61,7 @@ class BrokeredAllianceAcd2ButtonHandler {
         if (commander.isBlank()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("ac.effect.noAlliance").with("card", "_Brokered Alliance_"),
+                    Msg.of("ac.effect.noAlliance").with("card", Arg.model(ModelType.ACTION_CARD, "brokered_alliance")),
                     game);
             return;
         }

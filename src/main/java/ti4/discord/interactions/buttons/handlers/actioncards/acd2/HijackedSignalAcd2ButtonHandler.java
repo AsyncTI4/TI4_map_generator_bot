@@ -13,8 +13,10 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.CommandCounterHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -22,7 +24,7 @@ import ti4.model.Mapper;
 @UtilityClass
 class HijackedSignalAcd2ButtonHandler {
 
-    private static final String CARD = "_Hijacked Signal_";
+    private static final Arg.Value CARD = Arg.model(ModelType.ACTION_CARD, "hijacked_signal");
 
     private record Token(Player owner, Tile tile) {}
 

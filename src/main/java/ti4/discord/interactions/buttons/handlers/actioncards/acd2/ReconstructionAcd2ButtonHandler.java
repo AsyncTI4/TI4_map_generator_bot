@@ -38,8 +38,9 @@ class ReconstructionAcd2ButtonHandler {
         if (activeSystem == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + " could not resolve _Reconstruction_ because there is no active system.");
+                    Msg.of("ac.reconstructionAcd2.noActiveSystem")
+                            .withPlayer(player)
+                            .build(game));
             return;
         }
 
@@ -47,8 +48,7 @@ class ReconstructionAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + " has no planets they control in the active system for _Reconstruction_.");
+                    Msg.of("ac.reconstructionAcd2.noPlanets").withPlayer(player).build(game));
             return;
         }
 
@@ -70,7 +70,9 @@ class ReconstructionAcd2ButtonHandler {
         if (planetHolder == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " could not find that planet for _Reconstruction_.");
+                    Msg.of("ac.reconstructionAcd2.planetNotFound")
+                            .withPlayer(player)
+                            .build(game));
             return;
         }
 
@@ -102,7 +104,8 @@ class ReconstructionAcd2ButtonHandler {
         int splitIndex = info.lastIndexOf('_');
         if (splitIndex < 0) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), player.getRepresentation() + " could not resolve _Reconstruction_.");
+                    player.getCorrectChannel(),
+                    Msg.of("ac.reconstructionAcd2.failed").withPlayer(player).build(game));
             return;
         }
         String planet = info.substring(0, splitIndex);
@@ -112,7 +115,9 @@ class ReconstructionAcd2ButtonHandler {
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " could not find that planet's system for _Reconstruction_.");
+                    Msg.of("ac.reconstructionAcd2.systemNotFound")
+                            .withPlayer(player)
+                            .build(game));
             return;
         }
 
@@ -153,16 +158,16 @@ class ReconstructionAcd2ButtonHandler {
             }
         }
 
-        sb.append("\n").append(getReconstructionLoreQuip(attachmentsResolved));
+        sb.append("\n").append(getReconstructionLoreQuip(attachmentsResolved).build(game));
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), sb.toString());
     }
 
-    private static String getReconstructionLoreQuip(int attachmentsResolved) {
+    private static Msg getReconstructionLoreQuip(int attachmentsResolved) {
         return switch (attachmentsResolved) {
-            case 0 -> "\"I got a rock.\" — Charlie Brown, _It's the Great Pumpkin, Charlie Brown_";
-            case 1 -> "\"If you build it, he will come.\" — The Voice, _Field of Dreams_";
-            case 2 -> "\"We can rebuild him. We have the technology.\" — Oscar Goldman, _The Six Million Dollar Man_";
-            default -> "\"In my experience, there's no such thing as luck.\" — Obi-Wan Kenobi, _Star Wars: A New Hope_";
+            case 0 -> Msg.of("ac.reconstructionAcd2.quip.rock");
+            case 1 -> Msg.of("ac.reconstructionAcd2.quip.buildIt");
+            case 2 -> Msg.of("ac.reconstructionAcd2.quip.rebuild");
+            default -> Msg.of("ac.reconstructionAcd2.quip.luck");
         };
     }
 
@@ -185,15 +190,24 @@ class ReconstructionAcd2ButtonHandler {
         for (String trait : explorationTraits) {
             if ("cultural".equals(trait)) {
                 buttons.add(Buttons.blue(
-                        "reconstructionStep3_" + planetId + "_" + trait, "Cultural", ExploreEmojis.Cultural));
+                        "reconstructionStep3_" + planetId + "_" + trait,
+                        Msg.of("common.cultural.button"),
+                        game,
+                        ExploreEmojis.Cultural));
             }
             if ("industrial".equals(trait)) {
                 buttons.add(Buttons.green(
-                        "reconstructionStep3_" + planetId + "_" + trait, "Industrial", ExploreEmojis.Industrial));
+                        "reconstructionStep3_" + planetId + "_" + trait,
+                        Msg.of("common.industrial.button"),
+                        game,
+                        ExploreEmojis.Industrial));
             }
             if ("hazardous".equals(trait)) {
                 buttons.add(Buttons.red(
-                        "reconstructionStep3_" + planetId + "_" + trait, "Hazardous", ExploreEmojis.Hazardous));
+                        "reconstructionStep3_" + planetId + "_" + trait,
+                        Msg.of("common.hazardous.button"),
+                        game,
+                        ExploreEmojis.Hazardous));
             }
         }
         return buttons;

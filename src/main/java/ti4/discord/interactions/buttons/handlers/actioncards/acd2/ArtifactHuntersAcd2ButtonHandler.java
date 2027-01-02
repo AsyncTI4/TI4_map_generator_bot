@@ -10,8 +10,10 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -99,7 +101,9 @@ class ArtifactHuntersAcd2ButtonHandler {
         String fragId = buttonID.replace("artifactHuntersPurge_", "");
         if (player.getTg() < RELIC_TG_COST || !player.getFragments().contains(fragId)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.cost").with("card", "_Artifact Hunters_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.cost").with("card", Arg.model(ModelType.ACTION_CARD, "artifact_hunters")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }

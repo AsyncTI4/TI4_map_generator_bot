@@ -14,12 +14,15 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.BreakthroughModel;
-import ti4.model.LeaderModel;
 import ti4.model.Mapper;
 import ti4.model.PlanetModel;
 import ti4.model.RelicModel;
@@ -38,7 +41,7 @@ class OvertimeAcd2ButtonHandler {
         if (player.getTg() < 3) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " needs at least 3 trade goods to resolve _Overtime_.");
+                    Msg.of("ac.overtimeAcd2.cannotAfford").withPlayer(player).build(game));
             event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
@@ -47,13 +50,17 @@ class OvertimeAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " has no exhausted components to ready with _Overtime_.");
+                    Msg.of("ac.overtimeAcd2.nothingExhausted")
+                            .withPlayer(player)
+                            .build(game));
             event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
 
-        String spendMessage =
-                player.getRepresentation() + " spent 3 trade goods " + player.gainTG(-3) + " to resolve _Overtime_.";
+        String spendMessage = Msg.of("ac.overtimeAcd2.spent")
+                .withPlayer(player)
+                .with("change", player.gainTG(-3))
+                .build(game);
         MessageHelper.sendMessageToChannel(player.getCorrectChannel(), spendMessage);
         sendOvertimeButtons(player, game, 2);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
@@ -65,7 +72,9 @@ class OvertimeAcd2ButtonHandler {
         String[] parts = payload.split("_", 3);
         if (parts.length < 3) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Overtime_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "overtime")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -75,7 +84,9 @@ class OvertimeAcd2ButtonHandler {
             remaining = Integer.parseInt(parts[1]);
         } catch (NumberFormatException e) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Overtime_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "overtime")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -84,14 +95,17 @@ class OvertimeAcd2ButtonHandler {
         if (readyItem == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " could not ready that component with _Overtime_.");
+                    Msg.of("ac.overtimeAcd2.cannotReady").withPlayer(player).build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " readied " + readyItem + " using _Overtime_.");
+                Msg.of("ac.overtimeAcd2.readied")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("component", readyItem)
+                        .build(game));
         ButtonHelper.deleteMessage(event);
         if (remaining > 1) {
             sendOvertimeButtons(player, game, remaining - 1);
@@ -106,8 +120,12 @@ class OvertimeAcd2ButtonHandler {
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
 
         String message = remainingComponents > 1
-                ? player.getRepresentationUnfogged() + ", choose a component to ready with _Overtime_."
-                : player.getRepresentationUnfogged() + ", you may ready 1 more component with _Overtime_.";
+                ? Msg.of("ac.overtimeAcd2.chooseComponent")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game)
+                : Msg.of("ac.overtimeAcd2.readyAnother")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
     }
 
@@ -126,18 +144,21 @@ class OvertimeAcd2ButtonHandler {
                 BreakthroughModel breakthroughModel = Mapper.getBreakthrough(breakthrough);
                 buttons.add(Buttons.blue(
                         prefix + "breakthrough_" + remainingComponents + "_" + breakthrough,
-                        "Ready " + breakthroughModel.getName() + " Breakthrough",
+                        Msg.of("turn.ready.breakthroughNamed.button")
+                                .with("name", Arg.model(ModelType.BREAKTHROUGH, breakthrough)),
+                        game,
                         player.fogSafeEmoji()));
             }
         }
 
         for (Leader leader : player.getLeaders()) {
             if (leader.isExhausted()) {
-                String leaderName =
-                        leader.getLeaderModel().map(LeaderModel::getName).orElse(leader.getId());
                 buttons.add(Buttons.gray(
                         prefix + "leader_" + remainingComponents + "_" + leader.getId(),
-                        "Ready " + leaderName + (Constants.AGENT.equals(leader.getType()) ? " Agent" : " Leader"),
+                        Msg.of("ac.overtimeAcd2.readyLeader.button")
+                                .with("agent", Arg.yesNo(Constants.AGENT.equals(leader.getType())))
+                                .with("name", Arg.model(ModelType.LEADER, leader.getId())),
+                        game,
                         LeaderEmojis.getLeaderTypeEmoji(leader.getType())));
             }
         }
@@ -145,14 +166,18 @@ class OvertimeAcd2ButtonHandler {
         for (String relic : player.getExhaustedRelics()) {
             RelicModel relicModel = Mapper.getRelic(relic);
             buttons.add(Buttons.red(
-                    prefix + "relic_" + remainingComponents + "_" + relic, "Ready " + relicModel.getName() + " Relic"));
+                    prefix + "relic_" + remainingComponents + "_" + relic,
+                    Msg.of("turn.ready.relicNamed.button").with("name", Arg.model(ModelType.RELIC, relic)),
+                    game));
         }
 
         for (String tech : player.getExhaustedTechs()) {
             TechnologyModel techModel = Mapper.getTech(tech);
             buttons.add(Buttons.green(
                     prefix + "tech_" + remainingComponents + "_" + tech,
-                    "Ready " + techModel.getName() + " Technology",
+                    Msg.of("ac.overtimeAcd2.readyTechnology.button")
+                            .with("tech", Arg.model(ModelType.TECHNOLOGY, tech)),
+                    game,
                     techModel.getCondensedReqsEmojis(true)));
         }
 
@@ -160,20 +185,23 @@ class OvertimeAcd2ButtonHandler {
             PlanetModel planetModel = Mapper.getPlanet(planet);
             buttons.add(Buttons.blue(
                     prefix + "legendary_" + remainingComponents + "_" + planet,
-                    "Ready " + planetModel.getName() + " Ability",
+                    Msg.of("turn.ready.abilityNamed.button").with("name", Arg.model(ModelType.PLANET, planet)),
+                    game,
                     MiscEmojis.LegendaryPlanet));
         }
 
         for (UnitModel monument : MonumentsService.getExhaustedMonuments(game, player)) {
             buttons.add(Buttons.blue(
                     prefix + "monument_" + remainingComponents + "_" + monument.getId(),
-                    "Ready " + monument.getName() + " Monument"));
+                    Msg.of("turn.ready.monumentNamed.button").with("name", Arg.model(ModelType.UNIT, monument.getId())),
+                    game));
         }
 
         return buttons;
     }
 
     private static String readyOvertimeComponent(Player player, Game game, String type, String componentId) {
+        SupportedLanguage language = Lang.of(game);
         return switch (type) {
             case "planet" -> {
                 if (!player.getExhaustedPlanets().remove(componentId)) {
@@ -186,7 +214,7 @@ class OvertimeAcd2ButtonHandler {
                     yield null;
                 }
                 player.setBreakthroughExhausted(componentId, false);
-                yield player.getBreakthroughModel(componentId).getNameRepresentation();
+                yield player.getBreakthroughModel(componentId).getNameRepresentation(language);
             }
             case "leader" -> {
                 Leader leader = player.getLeaderByID(componentId).orElse(null);
@@ -195,7 +223,7 @@ class OvertimeAcd2ButtonHandler {
                 }
                 RefreshLeaderService.refreshLeader(player, leader, game);
                 yield leader.getLeaderModel()
-                        .map(LeaderModel::getNameRepresentation)
+                        .map(model -> model.getNameRepresentation(language))
                         .orElse(componentId);
             }
             case "relic" -> {
@@ -204,7 +232,7 @@ class OvertimeAcd2ButtonHandler {
                 }
                 player.removeExhaustedRelic(componentId);
                 RelicModel relicModel = Mapper.getRelic(componentId);
-                yield relicModel == null ? componentId : relicModel.getNameRepresentation();
+                yield relicModel == null ? componentId : relicModel.getNameRepresentation(language);
             }
             case "tech" -> {
                 if (!player.getExhaustedTechs().contains(componentId)) {
@@ -212,21 +240,25 @@ class OvertimeAcd2ButtonHandler {
                 }
                 player.refreshTech(componentId);
                 TechnologyModel techModel = Mapper.getTech(componentId);
-                yield techModel == null ? componentId : techModel.getNameRepresentation();
+                yield techModel == null ? componentId : techModel.getNameRepresentation(language);
             }
             case "legendary" -> {
                 if (!player.getExhaustedPlanetsAbilities().remove(componentId)) {
                     yield null;
                 }
                 PlanetModel planetModel = Mapper.getPlanet(componentId);
-                yield planetModel == null ? componentId : planetModel.getLegendaryNameRepresentation();
+                yield planetModel == null ? componentId : planetModel.getLegendaryNameRepresentation(language);
             }
             case "monument" -> {
                 if (!MonumentsService.readyMonument(game, player, componentId)) {
                     yield null;
                 }
                 UnitModel monument = Mapper.getUnit(componentId);
-                yield monument == null ? componentId : monument.getName() + " Monument";
+                yield monument == null
+                        ? componentId
+                        : Msg.of("planet.emelpar.monument")
+                                .with("name", Arg.model(ModelType.UNIT, componentId))
+                                .build(language);
             }
             default -> null;
         };

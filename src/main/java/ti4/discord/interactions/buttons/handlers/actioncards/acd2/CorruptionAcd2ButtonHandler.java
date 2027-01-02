@@ -11,6 +11,11 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.model.PublicObjectiveModel;
@@ -33,15 +38,14 @@ class CorruptionAcd2ButtonHandler {
             PublicObjectiveModel po = Mapper.getPublicObjective(poId);
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "resolveCorruptionStep2_" + entry.getValue(),
-                    po.getName(),
+                    po.localizedName(Lang.of(game)),
                     stage == 1 ? CardEmojis.Public1 : CardEmojis.Public2));
         }
 
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + ", there are no revealed public objectives to resolve _Corruption_ on.");
+                    Msg.of("ac.corruptionAcd2.noObjectives").withPlayer(player).build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -49,8 +53,9 @@ class CorruptionAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                player.getRepresentationUnfogged()
-                        + ", choose the public objective that was just revealed. You will look at the top card of the deck that matches it.",
+                Msg.of("ac.corruptionAcd2.chooseObjective")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -62,7 +67,9 @@ class CorruptionAcd2ButtonHandler {
         if (revealedId == null || stage == 0) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged() + ", could not find that public objective for _Corruption_.");
+                    Msg.of("ac.corruptionAcd2.objectiveNotFound")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -72,8 +79,10 @@ class CorruptionAcd2ButtonHandler {
             game.shuffleObjectiveDeck(stage);
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged() + ", the stage " + stage
-                            + " public objective deck is empty, so there is no card to look at. The deck has been shuffled.");
+                    Msg.of("ac.corruptionAcd2.deckEmpty")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .with("stage", stage)
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -84,22 +93,28 @@ class CorruptionAcd2ButtonHandler {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 player.factionButtonChecker() + "resolveCorruptionReplace_" + identifier,
-                "Replace with \"" + topCard.getName() + "\"",
+                Msg.of("ac.corruptionAcd2.replace.button").with("card", Arg.model(ModelType.PUBLIC_OBJECTIVE, topId)),
+                game,
                 stage == 1 ? CardEmojis.Public1 : CardEmojis.Public2));
         buttons.add(Buttons.red(
                 player.factionButtonChecker() + "resolveCorruptionKeep_" + stage,
-                "Keep \"" + revealed.getName() + "\""));
+                Msg.of("ac.corruptionAcd2.keep.button").with("card", Arg.model(ModelType.PUBLIC_OBJECTIVE, revealedId)),
+                game));
 
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageEmbedsToCardsInfoThread(
                 player,
-                player.getRepresentationUnfogged() + ", this is the top card of the stage " + stage
-                        + " public objective deck. You may replace \"" + revealed.getName()
-                        + "\" with it for _Corruption_. Either way, the deck will be shuffled afterward.",
+                Msg.of("ac.corruptionAcd2.topCard")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("stage", stage)
+                        .with("card", Arg.model(ModelType.PUBLIC_OBJECTIVE, revealedId))
+                        .build(game),
                 List.of(topCard.getRepresentationEmbed()));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                player.getRepresentationUnfogged() + ", choose how to resolve _Corruption_.",
+                Msg.of("ac.corruptionAcd2.choose")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -115,8 +130,9 @@ class CorruptionAcd2ButtonHandler {
             }
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged()
-                            + ", could not replace the objective for _Corruption_ (the deck may be empty). The deck has been shuffled.");
+                    Msg.of("ac.corruptionAcd2.cannotReplace")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -125,9 +141,11 @@ class CorruptionAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
-                player.getFactionEmojiOrColor() + " resolved _Corruption_, returning \"" + oldPo.getName()
-                        + "\" to the deck and revealing the next stage " + stage
-                        + " public objective in its place. The deck has been shuffled.");
+                Msg.of("ac.corruptionAcd2.replaced")
+                        .withFaction(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                        .with("card", Arg.model(ModelType.PUBLIC_OBJECTIVE, revealedId))
+                        .with("stage", stage)
+                        .build(game));
 
         // Reveal the peeked card from the deck (like Incentive Program), then return the replaced objective and
         // shuffle.
@@ -148,8 +166,9 @@ class CorruptionAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
-                player.getFactionEmojiOrColor()
-                        + " resolved _Corruption_ without replacing the revealed objective. The public objective deck has been shuffled.");
+                Msg.of("ac.corruptionAcd2.kept")
+                        .withFaction(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                        .build(game));
     }
 
     // The top card of the deck itself (not the peekable upcoming objectives), matching the deck-based reveal below.

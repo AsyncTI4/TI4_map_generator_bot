@@ -13,6 +13,7 @@ import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.SecretObjectiveHelper;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
@@ -78,20 +79,24 @@ class PivotAcd2ButtonHandler {
         List<Button> buttons = new ArrayList<>();
         for (Map.Entry<String, Integer> ac : actionCards.entrySet()) {
             int numericalID = ac.getValue();
-            String acName = Mapper.getActionCard(ac.getKey()).getName();
+            String acName = Mapper.getActionCard(ac.getKey()).localizedName(Lang.of(player));
             buttons.add(Buttons.blue(
                     player.factionButtonChecker() + "pivotDiscardAc_" + remaining + "_" + numericalID + "_" + discarded,
                     "(" + numericalID + ") " + acName,
                     CardEmojis.getACEmoji(player)));
         }
         buttons.add(Buttons.green(
-                player.factionButtonChecker() + "pivotToSecret_" + discarded, "Continue to Secret Objective step"));
+                player.factionButtonChecker() + "pivotToSecret_" + discarded,
+                Msg.of("ac.pivotAcd2.continueToSecret.button"),
+                player));
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(player)));
-        String remainingText = remaining == 1 ? "1 discard remaining" : remaining + " discards remaining";
+
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                player.getRepresentationUnfogged() + ", discard up to 3 action cards for _Pivot_, then draw that many"
-                        + " replacements (" + remainingText + ").",
+                Msg.of("ac.pivotAcd2.discardActionCards")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("count", remaining)
+                        .build(player.getGame()),
                 buttons);
     }
 
@@ -107,14 +112,17 @@ class PivotAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged() + " has no secret objectives to discard for _Pivot_.");
+                    Msg.of("ac.pivotAcd2.noSecretObjectives")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(player.getGame()));
             return;
         }
         buttons.add(Buttons.red("deleteButtons", Msg.of("ac.effect.skip.button"), Lang.of(player.getGame())));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                player.getRepresentationUnfogged() + ", you may discard 1 secret objective to draw 1 for _Pivot_. A"
-                        + " replacement is drawn automatically.",
+                Msg.of("ac.pivotAcd2.discardSecretObjective")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(player.getGame()),
                 buttons);
     }
 }

@@ -11,8 +11,10 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
@@ -33,7 +35,9 @@ class DefenseRiderAcd2ButtonHandler {
         String[] parts = payload.split("_", 2);
         if (parts.length < 2) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Defense Rider_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "defense_rider")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -43,7 +47,9 @@ class DefenseRiderAcd2ButtonHandler {
             remaining = Integer.parseInt(parts[0]);
         } catch (NumberFormatException e) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Defense Rider_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "defense_rider")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -72,14 +78,18 @@ class DefenseRiderAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " has no planets available for _Defense Rider_.");
+                    Msg.of("ac.defenseRiderAcd2.noPlanets").withPlayer(player).build(game));
             return;
         }
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
 
         String message = remainingPds > 1
-                ? player.getRepresentationUnfogged() + ", choose a planet to place a PDS on with _Defense Rider_."
-                : player.getRepresentationUnfogged() + ", you may place 1 more PDS with _Defense Rider_.";
+                ? Msg.of("ac.defenseRiderAcd2.choosePlanet")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game)
+                : Msg.of("ac.defenseRiderAcd2.placeAnother")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game);
         MessageHelper.sendMessageToChannelWithButtons(player.getCorrectChannel(), message, buttons);
     }
 }

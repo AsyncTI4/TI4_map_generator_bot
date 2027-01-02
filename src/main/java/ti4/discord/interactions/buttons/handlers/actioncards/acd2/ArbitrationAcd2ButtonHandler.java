@@ -19,6 +19,7 @@ import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
@@ -28,7 +29,6 @@ class ArbitrationAcd2ButtonHandler {
 
     static final String UNOWNED_PLANETS_KEY = "unownedPlanets";
     private static final String NEUTRAL_FACTION = "neutral";
-    private static final String COULD_NOT_RESOLVE = "Could not resolve _Arbitration_.";
 
     @ButtonHandler("resolveArbitration")
     public static void resolveArbitration(Player player, Game game, ButtonInteractionEvent event) {
@@ -37,14 +37,15 @@ class ArbitrationAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + ", there is nowhere to place an infantry into coexistence for _Arbitration_.");
+                    Msg.of("ac.arbitrationAcd2.noTargets").withPlayer(player).build(game));
             return;
         }
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation() + ", choose whose reinforcements the _Arbitration_ infantry comes from.",
+                Msg.of("ac.arbitrationAcd2.chooseInfantryPlayer")
+                        .withPlayer(player)
+                        .build(game),
                 buttons);
     }
 
@@ -55,7 +56,10 @@ class ArbitrationAcd2ButtonHandler {
         String payload = buttonID.replace("arbitrationInfantry_", "");
         Player infantryPlayer = getPlayerFromFactionPrefix(game, payload);
         if (!isEligibleInfantryPlayer(player, infantryPlayer)) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), COULD_NOT_RESOLVE);
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "arbitration")),
+                    game);
             return;
         }
 
@@ -63,15 +67,19 @@ class ArbitrationAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + ", there is nowhere to place "
-                            + infantryPlayer.getRepresentationNoPing() + "'s infantry for _Arbitration_.");
+                    Msg.of("ac.arbitrationAcd2.noPlaceForInfantry")
+                            .withPlayer(player)
+                            .with("owner", Arg.player(infantryPlayer, PlayerForm.REPRESENTATION_NO_PING))
+                            .build(game));
             return;
         }
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation() + ", choose whose planets to place "
-                        + infantryPlayer.getRepresentationNoPing() + "'s infantry among for _Arbitration_.",
+                Msg.of("ac.arbitrationAcd2.chooseOwner")
+                        .withPlayer(player)
+                        .with("owner", Arg.player(infantryPlayer, PlayerForm.REPRESENTATION_NO_PING))
+                        .build(game),
                 buttons);
     }
 
@@ -83,7 +91,10 @@ class ArbitrationAcd2ButtonHandler {
         Player infantryPlayer = getPlayerFromFactionPrefix(game, payload);
         String ownerKey = getSuffixAfterFactionPrefix(payload);
         if (!isEligibleInfantryPlayer(player, infantryPlayer) || ownerKey == null) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), COULD_NOT_RESOLVE);
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "arbitration")),
+                    game);
             return;
         }
 
@@ -91,14 +102,18 @@ class ArbitrationAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " has no eligible planets for _Arbitration_ in that category.");
+                    Msg.of("ac.arbitrationAcd2.noPlanetsInCategory")
+                            .withPlayer(player)
+                            .build(game));
             return;
         }
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation() + ", choose the planet " + infantryPlayer.getRepresentationNoPing()
-                        + " will place 1 infantry into coexistence on for _Arbitration_.",
+                Msg.of("ac.arbitrationAcd2.choosePlanet")
+                        .withPlayer(player)
+                        .with("owner", Arg.player(infantryPlayer, PlayerForm.REPRESENTATION_NO_PING))
+                        .build(game),
                 buttons);
     }
 
@@ -115,7 +130,10 @@ class ArbitrationAcd2ButtonHandler {
                 || planet == null
                 || tile == null
                 || !isCoexistenceTarget(game, planet, infantryPlayer)) {
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), COULD_NOT_RESOLVE);
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "arbitration")),
+                    game);
             return;
         }
 
@@ -176,7 +194,10 @@ class ArbitrationAcd2ButtonHandler {
         }
 
         if (!getPlanetButtons(game, player, infantryPlayer, UNOWNED_PLANETS_KEY).isEmpty()) {
-            buttons.add(Buttons.gray(getOwnerButtonId(player, infantryPlayer, UNOWNED_PLANETS_KEY), "Unowned Planets"));
+            buttons.add(Buttons.gray(
+                    getOwnerButtonId(player, infantryPlayer, UNOWNED_PLANETS_KEY),
+                    Msg.of("ac.arbitrationAcd2.unownedPlanets.button"),
+                    game));
         }
         return buttons;
     }

@@ -16,7 +16,10 @@ import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -44,7 +47,7 @@ class SyndicateAcd2ButtonHandler {
         if (revealedCards.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + ", the action card deck is empty; _Syndicate_ cannot be resolved.");
+                    Msg.of("ac.syndicateAcd2.deckEmpty").withPlayer(player).build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -59,8 +62,10 @@ class SyndicateAcd2ButtonHandler {
                 .toList();
         MessageHelper.sendMessageToChannelWithEmbeds(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " revealed " + revealedCards.size()
-                        + " action cards for _Syndicate_:",
+                Msg.of("ac.syndicateAcd2.revealedCards")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("count", revealedCards.size())
+                        .build(game),
                 embeds);
 
         ButtonHelper.deleteMessage(event);
@@ -73,7 +78,9 @@ class SyndicateAcd2ButtonHandler {
         int separator = payload.indexOf('_');
         if (separator < 0) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Syndicate_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "syndicate")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -84,7 +91,7 @@ class SyndicateAcd2ButtonHandler {
         if (target == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("ac.effect.missingTarget").with("card", "_Syndicate_"),
+                    Msg.of("ac.effect.missingTarget").with("card", Arg.model(ModelType.ACTION_CARD, "syndicate")),
                     game);
             ButtonHelper.deleteMessage(event);
             return;
@@ -93,7 +100,9 @@ class SyndicateAcd2ButtonHandler {
         List<String> revealedCards = getSyndicateStoredCards(game);
         if (!revealedCards.remove(cardId)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.cardGone").with("card", "_Syndicate_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.cardGone").with("card", Arg.model(ModelType.ACTION_CARD, "syndicate")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -105,12 +114,16 @@ class SyndicateAcd2ButtonHandler {
         ActionCardHelper.sendActionCardInfo(game, target);
         ButtonHelper.checkACLimit(game, target);
 
-        String targetDisplay = FoWHelper.factionEmojiOrAnon(game, target, "another player");
+        String targetDisplay = FoWHelper.factionEmojiOrAnon(
+                game, target, Msg.of(Arg.FOG_ANOTHER_PLAYER).build(game));
         String cardDisplay = Mapper.getActionCard(cardId).getNameRepresentation(game);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " gave " + cardDisplay + " to " + targetDisplay
-                        + " via _Syndicate_.");
+                Msg.of("ac.syndicateAcd2.gave")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("card", cardDisplay)
+                        .with("target", targetDisplay)
+                        .build(game));
 
         game.setStoredValue(SYNDICATE_CARDS_KEY, String.join(",", revealedCards));
         game.setStoredValue(SYNDICATE_PLAYERS_KEY, String.join(",", remainingPlayers));
@@ -120,7 +133,9 @@ class SyndicateAcd2ButtonHandler {
         if (remainingPlayers.isEmpty()) {
             game.setStoredValue(SYNDICATE_CARDS_KEY, "");
             game.setStoredValue(SYNDICATE_PLAYERS_KEY, "");
-            MessageHelper.sendMessageToChannel(player.getCorrectChannel(), "_Syndicate_ has been fully resolved.");
+            MessageHelper.sendMessageToChannel(
+                    player.getCorrectChannel(),
+                    Msg.of("ac.syndicateAcd2.resolved").build(game));
         } else {
             sendSyndicateAssignButtons(player, game, revealedCards, remainingPlayers.getFirst());
         }
@@ -134,14 +149,16 @@ class SyndicateAcd2ButtonHandler {
         List<Button> buttons = revealedCards.stream()
                 .map(cardId -> Buttons.green(
                         player.factionButtonChecker() + "syndicateAssign_" + targetFaction + "_" + cardId,
-                        Mapper.getActionCard(cardId).getName()))
+                        Mapper.getActionCard(cardId).localizedName(Lang.of(game))))
                 .toList();
 
-        String targetDisplay = FoWHelper.factionEmojiOrAnon(game, target, target.getColor());
+        String targetDisplay = FoWHelper.factionEmojiOrAnon(game, target, target.getLocalizedColorName());
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose which action card to give to " + targetDisplay
-                        + " for _Syndicate_.",
+                Msg.of("ac.syndicateAcd2.chooseCard")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("target", targetDisplay)
+                        .build(game),
                 buttons);
     }
 

@@ -15,6 +15,7 @@ import ti4.helpers.Constants;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 
@@ -32,11 +33,14 @@ class AbductionAcd2ButtonHandler {
                 if (!isAgent && !isUnlockedCommander) {
                     continue;
                 }
-                String label = leader.getName()
-                        + (game.isFowMode() ? "" : " (" + p2.getFactionModel().getShortName() + ")");
+                Msg label = Msg.of("ac.abductionAcd2.leader.button")
+                        .with("leader", Arg.model(ModelType.LEADER, leader.getId()))
+                        .with("showFaction", Arg.yesNo(!game.isFowMode()))
+                        .with("faction", p2.getFactionModel().localizedShortName(Lang.of(game)));
                 buttons.add(Buttons.gray(
                         player.factionButtonChecker() + "abductionTake_" + p2.getFaction() + "_" + leader.getId(),
-                        label));
+                        label,
+                        game));
             }
         }
         ButtonHelper.deleteMessage(event);
@@ -68,7 +72,9 @@ class AbductionAcd2ButtonHandler {
         Leader leader = target == null ? null : target.unsafeGetLeader(parts[1]);
         if (target == null || leader == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Abduction_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "abduction")),
+                    game);
             return;
         }
         MessageHelper.sendMessageToChannel(
@@ -76,7 +82,7 @@ class AbductionAcd2ButtonHandler {
                 Msg.of("ac.effect.took")
                         .withPlayer(player)
                         .with("target", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))
-                        .with("leader", leader.getName())
+                        .with("leader", Arg.model(ModelType.LEADER, leader.getId()))
                         .with("role", leader.getType())
                         .with("actor", Arg.player(player, PlayerForm.REPRESENTATION_NO_PING))
                         .with("owner", Arg.player(target, PlayerForm.REPRESENTATION_NO_PING))

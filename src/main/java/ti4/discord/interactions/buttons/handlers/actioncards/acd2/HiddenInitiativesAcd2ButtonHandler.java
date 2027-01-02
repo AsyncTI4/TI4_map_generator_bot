@@ -15,6 +15,9 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -30,8 +33,9 @@ class HiddenInitiativesAcd2ButtonHandler {
         if (peekedSecrets.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + ", the secret objective deck is empty; _Hidden Initiatives_ cannot be resolved.");
+                    Msg.of("ac.hiddenInitiativesAcd2.deckEmpty")
+                            .withPlayer(player)
+                            .build(game));
             event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
             return;
         }
@@ -41,25 +45,35 @@ class HiddenInitiativesAcd2ButtonHandler {
                 .toList();
         List<Button> buttons = new ArrayList<>();
         for (String soId : peekedSecrets) {
-            String soName = Mapper.getSecretObjective(soId).getName();
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "resolveHiddenInitiativesStep2_" + soId,
-                    "Take \"" + soName + "\"",
+                    Msg.of("ac.effect.take.button").with("card", Arg.model(ModelType.SECRET_OBJECTIVE, soId)),
+                    game,
                     CardEmojis.SecretObjective));
         }
-        buttons.add(Buttons.red(player.factionButtonChecker() + "resolveHiddenInitiativesNoSwap", "No Swap"));
+        buttons.add(Buttons.red(
+                player.factionButtonChecker() + "resolveHiddenInitiativesNoSwap",
+                Msg.of("ac.hiddenInitiativesAcd2.noSwap.button"),
+                game));
 
         MessageHelper.sendMessageEmbedsToCardsInfoThread(
                 player,
-                player.getRepresentationUnfogged() + ", these are the top " + peekedSecrets.size()
-                        + " secret objective(s) from the deck. Choose one to replace an unscored secret objective, or decline.",
+                Msg.of("ac.hiddenInitiativesAcd2.topCards")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("count", peekedSecrets.size())
+                        .build(game),
                 embeds);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                player.getRepresentationUnfogged() + ", choose a secret objective to take, or decline.",
+                Msg.of("ac.hiddenInitiativesAcd2.chooseCard")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(), player.getFactionEmojiOrColor() + " is resolving _Hidden Initiatives_.");
+                event.getMessageChannel(),
+                Msg.of("ac.hiddenInitiativesAcd2.resolving")
+                        .withFaction(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                        .build(game));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 
@@ -71,8 +85,9 @@ class HiddenInitiativesAcd2ButtonHandler {
         if (unscoredSOs.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged()
-                            + ", you have no unscored secret objectives to replace. The deck will be shuffled.");
+                    Msg.of("ac.hiddenInitiativesAcd2.nothingToReplace")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             Collections.shuffle(game.getSecretObjectives(), RandomHelper.current());
             ButtonHelper.deleteMessage(event);
             return;
@@ -80,21 +95,26 @@ class HiddenInitiativesAcd2ButtonHandler {
 
         List<Button> buttons = new ArrayList<>();
         for (Map.Entry<String, Integer> entry : unscoredSOs.entrySet()) {
-            String soName = Mapper.getSecretObjective(entry.getKey()).getName();
             buttons.add(Buttons.red(
                     player.factionButtonChecker() + "resolveHiddenInitiativesStep3_" + deckSOId + "_"
                             + entry.getValue(),
-                    "Replace \"" + soName + "\"",
+                    Msg.of("ac.hiddenInitiativesAcd2.replace.button")
+                            .with("card", Arg.model(ModelType.SECRET_OBJECTIVE, entry.getKey())),
+                    game,
                     CardEmojis.SecretObjective));
         }
-        buttons.add(Buttons.gray(player.factionButtonChecker() + "resolveHiddenInitiativesNoSwap", "No Swap"));
+        buttons.add(Buttons.gray(
+                player.factionButtonChecker() + "resolveHiddenInitiativesNoSwap",
+                Msg.of("ac.hiddenInitiativesAcd2.noSwap.button"),
+                game));
 
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                player.getRepresentationUnfogged()
-                        + ", choose which of your unscored secret objectives to replace with \""
-                        + Mapper.getSecretObjective(deckSOId).getName() + "\".",
+                Msg.of("ac.hiddenInitiativesAcd2.chooseReplaced")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("card", Arg.model(ModelType.SECRET_OBJECTIVE, deckSOId))
+                        .build(game),
                 buttons);
     }
 
@@ -106,7 +126,8 @@ class HiddenInitiativesAcd2ButtonHandler {
         if (parts.length < 2) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("ac.effect.invalidButton").with("card", "_Hidden Initiatives_"),
+                    Msg.of("ac.effect.invalidButton")
+                            .with("card", Arg.model(ModelType.ACTION_CARD, "hidden_initiatives")),
                     game);
             ButtonHelper.deleteMessage(event);
             return;
@@ -119,7 +140,7 @@ class HiddenInitiativesAcd2ButtonHandler {
         } catch (NumberFormatException e) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("ac.effect.invalidId").with("card", "_Hidden Initiatives_"),
+                    Msg.of("ac.effect.invalidId").with("card", Arg.model(ModelType.ACTION_CARD, "hidden_initiatives")),
                     game);
             ButtonHelper.deleteMessage(event);
             return;
@@ -136,15 +157,13 @@ class HiddenInitiativesAcd2ButtonHandler {
         if (playerSOId == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged()
-                            + ", could not find that secret objective in your hand. The deck will be shuffled.");
+                    Msg.of("ac.hiddenInitiativesAcd2.notInHand")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             Collections.shuffle(game.getSecretObjectives(), RandomHelper.current());
             ButtonHelper.deleteMessage(event);
             return;
         }
-
-        String replacedSOName = Mapper.getSecretObjective(playerSOId).getName();
-        String takenSOName = Mapper.getSecretObjective(deckSOId).getName();
 
         // Return the player's SO to the deck, then draw the chosen deck SO for the player.
         player.removeSecret(playerSONum);
@@ -155,12 +174,16 @@ class HiddenInitiativesAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
-                player.getFactionEmojiOrColor()
-                        + " resolved _Hidden Initiatives_ and swapped a secret objective. The secret objective deck has been shuffled.");
+                Msg.of("ac.hiddenInitiativesAcd2.swapped")
+                        .withFaction(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                        .build(game));
         MessageHelper.sendMessageToChannel(
                 player.getCardsInfoThread(),
-                player.getRepresentationUnfogged() + " replaced \"" + replacedSOName + "\" with \"" + takenSOName
-                        + "\" via _Hidden Initiatives_.");
+                Msg.of("ac.hiddenInitiativesAcd2.replaced")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("old", Arg.model(ModelType.SECRET_OBJECTIVE, playerSOId))
+                        .with("new", Arg.model(ModelType.SECRET_OBJECTIVE, deckSOId))
+                        .build(game));
     }
 
     @ButtonHandler("resolveHiddenInitiativesNoSwap")
@@ -169,7 +192,8 @@ class HiddenInitiativesAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 game.getActionsChannel(),
-                player.getFactionEmojiOrColor()
-                        + " resolved _Hidden Initiatives_ without swapping. The secret objective deck has been shuffled.");
+                Msg.of("ac.hiddenInitiativesAcd2.declined")
+                        .withFaction(player, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                        .build(game));
     }
 }

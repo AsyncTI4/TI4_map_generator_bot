@@ -17,6 +17,8 @@ import ti4.helpers.ButtonHelper;
 import ti4.helpers.DiceHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.async.DieRollSequenceService;
@@ -27,48 +29,48 @@ class PlunderAcd2ButtonHandler {
 
     private static final int RELIC_THRESHOLD = 10;
     private static final int MAX_PLANET_BUTTONS = 25;
-    private static final List<String> ACTIVITIES = List.of(
-            "🧗 Climbing...",
-            "🏊 Swimming...",
-            "🚣 Rowing...",
-            "🚵 Biking...",
-            "🏇 Racing...",
-            "🤺 Fencing...",
-            "🤸 Yippee?...",
-            "🪂 Parachuting...",
-            "⛷️ Skiing...",
-            "🗿 Sight-seeing...",
-            "🛖 Consulting natives...",
-            "🏚️ Breaking in...",
-            "🏔️ Ascending...",
-            "🌋 Krakatoa...",
-            "🏜️ Investigating a mirage...",
-            "🏝️ Shipwrecked...",
-            "🏰 Courting...",
-            "🗺️ X marks the spot?...",
-            "🐉 Slaying...",
-            "🏃 Running away...",
-            "🥷 Stealthing...",
-            "🧞 Wishing...",
-            "🕵️ Sleuthing...",
-            "🪤 Springing traps...",
-            "🐍 Snakes. Why'd it have to be snakes?...",
-            "🪨 Outrunning a boulder...",
-            "🔥 Dodging fireballs...",
-            "🧟 Waking the mummy...",
-            "🏺 Dusting off pottery...",
-            "📜 Deciphering hieroglyphs...",
-            "⛏️ Digging...",
-            "🧭 Navigating...",
-            "🕯️ Lighting a torch...",
-            "🗝️ Picking a lock...",
-            "🕸️ Brushing off cobwebs...",
-            "🪦 Disturbing a grave...",
-            "🐊 Crocodiles...",
-            "🛕 Entering the temple...",
-            "⚖️ Swapping the idol for a sandbag...",
-            "🐪 Camel riding...",
-            "💎 Pocketing the gem...");
+    private static final List<Msg> ACTIVITIES = List.of(
+            Msg.of("ac.plunderAcd2.activity.climbing"),
+            Msg.of("ac.plunderAcd2.activity.swimming"),
+            Msg.of("ac.plunderAcd2.activity.rowing"),
+            Msg.of("ac.plunderAcd2.activity.biking"),
+            Msg.of("ac.plunderAcd2.activity.racing"),
+            Msg.of("ac.plunderAcd2.activity.fencing"),
+            Msg.of("ac.plunderAcd2.activity.yippee"),
+            Msg.of("ac.plunderAcd2.activity.parachuting"),
+            Msg.of("ac.plunderAcd2.activity.skiing"),
+            Msg.of("ac.plunderAcd2.activity.sightSeeing"),
+            Msg.of("ac.plunderAcd2.activity.consultingNatives"),
+            Msg.of("ac.plunderAcd2.activity.breakingIn"),
+            Msg.of("ac.plunderAcd2.activity.ascending"),
+            Msg.of("ac.plunderAcd2.activity.krakatoa"),
+            Msg.of("ac.plunderAcd2.activity.mirage"),
+            Msg.of("ac.plunderAcd2.activity.shipwrecked"),
+            Msg.of("ac.plunderAcd2.activity.courting"),
+            Msg.of("ac.plunderAcd2.activity.marksTheSpot"),
+            Msg.of("ac.plunderAcd2.activity.slaying"),
+            Msg.of("ac.plunderAcd2.activity.runningAway"),
+            Msg.of("ac.plunderAcd2.activity.stealthing"),
+            Msg.of("ac.plunderAcd2.activity.wishing"),
+            Msg.of("ac.plunderAcd2.activity.sleuthing"),
+            Msg.of("ac.plunderAcd2.activity.springingTraps"),
+            Msg.of("ac.plunderAcd2.activity.snakes"),
+            Msg.of("ac.plunderAcd2.activity.boulder"),
+            Msg.of("ac.plunderAcd2.activity.fireballs"),
+            Msg.of("ac.plunderAcd2.activity.mummy"),
+            Msg.of("ac.plunderAcd2.activity.pottery"),
+            Msg.of("ac.plunderAcd2.activity.hieroglyphs"),
+            Msg.of("ac.plunderAcd2.activity.digging"),
+            Msg.of("ac.plunderAcd2.activity.navigating"),
+            Msg.of("ac.plunderAcd2.activity.torch"),
+            Msg.of("ac.plunderAcd2.activity.lockPicking"),
+            Msg.of("ac.plunderAcd2.activity.cobwebs"),
+            Msg.of("ac.plunderAcd2.activity.grave"),
+            Msg.of("ac.plunderAcd2.activity.crocodiles"),
+            Msg.of("ac.plunderAcd2.activity.temple"),
+            Msg.of("ac.plunderAcd2.activity.idol"),
+            Msg.of("ac.plunderAcd2.activity.camel"),
+            Msg.of("ac.plunderAcd2.activity.gem"));
 
     @ButtonHandler("resolvePlunder")
     public static void resolvePlunder(Player player, Game game, ButtonInteractionEvent event) {
@@ -77,7 +79,10 @@ class PlunderAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             buttons.addAll(getPlanetButtons(player, game, player.getPlanets()));
         } else if (!getOtherPlanets(player, activeSystemPlanets).isEmpty()) {
-            buttons.add(Buttons.gray(player.factionButtonChecker() + "plunderOther", "Other"));
+            buttons.add(Buttons.gray(
+                    player.factionButtonChecker() + "plunderOther",
+                    Msg.of("ac.plunderAcd2.otherPlanets.button"),
+                    game));
         }
         offerPlanets(player, game, event, buttons);
     }
@@ -95,7 +100,9 @@ class PlunderAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         if (planet == null || !player.hasPlanet(planetName)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.planet").with("card", "_Plunder_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.planet").with("card", Arg.model(ModelType.ACTION_CARD, "plunder")),
+                    game);
             return;
         }
 
@@ -109,7 +116,9 @@ class PlunderAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         if (separator < 0) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.resume").with("card", "_Plunder_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.resume").with("card", Arg.model(ModelType.ACTION_CARD, "plunder")),
+                    game);
             return;
         }
         int remainingDice = Integer.parseInt(payload.substring(0, separator));
@@ -133,9 +142,9 @@ class PlunderAcd2ButtonHandler {
         DieRollSequenceService.play(
                 channel,
                 header,
-                pickActivities(shownRolls.size()),
+                pickActivities(game, shownRolls.size()),
                 shownRolls,
-                () -> announceOutcome(channel, shownRolls, diceCount, relicButtonId, keepRollingButtonId));
+                () -> announceOutcome(game, channel, shownRolls, diceCount, relicButtonId, keepRollingButtonId));
     }
 
     private static List<DiceHelper.Die> untilFirstSuccess(List<DiceHelper.Die> rolls) {
@@ -148,34 +157,40 @@ class PlunderAcd2ButtonHandler {
     }
 
     private static void announceOutcome(
+            Game game,
             MessageChannel channel,
             List<DiceHelper.Die> shownRolls,
             int diceCount,
             String relicButtonId,
             String keepRollingButtonId) {
         boolean foundRelic = DiceHelper.countSuccesses(shownRolls) > 0;
-        String message = getPlunderLoreQuip(foundRelic);
+        String message = getPlunderLoreQuip(foundRelic).build(game);
         if (!foundRelic) {
             MessageHelper.sendMessageToChannel(channel, message);
             return;
         }
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.green(relicButtonId, "Draw Relic", ExploreEmojis.Relic));
+        buttons.add(Buttons.green(relicButtonId, Msg.of("common.drawRelic.button"), game, ExploreEmojis.Relic));
         int remainingDice = diceCount - shownRolls.size();
         if (remainingDice > 0) {
-            message += "\nIf that 10 gets changed, use the other button to keep rolling the remaining " + remainingDice
-                    + (remainingDice == 1 ? " die." : " dice.");
-            buttons.add(Buttons.gray(keepRollingButtonId, "Keep Rolling (" + remainingDice + " left)"));
+            message += "\n"
+                    + Msg.of("ac.plunderAcd2.keepRolling")
+                            .with("count", remainingDice)
+                            .build(game);
+            buttons.add(Buttons.gray(
+                    keepRollingButtonId,
+                    Msg.of("ac.plunderAcd2.keepRolling.button").with("count", remainingDice),
+                    game));
         }
         MessageHelper.sendMessageToChannelWithButtons(channel, message, buttons);
     }
 
-    private static List<String> pickActivities(int count) {
+    private static List<String> pickActivities(Game game, int count) {
         List<String> activities = new ArrayList<>();
         while (activities.size() < count) {
-            List<String> shuffled = new ArrayList<>(ACTIVITIES);
+            List<Msg> shuffled = new ArrayList<>(ACTIVITIES);
             Collections.shuffle(shuffled, RandomHelper.current());
-            activities.addAll(shuffled);
+            shuffled.forEach(activity -> activities.add(activity.build(game)));
         }
         return activities.subList(0, count);
     }
@@ -192,12 +207,12 @@ class PlunderAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " has no planets to target with _Plunder_.");
+                    Msg.of("ac.plunderAcd2.noPlanets").withPlayer(player).build(game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation() + ", choose the planet you just gained for _Plunder_.",
+                Msg.of("ac.plunderAcd2.choosePlanet").withPlayer(player).build(game),
                 buttons);
     }
 
@@ -227,16 +242,16 @@ class PlunderAcd2ButtonHandler {
                 .toList();
     }
 
-    private static String getPlunderLoreQuip(boolean foundRelic) {
-        List<String> quips = foundRelic
+    private static Msg getPlunderLoreQuip(boolean foundRelic) {
+        List<Msg> quips = foundRelic
                 ? List.of(
-                        "\"It belongs in a museum!\" — Indiana Jones, _Indiana Jones and the Last Crusade_",
-                        "\"Fortune and glory, kid. Fortune and glory.\" — Indiana Jones, _Indiana Jones and the Temple of Doom_",
-                        "\"You have chosen... wisely.\" — Grail Knight, _Indiana Jones and the Last Crusade_")
+                        Msg.of("ac.plunderAcd2.quip.museum"),
+                        Msg.of("ac.plunderAcd2.quip.fortune"),
+                        Msg.of("ac.plunderAcd2.quip.wisely"))
                 : List.of(
-                        "\"They're digging in the wrong place!\" — Indiana Jones, _Raiders of the Lost Ark_",
-                        "\"X never, ever marks the spot.\" — Indiana Jones, _Indiana Jones and the Last Crusade_",
-                        "\"He chose... poorly.\" — Grail Knight, _Indiana Jones and the Last Crusade_");
+                        Msg.of("ac.plunderAcd2.quip.wrongPlace"),
+                        Msg.of("ac.plunderAcd2.quip.marksTheSpot"),
+                        Msg.of("ac.plunderAcd2.quip.poorly"));
         return quips.get(RandomHelper.current().nextInt(quips.size()));
     }
 }

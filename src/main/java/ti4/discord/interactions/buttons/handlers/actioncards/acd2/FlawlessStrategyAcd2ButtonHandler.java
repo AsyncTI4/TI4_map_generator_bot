@@ -11,6 +11,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.i18n.Lang;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.service.strategycard.StrategyCardSecondaryButtonService;
@@ -25,6 +26,8 @@ class FlawlessStrategyAcd2ButtonHandler {
                 new ArrayList<>(StrategyCardSecondaryButtonService.getSecondaryAbilityButtons(game, player.getSCs()));
         scButtons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
-                event.getMessageChannel(), player.getRepresentation() + ", use the buttons to resolve.", scButtons);
+                event.getMessageChannel(),
+                Msg.of("ac.flawlessStrategyAcd2.resolve").withPlayer(player).build(game),
+                scButtons);
     }
 }

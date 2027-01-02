@@ -16,8 +16,10 @@ import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ExploreModel;
@@ -46,7 +48,10 @@ class SurveyAcd2ButtonHandler {
                             player.factionButtonChecker() + "surveySelect_" + planetName + "_" + trait,
                             Msg.of("ac.surveyAcd2.explore.button")
                                     .with("planet", Helper.getPlanetRepresentation(planetName, game))
-                                    .with("stringUtils", StringUtils.capitalize(trait))
+                                    .with(
+                                            "trait",
+                                            Msg.of("homebrew.planet.traitName.button")
+                                                    .with("trait", StringUtils.capitalize(trait)))
                                     .build(game),
                             ExploreEmojis.getTraitEmoji(trait)));
                 }
@@ -56,13 +61,17 @@ class SurveyAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + ", you do not control a planet you can explore for _Survey_.");
+                    Msg.of("ac.surveyAcd2.noPlanets")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             return;
         }
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose 1 planet you control to explore for _Survey_.",
+                Msg.of("ac.surveyAcd2.choosePlanet")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -77,7 +86,9 @@ class SurveyAcd2ButtonHandler {
         String trait = parts[1];
         if (!player.getPlanetsAllianceMode().contains(planetName)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.lost").with("card", "_Survey_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.lost").with("card", Arg.model(ModelType.ACTION_CARD, "survey")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -87,7 +98,10 @@ class SurveyAcd2ButtonHandler {
         if (cardId == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + ", the " + trait + " exploration deck is empty for _Survey_.");
+                    Msg.of("ac.surveyAcd2.deckEmpty")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .with("trait", trait)
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -96,10 +110,12 @@ class SurveyAcd2ButtonHandler {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 player.factionButtonChecker() + "surveyResolveRevealed_" + cardId + "_" + planetName + "_" + trait,
-                "Resolve " + card.getName()));
+                Msg.of("common.resolve.button").with("card", Arg.model(ModelType.EXPLORE, cardId)),
+                game));
         buttons.add(Buttons.blue(
                 player.factionButtonChecker() + "surveyDiscardOptions_" + planetName + "_" + trait,
-                "Resolve from " + StringUtils.capitalize(trait) + " Discard Instead"));
+                Msg.of("ac.surveyAcd2.resolveDiscard.button").with("trait", trait),
+                game));
 
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
@@ -149,8 +165,10 @@ class SurveyAcd2ButtonHandler {
         if (distinctByName.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + ", the " + trait
-                            + " discard pile is empty, so there is nothing to resolve for _Survey_.");
+                    Msg.of("ac.surveyAcd2.discardEmpty")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .with("trait", trait)
+                            .build(game));
             return;
         }
 
@@ -159,14 +177,17 @@ class SurveyAcd2ButtonHandler {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "surveyResolveDiscard_" + entry.getValue() + "_" + planetName + "_"
                             + trait,
-                    "Resolve " + entry.getKey(),
+                    Msg.of("common.resolve.button").with("card", Arg.model(ModelType.EXPLORE, entry.getValue())),
+                    game,
                     ExploreEmojis.getTraitEmoji(trait)));
         }
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose which card from the " + trait
-                        + " discard pile to resolve for _Survey_.",
+                Msg.of("ac.surveyAcd2.chooseDiscarded")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("trait", trait)
+                        .build(game),
                 buttons);
     }
 
@@ -180,7 +201,9 @@ class SurveyAcd2ButtonHandler {
         String cardId = parts[0];
         if (!game.getExploreDiscard(parts[2]).contains(cardId)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.discardGone").with("card", "_Survey_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.discardGone").with("card", Arg.model(ModelType.ACTION_CARD, "survey")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }

@@ -11,7 +11,11 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Leader;
 import ti4.game.Player;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -37,16 +41,20 @@ class SimulacrumAcd2ButtonHandler {
                     continue;
                 }
 
-                String buttonPrefix = agent.isExhausted() ? "Ready " : "Exhaust ";
                 buttons.add(Buttons.gray(
                         "simulacrumToggleAgent_" + p2.getFaction() + "_" + leaderID,
-                        buttonPrefix + leaderModel.getName()));
+                        Msg.of("faction.thundersParadox.agent.button")
+                                .with("action", agent.isExhausted() ? "ready" : "exhaust")
+                                .with("name", Arg.model(ModelType.LEADER, leaderID)),
+                        game));
             }
         }
         buttons.add(Buttons.declineDeleteButtons(Lang.of(game)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose an agent to ready or exhaust.",
+                Msg.of("ac.simulacrumAcd2.chooseAgent")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -69,17 +77,24 @@ class SimulacrumAcd2ButtonHandler {
             return;
         }
 
-        String ownerName = Mapper.getLeader(agentID).getName() + " (" + agentOwner.getRepresentationNoPing() + ")";
         if (agent.isExhausted()) {
             RefreshLeaderService.refreshLeader(agentOwner, agent, game);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " readied " + ownerName + " using _Simulacrum_.");
+                    Msg.of("ac.simulacrumAcd2.readied")
+                            .withPlayer(player)
+                            .with("agent", Arg.model(ModelType.LEADER, agentID))
+                            .with("owner", Arg.player(agentOwner, PlayerForm.REPRESENTATION_NO_PING))
+                            .build(game));
         } else {
             ExhaustLeaderService.exhaustLeader(game, agentOwner, agent);
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " exhausted " + ownerName + " using _Simulacrum_.");
+                    Msg.of("ac.simulacrumAcd2.exhausted")
+                            .withPlayer(player)
+                            .with("agent", Arg.model(ModelType.LEADER, agentID))
+                            .with("owner", Arg.player(agentOwner, PlayerForm.REPRESENTATION_NO_PING))
+                            .build(game));
         }
 
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);

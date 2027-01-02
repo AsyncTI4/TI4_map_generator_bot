@@ -14,8 +14,10 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitType;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
@@ -37,8 +39,9 @@ class MassTransferenceAcd2ButtonHandler {
         if (activeTile == null) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", there is no active system to resolve _Mass Transference_ from.");
+                    Msg.of("ac.massTransferenceAcd2.noActiveSystem")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             return;
         }
         sendSourceButtons(player, game, 4);
@@ -62,14 +65,23 @@ class MassTransferenceAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + ", you control no planets to place the unit on.");
+                    Msg.of("ac.massTransferenceAcd2.noPlanets")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             return;
         }
         buttons.add(Buttons.cancelDeleteButtons(Lang.of(game)));
+        UnitType unit = unitTypeFromName(parts[1]);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose which planet you control to place the "
-                        + unitTypeFromName(parts[1]).humanReadableName() + " on for _Mass Transference_.",
+                Msg.of("ac.massTransferenceAcd2.choosePlanet")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with(
+                                "unit",
+                                Msg.of("common.unitType.name")
+                                        .with("unit", unit.plainName())
+                                        .with("name", unit.humanReadableName()))
+                        .build(game),
                 buttons);
     }
 
@@ -81,7 +93,9 @@ class MassTransferenceAcd2ButtonHandler {
         String[] state = game.getStoredValue(stateKey(player)).split("_", 3);
         if (state.length < 3) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Mass Transference_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "mass_transference")),
+                    game);
             return;
         }
         int remaining;
@@ -97,7 +111,9 @@ class MassTransferenceAcd2ButtonHandler {
         Tile destTile = game.getTileFromPlanet(destPlanet);
         if (type == null || sourceTile == null || sourceUH == null || destTile == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Mass Transference_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "mass_transference")),
+                    game);
             return;
         }
 
@@ -153,16 +169,19 @@ class MassTransferenceAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", you have no units left on planets in the active system for _Mass Transference_.");
+                    Msg.of("ac.massTransferenceAcd2.noUnits")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             return;
         }
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
-        String remainingText = remaining == 1 ? "1 unit remaining" : remaining + " units remaining";
+
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose a unit to relocate for _Mass Transference_ ("
-                        + remainingText + ").",
+                Msg.of("ac.massTransferenceAcd2.chooseUnit")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("count", remaining)
+                        .build(game),
                 buttons);
     }
 

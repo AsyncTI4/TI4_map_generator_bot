@@ -10,6 +10,9 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -29,23 +32,24 @@ class BlackMarketRaidAcd2ButtonHandler {
             if (commandSheetTokens < tokenCost) {
                 continue;
             }
-            String label = fragsToPurge == 0
-                    ? "Spend 3 command tokens (purge 0 fragments)"
-                    : "Purge " + fragsToPurge + " fragment" + (fragsToPurge == 1 ? "" : "s") + " (spend " + tokenCost
-                            + " command token" + (tokenCost == 1 ? "" : "s") + ")";
-            buttons.add(Buttons.green("resolveBlackMarketRaidStep2_" + fragsToPurge, label));
+            Msg label = Msg.of("ac.blackMarketRaidAcd2.cost.button")
+                    .with("fragments", fragsToPurge)
+                    .with("tokens", tokenCost);
+            buttons.add(Buttons.green("resolveBlackMarketRaidStep2_" + fragsToPurge, label, player));
         }
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation()
-                            + " cannot resolve _Black Market Raid_: not enough command tokens or relic fragments.");
+                    Msg.of("ac.blackMarketRaidAcd2.cannotResolve")
+                            .withPlayer(player)
+                            .build(player.getGame()));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", choose how many relic fragments to purge for _Black Market Raid_.",
+                Msg.of("ac.blackMarketRaidAcd2.chooseFragments")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(player.getGame()),
                 buttons);
     }
 
@@ -57,19 +61,19 @@ class BlackMarketRaidAcd2ButtonHandler {
             fragsToPurge = Integer.parseInt(buttonID.replace("resolveBlackMarketRaidStep2_", ""));
         } catch (NumberFormatException e) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Black Market Raid_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "black_market_raid")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
         ButtonHelper.deleteMessage(event);
 
         // Purge relic fragments
-        StringBuilder resolveMsg = new StringBuilder(player.getRepresentationUnfogged());
-        resolveMsg.append(" resolved _Black Market Raid_");
+        int purged = 0;
+        StringBuilder fragMsg = new StringBuilder();
         if (fragsToPurge > 0) {
             List<String> fragments = new ArrayList<>(player.getFragments());
-            int purged = 0;
-            StringBuilder fragMsg = new StringBuilder();
             for (String fragId : fragments) {
                 if (purged >= fragsToPurge) break;
                 player.removeFragment(fragId);
@@ -83,22 +87,23 @@ class BlackMarketRaidAcd2ButtonHandler {
                 fragMsg.append(emoji);
                 purged++;
             }
-            resolveMsg
-                    .append(", purging ")
-                    .append(fragMsg)
-                    .append(" relic fragment")
-                    .append(purged == 1 ? "" : "s");
         }
-        resolveMsg.append(".");
-        MessageHelper.sendMessageToChannel(player.getCorrectChannel(), resolveMsg.toString());
+        MessageHelper.sendMessageToChannel(
+                player.getCorrectChannel(),
+                Msg.of("ac.blackMarketRaidAcd2.resolved")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("count", purged)
+                        .with("fragments", fragMsg.toString())
+                        .build(game));
 
         // Prompt player to manually remove command tokens if needed
         int tokenCost = 3 - fragsToPurge;
         if (tokenCost > 0) {
-            String tokenMsg = player.getRepresentationUnfogged() + ", you need to remove "
-                    + tokenCost + " command token" + (tokenCost == 1 ? "" : "s")
-                    + " from your tactic, strategy, or fleet pool. Your current tokens are "
-                    + player.getCCRepresentation() + ".";
+            String tokenMsg = Msg.of("ac.blackMarketRaidAcd2.removeTokens")
+                    .withPlayer(player, PlayerForm.UNFOGGED)
+                    .with("count", tokenCost)
+                    .with("tokens", player.getCCRepresentation())
+                    .build(game);
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCorrectChannel(), tokenMsg, ButtonHelper.getLoseCCButtons(player));
         }
@@ -106,7 +111,9 @@ class BlackMarketRaidAcd2ButtonHandler {
         // Give a button to draw the relic rather than drawing it automatically
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", use the button to draw a relic.",
-                Buttons.green(player.factionButtonChecker() + "drawRelic", "Draw Relic"));
+                Msg.of("ac.blackMarketRaidAcd2.useButton")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
+                Buttons.green(player.factionButtonChecker() + "drawRelic", Msg.of("common.drawRelic.button"), game));
     }
 }

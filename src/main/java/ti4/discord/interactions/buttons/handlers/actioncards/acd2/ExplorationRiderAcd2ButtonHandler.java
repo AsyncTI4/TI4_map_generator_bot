@@ -10,6 +10,9 @@ import ti4.game.Tile;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperActionCards;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.explore.ExploreService;
@@ -32,7 +35,9 @@ class ExplorationRiderAcd2ButtonHandler {
         int lastSeparator = payload.lastIndexOf('_');
         if (firstSeparator < 0 || secondSeparator < 0 || lastSeparator <= secondSeparator) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Exploration Rider_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "exploration_rider")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -42,7 +47,9 @@ class ExplorationRiderAcd2ButtonHandler {
             remainingExplores = Integer.parseInt(payload.substring(0, firstSeparator));
         } catch (NumberFormatException e) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Exploration Rider_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "exploration_rider")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -55,7 +62,9 @@ class ExplorationRiderAcd2ButtonHandler {
         if (tile == null
                 || !ButtonHelperActionCards.isExplorationRiderEligiblePlanet(player, game, planet, selectedPlanets)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Exploration Rider_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "exploration_rider")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -75,7 +84,9 @@ class ExplorationRiderAcd2ButtonHandler {
         int separator = payload.indexOf('_');
         if (separator < 0) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Exploration Rider_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "exploration_rider")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -85,7 +96,9 @@ class ExplorationRiderAcd2ButtonHandler {
             remainingExplores = Integer.parseInt(payload.substring(0, separator));
         } catch (NumberFormatException e) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Exploration Rider_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "exploration_rider")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -96,8 +109,9 @@ class ExplorationRiderAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + " drew 1 action card instead of exploring with _Exploration Rider_ via breakthrough.");
+                Msg.of("ac.explorationRiderAcd2.drewActionCard")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game));
         if (remainingExplores > 1) {
             ButtonHelperActionCards.sendExplorationRiderButtons(player, game, remainingExplores - 1, selectedPlanets);
         }

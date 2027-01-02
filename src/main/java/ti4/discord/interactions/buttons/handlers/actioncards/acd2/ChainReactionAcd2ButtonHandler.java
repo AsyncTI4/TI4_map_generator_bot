@@ -13,6 +13,8 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.DiceHelper;
 import ti4.helpers.RandomHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -29,7 +31,9 @@ class ChainReactionAcd2ButtonHandler {
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 event.getChannel(),
-                player.getRepresentation() + " choose the destroyed ship's combat value for _Chain Reaction_.",
+                Msg.of("ac.chainReactionAcd2.chooseCombatValue")
+                        .withPlayer(player)
+                        .build(player.getGame()),
                 combatValueButtons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -42,13 +46,17 @@ class ChainReactionAcd2ButtonHandler {
             combatValue = Integer.parseInt(combatValueText);
         } catch (NumberFormatException e) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("ac.effect.combat").with("card", "_Chain Reaction_"), game);
+                    event.getMessageChannel(),
+                    Msg.of("ac.effect.combat").with("card", Arg.model(ModelType.ACTION_CARD, "chain_reaction")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (combatValue < 1 || combatValue > 10) {
             MessageHelper.sendMessageToChannel(
-                    event.getMessageChannel(), Msg.of("ac.effect.combat").with("card", "_Chain Reaction_"), game);
+                    event.getMessageChannel(),
+                    Msg.of("ac.effect.combat").with("card", Arg.model(ModelType.ACTION_CARD, "chain_reaction")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -68,45 +76,36 @@ class ChainReactionAcd2ButtonHandler {
             }
         }
 
-        StringBuilder message = new StringBuilder(player.getRepresentation())
-                .append(" rolled for _Chain Reaction_ (combat value ")
-                .append(combatValue)
-                .append(").\n")
-                .append(DiceHelper.formatDiceOutput(rolls));
-        if (hits == 3) {
-            message.append("\nMaximum hits reached.");
-        }
-        message.append("\n").append(getChainReactionLoreQuip(hits));
-        if (hits > 0) {
-            String activeSystem = game.getActiveSystem();
-            if (activeSystem == null || activeSystem.isEmpty()) {
-                message.append("\nCould not find the active system, so assign the hits manually.");
-            } else {
-                List<Button> buttons = List.of(Buttons.red(
-                        "getDamageButtons_" + activeSystem + "_spacecombat", "Assign Hit" + (hits == 1 ? "" : "s")));
-                MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message.toString(), buttons);
-                ButtonHelper.deleteMessage(event);
-                return;
-            }
+        String activeSystem = game.getActiveSystem();
+        boolean hasActiveSystem = activeSystem != null && !activeSystem.isEmpty();
+        String message = Msg.of("ac.chainReactionAcd2.rolled")
+                .withPlayer(player)
+                .with("combatValue", combatValue)
+                .with("dice", DiceHelper.formatDiceOutput(rolls))
+                .with("maximum", Arg.yesNo(hits == 3))
+                .with("quip", getChainReactionLoreQuip(hits))
+                .with("manualHits", Arg.yesNo(hits > 0 && !hasActiveSystem))
+                .build(game);
+        if (hits > 0 && hasActiveSystem) {
+            List<Button> buttons = List.of(Buttons.red(
+                    "getDamageButtons_" + activeSystem + "_spacecombat",
+                    Msg.of("combat.hits.assign.button").with("count", hits),
+                    game));
+            MessageHelper.sendMessageToChannelWithButtons(event.getMessageChannel(), message, buttons);
+            ButtonHelper.deleteMessage(event);
+            return;
         }
 
-        MessageHelper.sendMessageToChannel(event.getMessageChannel(), message.toString());
+        MessageHelper.sendMessageToChannel(event.getMessageChannel(), message);
         ButtonHelper.deleteMessage(event);
     }
 
-    private static String getChainReactionLoreQuip(int hits) {
-        List<String> quips = switch (hits) {
-            case 0 ->
-                List.of(
-                        "\"Where's the kaboom? There was supposed to be an earth-shattering kaboom!\" — Marvin the Martian, _Looney Tunes_");
-            case 1 ->
-                List.of(
-                        "\"Pow! Right in the kisser!\" — Ralph Kramden, _The Honeymooners_",
-                        "\"Bang! Zoom! Straight to the moon!\" — Ralph Kramden, _The Honeymooners_");
-            case 2 ->
-                List.of(
-                        "\"Now witness the firepower of this fully armed and operational battle station!\" — Emperor Palpatine, _Star Wars: Return of the Jedi_");
-            default -> List.of("\"Great shot, kid! That was one in a million!\" — Han Solo, _Star Wars: A New Hope_");
+    private static Msg getChainReactionLoreQuip(int hits) {
+        List<Msg> quips = switch (hits) {
+            case 0 -> List.of(Msg.of("ac.chainReactionAcd2.quip.kaboom"));
+            case 1 -> List.of(Msg.of("ac.chainReactionAcd2.quip.pow"), Msg.of("ac.chainReactionAcd2.quip.bangZoom"));
+            case 2 -> List.of(Msg.of("ac.chainReactionAcd2.quip.battleStation"));
+            default -> List.of(Msg.of("ac.chainReactionAcd2.quip.greatShot"));
         };
         return quips.get(RandomHelper.current().nextInt(quips.size()));
     }

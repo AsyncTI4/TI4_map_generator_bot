@@ -14,8 +14,10 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.Helper;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.service.unit.AddUnitService;
@@ -51,7 +53,9 @@ class PropagandaAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         if (uH == null || tile == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Propaganda_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "propaganda_te")),
+                    game);
             return;
         }
 
@@ -96,15 +100,19 @@ class PropagandaAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + " has no eligible planets remaining for _Propaganda_.");
+                    Msg.of("ac.propagandaAcd2.noPlanets")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             return;
         }
         buttons.add(Buttons.doneRedDeleteButtons(Lang.of(game)));
-        String remainingText = remaining == 1 ? "1 planet remaining" : remaining + " planets remaining";
+
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose a non-home, non-legendary planet to exhaust and"
-                        + " reinforce for _Propaganda_ (" + remainingText + ").",
+                Msg.of("ac.propagandaAcd2.choosePlanet")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("count", remaining)
+                        .build(game),
                 buttons);
     }
 }

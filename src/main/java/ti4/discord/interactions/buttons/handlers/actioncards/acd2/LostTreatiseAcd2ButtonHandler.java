@@ -12,6 +12,8 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperStats;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
@@ -21,11 +23,19 @@ class LostTreatiseAcd2ButtonHandler {
     @ButtonHandler("resolveLostTreatise")
     public static void resolveLostTreatise(Player player, Game game, ButtonInteractionEvent event) {
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.green(player.factionButtonChecker() + "resolveLostTreatiseRedistribute", "Redistribute"));
-        buttons.add(Buttons.green(player.factionButtonChecker() + "resolveLostTreatiseFleet", "Gain 1 Fleet Token"));
+        buttons.add(Buttons.green(
+                player.factionButtonChecker() + "resolveLostTreatiseRedistribute",
+                Msg.of("ac.lostTreatiseAcd2.redistribute.button"),
+                game));
+        buttons.add(Buttons.green(
+                player.factionButtonChecker() + "resolveLostTreatiseFleet",
+                Msg.of("common.gain1FleetToken.button"),
+                game));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose how to resolve _Lost Treatise_.",
+                Msg.of("ac.lostTreatiseAcd2.choose")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
@@ -42,12 +52,16 @@ class LostTreatiseAcd2ButtonHandler {
         player.setFleetCC(oldFleetCC + 1);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.fogSafeEmoji() + " gained a command token in their fleet pool (" + oldFleetCC + "->"
-                        + player.getFleetCC() + ") using _Lost Treatise_.");
+                Msg.of("ac.lostTreatiseAcd2.gainedFleetToken")
+                        .withFaction(player)
+                        .with("before", oldFleetCC)
+                        .with("after", player.getFleetCC())
+                        .build(game));
         if (ButtonHelper.isLawInPlay(game, "regulations") && player.getEffectiveFleetCC() > 4) {
-            String msg = player.getRepresentation() + ", reminder that _Fleet Regulations_ is a";
-            msg += " law in play, which is limiting fleet pool to 4 tokens.";
-            MessageHelper.sendMessageToChannel(event.getMessageChannel(), msg);
+            MessageHelper.sendMessageToChannel(
+                    event.getMessageChannel(),
+                    Msg.of("common.reminderFleetRegulationsLawPlayLimiting").withPlayer(player),
+                    game);
         }
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }

@@ -13,6 +13,9 @@ import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
@@ -33,8 +36,9 @@ class BetrayalAcd2ButtonHandler {
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", choose which player will receive your promissory note for _Betrayal_.",
+                Msg.of("ac.betrayalAcd2.chooseRecipient")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -43,7 +47,9 @@ class BetrayalAcd2ButtonHandler {
         Player chosenPlayer = game.getPlayerFromColorOrFaction(buttonID.replace("resolveBetrayalStep2_", ""));
         if (chosenPlayer == null || chosenPlayer == player) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Betrayal_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "betrayal")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -52,12 +58,16 @@ class BetrayalAcd2ButtonHandler {
         if (promissoryButtons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged() + ", you have no sendable promissory notes for _Betrayal_.");
+                    Msg.of("ac.betrayalAcd2.noPromissoryNotes")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
         } else {
             MessageHelper.sendMessageToChannelWithButtons(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged() + ", choose which promissory note to send to "
-                            + chosenPlayer.getColorIfCanSeeStats(player) + " for _Betrayal_.",
+                    Msg.of("ac.betrayalAcd2.choosePromissoryNote")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .with("target", chosenPlayer.getColorIfCanSeeStats(player))
+                            .build(game),
                     promissoryButtons);
         }
 
@@ -81,14 +91,24 @@ class BetrayalAcd2ButtonHandler {
             if (p2.getActionCards().isEmpty()) {
                 MessageHelper.sendMessageToChannel(
                         p2.getCardsInfoThread(),
-                        p2.getRepresentationUnfogged() + ", you have no action cards to send for _Betrayal_.");
+                        Msg.of("ac.betrayalAcd2.noActionCards")
+                                .withPlayer(p2, PlayerForm.UNFOGGED)
+                                .build(game));
                 continue;
             }
 
             List<Button> buttons = List.of(Buttons.green(
-                    "resolveBetrayalCollect_" + player.getFaction(), "Send Random Action Card", CardEmojis.ActionCard));
-            String msg = p2.getRepresentationUnfogged() + ", _Betrayal_ requires you to send 1 random action card to "
-                    + FoWHelper.factionEmojiOrAnon(game, player, "another player") + ".";
+                    "resolveBetrayalCollect_" + player.getFaction(),
+                    Msg.of("ac.resolve.spy.sendRandom.button"),
+                    game,
+                    CardEmojis.ActionCard));
+            String msg = Msg.of("ac.betrayalAcd2.sendRandom")
+                    .withPlayer(p2, PlayerForm.UNFOGGED)
+                    .with(
+                            "target",
+                            FoWHelper.factionEmojiOrAnon(
+                                    game, player, Msg.of(Arg.FOG_ANOTHER_PLAYER).build(game)))
+                    .build(game);
             MessageHelper.sendMessageToChannelWithButtons(p2.getCardsInfoThread(), msg, buttons);
             if (p2.isNpc()) {
                 ActionCardHelper.sendRandomACPart2(event, game, p2, player);
@@ -97,9 +117,10 @@ class BetrayalAcd2ButtonHandler {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + " is resolving _Betrayal_. Random action card requests were sent to: "
-                        + String.join(", ", playerNames) + ".");
+                Msg.of("ac.betrayalAcd2.requestsSent")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("players", String.join(", ", playerNames))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -108,14 +129,18 @@ class BetrayalAcd2ButtonHandler {
         Player targetPlayer = game.getPlayerFromColorOrFaction(buttonID.replace("resolveBetrayalCollect_", ""));
         if (targetPlayer == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Betrayal_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "betrayal")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (player.getActionCards().isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged() + ", you have no action cards to send for _Betrayal_.");
+                    Msg.of("ac.betrayalAcd2.noActionCards")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

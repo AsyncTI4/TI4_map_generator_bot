@@ -7,6 +7,7 @@ import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
+import ti4.i18n.Msg;
 import ti4.logging.BotLogger;
 import ti4.message.MessageHelper;
 
@@ -21,7 +22,8 @@ class InnovationAcd2ButtonHandler {
             }
         }
         MessageHelper.sendMessageToChannel(
-                event.getChannel(), player.fogSafeEmoji() + " readied every planet with a technology specialty.");
+                event.getChannel(),
+                Msg.of("ac.innovationAcd2.readied").withFaction(player).build(game));
         event.getMessage().delete().queue(Consumers.nop(), BotLogger::catchRestError);
     }
 }

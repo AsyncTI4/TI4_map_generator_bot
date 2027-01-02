@@ -11,8 +11,10 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperStats;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -54,21 +56,21 @@ class MysteriousBrokersAcd2ButtonHandler {
         if (!player.hasRelic(relicId)) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    Msg.of("ac.effect.failed").with("card", "_Mysterious Brokers_"),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "mysterious_brokers")),
                     player.getGame());
             ButtonHelper.deleteMessage(event);
             return;
         }
 
         ButtonHelper.deleteMessage(event);
-        String relicName = Mapper.getRelic(relicId).getName();
+
         player.removeRelic(relicId);
         player.removeExhaustedRelic(relicId);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
                 Msg.of("ac.effect.purgedRelic")
                         .withPlayer(player, PlayerForm.UNFOGGED)
-                        .with("relic", relicName)
+                        .with("relic", Arg.model(ModelType.RELIC, relicId))
                         .build(player.getGame()));
         MessageHelper.sendMessageToChannelWithButton(
                 player.getCorrectChannel(),

@@ -14,6 +14,10 @@ import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.PromissoryNoteHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -39,14 +43,17 @@ class EspionageAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged()
-                            + ", there are no other players with action cards to target with _Espionage_.");
+                    Msg.of("ac.espionageAcd2.noTargets")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             return;
         }
 
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose which player to target with _Espionage_.",
+                Msg.of("ac.espionageAcd2.chooseTarget")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(game),
                 buttons);
     }
 
@@ -55,14 +62,18 @@ class EspionageAcd2ButtonHandler {
         Player target = game.getPlayerFromColorOrFaction(buttonID.replace("espionageTarget_", ""));
         if (target == null || target == player) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Espionage_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "espionage")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (target.getActionCards().isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    target.getFactionEmojiOrColor() + " has no action cards to choose for _Espionage_.");
+                    Msg.of("ac.espionageAcd2.targetHasNoCards")
+                            .withFaction(target, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -71,26 +82,35 @@ class EspionageAcd2ButtonHandler {
         List<Button> buttons = new ArrayList<>();
         buttons.add(Buttons.green(
                 target.factionButtonChecker() + "espionageAllow_" + player.getFaction(),
-                "Reveal your action cards",
+                Msg.of("ac.espionageAcd2.reveal.button"),
+                game,
                 CardEmojis.getACEmoji(target)));
         if (hasSendablePromissoryNote(target)) {
             buttons.add(Buttons.red(
                     target.factionButtonChecker() + "espionageSendPN_" + player.getFaction(),
-                    "Send Random Promissory Note Instead",
+                    Msg.of("ac.espionageAcd2.sendPromissoryNote.button"),
+                    game,
                     CardEmojis.PN));
         }
 
         MessageHelper.sendMessageToChannelWithButtons(
                 target.getCardsInfoThread(),
-                target.getRepresentationUnfogged() + ", "
-                        + FoWHelper.factionEmojiOrAnon(game, player, "another player")
-                        + " is resolving _Espionage_ against you. You may reveal your action cards so they can take 1,"
-                        + " or send them a random promissory note instead.",
+                Msg.of("ac.espionageAcd2.request")
+                        .withPlayer(target, PlayerForm.UNFOGGED)
+                        .with(
+                                "initiator",
+                                FoWHelper.factionEmojiOrAnon(
+                                        game,
+                                        player,
+                                        Msg.of(Arg.FOG_ANOTHER_PLAYER).build(game)))
+                        .build(game),
                 buttons);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", _Espionage_ response buttons were sent to "
-                        + target.getFactionEmojiOrColor() + ".");
+                Msg.of("ac.espionageAcd2.requestSent")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("target", Arg.player(target, PlayerForm.FACTION_EMOJI_OR_COLOR))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -101,14 +121,18 @@ class EspionageAcd2ButtonHandler {
         Player initiator = game.getPlayerFromColorOrFaction(buttonID.replace("espionageAllow_", ""));
         if (initiator == null || initiator == target) {
             MessageHelper.sendMessageToChannel(
-                    target.getCardsInfoThread(), Msg.of("ac.effect.failed").with("card", "_Espionage_"), game);
+                    target.getCardsInfoThread(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "espionage")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (target.getActionCards().isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     initiator.getCorrectChannel(),
-                    target.getFactionEmojiOrColor() + " has no action cards to choose for _Espionage_.");
+                    Msg.of("ac.espionageAcd2.targetHasNoCards")
+                            .withFaction(target, PlayerForm.FACTION_EMOJI_OR_COLOR)
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -119,19 +143,22 @@ class EspionageAcd2ButtonHandler {
             buttons.add(Buttons.green(
                     initiator.factionButtonChecker() + "espionageChoose_" + target.getFaction() + "_"
                             + entry.getValue(),
-                    Mapper.getActionCard(entry.getKey()).getName(),
+                    Mapper.getActionCard(entry.getKey()).localizedName(Lang.of(game)),
                     CardEmojis.getACEmoji(target)));
         }
 
         MessageHelper.sendMessageToChannelWithButtons(
                 initiator.getCardsInfoThread(),
-                initiator.getRepresentationUnfogged() + ", choose which action card to take from "
-                        + target.getColorIfCanSeeStats(initiator) + " for _Espionage_.",
+                Msg.of("ac.espionageAcd2.chooseCard")
+                        .withPlayer(initiator, PlayerForm.UNFOGGED)
+                        .with("target", target.getColorIfCanSeeStats(initiator))
+                        .build(game),
                 buttons);
         MessageHelper.sendMessageToChannel(
                 initiator.getCorrectChannel(),
-                initiator.getRepresentationUnfogged()
-                        + ", _Espionage_ choices were sent to your `#cards-info` thread.");
+                Msg.of("ac.espionageAcd2.choicesSent")
+                        .withPlayer(initiator, PlayerForm.UNFOGGED)
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -143,7 +170,9 @@ class EspionageAcd2ButtonHandler {
         int separator = payload.lastIndexOf('_');
         if (separator < 0) {
             MessageHelper.sendMessageToChannel(
-                    initiator.getCardsInfoThread(), Msg.of("ac.effect.failed").with("card", "_Espionage_"), game);
+                    initiator.getCardsInfoThread(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "espionage")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -154,7 +183,7 @@ class EspionageAcd2ButtonHandler {
         if (target == null || acIndex == null || actionCardId == null) {
             MessageHelper.sendMessageToChannel(
                     initiator.getCardsInfoThread(),
-                    Msg.of("ac.effect.actionGone").with("card", "_Espionage_"),
+                    Msg.of("ac.effect.actionGone").with("card", Arg.model(ModelType.ACTION_CARD, "espionage")),
                     game);
             ButtonHelper.deleteMessage(event);
             return;
@@ -170,12 +199,16 @@ class EspionageAcd2ButtonHandler {
 
         MessageHelper.sendMessageToChannel(
                 initiator.getCardsInfoThread(),
-                "# " + initiator.getRepresentation() + " you took the action card _"
-                        + Mapper.getActionCard(actionCardId).getName() + "_ for _Espionage_.");
+                Msg.of("ac.espionageAcd2.took")
+                        .withPlayer(initiator)
+                        .with("card", Arg.model(ModelType.ACTION_CARD, actionCardId))
+                        .build(game));
         MessageHelper.sendMessageToChannel(
                 target.getCardsInfoThread(),
-                "# " + target.getRepresentation() + " your action card _"
-                        + Mapper.getActionCard(actionCardId).getName() + "_ was taken with _Espionage_.");
+                Msg.of("ac.espionageAcd2.lost")
+                        .withPlayer(target)
+                        .with("card", Arg.model(ModelType.ACTION_CARD, actionCardId))
+                        .build(game));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -186,14 +219,18 @@ class EspionageAcd2ButtonHandler {
         Player receiver = game.getPlayerFromColorOrFaction(buttonID.replace("espionageSendPN_", ""));
         if (receiver == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(), Msg.of("ac.effect.failed").with("card", "_Espionage_"), game);
+                    player.getCardsInfoThread(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "espionage")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
         if (!hasSendablePromissoryNote(player)) {
             MessageHelper.sendMessageToChannel(
                     player.getCardsInfoThread(),
-                    player.getRepresentationUnfogged() + ", you have no promissory notes to send for _Espionage_.");
+                    Msg.of("ac.espionageAcd2.noPromissoryNotes")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .build(game));
             ButtonHelper.deleteMessage(event);
             return;
         }

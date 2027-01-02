@@ -18,6 +18,7 @@ import ti4.helpers.ButtonHelperStats;
 import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.UnitModel;
@@ -36,7 +37,7 @@ class BountyAcd2ButtonHandler {
                 continue;
             }
             String id = player.factionButtonChecker() + "bountyStep2_" + p2.getFaction();
-            buttons.add(Buttons.gray(id, p2.getColor()).withEmoji(Emoji.fromFormatted(p2.fogSafeEmoji())));
+            buttons.add(Buttons.gray(id, p2.getLocalizedColorName()).withEmoji(Emoji.fromFormatted(p2.fogSafeEmoji())));
         }
         buttons.add(Buttons.red("deleteButtons", Msg.of("ac.effect.capture.button"), Lang.of(game)));
 
@@ -53,7 +54,9 @@ class BountyAcd2ButtonHandler {
         Player p2 = game.getPlayerFromColorOrFaction(buttonID.replace("bountyStep2_", ""));
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.player").with("card", "_Bounty_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.player").with("card", Arg.model(ModelType.ACTION_CARD, "bounty")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -102,7 +105,9 @@ class BountyAcd2ButtonHandler {
         int separator = payload.indexOf('_');
         if (separator < 0) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Bounty_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "bounty")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -110,7 +115,9 @@ class BountyAcd2ButtonHandler {
         String unit = payload.substring(separator + 1);
         if (p2 == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.failed").with("card", "_Bounty_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "bounty")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }

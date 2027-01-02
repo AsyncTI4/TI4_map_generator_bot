@@ -13,6 +13,9 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.UnusedCommanderHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.ModelType;
+import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 
@@ -29,7 +32,9 @@ class AllianceRiderAcd2ButtonHandler {
         if (allyCommander == null || allyCommander.isBlank()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " cannot reveal a new ally because none are available.");
+                    Msg.of("ac.allianceRiderAcd2.noneAvailable")
+                            .withPlayer(player)
+                            .build(game));
             return;
         }
 
@@ -37,15 +42,21 @@ class AllianceRiderAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
 
         List<Button> buttons = new ArrayList<>();
-        buttons.add(Buttons.blue(player.factionButtonChecker() + "allianceRiderGainAlly", "Gain Ally"));
-        buttons.add(Buttons.red(player.factionButtonChecker() + "allianceRiderPurgeAlly", "Purge Ally"));
+        buttons.add(Buttons.blue(
+                player.factionButtonChecker() + "allianceRiderGainAlly",
+                Msg.of("ac.allianceRiderAcd2.gainAlly.button"),
+                game));
+        buttons.add(Buttons.red(
+                player.factionButtonChecker() + "allianceRiderPurgeAlly",
+                Msg.of("ac.allianceRiderAcd2.purgeAlly.button"),
+                game));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentation() + ", choose whether to gain or purge this ally.",
+                Msg.of("ac.allianceRiderAcd2.choose").withPlayer(player).build(game),
                 buttons);
         MessageHelper.sendMessageToChannelWithEmbed(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " revealed this ally for _Alliance Rider_.",
+                Msg.of("ac.allianceRiderAcd2.revealed").withPlayer(player).build(game),
                 Mapper.getLeader(allyCommander).getRepresentationEmbed());
     }
 
@@ -55,13 +66,18 @@ class AllianceRiderAcd2ButtonHandler {
         if (allyCommander.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " has no revealed ally to gain. Use _Random Ally_ first.");
+                    Msg.of("ac.allianceRiderAcd2.nothingToGain")
+                            .withPlayer(player)
+                            .build(game));
             return;
         }
 
         if (player.hasLeader(allyCommander)) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), player.getRepresentation() + " already has this ally ability in play.");
+                    player.getCorrectChannel(),
+                    Msg.of("ac.allianceRiderAcd2.alreadyInPlay")
+                            .withPlayer(player)
+                            .build(game));
             game.setStoredValue(ALLIANCE_RIDER_CURRENT_ALLY, "");
             return;
         }
@@ -74,8 +90,10 @@ class AllianceRiderAcd2ButtonHandler {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " gained the _Alliance Rider_ ally ability: "
-                        + Mapper.getLeader(allyCommander).getName() + ".");
+                Msg.of("ac.allianceRiderAcd2.gained")
+                        .withPlayer(player)
+                        .with("ally", Arg.model(ModelType.LEADER, allyCommander))
+                        .build(game));
     }
 
     @ButtonHandler("allianceRiderPurgeAlly")
@@ -84,7 +102,9 @@ class AllianceRiderAcd2ButtonHandler {
         if (allyCommander.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentation() + " has no revealed ally to purge. Use _Random Ally_ first.");
+                    Msg.of("ac.allianceRiderAcd2.nothingToPurge")
+                            .withPlayer(player)
+                            .build(game));
             return;
         }
 
@@ -96,8 +116,10 @@ class AllianceRiderAcd2ButtonHandler {
 
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation() + " purged the _Alliance Rider_ ally: "
-                        + Mapper.getLeader(allyCommander).getName() + ".");
+                Msg.of("ac.allianceRiderAcd2.purged")
+                        .withPlayer(player)
+                        .with("ally", Arg.model(ModelType.LEADER, allyCommander))
+                        .build(game));
     }
 
     private static List<String> getStoredCommanderList(Game game, String storageKey) {

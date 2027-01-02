@@ -16,6 +16,10 @@ import ti4.helpers.ButtonHelperHeroes;
 import ti4.helpers.FoWHelper;
 import ti4.helpers.HandCards;
 import ti4.helpers.PromissoryNoteHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
+import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.ActionCardModel;
@@ -45,9 +49,14 @@ class ConcordAcd2ButtonHandler {
         List<Player> playersOwingPromissoryNotes = ButtonHelper.sendForcedPNSendButtonsToOtherPlayers(
                 game,
                 player,
-                "_Concord_ has been played and you must give "
-                        + FoWHelper.factionEmojiOrAnon(game, player, "another player")
-                        + " 1 promissory note from your hand. Please choose the promissory note you wish to send.",
+                Msg.of("ac.concordAcd2.sendPromissoryNote")
+                        .with(
+                                "target",
+                                FoWHelper.factionEmojiOrAnon(
+                                        game,
+                                        player,
+                                        Msg.of(Arg.FOG_ANOTHER_PLAYER).build(game)))
+                        .build(game),
                 SEND_PN_PREFIX + player.getFaction() + "_");
         ButtonHelper.deleteMessage(event);
 
@@ -57,9 +66,7 @@ class ConcordAcd2ButtonHandler {
         }
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentation()
-                        + " is resolving _Concord_. Each other player must give them 1 promissory note from their hand;"
-                        + " buttons have been sent to each player's `#cards-info` thread.");
+                Msg.of("ac.concordAcd2.resolving").withPlayer(player).build(game));
         TRACKER.start(game, player, playersOwingPromissoryNotes);
     }
 
@@ -72,7 +79,9 @@ class ConcordAcd2ButtonHandler {
         String receiverAndNote = payload.substring(separator + 1);
         if (concordPlayer == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(), Msg.of("ac.effect.failed").with("card", "_Concord_"), game);
+                    player.getCardsInfoThread(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "concord")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -86,9 +95,7 @@ class ConcordAcd2ButtonHandler {
     private static void sendAllGiveButtons(Game game, Player concordPlayer) {
         MessageHelper.sendMessageToChannel(
                 concordPlayer.getCorrectChannel(),
-                concordPlayer.getRepresentation()
-                        + " has received a promissory note from each other player who could give one for _Concord_,"
-                        + " and must now give each other player 1 card.");
+                Msg.of("ac.concordAcd2.allReceived").withPlayer(concordPlayer).build(game));
         for (Player receiver : game.getRealPlayers()) {
             if (receiver != concordPlayer) {
                 sendGiveButtons(game, concordPlayer, receiver);
@@ -102,14 +109,18 @@ class ConcordAcd2ButtonHandler {
         if (buttons.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     giver.getCardsInfoThread(),
-                    giver.getRepresentationUnfogged() + ", you have no cards to give to " + receiverName
-                            + " for _Concord_.");
+                    Msg.of("ac.concordAcd2.nothingToGive")
+                            .withPlayer(giver, PlayerForm.UNFOGGED)
+                            .with("target", receiverName)
+                            .build(game));
             return;
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 giver.getCardsInfoThread(),
-                giver.getRepresentationUnfogged() + ", choose 1 card from your hand or 1 promissory note from your"
-                        + " play area to give to " + receiverName + " for _Concord_.",
+                Msg.of("ac.concordAcd2.chooseCard")
+                        .withPlayer(giver, PlayerForm.UNFOGGED)
+                        .with("target", receiverName)
+                        .build(game),
                 buttons);
     }
 
@@ -122,7 +133,7 @@ class ConcordAcd2ButtonHandler {
             if (model != null) {
                 buttons.add(Buttons.green(
                         idPrefix + ACTION_CARD + "_" + actionCard.getValue(),
-                        model.getName(),
+                        model.localizedName(Lang.of(game)),
                         CardEmojis.getACEmoji(giver)));
             }
         }
@@ -140,7 +151,7 @@ class ConcordAcd2ButtonHandler {
             if (model != null) {
                 buttons.add(Buttons.gray(
                         idPrefix + SECRET_OBJECTIVE + "_" + secret.getValue(),
-                        model.getName(),
+                        model.localizedName(Lang.of(game)),
                         CardEmojis.SecretObjective));
             }
         }
@@ -156,13 +167,17 @@ class ConcordAcd2ButtonHandler {
             return null;
         }
 
-        String location = giver.getPromissoryNotesInPlayArea().contains(pnId) ? " (Play Area)" : "";
+        Msg label = Msg.of("ac.concordAcd2.promissoryNote.button")
+                .with("name", model.localizedName(Lang.of(game)))
+                .with(
+                        "inPlayArea",
+                        Arg.yesNo(giver.getPromissoryNotesInPlayArea().contains(pnId)));
         String buttonId = idPrefix + PROMISSORY_NOTE + "_" + promissoryNote.getValue();
         if (game.isFowMode()) {
             return Buttons.blue(
-                    buttonId, PromissoryNoteHelper.ownerColorPrefix(owner, pnId) + model.getName() + location);
+                    buttonId, label.with("ownerColor", PromissoryNoteHelper.ownerColorPrefix(owner, pnId)), game);
         }
-        return Buttons.blue(buttonId, model.getName() + location, owner.getFactionEmoji());
+        return Buttons.blue(buttonId, label.with("ownerColor", ""), game, owner.getFactionEmoji());
     }
 
     @ButtonHandler(GIVE_PREFIX)
@@ -172,7 +187,9 @@ class ConcordAcd2ButtonHandler {
         int typeSeparator = payload.lastIndexOf('_', identifierSeparator - 1);
         if (typeSeparator < 0) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(), Msg.of("ac.effect.failed").with("card", "_Concord_"), game);
+                    player.getCardsInfoThread(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "concord")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -182,7 +199,9 @@ class ConcordAcd2ButtonHandler {
         int identifier = Integer.parseInt(payload.substring(identifierSeparator + 1));
         if (receiver == null || receiver == player) {
             MessageHelper.sendMessageToChannel(
-                    player.getCardsInfoThread(), Msg.of("ac.effect.failed").with("card", "_Concord_"), game);
+                    player.getCardsInfoThread(),
+                    Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "concord")),
+                    game);
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -195,7 +214,9 @@ class ConcordAcd2ButtonHandler {
             case SECRET_OBJECTIVE -> giveSecretObjective(game, player, receiver, identifier, event);
             default -> {
                 MessageHelper.sendMessageToChannel(
-                        player.getCardsInfoThread(), Msg.of("ac.effect.failed").with("card", "_Concord_"), game);
+                        player.getCardsInfoThread(),
+                        Msg.of("ac.effect.failed").with("card", Arg.model(ModelType.ACTION_CARD, "concord")),
+                        game);
                 ButtonHelper.deleteMessage(event);
             }
         }
@@ -217,8 +238,7 @@ class ConcordAcd2ButtonHandler {
         ActionCardHelper.sendActionCardInfo(game, receiver);
         ButtonHelper.checkACLimit(game, receiver);
 
-        String cardName = Mapper.getActionCard(actionCardId).getName();
-        announceGift(game, giver, receiver, "an action card", cardName);
+        announceGift(game, giver, receiver, "action", Arg.model(ModelType.ACTION_CARD, actionCardId));
         ButtonHelper.deleteMessage(event);
     }
 
@@ -238,24 +258,32 @@ class ConcordAcd2ButtonHandler {
         SecretObjectiveInfoService.sendSecretObjectiveInfo(game, receiver);
         Game.checkSOLimit(receiver);
 
-        String cardName = Mapper.getSecretObjective(secretId).getName();
-        announceGift(game, giver, receiver, "a secret objective", cardName);
+        announceGift(game, giver, receiver, "secret", Arg.model(ModelType.SECRET_OBJECTIVE, secretId));
         ButtonHelper.deleteMessage(event);
     }
 
-    private static void announceGift(Game game, Player giver, Player receiver, String cardKind, String cardName) {
+    private static void announceGift(Game game, Player giver, Player receiver, String cardKind, Arg.Value cardName) {
         MessageHelper.sendMessageToChannel(
                 giver.getCorrectChannel(),
-                giver.getRepresentationNoPing() + " gave " + cardKind + " to "
-                        + FoWHelper.actorOrAnon(game, receiver, "another player") + " via _Concord_.");
+                Msg.of("ac.concordAcd2.gave")
+                        .withPlayer(giver, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("kind", cardKind)
+                        .with("target", Arg.playerOrFog(receiver, Arg.FOG_ANOTHER_PLAYER))
+                        .build(game));
         MessageHelper.sendMessageToChannel(
                 giver.getCardsInfoThread(),
-                giver.getRepresentationUnfogged() + ", you gave _" + cardName + "_ to "
-                        + receiver.getColorIfCanSeeStats(giver) + " via _Concord_.");
+                Msg.of("ac.concordAcd2.youGave")
+                        .withPlayer(giver, PlayerForm.UNFOGGED)
+                        .with("card", cardName)
+                        .with("target", receiver.getColorIfCanSeeStats(giver))
+                        .build(game));
         MessageHelper.sendMessageToChannel(
                 receiver.getCardsInfoThread(),
-                receiver.getRepresentationUnfogged() + ", you received _" + cardName + "_ from "
-                        + giver.getColorIfCanSeeStats(receiver) + " via _Concord_.");
+                Msg.of("ac.concordAcd2.youReceived")
+                        .withPlayer(receiver, PlayerForm.UNFOGGED)
+                        .with("card", cardName)
+                        .with("giver", giver.getColorIfCanSeeStats(receiver))
+                        .build(game));
     }
 
     private static void reportCardUnavailable(Player giver) {

@@ -17,37 +17,36 @@ import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ActionCardHelper;
 import ti4.helpers.ButtonHelper;
-import ti4.helpers.StringHelper;
+import ti4.i18n.Arg;
+import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
+import ti4.i18n.SupportedLanguage;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
 import ti4.service.emoji.CardEmojis;
 import ti4.service.info.SecretObjectiveInfoService;
 
-// TODO: Oracle left ACD2 in #6077; remove once no in-progress game still holds it in a deck or hand.
-@Deprecated(forRemoval = true)
 @UtilityClass
 class OracleAcd2ButtonHandler {
 
-    private static final String CARD = "_Oracle_";
+    private static final Arg.Value CARD = Arg.model(ModelType.ACTION_CARD, "oracle");
     private static final String NO_CARD = "none";
     private static final int ADDITIONAL_CARDS = 2;
 
     private enum Deck {
-        ACTIONCARD("action card", true),
-        SECRETOBJECTIVE("secret objective", true),
-        CULTURAL("cultural exploration", false),
-        INDUSTRIAL("industrial exploration", false),
-        HAZARDOUS("hazardous exploration", false),
-        FRONTIER("frontier exploration", false),
-        RELIC("relic", false);
+        ACTIONCARD(true),
+        SECRETOBJECTIVE(true),
+        CULTURAL(false),
+        INDUSTRIAL(false),
+        HAZARDOUS(false),
+        FRONTIER(false),
+        RELIC(false);
 
-        private final String label;
         private final boolean heldInHand;
 
-        Deck(String label, boolean heldInHand) {
-            this.label = label;
+        Deck(boolean heldInHand) {
             this.heldInHand = heldInHand;
         }
     }
@@ -58,12 +57,15 @@ class OracleAcd2ButtonHandler {
         for (Deck deck : Deck.values()) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "oracleDeck_" + deck.name(),
-                    "Draw from the " + deck.label + " deck"));
+                    Msg.of("ac.oracleAcd2.drawFrom.button").with("deck", deck.name()),
+                    player));
         }
         buttons.add(Buttons.cancelDeleteButtons(Lang.of(player)));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + ", choose which deck you are drawing from with " + CARD + ".",
+                Msg.of("ac.oracleAcd2.chooseDeck")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .build(player.getGame()),
                 buttons);
         ButtonHelper.deleteMessage(event);
     }
@@ -101,19 +103,25 @@ class OracleAcd2ButtonHandler {
         placeOnTop(game, deck, parts[1]);
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " resolved " + CARD + " on the " + deck.label + " deck, purging "
-                        + StringHelper.pluralize(purged.size(), "card")
-                        + ". The card they kept is now on top of that deck, so draw it as normal.");
+                Msg.of("ac.oracleAcd2.resolvedOnTop")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("deck", deck.name())
+                        .with("count", purged.size())
+                        .build(game));
     }
 
     private static void askForDrawnCard(Player player, Deck deck) {
         List<Button> buttons = handButtons(player, deck, player.factionButtonChecker() + "oracleDrawn_" + deck.name());
         buttons.add(Buttons.gray(
-                player.factionButtonChecker() + "oracleDrawn_" + deck.name() + "_" + NO_CARD, "I Did Not Draw a Card"));
+                player.factionButtonChecker() + "oracleDrawn_" + deck.name() + "_" + NO_CARD,
+                Msg.of("ac.oracleAcd2.noCardDrawn.button"),
+                player));
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                player.getRepresentationUnfogged() + ", choose the " + deck.label
-                        + " you drew, which counts as 1 of the cards " + CARD + " lets you choose between.",
+                Msg.of("ac.oracleAcd2.chooseDrawnCard")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("deck", deck.name())
+                        .build(player.getGame()),
                 buttons);
     }
 
@@ -122,7 +130,10 @@ class OracleAcd2ButtonHandler {
         if (cards.isEmpty()) {
             MessageHelper.sendMessageToChannel(
                     player.getCorrectChannel(),
-                    player.getRepresentationUnfogged() + ", the " + deck.label + " deck is empty.");
+                    Msg.of("ac.oracleAcd2.deckEmpty")
+                            .withPlayer(player, PlayerForm.UNFOGGED)
+                            .with("deck", deck.name())
+                            .build(game));
             return;
         }
         List<Button> buttons = new ArrayList<>();
@@ -130,14 +141,17 @@ class OracleAcd2ButtonHandler {
         for (String cardId : cards) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "oracleTop_" + deck.name() + "_" + cardId,
-                    "Keep " + topCardName(deck, cardId)));
+                    Msg.of("common.keep.button").with("name", topCardName(deck, cardId)),
+                    game));
             embeds.add(topCardEmbed(deck, cardId));
         }
         MessageHelper.sendMessageToChannelWithEmbedsAndButtons(
                 player.getCardsInfoThread(),
-                player.getRepresentationUnfogged() + ", these are the top " + cards.size() + " cards of the "
-                        + deck.label + " deck, which are the cards you draw with " + CARD
-                        + ". Choose the card to keep; the others are purged.",
+                Msg.of("ac.oracleAcd2.topCards")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("count", cards.size())
+                        .with("deck", deck.name())
+                        .build(game),
                 embeds,
                 buttons);
     }
@@ -168,12 +182,16 @@ class OracleAcd2ButtonHandler {
         for (Integer index : candidates) {
             buttons.add(Buttons.green(
                     player.factionButtonChecker() + "oracleKeep_" + deck.name() + "_" + index + "_" + candidateIds,
-                    "Keep " + cardName(player, deck, index)));
+                    Msg.of("common.keep.button").with("name", cardName(player, deck, index)),
+                    game));
         }
         MessageHelper.sendMessageToChannelWithButtons(
                 player.getCardsInfoThread(),
-                player.getRepresentationUnfogged() + ", you drew " + StringHelper.pluralize(ADDITIONAL_CARDS, "card")
-                        + " with " + CARD + ". Choose the " + deck.label + " to keep; the others are purged.",
+                Msg.of("ac.oracleAcd2.chooseKept")
+                        .withPlayer(player, PlayerForm.UNFOGGED)
+                        .with("count", ADDITIONAL_CARDS)
+                        .with("deck", deck.name())
+                        .build(game),
                 buttons);
     }
 
@@ -201,8 +219,11 @@ class OracleAcd2ButtonHandler {
     private static void finish(Game game, Player player, Deck deck, int purged) {
         MessageHelper.sendMessageToChannel(
                 player.getCorrectChannel(),
-                player.getRepresentationNoPing() + " resolved " + CARD + " on the " + deck.label + " deck, purging "
-                        + StringHelper.pluralize(purged, "card") + ".");
+                Msg.of("ac.oracleAcd2.resolved")
+                        .withPlayer(player, PlayerForm.REPRESENTATION_NO_PING)
+                        .with("deck", deck.name())
+                        .with("count", purged)
+                        .build(game));
         switch (deck) {
             case ACTIONCARD -> ActionCardHelper.sendActionCardInfo(game, player);
             case SECRETOBJECTIVE -> SecretObjectiveInfoService.sendSecretObjectiveInfo(game, player);
@@ -254,16 +275,17 @@ class OracleAcd2ButtonHandler {
     }
 
     private static String cardName(Player player, Deck deck, Integer index) {
+        SupportedLanguage language = Lang.of(player);
         return hand(player, deck).entrySet().stream()
                 .filter(card -> card.getValue().equals(index))
                 .map(card -> switch (deck) {
-                    case ACTIONCARD -> Mapper.getActionCard(card.getKey()).getName();
+                    case ACTIONCARD -> Mapper.getActionCard(card.getKey()).localizedName(language);
                     case SECRETOBJECTIVE ->
-                        Mapper.getSecretObjective(card.getKey()).getName();
-                    default -> "Unknown Card";
+                        Mapper.getSecretObjective(card.getKey()).localizedName(language);
+                    default -> Msg.of("ac.oracleAcd2.unknownCard").build(language);
                 })
                 .findFirst()
-                .orElse("Unknown Card");
+                .orElseGet(() -> Msg.of("ac.oracleAcd2.unknownCard").build(language));
     }
 
     private static String cardEmoji(Deck deck) {
@@ -299,10 +321,8 @@ class OracleAcd2ButtonHandler {
         }
     }
 
-    private static String topCardName(Deck deck, String cardId) {
-        return deck == Deck.RELIC
-                ? Mapper.getRelic(cardId).getName()
-                : Mapper.getExplore(cardId).getName();
+    private static Arg.Value topCardName(Deck deck, String cardId) {
+        return Arg.model(deck == Deck.RELIC ? ModelType.RELIC : ModelType.EXPLORE, cardId);
     }
 
     private static MessageEmbed topCardEmbed(Deck deck, String cardId) {

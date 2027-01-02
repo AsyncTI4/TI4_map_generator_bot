@@ -13,8 +13,10 @@ import ti4.game.Tile;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.ButtonHelperStats;
 import ti4.helpers.Constants;
+import ti4.i18n.Arg;
 import ti4.i18n.Arg.PlayerForm;
 import ti4.i18n.Lang;
+import ti4.i18n.ModelType;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
 import ti4.model.Mapper;
@@ -85,7 +87,9 @@ class DerelictStationAcd2ButtonHandler {
         ButtonHelper.deleteMessage(event);
         if (tile == null) {
             MessageHelper.sendMessageToChannel(
-                    player.getCorrectChannel(), Msg.of("ac.effect.system").with("card", "_Derelict Station_"), game);
+                    player.getCorrectChannel(),
+                    Msg.of("ac.effect.system").with("card", Arg.model(ModelType.ACTION_CARD, "derelict_station")),
+                    game);
             return;
         }
         ButtonHelper.resolveFullFrontierExplore(game, player, tile, event);
