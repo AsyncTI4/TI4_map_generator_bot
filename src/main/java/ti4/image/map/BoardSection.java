@@ -113,7 +113,12 @@ final class BoardSection {
         for (String position : MapPositionMapper.getTilePositions()) {
             String tileRing = "0";
             if (position.startsWith("frac") && !showFracture) continue;
-            if (position.length() == 3) {
+            if (BoardLayout.CORNER_POSITIONS.contains(position.toLowerCase())
+                    && position.endsWith("2")
+                    && !tileMap.containsKey(position)) continue;
+            if (BoardLayout.CORNER_POSITIONS.contains(position.toLowerCase())) {
+                tileRing = "0";
+            } else if (position.length() == 3) {
                 tileRing = position.substring(0, 1);
             } else if (position.length() == 4) {
                 tileRing = position.substring(0, 2);

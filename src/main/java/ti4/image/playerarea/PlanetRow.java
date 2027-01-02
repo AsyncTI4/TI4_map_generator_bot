@@ -29,7 +29,7 @@ final class PlanetRow {
 
     private static final int SUMMARY_WIDTH = 156;
     private static final int GROUP_GAP = 30;
-    private static final List<String> CORNER_POSITIONS = List.of("tl", "tr", "bl", "br");
+    private static final List<String> CORNER_POSITIONS = MapPositionMapper.CORNER_POSITIONS;
     private static final String SUMMARY_TEXT =
             "This is an overview of your resources and influence. The left side is resources, and the right side is influence.\nThe top number how many you have available\nThe middle number is the total\nThe bottom number is the 'optimal' available\nThe bottom-centre number is the flex 'optimal' available";
 

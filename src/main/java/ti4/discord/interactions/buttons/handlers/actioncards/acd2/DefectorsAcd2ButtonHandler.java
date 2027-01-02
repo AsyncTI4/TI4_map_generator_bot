@@ -533,7 +533,7 @@ class DefectorsAcd2ButtonHandler {
     }
 
     private static List<String> getDefectorsCornerPositions(Game game) {
-        List<String> positions = new ArrayList<>(List.of("tl", "tr", "bl", "br"));
+        List<String> positions = new ArrayList<>(MapPositionMapper.CORNER_POSITIONS);
         positions.addAll(Stream.of(
                         "frac1", "frac2", "frac3", "frac4", "frac5", "frac6", "frac7", "frac8", "frac9", "frac10",
                         "frac11", "frac12", "frac13", "frac14", "frac15", "frac16", "frac17", "frac18", "frac19",

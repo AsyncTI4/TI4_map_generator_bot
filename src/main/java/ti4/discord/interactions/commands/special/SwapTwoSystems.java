@@ -13,6 +13,7 @@ import ti4.helpers.Constants;
 import ti4.helpers.RandomHelper;
 import ti4.i18n.Msg;
 import ti4.message.MessageHelper;
+import ti4.model.MapPositionMapper;
 import ti4.service.fow.FowCommunicationThreadService;
 import ti4.service.fow.RiftSetModeService;
 import ti4.service.map.CustomHyperlaneService;
@@ -74,7 +75,7 @@ class SwapTwoSystems extends GameStateSubcommand {
     }
 
     private Tile getRandomTile() {
-        Set<String> EXCLUDED_POSITIONS = Set.of("tl", "tr", "bl", "br");
+        Set<String> EXCLUDED_POSITIONS = Set.copyOf(MapPositionMapper.CORNER_POSITIONS);
         List<Tile> availableTiles = getGame().getTileMap().values().stream()
                 .filter(tile -> !EXCLUDED_POSITIONS.contains(tile.getPosition()))
                 .filter(tile -> !tile.getTileModel().isHyperlane())
