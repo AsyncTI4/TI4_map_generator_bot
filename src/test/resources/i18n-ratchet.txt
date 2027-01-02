@@ -197,7 +197,7 @@ ti4.service.explore 11
 
 # Explore handlers, relics and commands (1-7b): the official explore resolutions, relic gain and loss, fragments, Silver Flame, Heart of Ixth, Neuraloop, Book of Latvinia, Stellar Converter and the /explore and /relic replies moved to explore.* keys; left are the homebrew War Forge Ruins, Scorched Depot, Seedy Space Port, Impressment Programs, A New Edifice and ATS Armaments texts, the Monument button, the theodisi relic services, the Codex relic list sentence and a cards-info newline join the counter reads as a literal.
 ti4.discord.interactions.buttons.handlers.explore 14
-ti4.service.relic 10
+ti4.service.relic 3
 ti4.discord.interactions.commands.explore 1
 ti4.discord.interactions.commands.relic 2
 ti4.helpers.RelicHelper 5
