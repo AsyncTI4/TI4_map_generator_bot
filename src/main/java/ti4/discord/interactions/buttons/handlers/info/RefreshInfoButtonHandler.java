@@ -34,7 +34,7 @@ class RefreshInfoButtonHandler {
             addBeforeFactionEmbed(buttons, Buttons.REFRESH_MONUMENT_INFO);
         }
         if (ActionCardHelper.usesPlots(player)) {
-            addBeforeFactionEmbed(buttons, Buttons.REFRESH_PLOT_INFO);
+            addBeforeFactionEmbed(buttons, Buttons.refreshPlotInfo(player));
         }
         return buttons;
     }
