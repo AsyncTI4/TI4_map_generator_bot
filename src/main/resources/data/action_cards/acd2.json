@@ -5,7 +5,7 @@
         "phase": "Status",
         "window": "At the end of the status phase",
         "text": "Purge 1 public objective you have scored. Then, draw and reveal 1 card from either public objective deck and place it near the other public objectives.",
-        "notes": "Players do not lose points when an objective they have scored is purged.",
+        "notes": "Players do not lose points when an objective they have scored is purged. The purged objective does not count towards unlocking your hero.",
         "automationID": "amendment",
         "flavorText": "Junn waddled away from the stunned hush that followed his announcements, a ghost of a smile betraying the victory he had labored years to secure.",
         "source": "action_deck_2"
@@ -74,7 +74,7 @@
         "phase": "Action",
         "window": "After you destroy 1 of your opponent's ships that has a cost of 4 or less",
         "text": "Place 1 ship of that type from your reinforcements in the active system.",
-        "notes": "If the unit is a ground force or structure that the other player is treating as a ship, you cannot place that unit.",
+        "notes": "If the unit is a ground force or structure that the other player is treating as a ship, you cannot place that unit. You can play this after all of your ships have been destroyed. Excess hits are not assigned to the placed ship.",
         "flavorText": "\"Brother,\" the officer cried, \"our ships are breaking up! If we retreat now...\" Milor glared at him. \"No! Launch the remaining fighters and board the enemy in the lifepods. In Darien's name, we fight to the last!\"",
         "source": "action_deck_2"
     },
@@ -93,6 +93,7 @@
         "phase": "Action",
         "window": "After you destroy 1 of your opponent's ships",
         "text": "Roll 3 dice. For each result equal to or greater than that ship's combat value, produce 1 hit that your opponent must assign to 1 of their ships and roll that die again; this ability cannot produce more than 3 hits.",
+        "notes": "All hits are assigned at once, e.g. Shields Holding could cancel 2 of them. This resolves during the assignment step, before Duranium Armor.",
         "flavorText": "As Jace tore through the enemy line, his ordnance erupted into a symphony of explosions.",
         "source": "action_deck_2"
     },
@@ -384,7 +385,7 @@
         "phase": "Any",
         "window": "When or after you research a technology",
         "text": "Ready up to 2 of your planets that have a technology specialty.",
-        "notes": "Nekro can use this card.",
+        "notes": "Nekro can use this card. You cannot use the readied planets to pay the Technology secondary's resource cost. You can use a readied technology specialty for the research that triggered this card, but you cannot use the same specialty twice for that research.",
         "flavorText": "The conference erupted in cheers as Doctor Sucaban announced his findings. Despite the countless sacrifices to reach these results, the wide range of applications made it difficult to feel regret.",
         "source": "action_deck_2"
     },
@@ -449,7 +450,7 @@
         "phase": "Action",
         "window": "After you activate a system",
         "text": "Choose 1 unit in that system. That unit loses its printed abilities during this tactical action.",
-        "notes": "Printed abilities include text and unit abilities, e.g. Yin flagship will not explode and does not have Sustain Damage.",
+        "notes": "Printed abilities include text and unit abilities, e.g. Yin flagship will not explode and does not have Sustain Damage. Abilities gained after this resolves are not removed. If this targets a Floating Factory (Saar) space dock, place it on an eligible planet its owner controls in that system, or return it to their reinforcements.",
         "flavorText": "Connor radioed command. \"You're right. It was nearly impenetrable.\" Moments later, the shield pylons came crashing down, useless.",
         "source": "action_deck_2"
     },
@@ -693,6 +694,7 @@
         "phase": "Any",
         "window": "After you discard an action card",
         "text": "Either take that card from the discard pile or draw 2 action cards. Then, discard 1 action card.",
+        "notes": "You cannot use this to play the same Rider on multiple outcomes of an agenda, as that card has already been played during that timing window.",
         "flavorText": "The artifact seemed to purr as Perdin laid his hand on it. A fount of ancient knowledge, forgotten even by the Mahact, it was now his people's precious key to prosperity.",
         "source": "action_deck_2"
     },
@@ -712,6 +714,7 @@
         "window": "When an agenda is revealed",
         "playTiming": "AGENDA_WHEN",
         "text": "Discard this agenda. Then, choose any other agenda from the discard pile or in play. Players vote on that agenda instead.",
+        "notes": "This works the same as Quash with Miscount Disclosed and Covert Legislation. After an agenda is elected, you can choose Miscount Disclosed, as it is in the discard pile by then. If the chosen agenda was in play, it still counts as in play while it is being voted on.",
         "flavorText": "Perdin was surrounded by a crowd of doomsayers, incensed by his agreements regarding the Ixthian artifact. \"Fools,\" he sighed, \"you will soon understand the providence of Winnaran wisdom.\"",
         "source": "action_deck_2"
     },
@@ -721,6 +724,7 @@
         "phase": "Action",
         "window": "After 1 of your non-fighter ships is destroyed during a space combat",
         "text": "Place 2 fighters from your reinforcements in the active system.",
+        "notes": "Excess hits are not assigned to these fighters, as they are placed after hits have been assigned.",
         "flavorText": "\"We're too late!\" the rookie pilot cried as a war sun tore through their fleets. \"No, sonny, this fight has just begun,\" Jace bellowed. \"4th Legion, with me! We're sending that hunk of scrap back to the void.\"",
         "source": "action_deck_2"
     },
@@ -926,6 +930,7 @@
         "phase": "Action",
         "window": "ACTION",
         "text": "Reveal a number of cards from the action card deck equal to the number of players. For each player, choose 1 of those cards; that player draws that card.",
+        "notes": "Yssaril's Scheming applies when they draw their card: they draw 1 additional action card, then discard 1 action card.",
         "flavorText": "\"What if I'm not ready?\" the operative asked, looking away. Harka squeezed her hand. \"Believe in me, who believes in you.\"",
         "source": "action_deck_2"
     },
@@ -972,6 +977,7 @@
         "phase": "Action",
         "window": "ACTION",
         "text": "Discard 1 or more relic fragments to gain 1 technology with a number of prerequisites equal to or less than the number of relic fragments you discarded.",
+        "notes": "Nekro can use this card.",
         "flavorText": "\"I don't feel any different,\" Dart said, his eyes blazing with the fire of a thousand dying worlds. \"What do you mean 'oh god your eyes'?\"",
         "source": "action_deck_2"
     },
@@ -1178,6 +1184,7 @@
         "phase": "Action",
         "window": "At the end of your strategic action",
         "text": "Resolve the secondary ability of that strategy card without spending a command token.",
+        "notes": "This does not interact with Jol-Nar's Brilliant ability, as you are not spending a command token.",
         "flavorText": "PROTOCOL SUCCESSFUL<< [ID:NULL] DEFEAT INEVITABLE<< PEERLESS MANY<< INFINITE ONE<< [ID:NIITAKA]<< QUEUED1<< QUEUED2<< QUEUED3...",
         "source": "action_deck_2"
     },
@@ -1206,6 +1213,7 @@
         "phase": "Action",
         "window": "After you pass",
         "text": "You may purge 1 of your relics to gain 1 relic. If you do not, gain trade goods equal to the number of neighbors you have that have not passed.",
+        "notes": "If you purge The Obsidian while over your secret objective limit, shuffle 1 unscored secret objective back into the deck, if able; scored ones are not shuffled back. You can purge an attached Nano-Forge if the planet it is attached to is in your play area.",
         "flavorText": "As the Druaa grabbed the ink-black shard, his stoic face broke into an unnatural, wicked grin.",
         "source": "action_deck_2"
     },

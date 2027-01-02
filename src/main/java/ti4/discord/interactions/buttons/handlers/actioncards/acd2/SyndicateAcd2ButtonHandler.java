@@ -102,8 +102,13 @@ class SyndicateAcd2ButtonHandler {
         remainingPlayers.remove(targetFaction);
 
         target.setActionCard(cardId);
-        ActionCardHelper.sendActionCardInfo(game, target);
-        ButtonHelper.checkACLimit(game, target);
+        if (target.hasAbility("scheming")) {
+            game.drawActionCard(target.getUserID());
+            ActionCardHelper.finishActionCardDraw(game, target, 2, true, false);
+        } else {
+            ActionCardHelper.sendActionCardInfo(game, target);
+            ButtonHelper.checkACLimit(game, target);
+        }
 
         String targetDisplay = FoWHelper.factionEmojiOrAnon(game, target, "another player");
         String cardDisplay = Mapper.getActionCard(cardId).getNameRepresentation(game);
