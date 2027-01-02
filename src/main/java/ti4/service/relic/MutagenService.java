@@ -13,10 +13,12 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.beans.deep.Dee
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.oblivion.OblivionUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.stoneborn.StonebornLeadersHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
+import ti4.draft.FrankenDraft;
 import ti4.game.Game;
 import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Constants;
+import ti4.helpers.FactionPool;
 import ti4.helpers.Helper;
 import ti4.helpers.RandomHelper;
 import ti4.helpers.thundersedge.DSHelperBreakthroughs;
@@ -240,11 +242,25 @@ public class MutagenService {
     }
 
     private static List<String> drawMutagenOptions(Game game, Player player) {
+        List<ComponentSource> configuredSources = null;
+        if (game.getDraftSystemSettingsUnsafe() != null || game.getDraftSystemSettingsJson() != null) {
+            configuredSources =
+                    game.initializeDraftSystemSettings().getSourceSettings().getFactionSources();
+        } else if (game.getMiltySettingsUnsafe() != null || game.getMiltyJson() != null) {
+            configuredSources =
+                    game.initializeMiltySettings().getSourceSettings().getFactionSources();
+        }
+        List<ComponentSource> draftSources = configuredSources;
+        Set<ComponentSource> frankenSources = FrankenDraft.getEnabledFactionSources(game);
         List<FactionModel> factions = new ArrayList<>(Mapper.getFactionsValues().stream()
-                .filter(faction -> faction.getSource().isOfficial()
-                        || (game.isDiscordantStarsMode() && faction.getSource().isDs())
-                        || (game.isBlueReverieMode() && faction.getSource().isBr())
-                        || faction.getSource() == ComponentSource.theodisi)
+                .filter(faction -> frankenSources.contains(faction.getSource())
+                        || (faction.getSource() == ComponentSource.twilights_fall && game.isTwilightsFallMode())
+                        || (draftSources != null
+                                ? draftSources.contains(faction.getSource())
+                                : FactionPool.isInPool(game, faction.getSource())
+                                        && (faction.getSource() != ComponentSource.pok || !game.isBaseGameMode())
+                                        && (faction.getSource() != ComponentSource.thunders_edge
+                                                || game.isThundersEdge())))
                 .toList());
         factions.removeIf(faction -> game.getFactions().contains(faction.getAlias()));
         if (factions.isEmpty()) return List.of();
