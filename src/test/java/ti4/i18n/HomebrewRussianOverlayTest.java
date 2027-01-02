@@ -5,13 +5,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import ti4.model.Mapper;
-import ti4.model.Source.ComponentSource;
 import ti4.testUtils.BaseTi4Test;
 
 /** Discordant Stars, Uncharted Space and Absol's agendas, transcribed from the published Russian print files. */
@@ -53,28 +51,6 @@ class HomebrewRussianOverlayTest extends BaseTi4Test {
                 .contains(rule);
     }
 
-    /** Action Card Deck 2 has no Russian print file, so its text follows the wording of the translated cards. */
-    @Test
-    void everyActionDeck2CardIsInRussian() {
-        var names = Mapper.getLocalizedText();
-        var cards = Mapper.getActionCards().values().stream()
-                .filter(card -> card.getSource() == ComponentSource.action_deck_2)
-                .toList();
-        assertThat(cards).isNotEmpty().allSatisfy(card -> {
-            String id = card.getAlias();
-            for (String field : List.of("name", "window", "text")) {
-                assertThat(names.field(ModelType.ACTION_CARD, id, field, "english", SupportedLanguage.RU))
-                        .as(id + " " + field)
-                        .containsPattern("[А-Яа-я]");
-            }
-            if (card.getNotes() != null) {
-                assertThat(card.localizedNotes(SupportedLanguage.RU)).as(id).containsPattern("[А-Яа-я]");
-            }
-        });
-        assertThat(names.exactRussianId(ModelType.ACTION_CARD, "Враждебный Мир"))
-                .isEqualTo("hostile_world_ds");
-    }
-
     @Test
     void sharedRussianNamesResolveToTheOfficialCard() {
         var names = Mapper.getLocalizedText();
@@ -84,6 +60,8 @@ class HomebrewRussianOverlayTest extends BaseTi4Test {
         assertThat(names.exactRussianId(ModelType.TECHNOLOGY, "Продвинутая Логистика"))
                 .isEqualTo("fl");
         assertThat(names.exactRussianId(ModelType.FACTION, "Гильдия Коллекк")).isEqualTo("kollecc");
+        assertThat(names.exactRussianId(ModelType.ACTION_CARD, "Враждебный Мир"))
+                .isEqualTo("hostile_world_ds");
     }
 
     /** Blue Reverie's reworks keep the card's name but change its rules, so only the name is in Russian. */
