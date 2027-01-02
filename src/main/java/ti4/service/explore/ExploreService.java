@@ -1048,27 +1048,6 @@ public class ExploreService {
                     return;
                 }
 
-                if (((game.getActivePlayerID() != null && !("".equalsIgnoreCase(game.getActivePlayerID())))
-                                || game.getPhaseOfGame().contains("agenda"))
-                        && player.hasUnit("saar_mech")
-                        && !ButtonHelper.isLawInPlay(game, "articles_war")
-                        && ButtonHelper.getNumberOfUnitsOnTheBoard(game, player, "mech") < 4) {
-                    List<Button> saarButton = new ArrayList<>();
-                    saarButton.add(Buttons.green(
-                            "saarMechRes_" + "mirage",
-                            Msg.of("explore.mirage.saarMech.button")
-                                    .with("planet", Helper.getPlanetRepresentation("mirage", game)),
-                            Lang.of(player),
-                            MiscEmojis.tg));
-                    saarButton.add(Buttons.declineDeleteButtons(Lang.of(player)));
-                    MessageHelper.sendMessageToChannelWithButtons(
-                            player.getCorrectChannel(),
-                            Msg.of("explore.mirage.saarMechOffer")
-                                    .withPlayer(player, PlayerForm.UNFOGGED)
-                                    .build(player),
-                            saarButton);
-                }
-
                 String exploredMessage = Msg.of("explore.mirage.explored")
                         .withPlayer(player)
                         .with("cultural", ExploreEmojis.Cultural)
