@@ -3151,6 +3151,9 @@ public final class ButtonHelperModifyUnits {
         String message2 = TacticalActionMessages.unfogged("common.choosePlanetsExhaust", player)
                 .build(player);
         List<Button> buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "res");
+        if ("vanguardTraining".equals(skipbuild)) {
+            player.addSpentThing("vanguardTrainingDiscount");
+        }
         if (skipbuild.contains("freelancers")) {
             buttons = ButtonHelper.getExhaustButtonsWithTG(game, player, "freelancers");
         }

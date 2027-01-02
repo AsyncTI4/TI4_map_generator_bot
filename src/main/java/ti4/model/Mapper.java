@@ -70,6 +70,7 @@ public class Mapper {
 
     // TODO: Finish moving all files over from properties to json
     private static volatile Map<String, AbilityModel> abilities = new HashMap<>();
+    private static volatile Map<String, MutationModel> mutations = new HashMap<>();
     private static volatile Map<String, RuleModel> rules = new HashMap<>();
     private static volatile Map<String, ActionCardModel> actionCards = new HashMap<>();
     private static volatile Map<String, AgendaModel> agendas = new HashMap<>();
@@ -139,6 +140,7 @@ public class Mapper {
         factions = importJsonObjectsFromFolder("factions", FactionModel.class);
 
         abilities = importJsonObjectsFromFolder("abilities", AbilityModel.class);
+        mutations = importJsonObjectsFromFolder("mutations", MutationModel.class);
         actionCards = importJsonObjectsFromFolder("action_cards", ActionCardModel.class);
         agendas = importJsonObjectsFromFolder("agendas", AgendaModel.class);
         attachments = importJsonObjectsFromFolder("attachments", AttachmentModel.class);
@@ -361,6 +363,14 @@ public class Mapper {
 
     public static boolean isValidAbility(String abilityID) {
         return abilities.containsKey(abilityID);
+    }
+
+    public static Map<String, MutationModel> getMutations() {
+        return new HashMap<>(mutations);
+    }
+
+    public static MutationModel getMutation(String mutationID) {
+        return mutations.get(mutationID);
     }
 
     public static Map<String, GalacticEventModel> getGalacticEvents() {

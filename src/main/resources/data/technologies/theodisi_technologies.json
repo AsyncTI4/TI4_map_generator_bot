@@ -112,14 +112,14 @@
   },
   {
     "alias": "thkryxosfs",
-    "name": "Ultimate Evolution II",
+    "name": "Goliath II",
     "types": [
       "UNITUPGRADE"
     ],
     "requirements": "GBY",
     "faction": "kryxos",
     "source": "theodisi",
-    "text": "When you would research a technology: You may flip this card instead."
+    "text": "You may research or gain this unit upgrade technology any number of times, even if you already own it. When you gain this technology, choose 1 of your G-Mutations that is not already in your play area."
   },
   {
     "alias": "thkryxosfs2",
@@ -134,14 +134,14 @@
   },
   {
     "alias": "thkryxosmf",
-    "name": "Warspawn Juggernaut II",
+    "name": "Colossus II",
     "types": [
       "UNITUPGRADE"
     ],
     "requirements": "BYR",
     "faction": "kryxos",
     "source": "theodisi",
-    "text": "When you would research a technology: You may flip this card instead."
+    "text": "You may research or gain this unit upgrade technology any number of times, even if you already own it. When you gain this technology, choose 1 of your C-Mutations that is not already in your play area."
   },
   {
     "alias": "thkryxosmf2",

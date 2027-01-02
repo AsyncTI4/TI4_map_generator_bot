@@ -79,7 +79,7 @@
         "color": "",
         "playArea": false,
         "source": "theodisi",
-        "text": "When you research a unit upgrade: Produce 1 of those units in your home system. Reduce its cost by the number of its prerequisites. Then, return this card to the Kryxos player."
+        "text": "After you research a unit upgrade technology, produce 1 unit of that type in your home system, reducing its cost by the number of prerequisites on that technology. Then, return this card to the Kryxos player."
     },
     {
         "alias": "thpnarcanum",

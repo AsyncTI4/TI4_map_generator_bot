@@ -9,7 +9,6 @@ import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import ti4.discord.interactions.buttons.Buttons;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.vanguard.VanguardAbilitiesHandler;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.vanguard.VanguardBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.vanguard.VanguardLeadersHandler;
 import ti4.discord.interactions.routing.ButtonHandler;
 import ti4.game.Game;
@@ -122,7 +121,6 @@ public class ValhavnAbilityHandler {
                             + ", you may unlock _Shieldbrother Michael_ after winning this ground combat.",
                     commanderUnlock);
         }
-        VanguardBreakthroughHandler.offerTrainingDummiesGroundCombatReward(player);
         VanguardAbilitiesHandler.sendFundamentalsButton(player);
         if (player.hasAbility("war_stories")) {
             MessageHelper.sendMessageToChannelWithButtons(

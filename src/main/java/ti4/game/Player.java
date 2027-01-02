@@ -62,11 +62,12 @@ import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.ImperialHeritageHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.restrategising.RelayContingenciesHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.arcanum.ArcanumBreakthroughHandler;
-import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kryxos.KryxosUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kryxos.KryxosMutationHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.ponthous.PonthousAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.stoneborn.StonebornUnitHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thurviali.ThurvialiAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.thurviali.ThurvialiUnitHandler;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.vanguard.VanguardBreakthroughHandler;
 import ti4.discord.interactions.buttons.handlers.faction.homebrew.wftv.lunarium.LunariumAbilityHandler;
 import ti4.discord.interactions.buttons.handlers.planet.IxthLegendaryButtonHandler;
 import ti4.discord.interactions.buttons.handlers.unit.monuments.MonumentsDSButtonHandler;
@@ -444,11 +445,16 @@ public class Player extends PlayerProperties implements StoredValueHelper {
     }
 
     public void addBreakthrough(String bt) {
+        addBreakthrough(bt, true);
+    }
+
+    public void addBreakthrough(String bt, boolean resolveOnGain) {
         getBreakthroughIDs().add(bt);
         getBreakthroughUnlocked().put(bt, false);
         getBreakthroughExhausted().put(bt, false);
         getBreakthroughActive().put(bt, false);
         getBreakthroughTGs().put(bt, 0);
+        if (resolveOnGain && "vanguardbt".equals(bt)) VanguardBreakthroughHandler.onGain(game, this);
     }
 
     public void removeBreakthrough(String bt) {
@@ -911,6 +917,18 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
     public void removeAbility(String abilityID) {
         getAbilities().remove(abilityID);
+    }
+
+    public void addMutation(String mutationID) {
+        getMutations().add(mutationID);
+    }
+
+    public void removeMutation(String mutationID) {
+        getMutations().remove(mutationID);
+    }
+
+    public boolean hasMutation(String mutationID) {
+        return getMutations().contains(mutationID);
     }
 
     public boolean hasAbility(String ability) {
@@ -2997,6 +3015,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
 
     public void addTech(String techID) {
         if (getTechs().contains(techID)) {
+            KryxosMutationHandler.offerMutation(this, techID);
             return;
         }
         if (Mapper.getTech(techID) == null) {
@@ -3004,6 +3023,7 @@ public class Player extends PlayerProperties implements StoredValueHelper {
         }
         getTechs().add(techID);
         doAdditionalThingsWhenAddingTech(techID);
+        KryxosMutationHandler.offerMutation(this, techID);
     }
 
     public void gainCustodiaVigilia() {
@@ -3107,10 +3127,6 @@ public class Player extends PlayerProperties implements StoredValueHelper {
         }
         if (hasUnlockedBreakthrough("arcanumbt") || hasUnlockedBreakthrough("arcanumbtback")) {
             ArcanumBreakthroughHandler.handlePowerWordWishTechGain(this, techID);
-        }
-        if ((ownsUnit("kryxos_flagship2") || ownsUnit("kryxos_mech2"))
-                && !KryxosUnitHandler.isKryxosEvolutionResultTech(techID)) {
-            KryxosUnitHandler.offerEvolutionButtons(this, game, techID);
         }
     }
 

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -15,11 +16,13 @@ import ti4.game.Planet;
 import ti4.game.Player;
 import ti4.game.Tile;
 import ti4.game.UnitHolder;
+import ti4.helpers.ButtonHelper;
 import ti4.helpers.Helper;
 import ti4.helpers.Units.UnitKey;
 import ti4.image.map.CompactOverviewGenerator;
 import ti4.image.map.MapSegment;
 import ti4.image.tile.PlanetShields;
+import ti4.model.Mapper;
 import ti4.service.fow.FogGameSummaryService;
 import ti4.service.fow.FogPreset;
 import ti4.service.fow.FogPresetService;
@@ -36,7 +39,8 @@ public class TestBedStateResolver {
     public static final String GAME_PREFIX = "game.";
     public static final String TILE_PREFIX = "tile.";
     public static final String PLANET_PREFIX = "planet.";
-    public static final List<String> TILE_FIELDS = List.of("units", "ccs", "tokens", "planets", "activeProduction");
+    public static final List<String> TILE_FIELDS =
+            List.of("units", "damagedUnits", "ccs", "tokens", "planets", "activeProduction", "activeFleet");
     public static final List<String> PLANET_FIELDS =
             List.of("owner", "units", "tokens", "influence", "planetaryShield");
     public static final List<String> GAME_FIELDS = List.of(
@@ -84,6 +88,13 @@ public class TestBedStateResolver {
             "planets",
             "exhaustedPlanets",
             "techs",
+            "abilities",
+            "mutations",
+            "unitProfiles",
+            "unitAbilities",
+            "doubleSustainUnits",
+            "leaderTexts",
+            "promissoryTexts",
             "passed",
             "followed",
             "leaders",
@@ -241,6 +252,42 @@ public class TestBedStateResolver {
                         + seat.getFogOverviewPlayerArea().name();
             case "exhaustedPlanetAbilities" -> joinSorted(seat.getExhaustedPlanetsAbilities());
             case "techs" -> joinSorted(seat.getTechs());
+            case "abilities" -> joinSorted(seat.getAbilities());
+            case "mutations" -> joinSorted(seat.getMutations());
+            case "unitProfiles" ->
+                joinSorted(seat.getUnitModels().stream()
+                        .map(unit -> unit.getId() + ":move=" + unit.getMoveValue()
+                                + ":capacity=" + unit.getCapacityValue()
+                                + ":cost=" + unit.getCost()
+                                + ":combat=" + unit.getCombatHitsOn()
+                                + ":dice=" + unit.getCombatDieCount()
+                                + ":bombard=" + unit.getBombardHitsOn() + "x" + unit.getBombardDieCount()
+                                + ":cannon=" + unit.getSpaceCannonHitsOn() + "x" + unit.getSpaceCannonDieCount()
+                                + ":afb=" + unit.getAfbHitsOn() + "x" + unit.getAfbDieCount()
+                                + ":ship=" + unit.getIsShip() + ":ground=" + unit.getIsGroundForce()
+                                + ":name=" + unit.getName())
+                        .toList());
+            case "unitAbilities" ->
+                joinSorted(seat.getUnitModels().stream()
+                        .map(unit -> unit.getId() + ":" + unit.getAbility().orElse(""))
+                        .toList());
+            case "doubleSustainUnits" ->
+                joinSorted(seat.getUnitModels().stream()
+                        .filter(unit -> unit.getSustainDamage() && ButtonHelper.doesSustainCancelTwoHits(seat, unit))
+                        .map(unit -> unit.getId())
+                        .toList());
+            case "leaderTexts" ->
+                joinSorted(seat.getLeaders().stream()
+                        .map(leader -> Mapper.getLeader(leader.getId()))
+                        .filter(Objects::nonNull)
+                        .map(leader -> leader.getId() + ":" + leader.getAbilityText())
+                        .toList());
+            case "promissoryTexts" ->
+                joinSorted(seat.getPromissoryNotesOwned().stream()
+                        .map(Mapper::getPromissoryNote)
+                        .filter(Objects::nonNull)
+                        .map(note -> note.getAlias() + ":" + note.getText())
+                        .toList());
             case "passed" -> String.valueOf(seat.isPassed());
             case "followedAll" ->
                 joinSorted(seat.getFollowedSCs().stream().map(String::valueOf).toList());
@@ -288,6 +335,14 @@ public class TestBedStateResolver {
                 joinSorted(holders.stream()
                         .flatMap(holder -> units(holder).stream())
                         .toList());
+            case "damagedUnits" ->
+                joinSorted(holders.stream()
+                        .flatMap(holder -> holder.getUnitDamage().entrySet().stream()
+                                .filter(entry -> entry.getValue() > 0)
+                                .map(entry ->
+                                        holder.getName() + ":" + entry.getKey().getColor() + "_"
+                                                + entry.getKey().asyncID() + "=" + entry.getValue()))
+                        .toList());
             case "ccs" -> joinSorted(tile.getSpaceUnitHolder().getCcList());
             case "tokens" ->
                 joinSorted(holders.stream()
@@ -301,6 +356,10 @@ public class TestBedStateResolver {
                 game.getActivePlayer() == null
                         ? "<no active player>"
                         : Integer.toString(Helper.getProductionValue(game.getActivePlayer(), game, tile, false));
+            case "activeFleet" ->
+                game.getActivePlayer() == null
+                        ? "<no active player>"
+                        : Integer.toString(ButtonHelper.fleetAndCapacity(game.getActivePlayer(), game, tile, false)[0]);
             default -> "<unknown " + positionAndField + ">";
         };
     }

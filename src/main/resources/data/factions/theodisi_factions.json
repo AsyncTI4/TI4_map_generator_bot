@@ -246,7 +246,8 @@
             "cullspire"
         ],
         "abilities": [
-            "evolved_warforms",
+            "iterative_morphogenesis",
+            "battle_tested",
             "testing_yard"
         ],
         "leaders": [

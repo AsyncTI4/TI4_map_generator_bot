@@ -50,6 +50,7 @@ import ti4.service.breakthrough.ValefarZService;
 import ti4.service.combat.CombatRollType;
 import ti4.service.combat.StartCombatService;
 import ti4.service.emoji.CardEmojis;
+import ti4.service.franken.FrankenUnitService;
 import ti4.service.game.MonumentsService;
 import ti4.service.leader.genome.homebrew.tknova.AristocraticGenome;
 import ti4.service.leader.genome.homebrew.tknova.HumanGenome;
@@ -236,6 +237,11 @@ public class CombatModHelper {
         for (UnitModel unit : unitsInCombat) {
             Optional<CombatModifierModel> relevantMod = combatModifiers.values().stream()
                     .filter(modifier -> modifier.isRelevantTo(Constants.UNIT, unit.getAlias()))
+                    .filter(modifier -> modifier.getRelated().stream()
+                            .filter(related -> "mutation".equals(related.getType()))
+                            .allMatch(related -> player.hasMutation(related.getAlias())
+                                    && (!"cmutation_beta".equals(related.getAlias())
+                                            || player.hasAbility("iterative_morphogenesis"))))
                     .findFirst();
 
             if (relevantMod.isPresent()
@@ -257,6 +263,27 @@ public class CombatModHelper {
                         .findFirst()
                         .orElse(unitHeader + " " + unit.getAbility().orElse(""));
                 modifiers.add(new NamedCombatModifierModel(relevantMod.get(), unitModName));
+            }
+            if (unit.getUnitType() == UnitType.Mech
+                    && !"kryxos_mech2".equals(unit.getAlias())
+                    && FrankenUnitService.isDuplicateUnitCombiningEnabled(player)
+                    && player.hasUnit("kryxos_mech2")
+                    && player.hasAbility("iterative_morphogenesis")
+                    && player.hasMutation("cmutation_beta")) {
+                combatModifiers.values().stream()
+                        .filter(modifier -> modifier.isRelevantTo("mutation", "cmutation_beta"))
+                        .filter(modifier -> checkModPassesCondition(
+                                modifier,
+                                tile,
+                                player,
+                                opponent,
+                                unitsByQuantity,
+                                opponentUnitsByQuantity,
+                                unitHolder,
+                                game))
+                        .findFirst()
+                        .ifPresent(modifier -> modifiers.add(new NamedCombatModifierModel(
+                                modifier, unit.getUnitEmoji() + " **__" + unit.localizedName(Lang.of(game)) + "__**")));
             }
             if (unit.getUnitType() == UnitType.Flagship && player.hasUnlockedBreakthrough("nekrobt")) {
                 for (String fs : ValefarZService.getFlagshipAbilitys(game, player)) {

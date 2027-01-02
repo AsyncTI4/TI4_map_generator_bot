@@ -128,6 +128,7 @@ public class PlayerProperties {
     private boolean hasUsedPeopleConnectAbility;
 
     private Set<String> abilities = new HashSet<>();
+    private Set<String> mutations = new HashSet<>();
     private Set<String> exhaustedAbilities = new HashSet<>();
     private Set<String> promissoryNotesOwned = new HashSet<>();
     private Set<String> unitsOwned = new HashSet<>();

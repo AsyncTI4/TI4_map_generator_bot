@@ -89,7 +89,7 @@
     },
     {
         "id": "battle_tested_designs",
-        "name": "Battle-Tested Designs",
+        "name": "Battle-Tested",
         "faction": "kryxos",
         "window": "Legacy",
         "windowEffect": "This retired ability is retained only for existing games.",
@@ -97,16 +97,31 @@
     },
     {
         "id": "evolved_warforms",
-        "name": "Evolved Warforms",
+        "name": "Evolved Warforms Legacy",
         "faction": "kryxos",
-        "permanentEffect": "Your mechs are treated as both ships and ground forces and have a move value of 1. Mechs that are not being transported count against your fleet pool.",
+        "permanentEffect": "This retired ability is retained only for existing games.",
         "source": "theodisi"
     },
     {
         "id": "testing_yard",
         "name": "Testing Yard",
         "faction": "kryxos",
-        "permanentEffect": "One ship of each type in your home system does not count against capacity.",
+        "permanentEffect": "The maximum number of non-fighter ships you can have in your home system is equal to the number of tokens in your fleet pool plus 1 for each different type of non-fighter ship you have in that system.",
+        "source": "theodisi"
+    },
+    {
+        "id": "iterative_morphogenesis",
+        "name": "Iterative Morphogenesis",
+        "faction": "kryxos",
+        "permanentEffect": "Your units gain the effects of their corresponding \"Mutation\" cards that are face up in your play area. Game effects cannot prevent you from gaining these effects.",
+        "source": "theodisi"
+    },
+    {
+        "id": "battle_tested",
+        "name": "Battle-Tested",
+        "faction": "kryxos",
+        "window": "When you research a unit upgrade technology",
+        "windowEffect": "You may ignore 1 prerequisite.",
         "source": "theodisi"
     },
     {

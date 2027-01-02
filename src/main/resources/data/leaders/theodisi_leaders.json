@@ -193,7 +193,7 @@
     "name": "Dravok Veyl",
     "title": "Warshaper",
     "abilityWindow": "ACTION:",
-    "abilityText": "Select 1 player and exhaust this card. That player may return 1 non-faction technology they own to research 1 unit upgrade technology.",
+    "abilityText": "Select 1 player and exhaust this card. That player may return 1 non-faction technology they own to their technology deck to research 1 unit upgrade technology.",
     "unlockCondition": "Always Unlocked",
     "portraitPath": "/emojis/leaders/theodisi/KryxosAgent.png",
     "source": "theodisi"

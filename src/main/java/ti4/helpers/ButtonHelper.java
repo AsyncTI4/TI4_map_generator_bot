@@ -197,6 +197,7 @@ import ti4.service.fow.FOWCombatThreadMirroring;
 import ti4.service.fow.FOWPlusService;
 import ti4.service.fow.GMService;
 import ti4.service.fow.PlanetTargetService;
+import ti4.service.franken.FrankenUnitService;
 import ti4.service.game.ArtificialGodsService;
 import ti4.service.game.GameColorsService;
 import ti4.service.game.GameThreadNames;
@@ -3399,9 +3400,13 @@ public class ButtonHelper {
     public static boolean doesSustainCancelTwoHits(Player player, UnitModel unitModel) {
         return player != null
                 && (player.hasTech("nes")
-                        || (player.ownsUnit("kryxos_flagship3")
+                        || (player.hasMutation("gmutation_beta")
+                                && player.hasAbility("iterative_morphogenesis")
+                                && player.ownsUnit("kryxos_flagship2")
                                 && unitModel != null
-                                && unitModel.getUnitType() == UnitType.Flagship));
+                                && unitModel.getUnitType() == UnitType.Flagship
+                                && ("kryxos_flagship2".equals(unitModel.getId())
+                                        || FrankenUnitService.isDuplicateUnitCombiningEnabled(player))));
     }
 
     public static int howManyDifferentDebtPlayerHas(Player player) {
@@ -4957,7 +4962,7 @@ public class ButtonHelper {
         int totalPdsInSystem = 0;
         int numFighter2s = 0;
         int numFighter2sFleet = 0;
-        int evolvedWarformsMechsInSpace = 0;
+        int cMutationAlphaMechsInSpace = 0;
         Set<String> testingYardShipTypes = new HashSet<>();
         boolean capacityViolated = false;
         boolean fleetSupplyViolated = false;
@@ -5141,8 +5146,11 @@ public class ButtonHelper {
                     if ("naaz_voltron".equalsIgnoreCase(unit.getId())) {
                         numFighter2s++;
                     }
-                    if ("mech".equalsIgnoreCase(unit.getBaseType()) && player.hasAbility("evolved_warforms")) {
-                        evolvedWarformsMechsInSpace += entry.getValue();
+                    if ("mech".equalsIgnoreCase(unit.getBaseType())
+                            && player.hasUnit("kryxos_mech2")
+                            && player.hasAbility("iterative_morphogenesis")
+                            && player.hasMutation("cmutation_alpha")) {
+                        cMutationAlphaMechsInSpace += entry.getValue();
                     }
                     if (xytherisPds) {
                         xytherisPdsInSpace += entry.getValue();
@@ -5242,8 +5250,8 @@ public class ButtonHelper {
                 overflow -= fighter2Overflow;
             }
 
-            if (overflow > 0 && player.hasAbility("evolved_warforms")) {
-                int mechOverflow = Math.min(overflow, evolvedWarformsMechsInSpace);
+            if (overflow > 0 && cMutationAlphaMechsInSpace > 0) {
+                int mechOverflow = Math.min(overflow, cMutationAlphaMechsInSpace);
                 if (mechOverflow > 0) {
                     numOfCapitalShips += mechOverflow * 2;
                     overflow -= mechOverflow;

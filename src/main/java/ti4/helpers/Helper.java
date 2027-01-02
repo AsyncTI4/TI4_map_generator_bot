@@ -1627,6 +1627,11 @@ public final class Helper {
                 found = true;
             }
             switch (thing) {
+                case "vanguardTrainingDiscount" -> {
+                    msg.append("> _Training Programs_ reduced the cost by 1 resource\n");
+                    res += 1;
+                    found = true;
+                }
                 case "bepnmigo" -> {
                     msg.append("> Used _Extraction Science_ as a technology specialty\n");
                     found = true;

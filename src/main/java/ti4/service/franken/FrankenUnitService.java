@@ -5,6 +5,7 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent;
+import ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kryxos.KryxosMutationHandler;
 import ti4.draft.DraftCategory;
 import ti4.game.Player;
 import ti4.helpers.Units;
@@ -57,7 +58,11 @@ public class FrankenUnitService {
                 .distinct()
                 .toList();
         matchingUpgrades.forEach(unit -> {
-            unit.getRequiredTechId().ifPresent(player.getTechs()::add);
+            unit.getRequiredTechId().ifPresent(requiredTech -> {
+                if (player.getTechs().add(requiredTech)) {
+                    KryxosMutationHandler.offerMutation(player, requiredTech);
+                }
+            });
             unit.getUpgradesFromUnitId().ifPresent(player::removeOwnedUnitByID);
             player.addOwnedUnitByID(unit.getId());
         });

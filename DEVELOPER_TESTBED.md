@@ -335,8 +335,10 @@ Every step may also have a `label` for the report.
   `debt`, `scs`, `passed`, `followed` (cards 1-8), `followedAll` (every followed card, e.g. `11,21`),
   `megagameGroup` (the seat's SC group letter), `fogView` (`filter=default,ghostHexes=true,overview=boxes,islands=2,labels=codes`; islands is 1–4 or `unlimited`), `fogPlayerArea` (`map=ORIGINAL,overview=NONE`), `acs` (count), `acIds`, `sos` (count), `soIds`, `pns`, `pnsInPlay`,
   `sosScored`, `posScored`, `fragments`, `breakthroughs`, `leaders`, `techs`, `exhaustedTechs`, `purgedTechs`,
-  `relics`, `exhaustedRelics`, `planets`, `exhaustedPlanets`, `exhaustedPlanetAbilities`, `commodityValue`
-  (commodity value, not the commodities held);
+  `relics`, `exhaustedRelics`, `planets`, `exhaustedPlanets`, `exhaustedPlanetAbilities`,
+  `commodityValue` (commodity value, not the commodities held), `abilities`, `mutations`,
+  `unitProfiles` (injected unit values), `unitAbilities` (injected unit text), `doubleSustainUnits`,
+  `leaderTexts`, `promissoryTexts` (owned component text);
   `game.` + `activeSystem`, `phase`, `round`, `activePlayer`, `speaker`, `megagameSpeakers` (`A=sol,B=xxcha`),
   `playedScs`, `acDiscard`, `agendaDiscard`,
   `laws`, `revealedPos`, `purgedPns`, `exploreDiscard`, `exploreDeck`, `relicDeck`, `soDeck` (secret objectives
@@ -349,7 +351,8 @@ Every step may also have a `label` for the report.
   (`standard`, `plus`, `normal`, `beginner` or `custom`), `sectors` (every map sector as
   `<name>:<kind>:<positions with a system>`, e.g. `rim:shape:a101 a102`; kinds `circle`, `cluster`, `shape`,
   `auto`, `board`, `fracture`);
-  `tile.<position>.` + `units` (`space:blue_dd=2`), `ccs`, `tokens`, `planets`, `activeProduction` (the active player's PRODUCTION value);
+  `tile.<position>.` + `units` (`space:blue_dd=2`), `damagedUnits`, `ccs`, `tokens`, `planets`,
+  `activeProduction` (the active player's PRODUCTION value), `activeFleet` (the active player's fleet usage);
   `planet.<id>.` + `owner`, `units`, `tokens`, `influence`, `planetaryShield`; `stored:<key>`. Lists are sorted and comma-joined.
 - **Placeholders:** `{ac:<id>}`, `{so:<id>}`, `{pn:<id>}` (the acting seat's hand number), `{<seat>.faction}`,
   `{<seat>.color}`. Seat placeholders resolve first, so they can sit inside card ones: `{pn:{hacan.color}_sftt}`.

@@ -2,6 +2,7 @@ package ti4.service.unit;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -16,6 +17,7 @@ import ti4.game.Player;
 import ti4.helpers.ButtonHelper;
 import ti4.helpers.Units.UnitType;
 import ti4.model.Mapper;
+import ti4.model.MutationModel;
 import ti4.model.UnitModel;
 import ti4.service.franken.FrankenUnitService;
 import ti4.service.game.MonumentsService;
@@ -24,6 +26,10 @@ import ti4.service.map.RefractureRulesService;
 
 @UtilityClass
 public class UnitModelValueInjectionService {
+
+    private boolean isKryxosUnit(Player player, UnitModel unit, String id, UnitType type) {
+        return unit.getUnitType() == type && id.equals(unit.getId()) && player.hasUnit(id);
+    }
 
     public UnitModel injectPlayerUnitValues(Player player, UnitModel unit) {
         Objects.requireNonNull(player);
@@ -52,6 +58,13 @@ public class UnitModelValueInjectionService {
     private UnitModel injectSingleUnitValues(Player player, UnitModel unit) {
         UnitValueInjection values = getPlayerUnitValueInjection(player, unit);
         UnitModel injectedUnit = values.isEmpty() ? unit : injectValues(unit, values);
+        if (player.hasAbility("iterative_morphogenesis")
+                && player.hasMutation("gmutation_delta")
+                && isKryxosUnit(player, unit, "kryxos_flagship2", UnitType.Flagship)) {
+            if (injectedUnit == unit) injectedUnit = copyUnit(unit);
+            injectedUnit.setAfbDieCount(injectedUnit.getCombatHitsOn());
+            injectedUnit.setAfbHitsOn(injectedUnit.getCombatHitsOn());
+        }
         if (player.hasTech("resraly")
                 && unit.isNonFighterShip()
                 && unit.getCapacityValue() < 1
@@ -72,6 +85,22 @@ public class UnitModelValueInjectionService {
             String ability = injectedUnit.getAbility().orElse("");
             String appended = ability.isBlank() ? salvageRules : ability + "\n\n" + salvageRules;
             injectedUnit.setAbility(appended.length() <= 1024 ? appended : appended.substring(0, 1021) + "...");
+        }
+        String requiredTech = unit.getRequiredTechId().orElse("");
+        if (player.hasTech(requiredTech)) {
+            String mutations = player.getMutations().stream()
+                    .map(Mapper::getMutation)
+                    .filter(Objects::nonNull)
+                    .filter(mutation -> requiredTech.equals(mutation.getTechnology()))
+                    .sorted(Comparator.comparing(MutationModel::getName))
+                    .map(mutation -> "**" + mutation.getName() + "**: " + Objects.toString(mutation.getText(), ""))
+                    .collect(java.util.stream.Collectors.joining("\n\n"));
+            if (!mutations.isBlank()) {
+                if (injectedUnit == unit) injectedUnit = copyUnit(unit);
+                String ability = injectedUnit.getAbility().orElse("");
+                String appended = ability.isBlank() ? mutations : ability + "\n\n" + mutations;
+                injectedUnit.setAbility(appended.length() <= 1024 ? appended : appended.substring(0, 1021) + "...");
+            }
         }
         if (player.getGame().isMonumentsMode() && "nekro_monument".equals(unit.getId())) {
             if (injectedUnit == unit) {
@@ -347,6 +376,22 @@ public class UnitModelValueInjectionService {
                 units.stream().mapToInt(UnitModel::getAfbDieCount).max().orElse(combined.getAfbDieCount()));
         combined.setAfbHitsOn(
                 getBestHitsOn(units, UnitModel::getAfbDieCount, UnitModel::getAfbHitsOn, combined.getAfbHitsOn()));
+        if (player.hasAbility("iterative_morphogenesis")
+                && player.hasMutation("gmutation_delta")
+                && units.stream().anyMatch(unit -> isKryxosUnit(player, unit, "kryxos_flagship2", UnitType.Flagship))) {
+            List<UnitModel> otherUnits = units.stream()
+                    .filter(unit -> !"kryxos_flagship2".equals(unit.getId()))
+                    .toList();
+            int combatValue = combined.getCombatHitsOn();
+            int otherDice = otherUnits.stream()
+                    .mapToInt(UnitModel::getAfbDieCount)
+                    .max()
+                    .orElse(0);
+            int otherHitsOn =
+                    getBestHitsOn(otherUnits, UnitModel::getAfbDieCount, UnitModel::getAfbHitsOn, combatValue);
+            combined.setAfbDieCount(Math.max(combatValue, otherDice));
+            combined.setAfbHitsOn(Math.min(combatValue, otherHitsOn));
+        }
         combined.setBombardDieCount(
                 units.stream().mapToInt(UnitModel::getBombardDieCount).max().orElse(combined.getBombardDieCount()));
         combined.setBombardHitsOn(getBestHitsOn(
@@ -427,9 +472,11 @@ public class UnitModelValueInjectionService {
             }
         }
 
-        if (player.hasAbility("evolved_warforms") && unit.getUnitType() == UnitType.Mech) {
+        if (player.hasAbility("iterative_morphogenesis")
+                && player.hasMutation("cmutation_alpha")
+                && isKryxosUnit(player, unit, "kryxos_mech2", UnitType.Mech)) {
             integers.moveValue(1);
-            booleans.isShip(true).isPlanetOnly(false).isSpaceOnly(false);
+            booleans.isShip(true).isGroundForce(true).isPlanetOnly(false).isSpaceOnly(false);
         }
 
         if (player.hasUnlockedBreakthrough("xytherisbt")
@@ -582,6 +629,36 @@ public class UnitModelValueInjectionService {
             integers.spaceCannonDieCount(2);
             integers.spaceCannonHitsOn(
                     Math.max(1, 10 - ButtonHelper.getNumberOfUnitsOnTheBoard(player.getGame(), player, "pds", false)));
+        }
+
+        if (player.hasAbility("iterative_morphogenesis")
+                && player.hasMutation("cmutation_beta")
+                && isKryxosUnit(player, unit, "kryxos_mech2", UnitType.Mech)) {
+            integers.bombardDieCount(1).bombardHitsOn(6);
+        }
+
+        if (player.hasAbility("iterative_morphogenesis")
+                && player.hasMutation("cmutation_delta")
+                && isKryxosUnit(player, unit, "kryxos_mech2", UnitType.Mech)) {
+            integers.spaceCannonDieCount(1).spaceCannonHitsOn(8);
+        }
+
+        if (player.hasAbility("iterative_morphogenesis")
+                && player.hasMutation("gmutation_alpha")
+                && isKryxosUnit(player, unit, "kryxos_flagship2", UnitType.Flagship)) {
+            integers.moveValue(2).combatHitsOn(-2);
+        }
+
+        if (player.hasAbility("iterative_morphogenesis")
+                && player.hasMutation("gmutation_beta")
+                && isKryxosUnit(player, unit, "kryxos_flagship2", UnitType.Flagship)) {
+            integers.capacityValue(6);
+        }
+
+        if (player.hasAbility("iterative_morphogenesis")
+                && player.hasMutation("gmutation_delta")
+                && isKryxosUnit(player, unit, "kryxos_flagship2", UnitType.Flagship)) {
+            floats.cost(-2);
         }
 
         return UnitValueInjection.of(integers, floats, booleans);

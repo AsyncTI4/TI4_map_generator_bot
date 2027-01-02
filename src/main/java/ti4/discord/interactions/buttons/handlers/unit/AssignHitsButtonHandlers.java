@@ -276,7 +276,12 @@ class AssignHitsButtonHandlers {
                         VanguardUnitHandler.recordSpaceCombatHitAssignment(
                                 game, player, tile, cancelsTwoHits ? amt * 2 : amt);
                     }
-                    Msg cancelsTwo = cancelsTwoHits ? cancelsTwoHitsNote(player) : null;
+                    Msg cancelsTwo = cancelsTwoHits
+                            ? player.hasTech("nes")
+                                    ? Msg.of("combat.assignHits.sustainCancelsTwoNes")
+                                    : Msg.of("combat.assignHits.sustainCancelsTwo")
+                                            .with("source", "G-Mutation: Type β")
+                            : null;
                     String msg = sustainedText(sustained, cancelsTwo, player, game);
                     Function<Player, String> mirrored =
                             recipient -> sustainedText(sustained, cancelsTwo, recipient, game);
@@ -354,14 +359,6 @@ class AssignHitsButtonHandlers {
                 ? noPing(onKey, player).with("holder", holder.getRepresentation(game))
                 : noPing(inKey, player).with("system", tile.getRepresentationForButtons(game, player));
         return msg.with("units", units);
-    }
-
-    private static Msg cancelsTwoHitsNote(Player player) {
-        if (player.hasTech("nes")) {
-            return Msg.of("combat.assignHits.sustainCancelsTwoNes");
-        }
-        return Msg.of("combat.assignHits.sustainCancelsTwo")
-                .with("source", "the Ultimate Evolution III (the Kryxos flagship)");
     }
 
     private static String sustainedText(Msg sustained, Msg cancelsTwo, Player reader, Game game) {

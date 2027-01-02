@@ -1,6 +1,5 @@
 package ti4.discord.interactions.buttons.handlers.faction.homebrew.theodisi.kryxos;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.experimental.UtilityClass;
@@ -20,55 +19,12 @@ import ti4.helpers.Units;
 import ti4.helpers.Units.UnitKey;
 import ti4.helpers.Units.UnitType;
 import ti4.message.MessageHelper;
-import ti4.model.Mapper;
-import ti4.model.TechnologyModel;
 import ti4.service.unit.AddUnitService;
 
 @UtilityClass
 public class KryxosUnitHandler {
-    private static final String FLIP_UNIT = "kryxosFlipUnit_";
-    private static final String KRYXOS_FLAGSHIP_TECH = "thkryxosfs";
-    private static final String KRYXOS_FLAGSHIP_III_TECH = "thkryxosfs2";
-    private static final String KRYXOS_MECH_TECH = "thkryxosmf";
-    private static final String KRYXOS_MECH_III_TECH = "thkryxosmf2";
     private static final String DAMAGE_WARSPAWN_JUGGERNAUT = "kryxosDamageWarspawnJuggernaut_";
     private static final String DECLINE_WARSPAWN_JUGGERNAUT = "kryxosDeclineWarspawnJuggernaut";
-
-    public static void offerEvolutionButtons(Player player, Game game, String techID) {
-        if (player == null
-                || game == null
-                || techID == null
-                || !player.getTechs().contains(techID)
-                || "thkryxosfs".equalsIgnoreCase(techID)
-                || "thkryxosmf".equalsIgnoreCase(techID)) {
-            return;
-        }
-
-        List<Button> buttons = new ArrayList<>();
-        if (player.ownsUnit("kryxos_flagship2") && !player.ownsUnit("kryxos_flagship3")) {
-            buttons.add(Buttons.green(
-                    player.factionButtonChecker() + FLIP_UNIT + techID + "|flagship", "Flip Ultimate Evolution II"));
-        }
-        if (player.ownsUnit("kryxos_mech2") && !player.ownsUnit("kryxos_mech3")) {
-            buttons.add(Buttons.green(
-                    player.factionButtonChecker() + FLIP_UNIT + techID + "|mech", "Flip Warspawn Juggernaut II"));
-        }
-
-        if (buttons.isEmpty()) {
-            return;
-        }
-
-        buttons.add(Buttons.DECLINE_DELETE_BUTTONS);
-        MessageHelper.sendMessageToChannelWithButtons(
-                player.getCorrectChannel(),
-                player.getRepresentationUnfogged()
-                        + ", after gaining a technology, you may flip one of your Kryxos units.",
-                buttons);
-    }
-
-    public static boolean isKryxosEvolutionResultTech(String techID) {
-        return KRYXOS_FLAGSHIP_III_TECH.equals(techID) || KRYXOS_MECH_III_TECH.equals(techID);
-    }
 
     public static void offerWarspawnJuggernautHitButtons(
             GenericInteractionCreateEvent event,
@@ -84,7 +40,9 @@ public class KryxosUnitHandler {
                 || unitHolder == null
                 || hitsByMech == null
                 || hitsByMech.isEmpty()
-                || !player.ownsUnit("kryxos_mech3")) {
+                || !player.hasMutation("cmutation_delta")
+                || !player.hasAbility("iterative_morphogenesis")
+                || !player.ownsUnit("kryxos_mech2")) {
             return;
         }
 
@@ -99,7 +57,6 @@ public class KryxosUnitHandler {
             if (hits <= 0 || buttons.size() >= undamagedMechs) {
                 continue;
             }
-            int infantry = hits * (player.hasTech("x89") ? 2 : 1);
             buttons.add(Buttons.red(
                     player.factionButtonChecker()
                             + DAMAGE_WARSPAWN_JUGGERNAUT
@@ -110,18 +67,17 @@ public class KryxosUnitHandler {
                             + hits
                             + "|"
                             + buttons.size(),
-                    "Damage Warspawn Juggernaut III: Place " + infantry + " Infantry"));
+                    "Damage Colossus II: Place " + hits + " Infantry"));
         }
         if (buttons.isEmpty()) {
             return;
         }
 
-        buttons.add(Buttons.red(
-                player.factionButtonChecker() + DECLINE_WARSPAWN_JUGGERNAUT, "Decline Warspawn Juggernaut III"));
+        buttons.add(Buttons.red(player.factionButtonChecker() + DECLINE_WARSPAWN_JUGGERNAUT, "Decline Colossus II"));
         MessageHelper.sendMessageToChannelWithButtonsAndNoUndo(
-                event.getMessageChannel(),
-                player.getRepresentationUnfogged()
-                        + ", each Warspawn Juggernaut III (Kryxos mech) that rolled at least one hit may SUSTAIN DAMAGE to place infantry "
+                game.isFowMode() ? player.getCorrectChannel() : event.getMessageChannel(),
+                player.getRepresentation()
+                        + ", each Colossus II with C-Mutation: Type δ that rolled at least one hit may SUSTAIN DAMAGE to place infantry "
                         + "with it equal to the hits it rolled.",
                 buttons);
     }
@@ -132,7 +88,11 @@ public class KryxosUnitHandler {
         if (event == null) {
             return;
         }
-        if (game == null || player == null || !player.ownsUnit("kryxos_mech3")) {
+        if (game == null
+                || player == null
+                || !player.hasMutation("cmutation_delta")
+                || !player.hasAbility("iterative_morphogenesis")
+                || !player.ownsUnit("kryxos_mech2")) {
             ButtonHelper.deleteMessage(event);
             return;
         }
@@ -163,7 +123,7 @@ public class KryxosUnitHandler {
 
         unitHolder.addDamagedUnit(mechKey, 1);
         String location = unitHolder.getName();
-        int infantryCount = hits * (player.hasTech("x89") ? 2 : 1);
+        int infantryCount = hits;
         String infantry = infantryCount + " inf" + (Constants.SPACE.equals(location) ? "" : " " + location);
         AddUnitService.addUnits(event, tile, game, player.getColor(), infantry);
         boolean hasAnotherWarspawnButton = event.getMessage().getComponentTree().findAll(Button.class).stream()
@@ -177,8 +137,8 @@ public class KryxosUnitHandler {
         }
 
         MessageHelper.sendMessageToChannel(
-                event.getMessageChannel(),
-                player.getRepresentationUnfogged() + " damaged a Warspawn Juggernaut III (Kryxos mech) and placed "
+                game.isFowMode() ? player.getCorrectChannel() : event.getMessageChannel(),
+                player.getRepresentationNoPing() + " damaged a Colossus II (Kryxos mech) and placed "
                         + infantryCount
                         + " infantry with it on " + Helper.getUnitHolderRepresentation(tile, location, game, player)
                         + ".");
@@ -189,78 +149,6 @@ public class KryxosUnitHandler {
         if (event == null) {
             return;
         }
-        if (player != null) {
-            player.ownsUnit("kryxos_mech3");
-        }
         ButtonHelper.deleteMessage(event);
-    }
-
-    @ButtonHandler(FLIP_UNIT)
-    @SuppressFBWarnings(
-            value = "LSC_LITERAL_STRING_COMPARISON",
-            justification =
-                    "The detector incorrectly reports the compiler-generated comparisons for this string switch.")
-    public static void resolveFlipUnit(ButtonInteractionEvent event, Game game, Player player, String buttonID) {
-        if (event == null || game == null || player == null) {
-            return;
-        }
-
-        String payload = buttonID.substring(FLIP_UNIT.length());
-        String[] parts = payload.split("\\|", 2);
-        if (parts.length != 2) {
-            ButtonHelper.deleteMessage(event);
-            return;
-        }
-
-        String triggeringTech = parts[0];
-        String currentTech;
-        String flippedTech;
-        String currentUnit;
-        String flippedUnit;
-        switch (parts[1]) {
-            case "flagship" -> {
-                currentTech = KRYXOS_FLAGSHIP_TECH;
-                flippedTech = KRYXOS_FLAGSHIP_III_TECH;
-                currentUnit = "kryxos_flagship2";
-                flippedUnit = "kryxos_flagship3";
-            }
-            case "mech" -> {
-                currentTech = KRYXOS_MECH_TECH;
-                flippedTech = KRYXOS_MECH_III_TECH;
-                currentUnit = "kryxos_mech2";
-                flippedUnit = "kryxos_mech3";
-            }
-            default -> {
-                ButtonHelper.deleteMessage(event);
-                return;
-            }
-        }
-        if (!player.hasTech(triggeringTech)
-                || !player.hasTech(currentTech)
-                || player.hasTech(flippedTech)
-                || !player.ownsUnit(currentUnit)
-                || player.ownsUnit(flippedUnit)) {
-            ButtonHelper.deleteMessage(event);
-            return;
-        }
-
-        TechnologyModel triggeringModel = Mapper.getTech(triggeringTech);
-        if (!triggeringTech.equals(currentTech)) {
-            player.removeTech(triggeringTech);
-        }
-        player.removeTech(currentTech);
-        player.addTech(flippedTech);
-        ButtonHelper.deleteMessage(event);
-
-        TechnologyModel currentModel = Mapper.getTech(currentTech);
-        TechnologyModel flippedModel = Mapper.getTech(flippedTech);
-        String triggeringName = triggeringModel == null ? triggeringTech : triggeringModel.getName();
-        String currentName = currentModel == null ? currentTech : currentModel.getName();
-        String flippedName = flippedModel == null ? flippedTech : flippedModel.getName();
-
-        MessageHelper.sendMessageToChannel(
-                player.getCorrectChannel(),
-                player.getRepresentationUnfogged() + " returned _" + triggeringName + "_ and replaced _" + currentName
-                        + "_ with _" + flippedName + "_.");
     }
 }

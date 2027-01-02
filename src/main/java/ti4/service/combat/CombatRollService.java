@@ -146,6 +146,7 @@ import ti4.service.breakthrough.KhraskBreakthroughService;
 import ti4.service.breakthrough.ValefarZService;
 import ti4.service.emoji.ExploreEmojis;
 import ti4.service.fow.FOWCombatThreadMirroring;
+import ti4.service.franken.FrankenUnitService;
 import ti4.service.leader.CommanderUnlockCheckService;
 import ti4.service.leader.UnlockLeaderService;
 import ti4.service.map.RefractureRulesService;
@@ -2338,7 +2339,13 @@ public class CombatRollService {
                             .append(hitsBeforeLeviathan == 1 ? "" : "s")
                             .append(" with **Leviathan**.\n");
                 }
-                if ("kryxos_mech3".equals(unitModel.getId()) && numOfUnit > 0) {
+                if (player.hasMutation("cmutation_delta")
+                        && player.hasAbility("iterative_morphogenesis")
+                        && player.ownsUnit("kryxos_mech2")
+                        && unitModel.getUnitType() == UnitType.Mech
+                        && ("kryxos_mech2".equals(unitModel.getId())
+                                || FrankenUnitService.isDuplicateUnitCombiningEnabled(player))
+                        && numOfUnit > 0) {
                     int[] hitsPerMech = new int[numOfUnit];
                     int nativeRollCount = numOfUnit * numRollsPerUnit;
                     for (int dieIndex = 0; dieIndex < resultRolls.size(); dieIndex++) {
@@ -2346,17 +2353,28 @@ public class CombatRollService {
                                 ? dieIndex / numRollsPerUnit
                                 : (dieIndex - nativeRollCount) % numOfUnit;
                         if (mechIndex < numOfUnit && resultRolls.get(dieIndex).isSuccess()) {
-                            hitsPerMech[mechIndex]++;
+                            hitsPerMech[mechIndex] += mult;
                         }
                     }
                     List<Integer> hitsByMech = new ArrayList<>();
                     for (int hits : hitsPerMech) {
-                        if (hits > 0) {
-                            hitsByMech.add(hits);
-                        }
+                        hitsByMech.add(hits);
                     }
-                    KryxosUnitHandler.offerWarspawnJuggernautHitButtons(
-                            event, game, player, activeSystem, perUnitHolder, hitsByMech);
+                    if (rollType == CombatRollType.bombardment) {
+                        int firstMech = 0;
+                        for (UnitHolder holder : activeSystem.getUnitHolders().values()) {
+                            int end =
+                                    Math.min(firstMech + holder.getUnitCount(UnitType.Mech, player), hitsByMech.size());
+                            if (firstMech < end) {
+                                KryxosUnitHandler.offerWarspawnJuggernautHitButtons(
+                                        event, game, player, activeSystem, holder, hitsByMech.subList(firstMech, end));
+                            }
+                            firstMech = end;
+                        }
+                    } else {
+                        KryxosUnitHandler.offerWarspawnJuggernautHitButtons(
+                                event, game, player, activeSystem, perUnitHolder, hitsByMech);
+                    }
                 }
                 if (rollType == CombatRollType.combatround && numRolls != hitRolls) {
                     String key = "warFundingRolls" + player.getFaction();

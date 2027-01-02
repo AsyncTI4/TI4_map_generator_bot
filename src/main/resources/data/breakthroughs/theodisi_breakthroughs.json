@@ -176,7 +176,7 @@
       "BIOTIC",
       "WARFARE"
     ],
-    "text": "When you spend a command token to resolve the secondary ability of another player's strategy card, you may place 1 infantry from that player's reinforcements on a planet that contains your ground forces. You may either resolve ground combat on that planet or place that infantry into coexistence.\nOnce per action, when you win a ground combat, gain 2 commodities.",
+    "text": "When you gain this card, put the Training Nexus into play.\n\nAfter it enters play and after each ground combat on Proving Grounds, you may destroy all units there, gain control of the planet if needed, and produce 1 ground force there, reducing its cost by 1.\n\nIf you win ground combat on Proving Grounds, ready it. If another player wins there, they gain 2 trade goods.",
     "source": "theodisi"
   },
   {
